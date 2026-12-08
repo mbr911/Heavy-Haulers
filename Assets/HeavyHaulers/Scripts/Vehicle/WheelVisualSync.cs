@@ -16,7 +16,7 @@ namespace HeavyHaulers.Vehicle
                     continue;
 
                 wheelColliders[i].GetWorldPose(out Vector3 position, out Quaternion rotation);
-                wheelMeshes[i].SetPositionAndRotation(position, rotation);
+                wheelMeshes[i].SetPositionAndRotation(position, rotation * Quaternion.Euler(0f, 0f, 90f));
             }
         }
     }
