@@ -13,13 +13,15 @@ namespace HeavyHaulers.Vehicle
         public float MassKg => volumeCubicMetres * densityKgPerCubicMetre;
         public float MassTonnes => MassKg / 1000f;
 
-        public float CalculateCombinedCenterHeight(float truckMassKg, float truckCenterHeightMetres)
+        public Vector3 LocalCenterOfMass => new Vector3(0f, verticalCenterMetres, longitudinalCenterMetres);
+
+        public Vector3 CalculateCombinedCenterOfMass(float truckMassKg, Vector3 truckCenterOfMass)
         {
             float totalMass = truckMassKg + MassKg;
             if (totalMass <= Mathf.Epsilon)
-                return truckCenterHeightMetres;
+                return truckCenterOfMass;
 
-            return ((truckMassKg * truckCenterHeightMetres) + (MassKg * verticalCenterMetres)) / totalMass;
+            return ((truckCenterOfMass * truckMassKg) + (LocalCenterOfMass * MassKg)) / totalMass;
         }
 
         public bool FitsCapacity(float maximumPayloadKg) => MassKg <= maximumPayloadKg;
