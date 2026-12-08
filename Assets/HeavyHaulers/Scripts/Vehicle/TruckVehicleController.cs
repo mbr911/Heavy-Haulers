@@ -81,7 +81,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (profile == null || gear < -1 || gear > profile.forwardGears)
                 return false;
-            if (gear == -1 && SpeedKph > reverseEngageSpeedKph)
+            if ((gear == -1 || currentGear == -1 && gear > 0) && SpeedKph > reverseEngageSpeedKph)
                 return false;
             if (gear == 0 && currentGear == 0)
                 return true;
@@ -156,7 +156,10 @@ namespace HeavyHaulers.Vehicle
             float normalized = engineRpm <= peakRpm
                 ? Mathf.InverseLerp(profile.idleRpm, peakRpm, engineRpm)
                 : 1f - 0.35f * Mathf.InverseLerp(peakRpm, profile.redlineRpm, engineRpm);
-            return profile.peakTorqueNm * Mathf.Clamp01(normalized) * throttle;
+            float torque = profile.peakTorqueNm * Mathf.Clamp01(normalized);
+            float angularVelocity = Mathf.Max(1f, engineRpm * 2f * Mathf.PI / 60f);
+            float powerLimitTorque = profile.ratedPowerHp * 745.7f / angularVelocity;
+            return Mathf.Min(torque, powerLimitTorque) * throttle;
         }
 
         private float GetCurrentGearRatio()
