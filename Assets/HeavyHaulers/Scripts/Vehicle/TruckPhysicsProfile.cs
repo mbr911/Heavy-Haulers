@@ -23,7 +23,7 @@ namespace HeavyHaulers.Vehicle
         [Min(0.1f)] public float wheelRadiusMetres = 0.45f;
         [Min(0.1f)] public float wheelbaseMetres = 3.2f;
         [Min(0.1f)] public float trackWidthMetres = 1.8f;
-        [Min(0f)] public float centerOfMassHeightMetres = 0.9f;
+        [Min(0f)] public float centerOfMassHeightMetres = 0.3f;
 
         [Header("Axles")]
         [Min(1)] public int drivenAxles = 1;
