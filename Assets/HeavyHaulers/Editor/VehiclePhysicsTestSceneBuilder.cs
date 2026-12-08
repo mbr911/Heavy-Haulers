@@ -1,5 +1,6 @@
 using HeavyHaulers.CameraSystem;
 using HeavyHaulers.Vehicle;
+using HeavyHaulers.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -27,6 +28,7 @@ namespace HeavyHaulers.Editor
 
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Test Ground";
+            ground.AddComponent<SurfaceGripSurface>();
             ground.transform.localScale = new Vector3(12f, 1f, 30f);
 
             GameObject truck = new GameObject("Prototype Truck");
