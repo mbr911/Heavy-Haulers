@@ -2,13 +2,37 @@
 
 A Sudan-inspired heavy dump-truck simulation for Android, built with Unity 6.6.
 
-## Project status
+## Current milestone
 
-Foundation setup is in progress. The first milestone establishes a clean Unity project structure and a testable vehicle-physics foundation before expanding the world, economy, contracts, and fleet systems.
+The repository now contains the first Unity foundation and a one-click vehicle physics test-scene generator. This is a prototype baseline, not a finished or validated truck simulation.
 
-## Development branch
+## Open the project
 
-`chatgpt-edits`
+1. Clone the repository and switch to `chatgpt-edits`.
+2. Open the repository root in Unity Hub with Unity 6.6.
+3. Wait for package resolution and script compilation.
+4. In Unity, select **Heavy Haulers → Create Vehicle Physics Test Scene**.
+5. Open `Assets/HeavyHaulers/Scenes/VehiclePhysicsTest.unity` if it is not opened automatically.
+6. Press Play.
+
+### Prototype controls
+
+- **W / Up Arrow:** throttle
+- **Space / S:** service brake
+- **E:** upshift
+- **Q:** downshift / reverse
+- **N:** neutral
+
+The first test scene uses a simple four-wheel-drive placeholder chassis. It exists to validate the input, WheelCollider, Rigidbody, and camera pipeline before building the production truck models.
+
+## Project structure
+
+- `Assets/HeavyHaulers/Scripts/Vehicle`: vehicle data, payload mass, prototype drivetrain, wheel visuals, keyboard input.
+- `Assets/HeavyHaulers/Scripts/World`: terrain grip definitions.
+- `Assets/HeavyHaulers/Scripts/Camera`: prototype chase camera.
+- `Assets/HeavyHaulers/Editor`: editor utilities, including test-scene generation.
+- `Assets/HeavyHaulers/Tests/Editor`: Edit Mode unit tests.
+- `Assets/HeavyHaulers/Docs`: approved fleet baseline, technical baseline, and roadmap.
 
 ## Design principles
 
@@ -18,6 +42,6 @@ Foundation setup is in progress. The first milestone establishes a clean Unity p
 - Payload volume (m³), mass (tonnes), density, and center of gravity are separate simulation properties.
 - Physics and performance must be profiled on target hardware; no unverified performance promises.
 
-## Open in Unity
+## Verification status
 
-Open the repository root with Unity Hub using Unity 6.6. The project settings and package manifest will be added as the foundation is assembled.
+The repository files have been committed, but Unity compilation, Edit Mode tests, Play Mode, Android builds, and target-device profiling still need to be run in the Unity editor.
