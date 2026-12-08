@@ -89,7 +89,8 @@ namespace HeavyHaulers.Vehicle
                 return false;
             if ((gear == -1 || currentGear == -1 && gear > 0) && SpeedKph > reverseEngageSpeedKph)
                 return false;
-            if (gear == 0 && currentGear == 0)
+            // Re-selecting the active gear must not restart the shift timer.
+            if (gear == currentGear)
                 return true;
 
             currentGear = gear;
@@ -167,15 +168,25 @@ namespace HeavyHaulers.Vehicle
             if (allWheels == null || allWheels.Length == 0 || body == null)
                 return;
 
-            float sprungMassPerWheel = body.mass / allWheels.Length;
             const float targetStaticDeflectionMetres = 0.12f;
+            int validWheelCount = 0;
+            foreach (WheelCollider wheel in allWheels)
+                if (wheel != null) validWheelCount++;
+
+            float fallbackSprungMass = body.mass / Mathf.Max(1, validWheelCount);
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
-                wheel.sprungMass = sprungMassPerWheel;
+
+                // Leave sprungMass under Unity's automatic calculation so COM changes
+                // redistribute axle loads instead of forcing an equal split.
+                float sprungMass = wheel.sprungMass;
+                if (sprungMass <= 0f)
+                    sprungMass = fallbackSprungMass;
+
                 JointSpring spring = wheel.suspensionSpring;
-                spring.spring = sprungMassPerWheel * Physics.gravity.magnitude / targetStaticDeflectionMetres;
-                spring.damper = 2f * Mathf.Sqrt(spring.spring * sprungMassPerWheel) * 0.7f;
+                spring.spring = sprungMass * Physics.gravity.magnitude / targetStaticDeflectionMetres;
+                spring.damper = 2f * Mathf.Sqrt(spring.spring * sprungMass) * 0.7f;
                 spring.targetPosition = 0.5f;
                 wheel.suspensionSpring = spring;
             }
@@ -203,6 +214,10 @@ namespace HeavyHaulers.Vehicle
             float normalized = engineRpm <= peakRpm
                 ? Mathf.InverseLerp(profile.idleRpm, peakRpm, engineRpm)
                 : 1f - 0.35f * Mathf.InverseLerp(peakRpm, profile.redlineRpm, engineRpm);
+            // Cut engine torque at the configured redline to prevent over-revving in a gear.
+            if (engineRpm >= profile.redlineRpm - 25f)
+                return 0f;
+
             float torque = profile.peakTorqueNm * Mathf.Clamp01(normalized);
             float angularVelocity = Mathf.Max(1f, engineRpm * 2f * Mathf.PI / 60f);
             float powerLimitTorque = profile.ratedPowerHp * 745.7f / angularVelocity;
@@ -246,7 +261,13 @@ namespace HeavyHaulers.Vehicle
                 if (wheel == null) continue;
                 if (shifting || currentGear == 0) wheel.motorTorque = 0f;
                 else if (throttle > 0.001f) wheel.motorTorque = Mathf.Sign(ratio) * wheelTorque;
-                else wheel.motorTorque = -Mathf.Sign(wheel.rpm) * wheelTorque;
+                else
+                {
+                    // Avoid Mathf.Sign(0) applying a constant reverse torque at rest.
+                    wheel.motorTorque = Mathf.Abs(wheel.rpm) > 1f
+                        ? -Mathf.Sign(wheel.rpm) * wheelTorque
+                        : 0f;
+                }
             }
         }
 
