@@ -31,7 +31,7 @@ namespace HeavyHaulers.Vehicle
         {
             body = GetComponent<Rigidbody>();
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
-            body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
+            body.centerOfMass = new Vector3(0f, profile.centerOfMassHeightMetres, 0f);
         }
 
         private void FixedUpdate()
@@ -62,7 +62,7 @@ namespace HeavyHaulers.Vehicle
             body.mass = profile.kerbMassKg + payload.MassKg;
             Vector3 baseCenter = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             Vector3 payloadCenter = new Vector3(
-                0f, -payload.verticalCenterMetres, payload.longitudinalCenterMetres);
+                0f, payload.verticalCenterMetres, payload.longitudinalCenterMetres);
             float totalMass = body.mass;
             if (totalMass > Mathf.Epsilon)
             {
