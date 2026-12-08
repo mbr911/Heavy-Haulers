@@ -23,6 +23,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Range(0.1f, 1f)] private float drivetrainEfficiency = 0.82f;
         [SerializeField, Min(0f)] private float serviceBrakeTorque = 9000f;
         [SerializeField, Min(0f)] private float handbrakeTorque = 12000f;
+        [SerializeField, Min(0f)] private float engineBrakingTorqueNm = 90f;
         [SerializeField, Min(0f)] private float steeringAngle = 28f;
         [SerializeField, Min(0f)] private float shiftDuration = 0.35f;
         [SerializeField, Min(0f)] private float reverseEngageSpeedKph = 1.5f;
@@ -163,16 +164,16 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             float ratio = GetCurrentGearRatio();
-            float engineTorque = EvaluateEngineTorque();
+            float engineTorque = throttle > 0.001f ? EvaluateEngineTorque() : Mathf.Min(engineBrakingTorqueNm, engineRpm * 0.08f);
             float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio *
                                 drivetrainEfficiency / drivenWheels.Length;
             bool shifting = shiftTimer > 0f;
             foreach (WheelCollider wheel in drivenWheels)
             {
                 if (wheel == null) continue;
-                wheel.motorTorque = shifting || currentGear == 0
-                    ? 0f
-                    : Mathf.Sign(ratio) * wheelTorque;
+                if (shifting || currentGear == 0) wheel.motorTorque = 0f;
+                else if (throttle > 0.001f) wheel.motorTorque = Mathf.Sign(ratio) * wheelTorque;
+                else wheel.motorTorque = -Mathf.Sign(wheel.rpm) * wheelTorque;
             }
         }
 
