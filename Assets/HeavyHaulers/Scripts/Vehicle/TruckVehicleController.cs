@@ -31,7 +31,7 @@ namespace HeavyHaulers.Vehicle
         {
             body = GetComponent<Rigidbody>();
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
-            body.centerOfMass = new Vector3(0f, profile.centerOfMassHeightMetres, 0f);
+            body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
         }
 
         private void FixedUpdate()
