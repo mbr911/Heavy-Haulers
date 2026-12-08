@@ -15,6 +15,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private WheelCollider[] drivenWheels = new WheelCollider[0];
         [SerializeField] private WheelCollider[] allWheels = new WheelCollider[0];
         [SerializeField] private WheelCollider[] steerableWheels = new WheelCollider[0];
+        [SerializeField] private PayloadMassModel startingPayload;
         [SerializeField, Range(0f, 1f)] private float throttle;
         [SerializeField, Range(0f, 1f)] private float brake;
         [SerializeField, Range(-1f, 1f)] private float steering;
@@ -31,9 +32,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private bool handbrake;
         private Rigidbody body;
         private float shiftTimer;
-        private float targetGear;
         private PayloadMassModel currentPayload;
-        private readonly Vector3 baseCenterOfMass = new Vector3(0f, -0.3f, 0f);
 
         public float EngineRpm => engineRpm;
         public int CurrentGear => currentGear;
@@ -49,6 +48,9 @@ namespace HeavyHaulers.Vehicle
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             engineRpm = profile.idleRpm;
+            ConfigureSuspensionForCurrentMass();
+            if (startingPayload != null)
+                SetPayload(startingPayload);
         }
 
         private void FixedUpdate()
@@ -109,7 +111,27 @@ namespace HeavyHaulers.Vehicle
                 : payload.CalculateCombinedCenterOfMass(
                     profile.kerbMassKg,
                     new Vector3(0f, -profile.centerOfMassHeightMetres, 0f));
+            ConfigureSuspensionForCurrentMass();
             return true;
+        }
+
+        private void ConfigureSuspensionForCurrentMass()
+        {
+            if (allWheels == null || allWheels.Length == 0 || body == null)
+                return;
+
+            float sprungMassPerWheel = body.mass / allWheels.Length;
+            const float targetStaticDeflectionMetres = 0.12f;
+            foreach (WheelCollider wheel in allWheels)
+            {
+                if (wheel == null) continue;
+                wheel.sprungMass = sprungMassPerWheel;
+                JointSpring spring = wheel.suspensionSpring;
+                spring.spring = sprungMassPerWheel * Physics.gravity.magnitude / targetStaticDeflectionMetres;
+                spring.damper = 2f * Mathf.Sqrt(spring.spring * sprungMassPerWheel) * 0.7f;
+                spring.targetPosition = 0.5f;
+                wheel.suspensionSpring = spring;
+            }
         }
 
         private void UpdateEngineModel()
