@@ -1,4 +1,5 @@
 using UnityEngine;
+using HeavyHaulers.World;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -33,6 +34,9 @@ namespace HeavyHaulers.Vehicle
         private Rigidbody body;
         private float shiftTimer;
         private PayloadMassModel currentPayload;
+        private SurfaceGripSurface[] activeSurfaces;
+        private WheelFrictionCurve[] defaultForwardFriction;
+        private WheelFrictionCurve[] defaultSidewaysFriction;
 
         public float EngineRpm => engineRpm;
         public int CurrentGear => currentGear;
@@ -48,6 +52,7 @@ namespace HeavyHaulers.Vehicle
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             engineRpm = profile.idleRpm;
+            CacheWheelFrictionDefaults();
             ConfigureSuspensionForCurrentMass();
             if (startingPayload != null)
                 SetPayload(startingPayload);
@@ -66,6 +71,7 @@ namespace HeavyHaulers.Vehicle
             ApplyBrakes();
             ApplyDriveTorque();
             ApplyRoadLoads();
+            ApplySurfaceGrip();
         }
 
         public void SetControls(float throttleInput, float brakeInput)
@@ -113,6 +119,47 @@ namespace HeavyHaulers.Vehicle
                     new Vector3(0f, -profile.centerOfMassHeightMetres, 0f));
             ConfigureSuspensionForCurrentMass();
             return true;
+        }
+
+        private void CacheWheelFrictionDefaults()
+        {
+            int count = allWheels == null ? 0 : allWheels.Length;
+            activeSurfaces = new SurfaceGripSurface[count];
+            defaultForwardFriction = new WheelFrictionCurve[count];
+            defaultSidewaysFriction = new WheelFrictionCurve[count];
+            for (int i = 0; i < count; i++)
+            {
+                if (allWheels[i] == null) continue;
+                defaultForwardFriction[i] = allWheels[i].forwardFriction;
+                defaultSidewaysFriction[i] = allWheels[i].sidewaysFriction;
+            }
+        }
+
+        private void ApplySurfaceGrip()
+        {
+            if (allWheels == null || activeSurfaces == null) return;
+            for (int i = 0; i < allWheels.Length; i++)
+            {
+                WheelCollider wheel = allWheels[i];
+                if (wheel == null) continue;
+
+                SurfaceGripSurface surface = null;
+                if (wheel.GetGroundHit(out WheelHit hit))
+                    surface = hit.collider.GetComponent<SurfaceGripSurface>();
+                if (activeSurfaces[i] == surface) continue;
+
+                activeSurfaces[i] = surface;
+                SurfaceGrip profile = surface == null ? null : surface.Profile;
+                WheelFrictionCurve forward = profile == null ? defaultForwardFriction[i] : wheel.forwardFriction;
+                WheelFrictionCurve sideways = profile == null ? defaultSidewaysFriction[i] : wheel.sidewaysFriction;
+                if (profile != null)
+                {
+                    forward.stiffness = profile.forwardGrip;
+                    sideways.stiffness = profile.sidewaysGrip;
+                }
+                wheel.forwardFriction = forward;
+                wheel.sidewaysFriction = sideways;
+            }
         }
 
         private void ConfigureSuspensionForCurrentMass()
