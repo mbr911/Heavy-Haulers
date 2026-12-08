@@ -47,6 +47,29 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void BodyVolumeCapacityIsSeparateFromMassCapacity()
+        {
+            var payload = new PayloadMassModel { volumeCubicMetres = 7f, densityKgPerCubicMetre = 1000f };
+            Assert.That(payload.FitsCapacity(8000f), Is.True);
+            Assert.That(payload.FitsBodyVolume(6f), Is.False);
+            Assert.That(payload.FitsBodyVolume(8f), Is.True);
+        }
+
+        [Test]
+        public void CombinedCenterOfMassSupportsNegativeLongitudinalOffset()
+        {
+            var payload = new PayloadMassModel { volumeCubicMetres = 1f, densityKgPerCubicMetre = 1000f, longitudinalCenterMetres = -1f };
+            Assert.That(payload.LocalCenterOfMass.z, Is.EqualTo(-1f));
+        }
+
+        [Test]
+        public void TruckProfileRejectsInvalidGearRatios()
+        {
+            var profile = new TruckPhysicsProfile { truckId = "test", ratedPowerHp = 100f, peakTorqueNm = 400f, forwardGears = 3, forwardGearRatios = new[] { 4f, 4.2f, 1f } };
+            Assert.That(profile.IsValid(out _), Is.False);
+        }
+
+        [Test]
         public void TruckProfileRejectsDrivenAxlesAboveTotalAxles()
         {
             var profile = new TruckPhysicsProfile
