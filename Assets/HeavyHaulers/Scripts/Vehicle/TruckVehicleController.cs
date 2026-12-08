@@ -141,10 +141,11 @@ namespace HeavyHaulers.Vehicle
             float drivenWheelRpm = GetAverageDrivenWheelRpm();
             float ratio = GetCurrentGearRatio();
             float coupledRpm = Mathf.Abs(drivenWheelRpm * ratio * profile.finalDriveRatio);
-            float freeRevTarget = Mathf.Lerp(idle, redline, throttle);
-            float targetRpm = currentGear == 0 || shiftTimer > 0f
-                ? freeRevTarget
-                : Mathf.Clamp(coupledRpm, idle, redline);
+            float freeRevTarget = Mathf.Lerp(idle, profile.peakTorqueRpm, throttle);
+            float clutchSlip = currentGear == 0 || shiftTimer > 0f
+                ? 1f
+                : Mathf.Clamp01(1f - SpeedKph / 8f);
+            float targetRpm = Mathf.Lerp(Mathf.Clamp(coupledRpm, idle, redline), freeRevTarget, clutchSlip);
             engineRpm = Mathf.MoveTowards(engineRpm, targetRpm, 900f * Time.fixedDeltaTime);
             engineRpm = Mathf.Clamp(engineRpm, idle, redline);
         }
