@@ -38,7 +38,7 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - Engine RPM is coupled approximately to driven-wheel RPM, with a low-speed clutch-slip approximation and a provisional torque curve.
 - Gear ratios may be supplied per truck. The fallback ratios are prototype-only and must not be used as real gearbox specifications.
 - Steering, engine braking, aerodynamic drag, and mass-scaled suspension are prototype implementations requiring Play Mode calibration.
-- Terrain grip profiles are not yet connected to WheelCollider friction.
+- SurfaceGrip profiles can now be assigned to a SurfaceGripSurface component on terrain colliders; the controller applies forward and sideways WheelCollider stiffness when a wheel enters that surface. Rolling resistance and sink behaviour are not yet modelled per surface.
 
 ## Project structure
 
