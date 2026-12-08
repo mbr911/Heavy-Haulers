@@ -1,0 +1,36 @@
+# Heavy Haulers — Development Roadmap
+
+## Milestone 0 — Project foundation
+- Unity 6.6 project structure and source control hygiene.
+- Vehicle data model, payload mass model, drivetrain prototype, and terrain grip profiles.
+- Validate scripts in the installed editor before expanding the simulation.
+
+## Milestone 1 — Playable vehicle prototype
+- One test truck with Rigidbody and WheelColliders.
+- Acceleration, engine braking, service braking, gear selection, steering, and camera follow.
+- Debug telemetry for RPM, speed, gear, payload mass, and center of mass.
+
+## Milestone 2 — Materials and dump body
+- Sand, gravel/crushed aggregate, concrete, and mud mortar material definitions.
+- Lightweight visual payload representation with physically meaningful total mass and shifting center of gravity.
+- Hydraulic lift and material discharge behavior.
+
+## Milestone 3 — World and routes
+- Connected Khartoum, Omdurman, Bahri, and Atbara-inspired geography with compressed travel distances.
+- Predominantly dirt and rough roads, with asphalt in urban and main-road areas.
+- Fixed loading sites by material category.
+
+## Milestone 4 — Contracts and company economy
+- Construction-company contracts and individual customer jobs.
+- Fuel, wear, maintenance, employee drivers, wages, and offline job simulation.
+
+## Milestone 5 — Android optimization and release readiness
+- Scalable Low / Medium / High / Ultra quality presets and adaptive option.
+- Profile on target Android devices; tune thermal load, memory, draw calls, physics cost, and frame pacing.
+- No fixed-FPS guarantee until device testing is complete.
+
+## Non-negotiable design rules
+- Keep the world feeling continuous; stream content internally without city transition screens.
+- Preserve the five approved launch trucks and their model-specific compatible powertrains.
+- Do not simulate every grain or stone as an independent rigidbody.
+- Keep all economy, truck, and payload values data-driven and testable.
