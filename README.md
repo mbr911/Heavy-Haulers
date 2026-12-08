@@ -4,26 +4,41 @@ A Sudan-inspired heavy dump-truck simulation for Android, built with Unity 6.6.
 
 ## Current milestone
 
-The repository now contains the first Unity foundation and a one-click vehicle physics test-scene generator. This is a prototype baseline, not a finished or validated truck simulation.
+The repository contains an early Unity foundation and a generated vehicle physics test-scene workflow. This remains a prototype, not a validated heavy-truck simulator.
 
 ## Open the project
 
 1. Clone the repository and switch to `chatgpt-edits`.
 2. Open the repository root in Unity Hub with Unity 6.6.
-3. Wait for package resolution and script compilation.
-4. In Unity, select **Heavy Haulers → Create Vehicle Physics Test Scene**.
-5. Open `Assets/HeavyHaulers/Scenes/VehiclePhysicsTest.unity` if it is not opened automatically.
+3. Allow Unity to import assets, generate any missing `.meta` files, and resolve packages.
+4. Confirm **Active Input Handling** is set to **Input System Package (New)** or **Both** in Project Settings → Player → Other Settings.
+5. In Unity, select **Heavy Haulers → Create Vehicle Physics Test Scene**.
 6. Press Play.
+
+Unity-generated `.meta` files and editor settings should be committed after the first import. Do not hand-edit Unity's generated ProjectSettings assets.
 
 ### Prototype controls
 
 - **W / Up Arrow:** throttle
-- **Space / S:** service brake
-- **E:** upshift
-- **Q:** downshift / reverse
+- **A / D or Left / Right:** steering
+- **Space / Down Arrow:** service brake
+- **S:** handbrake
+- **E / Q:** upshift / downshift
+- **R:** request reverse (accepted only near standstill)
+- **F:** first gear
 - **N:** neutral
 
-The first test scene uses a simple four-wheel-drive placeholder chassis. It exists to validate the input, WheelCollider, Rigidbody, and camera pipeline before building the production truck models.
+The generated test vehicle is a four-wheel-drive placeholder. Its suspension is sized from current Rigidbody mass and recalculated when a payload is applied. The controller supports optional starting payload assignment in the Inspector.
+
+## Current implementation boundaries
+
+- Payload mass is volume × bulk density; both payload mass and body volume capacity are checked.
+- Payload center of mass is combined through one tested mass-weighted calculation.
+- All configured wheels receive service braking; rear wheels receive the handbrake.
+- Engine RPM is coupled approximately to driven-wheel RPM, with a low-speed clutch-slip approximation and a provisional torque curve.
+- Gear ratios may be supplied per truck. The fallback ratios are prototype-only and must not be used as real gearbox specifications.
+- Steering, engine braking, aerodynamic drag, and mass-scaled suspension are prototype implementations requiring Play Mode calibration.
+- Terrain grip profiles are not yet connected to WheelCollider friction.
 
 ## Project structure
 
@@ -34,14 +49,6 @@ The first test scene uses a simple four-wheel-drive placeholder chassis. It exis
 - `Assets/HeavyHaulers/Tests/Editor`: Edit Mode unit tests.
 - `Assets/HeavyHaulers/Docs`: approved fleet baseline, technical baseline, and roadmap.
 
-## Design principles
-
-- Android-first, with scalable quality settings.
-- One connected, geographically inspired Sudanese world.
-- Five launch trucks with model-specific powertrains.
-- Payload volume (m³), mass (tonnes), density, and center of gravity are separate simulation properties.
-- Physics and performance must be profiled on target hardware; no unverified performance promises.
-
 ## Verification status
 
-The repository files have been committed, but Unity compilation, Edit Mode tests, Play Mode, Android builds, and target-device profiling still need to be run in the Unity editor.
+Source changes are committed, but Unity compilation, Edit Mode tests, Play Mode, Android builds, and target-device profiling have not been run in this environment. No physical accuracy claim is made for the prototype drivetrain or suspension.
