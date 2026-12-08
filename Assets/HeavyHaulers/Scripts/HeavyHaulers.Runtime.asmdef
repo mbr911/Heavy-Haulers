@@ -1,7 +1,9 @@
 {
   "name": "HeavyHaulers.Runtime",
   "rootNamespace": "HeavyHaulers",
-  "references": [],
+  "references": [
+    "Unity.InputSystem"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
