@@ -63,12 +63,8 @@ namespace HeavyHaulers.Editor
                 wheel.radius = 0.45f;
                 wheel.suspensionDistance = 0.30f;
                 wheel.mass = 120f;
-                wheel.sprungMass = body.mass / 4f;
-                JointSpring suspension = wheel.suspensionSpring;
-                suspension.spring = (body.mass * Physics.gravity.magnitude / 4f) / 0.12f;
-                suspension.damper = 2f * Mathf.Sqrt(suspension.spring * wheel.sprungMass) * 0.7f;
-                suspension.targetPosition = 0.5f;
-                wheel.suspensionSpring = suspension;
+                // TruckVehicleController configures spring and damper after setting
+                // the final Rigidbody mass, using Unity's COM-aware sprungMass.
                 wheel.forceAppPointDistance = 0.15f;
                 colliders[i] = wheel;
 
