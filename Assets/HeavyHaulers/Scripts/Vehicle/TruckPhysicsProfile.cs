@@ -53,7 +53,7 @@ namespace HeavyHaulers.Vehicle
                 reason = "Engine power and torque must be positive.";
                 return false;
             }
-            if (kerbMassKg <= 0f || maxPayloadMassKg < 0f || bodyCapacityCubicMetres < 0f)
+            if (kerbMassKg <= 0f || maxPayloadMassKg < 0f || bodyCapacityCubicMetres < 0f || bodyFillFactor <= 0f)
             {
                 reason = "Vehicle and payload masses/capacities are invalid.";
                 return false;
@@ -68,7 +68,7 @@ namespace HeavyHaulers.Vehicle
                 reason = "Engine RPM limits must satisfy idle < peak torque < redline.";
                 return false;
             }
-            if (drivenAxles > totalAxles)
+            if (totalAxles < 1 || drivenAxles < 1 || drivenAxles > totalAxles)
             {
                 reason = "Driven axle count cannot exceed total axle count.";
                 return false;
