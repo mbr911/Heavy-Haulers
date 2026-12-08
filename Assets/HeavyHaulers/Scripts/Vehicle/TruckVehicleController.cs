@@ -31,8 +31,14 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float reverseEngageSpeedKph = 1.5f;
         [SerializeField, Min(0f)] private float rollingResistanceForce = 120f;
         [SerializeField] private bool handbrake;
+        [SerializeField] private bool logSuspensionDiagnostics = true;
+        [SerializeField, Min(0f)] private float revLimiterCutRpm = 75f;
+        [SerializeField, Min(0f)] private float revLimiterResumeRpm = 175f;
         private Rigidbody body;
         private float shiftTimer;
+        private bool revLimiterActive;
+        private bool loggedFirstFixedUpdate;
+        private bool logPayloadAfterFixedUpdate;
         private PayloadMassModel currentPayload;
         private SurfaceGripSurface[] activeSurfaces;
         private WheelFrictionCurve[] defaultForwardFriction;
@@ -53,15 +59,29 @@ namespace HeavyHaulers.Vehicle
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             engineRpm = profile.idleRpm;
             CacheWheelFrictionDefaults();
-            ConfigureSuspensionForCurrentMass();
             if (startingPayload != null)
                 SetPayload(startingPayload);
+            else
+                ConfigureSuspensionForCurrentMass();
+
+            LogSuspensionSnapshot("Awake");
         }
 
         private void FixedUpdate()
         {
             if (profile == null || !profile.IsValid(out _))
                 return;
+
+            if (!loggedFirstFixedUpdate)
+            {
+                loggedFirstFixedUpdate = true;
+                LogSuspensionSnapshot("First FixedUpdate");
+            }
+            if (logPayloadAfterFixedUpdate)
+            {
+                logPayloadAfterFixedUpdate = false;
+                LogSuspensionSnapshot("First FixedUpdate after payload change");
+            }
 
             if (shiftTimer > 0f)
                 shiftTimer = Mathf.Max(0f, shiftTimer - Time.fixedDeltaTime);
@@ -119,6 +139,8 @@ namespace HeavyHaulers.Vehicle
                     profile.kerbMassKg,
                     new Vector3(0f, -profile.centerOfMassHeightMetres, 0f));
             ConfigureSuspensionForCurrentMass();
+            LogSuspensionSnapshot(payload == null ? "Payload cleared" : "Payload applied");
+            logPayloadAfterFixedUpdate = true;
             return true;
         }
 
@@ -168,21 +190,36 @@ namespace HeavyHaulers.Vehicle
             if (allWheels == null || allWheels.Length == 0 || body == null)
                 return;
 
-            const float targetStaticDeflectionMetres = 0.12f;
+            // Reset once per vehicle. Unity then recomputes every wheel from the
+            // current Rigidbody mass, wheel positions, and center of mass.
+            WheelCollider resetSource = null;
             int validWheelCount = 0;
             foreach (WheelCollider wheel in allWheels)
-                if (wheel != null) validWheelCount++;
+            {
+                if (wheel == null) continue;
+                validWheelCount++;
+                if (resetSource == null) resetSource = wheel;
+            }
 
-            float fallbackSprungMass = body.mass / Mathf.Max(1, validWheelCount);
+            if (resetSource == null)
+                return;
+
+            resetSource.ResetSprungMasses();
+
+            const float targetStaticDeflectionMetres = 0.12f;
+            float fallbackSpringMass = body.mass / Mathf.Max(1, validWheelCount);
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
 
-                // Zero restores Unity's automatic COM-aware sprung-mass calculation.
-                wheel.sprungMass = 0f;
                 float sprungMass = wheel.sprungMass;
+                // This fallback only sizes the spring if Unity reports an invalid
+                // value; it does not write an explicit sprung-mass distribution.
                 if (sprungMass <= 0f)
-                    sprungMass = fallbackSprungMass;
+                {
+                    sprungMass = fallbackSpringMass;
+                    Debug.LogWarning($"[Suspension] {name}/{wheel.name}: Unity returned non-positive sprungMass after ResetSprungMasses().", this);
+                }
 
                 JointSpring spring = wheel.suspensionSpring;
                 spring.spring = sprungMass * Physics.gravity.magnitude / targetStaticDeflectionMetres;
@@ -192,13 +229,40 @@ namespace HeavyHaulers.Vehicle
             }
         }
 
+        private void LogSuspensionSnapshot(string phase)
+        {
+            if (!logSuspensionDiagnostics || allWheels == null || body == null)
+                return;
+
+            float totalSprungMass = 0f;
+            float rearSprungMass = 0f;
+            int validWheelCount = 0;
+            System.Text.StringBuilder report = new System.Text.StringBuilder();
+            report.Append($"[Suspension] {name} | {phase} | payload={(currentPayload == null ? "empty" : "loaded")} " +
+                          $"({PayloadMassKg:F0} kg) | Rigidbody={body.mass:F0} kg");
+
+            foreach (WheelCollider wheel in allWheels)
+            {
+                if (wheel == null) continue;
+                float mass = wheel.sprungMass;
+                totalSprungMass += mass;
+                if (wheel.transform.localPosition.z < 0f)
+                    rearSprungMass += mass;
+                validWheelCount++;
+                report.Append($" | {wheel.name}: {mass:F1} kg");
+            }
+
+            report.Append($" | sum={totalSprungMass:F1} kg | delta={totalSprungMass - body.mass:+0.0;-0.0;0.0} kg");
+            if (validWheelCount > 0)
+                report.Append($" | rear={rearSprungMass:F1} kg");
+            Debug.Log(report.ToString(), this);
+        }
+
         private void UpdateEngineModel()
         {
             float idle = profile.idleRpm;
             float redline = Mathf.Max(profile.redlineRpm, idle + 1f);
-            float drivenWheelRpm = GetAverageDrivenWheelRpm();
-            float ratio = GetCurrentGearRatio();
-            float coupledRpm = Mathf.Abs(drivenWheelRpm * ratio * profile.finalDriveRatio);
+            float coupledRpm = GetCoupledEngineRpm();
             float freeRevTarget = Mathf.Lerp(idle, profile.peakTorqueRpm, throttle);
             float clutchSlip = currentGear == 0 || shiftTimer > 0f
                 ? 1f
@@ -214,10 +278,6 @@ namespace HeavyHaulers.Vehicle
             float normalized = engineRpm <= peakRpm
                 ? Mathf.InverseLerp(profile.idleRpm, peakRpm, engineRpm)
                 : 1f - 0.35f * Mathf.InverseLerp(peakRpm, profile.redlineRpm, engineRpm);
-            // Cut engine torque at the configured redline to prevent over-revving in a gear.
-            if (engineRpm >= profile.redlineRpm - 25f)
-                return 0f;
-
             float torque = profile.peakTorqueNm * Mathf.Clamp01(normalized);
             float angularVelocity = Mathf.Max(1f, engineRpm * 2f * Mathf.PI / 60f);
             float powerLimitTorque = profile.ratedPowerHp * 745.7f / angularVelocity;
@@ -229,6 +289,14 @@ namespace HeavyHaulers.Vehicle
             if (currentGear == -1) return -profile.reverseGearRatio;
             if (currentGear == 0) return 0f;
             return profile.GetForwardGearRatio(currentGear);
+        }
+
+        private float GetCoupledEngineRpm()
+        {
+            float ratio = GetCurrentGearRatio();
+            if (Mathf.Approximately(ratio, 0f) || profile == null)
+                return 0f;
+            return Mathf.Abs(GetAverageDrivenWheelRpm() * ratio * profile.finalDriveRatio);
         }
 
         private float GetAverageDrivenWheelRpm()
@@ -252,7 +320,17 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             float ratio = GetCurrentGearRatio();
-            float engineTorque = throttle > 0.001f ? EvaluateEngineTorque() : Mathf.Min(engineBrakingTorqueNm, engineRpm * 0.08f);
+            float limiterRpm = Mathf.Max(engineRpm, GetCoupledEngineRpm());
+            float cutAtRpm = Mathf.Max(profile.idleRpm, profile.redlineRpm - revLimiterCutRpm);
+            float resumeAtRpm = Mathf.Max(profile.idleRpm, profile.redlineRpm - revLimiterResumeRpm);
+            if (!revLimiterActive && limiterRpm >= cutAtRpm)
+                revLimiterActive = true;
+            else if (revLimiterActive && limiterRpm <= resumeAtRpm)
+                revLimiterActive = false;
+
+            float engineTorque = throttle > 0.001f
+                ? (revLimiterActive ? 0f : EvaluateEngineTorque())
+                : Mathf.Min(engineBrakingTorqueNm, engineRpm * 0.08f);
             float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio *
                                 drivetrainEfficiency / drivenWheels.Length;
             bool shifting = shiftTimer > 0f;
