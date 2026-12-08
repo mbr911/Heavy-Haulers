@@ -14,6 +14,10 @@ namespace HeavyHaulers.Editor
         [MenuItem("Heavy Haulers/Create Vehicle Physics Test Scene")]
         public static void CreateScene()
         {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
+                !EditorUtility.DisplayDialog("Rebuild test scene?", "The existing vehicle physics test scene will be replaced. Continue?", "Replace", "Cancel"))
+                return;
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             GameObject sun = new GameObject("Sun");
@@ -55,8 +59,14 @@ namespace HeavyHaulers.Editor
 
                 WheelCollider wheel = wheelObject.AddComponent<WheelCollider>();
                 wheel.radius = 0.45f;
-                wheel.suspensionDistance = 0.25f;
-                wheel.mass = 80f;
+                wheel.suspensionDistance = 0.30f;
+                wheel.mass = 120f;
+                wheel.sprungMass = body.mass / 4f;
+                JointSpring suspension = wheel.suspensionSpring;
+                suspension.spring = (body.mass * Physics.gravity.magnitude / 4f) / 0.12f;
+                suspension.damper = 2f * Mathf.Sqrt(suspension.spring * wheel.sprungMass) * 0.7f;
+                suspension.targetPosition = 0.5f;
+                wheel.suspensionSpring = suspension;
                 wheel.forceAppPointDistance = 0.15f;
                 colliders[i] = wheel;
 
@@ -74,9 +84,15 @@ namespace HeavyHaulers.Editor
 
             SerializedObject controllerData = new SerializedObject(controller);
             SerializedProperty drivenWheels = controllerData.FindProperty("drivenWheels");
+            SerializedProperty allWheels = controllerData.FindProperty("allWheels");
+            SerializedProperty steerableWheels = controllerData.FindProperty("steerableWheels");
             drivenWheels.arraySize = 4;
+            allWheels.arraySize = 4;
+            steerableWheels.arraySize = 2;
             for (int i = 0; i < 4; i++)
                 drivenWheels.GetArrayElementAtIndex(i).objectReferenceValue = colliders[i];
+                allWheels.GetArrayElementAtIndex(i).objectReferenceValue = colliders[i];
+                if (i < 2) steerableWheels.GetArrayElementAtIndex(i).objectReferenceValue = colliders[i];
             controllerData.ApplyModifiedPropertiesWithoutUndo();
 
             SerializedObject syncData = new SerializedObject(visualSync);
@@ -99,15 +115,17 @@ namespace HeavyHaulers.Editor
             cameraObject.transform.position = new Vector3(0f, 5f, -8f);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(ScenePath, true)
-            };
+            var buildScenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            bool sceneAlreadyListed = false;
+            foreach (EditorBuildSettingsScene buildScene in buildScenes)
+                if (buildScene.path == ScenePath) sceneAlreadyListed = true;
+            if (!sceneAlreadyListed) buildScenes.Add(new EditorBuildSettingsScene(ScenePath, true));
+            EditorBuildSettings.scenes = buildScenes.ToArray();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             Selection.activeGameObject = truck;
-            Debug.Log("Heavy Haulers vehicle physics test scene created. Press Play; use W/Up to accelerate, Space/S to brake, E/Q to shift, and N for neutral.");
+            Debug.Log("Heavy Haulers vehicle physics test scene created. Press Play; use W/Up throttle, A/D steering, Space/Down brake, S handbrake, E/Q shift, R reverse, F first gear, N neutral.");
         }
     }
 }
