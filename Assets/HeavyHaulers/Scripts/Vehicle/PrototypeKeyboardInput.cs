@@ -28,21 +28,36 @@ namespace HeavyHaulers.Vehicle
             truck.SetSteering(steering);
             truck.SetHandbrake(keyboard.sKey.isPressed);
 
+            bool gearRequested = false;
             if (keyboard.eKey.wasPressedThisFrame)
+            {
                 selectedGear = Mathf.Min(truck.Profile.forwardGears, selectedGear + 1);
+                gearRequested = true;
+            }
             if (keyboard.qKey.wasPressedThisFrame)
+            {
                 selectedGear = Mathf.Max(1, selectedGear - 1);
+                gearRequested = true;
+            }
             if (keyboard.rKey.wasPressedThisFrame)
+            {
                 selectedGear = -1;
+                gearRequested = true;
+            }
             if (keyboard.nKey.wasPressedThisFrame)
+            {
                 selectedGear = 0;
+                gearRequested = true;
+            }
             if (keyboard.fKey.wasPressedThisFrame)
+            {
                 selectedGear = 1;
+                gearRequested = true;
+            }
 
-            if (truck.TrySetGear(selectedGear))
-                return;
-
-            selectedGear = truck.CurrentGear;
+            // Request a shift only on a fresh gear-key press, never once per frame.
+            if (gearRequested && selectedGear != truck.CurrentGear && !truck.TrySetGear(selectedGear))
+                selectedGear = truck.CurrentGear;
         }
     }
 }
