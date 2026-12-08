@@ -1,5 +1,6 @@
 using HeavyHaulers.Vehicle;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace HeavyHaulers.Tests
 {
@@ -32,7 +33,7 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
-        public void CombinedCenterHeightIsMassWeighted()
+        public void CombinedCenterOfMassIsMassWeighted()
         {
             var payload = new PayloadMassModel
             {
@@ -41,8 +42,23 @@ namespace HeavyHaulers.Tests
                 verticalCenterMetres = 2f
             };
 
-            Assert.That(payload.CalculateCombinedCenterHeight(2000f, 1f),
-                Is.EqualTo(1.5f).Within(0.0001f));
+            Vector3 center = payload.CalculateCombinedCenterOfMass(2000f, new Vector3(0f, 1f, 0f));
+            Assert.That(center.y, Is.EqualTo(1.5f).Within(0.0001f));
+        }
+
+        [Test]
+        public void TruckProfileRejectsDrivenAxlesAboveTotalAxles()
+        {
+            var profile = new TruckPhysicsProfile
+            {
+                truckId = "test",
+                ratedPowerHp = 100f,
+                peakTorqueNm = 400f,
+                drivenAxles = 3,
+                totalAxles = 2
+            };
+
+            Assert.That(profile.IsValid(out _), Is.False);
         }
     }
 }
