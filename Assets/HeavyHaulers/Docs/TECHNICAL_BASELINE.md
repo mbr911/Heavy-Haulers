@@ -14,7 +14,7 @@
 - Service braking is applied to all configured wheels; handbrake is applied to rear wheels.
 - Engine RPM uses driven-wheel RPM with a low-speed clutch-slip approximation. Torque curve and fallback gearbox ratios remain provisional tuning, not measured truck data.
 - Steering, engine braking and road-load forces are prototype systems and require Play Mode calibration.
-- SurfaceGrip is still a data definition; it is not yet connected to WheelCollider friction.
+- SurfaceGrip profiles are consumed through SurfaceGripSurface markers and update WheelCollider forward/sideways stiffness on surface changes. Per-surface rolling resistance and sink behaviour remain unimplemented.
 
 ## Asset and editor setup
 - Unity creates missing .meta files during first asset import. Commit the generated files after opening the project in Unity so GUIDs remain stable.
