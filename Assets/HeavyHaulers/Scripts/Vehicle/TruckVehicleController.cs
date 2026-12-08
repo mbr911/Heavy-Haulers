@@ -72,17 +72,6 @@ namespace HeavyHaulers.Vehicle
             if (profile == null || !profile.IsValid(out _))
                 return;
 
-            if (!loggedFirstFixedUpdate)
-            {
-                loggedFirstFixedUpdate = true;
-                LogSuspensionSnapshot("First FixedUpdate");
-            }
-            if (logPayloadAfterFixedUpdate)
-            {
-                logPayloadAfterFixedUpdate = false;
-                LogSuspensionSnapshot("First FixedUpdate after payload change");
-            }
-
             if (shiftTimer > 0f)
                 shiftTimer = Mathf.Max(0f, shiftTimer - Time.fixedDeltaTime);
 
@@ -92,6 +81,18 @@ namespace HeavyHaulers.Vehicle
             ApplyDriveTorque();
             ApplyRoadLoads();
             ApplySurfaceGrip();
+
+            // Log after the controller's first physics tick has completed its setup.
+            if (!loggedFirstFixedUpdate)
+            {
+                loggedFirstFixedUpdate = true;
+                LogSuspensionSnapshot("After first FixedUpdate");
+            }
+            if (logPayloadAfterFixedUpdate)
+            {
+                logPayloadAfterFixedUpdate = false;
+                LogSuspensionSnapshot("After first FixedUpdate following payload change");
+            }
         }
 
         public void SetControls(float throttleInput, float brakeInput)
