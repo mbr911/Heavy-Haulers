@@ -14,16 +14,26 @@ namespace HeavyHaulers.Vehicle
         [Min(1f)] public float engineDisplacementLitres = 6.0f;
         [Min(0f)] public float ratedPowerHp = 100f;
         [Min(0f)] public float peakTorqueNm = 400f;
+        [Min(500f)] public float idleRpm = 650f;
+        [Min(600f)] public float peakTorqueRpm = 1400f;
+        [Min(700f)] public float redlineRpm = 2600f;
         [Min(1)] public int forwardGears = 5;
         [Min(0.1f)] public float finalDriveRatio = 5.7f;
+        [Min(0.1f)] public float reverseGearRatio = 4.0f;
+        [Tooltip("Use sourced ratios for production trucks. Empty uses a clearly provisional prototype spread.")]
+        public float[] forwardGearRatios = Array.Empty<float>();
 
         [Header("Vehicle")]
         [Min(100f)] public float kerbMassKg = 3500f;
         [Min(0f)] public float maxPayloadMassKg = 6000f;
+        [Min(0f)] public float bodyCapacityCubicMetres = 6f;
+        [Range(0.1f, 1.5f)] public float bodyFillFactor = 1f;
         [Min(0.1f)] public float wheelRadiusMetres = 0.45f;
         [Min(0.1f)] public float wheelbaseMetres = 3.2f;
         [Min(0.1f)] public float trackWidthMetres = 1.8f;
         [Min(0f)] public float centerOfMassHeightMetres = 0.3f;
+        [Min(0f)] public float aerodynamicDragCoefficient = 0.8f;
+        [Min(0.1f)] public float frontalAreaSquareMetres = 5.5f;
 
         [Header("Axles")]
         [Min(1)] public int drivenAxles = 1;
@@ -38,21 +48,61 @@ namespace HeavyHaulers.Vehicle
                 reason = "Truck ID is required.";
                 return false;
             }
-
             if (ratedPowerHp <= 0f || peakTorqueNm <= 0f)
             {
                 reason = "Engine power and torque must be positive.";
                 return false;
             }
-
+            if (kerbMassKg <= 0f || maxPayloadMassKg < 0f || bodyCapacityCubicMetres < 0f)
+            {
+                reason = "Vehicle and payload masses/capacities are invalid.";
+                return false;
+            }
+            if (forwardGears < 1 || finalDriveRatio <= 0f || wheelRadiusMetres <= 0f)
+            {
+                reason = "Gear count, final drive and wheel radius must be positive.";
+                return false;
+            }
+            if (idleRpm <= 0f || peakTorqueRpm < idleRpm || redlineRpm <= peakTorqueRpm)
+            {
+                reason = "Engine RPM limits must satisfy idle < peak torque < redline.";
+                return false;
+            }
             if (drivenAxles > totalAxles)
             {
                 reason = "Driven axle count cannot exceed total axle count.";
                 return false;
             }
+            if (forwardGearRatios != null && forwardGearRatios.Length > 0)
+            {
+                if (forwardGearRatios.Length != forwardGears)
+                {
+                    reason = "Forward gear ratio count must match forwardGears.";
+                    return false;
+                }
+                for (int i = 0; i < forwardGearRatios.Length; i++)
+                {
+                    if (forwardGearRatios[i] <= 0f || (i > 0 && forwardGearRatios[i] >= forwardGearRatios[i - 1]))
+                    {
+                        reason = "Forward gear ratios must be positive and strictly descending.";
+                        return false;
+                    }
+                }
+            }
 
             reason = string.Empty;
             return true;
+        }
+
+        public float GetForwardGearRatio(int gear)
+        {
+            if (gear < 1 || gear > forwardGears)
+                return 0f;
+            if (forwardGearRatios != null && forwardGearRatios.Length == forwardGears)
+                return forwardGearRatios[gear - 1];
+
+            // Provisional prototype ratios only; replace with sourced gearbox data per truck.
+            return Mathf.Lerp(4.5f, 0.85f, (gear - 1f) / Mathf.Max(1f, forwardGears - 1f));
         }
     }
 }
