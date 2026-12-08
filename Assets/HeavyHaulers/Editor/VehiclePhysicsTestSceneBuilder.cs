@@ -90,9 +90,12 @@ namespace HeavyHaulers.Editor
             allWheels.arraySize = 4;
             steerableWheels.arraySize = 2;
             for (int i = 0; i < 4; i++)
+            {
                 drivenWheels.GetArrayElementAtIndex(i).objectReferenceValue = colliders[i];
                 allWheels.GetArrayElementAtIndex(i).objectReferenceValue = colliders[i];
-                if (i < 2) steerableWheels.GetArrayElementAtIndex(i).objectReferenceValue = colliders[i];
+                if (i < 2)
+                    steerableWheels.GetArrayElementAtIndex(i).objectReferenceValue = colliders[i];
+            }
             controllerData.ApplyModifiedPropertiesWithoutUndo();
 
             SerializedObject syncData = new SerializedObject(visualSync);
