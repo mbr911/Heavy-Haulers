@@ -1,23 +1,31 @@
 # Technical Baseline
 
 ## Unity and target
-- Unity Editor: 6000.6.0f1 (Unity 6.6 line; confirm exact installed patch in Unity Hub before opening if it differs).
+- Unity Editor: 6000.6.0f1 (Unity 6.6 line; confirm exact installed patch in Unity Hub).
 - Primary platform: Android.
 - Target test device: Redmi Note 13 Pro+ 5G, 16 GB RAM / 512 GB storage.
-- Development machine: legacy Core i5, 12 GB RAM, NVIDIA GT 630 4 GB; keep editor tooling lean and avoid expensive editor-only packages.
+- Development machine: legacy Core i5, 12 GB RAM, NVIDIA GT 630 4 GB.
 
 ## Runtime boundaries
 - Vehicle configuration is data-driven through TruckPhysicsProfile.
-- Payload mass is derived from volume × bulk density; volume is never used as a substitute for mass.
-- SurfaceGrip contains per-surface traction and rolling-resistance tuning.
-- TruckVehicleController is an early prototype only. Its simplified RPM, gear ratio, torque and braking curves are placeholders pending measured reference data and in-editor vehicle testing. It is not yet a validated heavy-truck physics simulation.
+- Payload mass is volume × bulk density; volume and mass capacity are checked independently.
+- Payload center of mass is combined through PayloadMassModel.CalculateCombinedCenterOfMass.
+- Suspension spring and damping are recalculated from current Rigidbody mass and configured wheel count.
+- Service braking is applied to all configured wheels; handbrake is applied to rear wheels.
+- Engine RPM uses driven-wheel RPM with a low-speed clutch-slip approximation. Torque curve and fallback gearbox ratios remain provisional tuning, not measured truck data.
+- Steering, engine braking and road-load forces are prototype systems and require Play Mode calibration.
+- SurfaceGrip is still a data definition; it is not yet connected to WheelCollider friction.
+
+## Asset and editor setup
+- Unity creates missing .meta files during first asset import. Commit the generated files after opening the project in Unity so GUIDs remain stable.
+- Unity-generated ProjectSettings and package lock files should be created/updated by the matching Unity editor, not fabricated by hand.
+- Active Input Handling must be set to Input System Package (New) or Both.
 
 ## Performance strategy
 - Do not create one Rigidbody per grain or stone.
 - Use aggregate payload mass and center-of-mass calculations, with lightweight visual meshes.
-- Use scalable quality settings and profile on the target Android device before choosing final rendering features.
-- Keep scene content streamable while preserving the player's continuous-world experience.
+- Profile on target Android hardware before choosing final rendering and physics settings.
 
 ## Verification status
-- Repository scaffold and source files are committed.
-- Unity compilation, Play Mode, Android build, and on-device performance have not yet been run in this environment.
+- Prototype code fixes are committed to chatgpt-edits.
+- Unity compilation, Edit Mode tests, Play Mode, Android build, and on-device performance have not yet been run in this environment.
