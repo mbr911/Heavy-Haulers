@@ -178,8 +178,8 @@ namespace HeavyHaulers.Vehicle
             {
                 if (wheel == null) continue;
 
-                // Leave sprungMass under Unity's automatic calculation so COM changes
-                // redistribute axle loads instead of forcing an equal split.
+                // Zero restores Unity's automatic COM-aware sprung-mass calculation.
+                wheel.sprungMass = 0f;
                 float sprungMass = wheel.sprungMass;
                 if (sprungMass <= 0f)
                     sprungMass = fallbackSprungMass;
