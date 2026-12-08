@@ -13,25 +13,41 @@ namespace HeavyHaulers.Vehicle
             peakTorqueNm = 600f
         };
         [SerializeField] private WheelCollider[] drivenWheels = new WheelCollider[0];
+        [SerializeField] private WheelCollider[] allWheels = new WheelCollider[0];
+        [SerializeField] private WheelCollider[] steerableWheels = new WheelCollider[0];
         [SerializeField, Range(0f, 1f)] private float throttle;
         [SerializeField, Range(0f, 1f)] private float brake;
+        [SerializeField, Range(-1f, 1f)] private float steering;
         [SerializeField] private float engineRpm = 700f;
         [SerializeField] private int currentGear = 1;
         [SerializeField, Range(0.1f, 1f)] private float drivetrainEfficiency = 0.82f;
-        [SerializeField, Min(0f)] private float serviceBrakeTorque = 4500f;
-
+        [SerializeField, Min(0f)] private float serviceBrakeTorque = 9000f;
+        [SerializeField, Min(0f)] private float handbrakeTorque = 12000f;
+        [SerializeField, Min(0f)] private float steeringAngle = 28f;
+        [SerializeField, Min(0f)] private float shiftDuration = 0.35f;
+        [SerializeField, Min(0f)] private float reverseEngageSpeedKph = 1.5f;
+        [SerializeField, Min(0f)] private float rollingResistanceForce = 120f;
+        [SerializeField] private bool handbrake;
         private Rigidbody body;
+        private float shiftTimer;
+        private float targetGear;
+        private PayloadMassModel currentPayload;
+        private readonly Vector3 baseCenterOfMass = new Vector3(0f, -0.3f, 0f);
 
         public float EngineRpm => engineRpm;
         public int CurrentGear => currentGear;
         public float SpeedKph => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
         public TruckPhysicsProfile Profile => profile;
+        public float PayloadMassKg => currentPayload == null ? 0f : currentPayload.MassKg;
 
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            if (profile == null)
+                return;
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
+            engineRpm = profile.idleRpm;
         }
 
         private void FixedUpdate()
@@ -39,8 +55,14 @@ namespace HeavyHaulers.Vehicle
             if (profile == null || !profile.IsValid(out _))
                 return;
 
+            if (shiftTimer > 0f)
+                shiftTimer = Mathf.Max(0f, shiftTimer - Time.fixedDeltaTime);
+
             UpdateEngineModel();
+            ApplySteering();
+            ApplyBrakes();
             ApplyDriveTorque();
+            ApplyRoadLoads();
         }
 
         public void SetControls(float throttleInput, float brakeInput)
@@ -49,34 +71,90 @@ namespace HeavyHaulers.Vehicle
             brake = Mathf.Clamp01(brakeInput);
         }
 
-        public void SetGear(int gear)
+        public void SetSteering(float steeringInput) => steering = Mathf.Clamp(steeringInput, -1f, 1f);
+        public void SetHandbrake(bool enabled) => handbrake = enabled;
+
+        public bool TrySetGear(int gear)
         {
-            currentGear = Mathf.Clamp(gear, -1, profile.forwardGears);
+            if (profile == null || gear < -1 || gear > profile.forwardGears)
+                return false;
+            if (gear == -1 && SpeedKph > reverseEngageSpeedKph)
+                return false;
+            if (gear == 0 && currentGear == 0)
+                return true;
+
+            currentGear = gear;
+            shiftTimer = shiftDuration;
+            return true;
         }
 
-        public void SetPayload(PayloadMassModel payload)
-        {
-            if (payload == null || body == null)
-                return;
+        public void SetGear(int gear) => TrySetGear(gear);
 
-            body.mass = profile.kerbMassKg + payload.MassKg;
-            Vector3 baseCenter = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
-            Vector3 payloadCenter = new Vector3(
-                0f, payload.verticalCenterMetres, payload.longitudinalCenterMetres);
-            float totalMass = body.mass;
-            if (totalMass > Mathf.Epsilon)
-            {
-                body.centerOfMass = ((baseCenter * profile.kerbMassKg) +
-                                     (payloadCenter * payload.MassKg)) / totalMass;
-            }
+        public bool SetPayload(PayloadMassModel payload)
+        {
+            if (body == null || profile == null)
+                return false;
+
+            if (payload != null &&
+                (!payload.FitsCapacity(profile.maxPayloadMassKg) ||
+                 !payload.FitsBodyVolume(profile.bodyCapacityCubicMetres, profile.bodyFillFactor)))
+                return false;
+
+            currentPayload = payload;
+            float payloadMass = payload == null ? 0f : payload.MassKg;
+            body.mass = profile.kerbMassKg + payloadMass;
+            body.centerOfMass = payload == null
+                ? new Vector3(0f, -profile.centerOfMassHeightMetres, 0f)
+                : payload.CalculateCombinedCenterOfMass(
+                    profile.kerbMassKg,
+                    new Vector3(0f, -profile.centerOfMassHeightMetres, 0f));
+            return true;
         }
 
         private void UpdateEngineModel()
         {
-            float speedFactor = Mathf.Clamp01(SpeedKph / 90f);
-            float loadFactor = Mathf.Clamp01(throttle * (0.65f + speedFactor * 0.35f));
-            float targetRpm = Mathf.Lerp(700f, 2400f, loadFactor);
-            engineRpm = Mathf.Lerp(engineRpm, targetRpm, Time.fixedDeltaTime * 2.5f);
+            float idle = profile.idleRpm;
+            float redline = Mathf.Max(profile.redlineRpm, idle + 1f);
+            float drivenWheelRpm = GetAverageDrivenWheelRpm();
+            float ratio = GetCurrentGearRatio();
+            float coupledRpm = Mathf.Abs(drivenWheelRpm * ratio * profile.finalDriveRatio);
+            float freeRevTarget = Mathf.Lerp(idle, redline, throttle);
+            float targetRpm = currentGear == 0 || shiftTimer > 0f
+                ? freeRevTarget
+                : Mathf.Clamp(coupledRpm, idle, redline);
+            engineRpm = Mathf.MoveTowards(engineRpm, targetRpm, 900f * Time.fixedDeltaTime);
+            engineRpm = Mathf.Clamp(engineRpm, idle, redline);
+        }
+
+        private float EvaluateEngineTorque()
+        {
+            float peakRpm = Mathf.Clamp(profile.peakTorqueRpm, profile.idleRpm, profile.redlineRpm);
+            float normalized = engineRpm <= peakRpm
+                ? Mathf.InverseLerp(profile.idleRpm, peakRpm, engineRpm)
+                : 1f - 0.35f * Mathf.InverseLerp(peakRpm, profile.redlineRpm, engineRpm);
+            return profile.peakTorqueNm * Mathf.Clamp01(normalized) * throttle;
+        }
+
+        private float GetCurrentGearRatio()
+        {
+            if (currentGear == -1) return -profile.reverseGearRatio;
+            if (currentGear == 0) return 0f;
+            return profile.GetForwardGearRatio(currentGear);
+        }
+
+        private float GetAverageDrivenWheelRpm()
+        {
+            if (drivenWheels == null || drivenWheels.Length == 0)
+                return 0f;
+            float sum = 0f;
+            int count = 0;
+            foreach (WheelCollider wheel in drivenWheels)
+            {
+                if (wheel == null) continue;
+                sum += wheel.rpm;
+                count++;
+            }
+            return count == 0 ? 0f : sum / count;
         }
 
         private void ApplyDriveTorque()
@@ -84,21 +162,54 @@ namespace HeavyHaulers.Vehicle
             if (drivenWheels == null || drivenWheels.Length == 0)
                 return;
 
-            float gearRatio = currentGear <= 0 ? 3.5f : Mathf.Lerp(4.5f, 0.85f,
-                (currentGear - 1f) / Mathf.Max(1f, profile.forwardGears - 1f));
-            float engineTorque = profile.peakTorqueNm * throttle;
-            float wheelTorque = engineTorque * gearRatio * profile.finalDriveRatio *
+            float ratio = GetCurrentGearRatio();
+            float engineTorque = EvaluateEngineTorque();
+            float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio *
                                 drivetrainEfficiency / drivenWheels.Length;
-
+            bool shifting = shiftTimer > 0f;
             foreach (WheelCollider wheel in drivenWheels)
             {
-                if (wheel == null)
-                    continue;
-
-                wheel.motorTorque = currentGear == 0 ? 0f :
-                    (currentGear < 0 ? -wheelTorque : wheelTorque);
-                wheel.brakeTorque = brake * serviceBrakeTorque;
+                if (wheel == null) continue;
+                wheel.motorTorque = shifting || currentGear == 0
+                    ? 0f
+                    : Mathf.Sign(ratio) * wheelTorque;
             }
+        }
+
+        private void ApplyBrakes()
+        {
+            if (allWheels == null) return;
+            foreach (WheelCollider wheel in allWheels)
+            {
+                if (wheel == null) continue;
+                wheel.brakeTorque = brake * serviceBrakeTorque;
+                if (handbrake && wheel.transform.localPosition.z < 0f)
+                    wheel.brakeTorque = Mathf.Max(wheel.brakeTorque, handbrakeTorque);
+            }
+        }
+
+        private void ApplySteering()
+        {
+            if (steerableWheels == null) return;
+            foreach (WheelCollider wheel in steerableWheels)
+            {
+                if (wheel == null) continue;
+                wheel.steerAngle = steering * steeringAngle;
+            }
+        }
+
+        private void ApplyRoadLoads()
+        {
+            Vector3 velocity = body.linearVelocity;
+            if (velocity.sqrMagnitude < 0.01f) return;
+
+            Vector3 drag = -velocity.normalized * rollingResistanceForce;
+            const float airDensity = 1.225f;
+            float speed = velocity.magnitude;
+            float aeroMagnitude = 0.5f * airDensity * profile.aerodynamicDragCoefficient *
+                                  profile.frontalAreaSquareMetres * speed * speed;
+            drag -= velocity.normalized * aeroMagnitude;
+            body.AddForce(drag, ForceMode.Force);
         }
     }
 }
