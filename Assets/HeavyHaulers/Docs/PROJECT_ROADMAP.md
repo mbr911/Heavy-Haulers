@@ -26,7 +26,9 @@
 - [ ] Build connected Khartoum, Omdurman, Bahri, and Atbara-inspired geography with compressed travel distances.
 - [x] Add authorable road sections with curved/elevated geometry, crossfall, potholes, ruts, bumps, broken edges and per-section surface profiles.
 - [x] Add a data-driven road network catalog with ordered road sections, route metadata, junction connections and geometry/reference validation.
+- [x] Add authorable multi-approach junction surface meshes with collision, surface profile assignment and catalog reference validation.
 - [ ] Author production road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
+- [ ] Validate junction-to-road mouth alignment and author final non-convex/complex junction layouts in Unity.
 - [ ] Add fixed loading sites by material category.
 
 ## Milestone 4 — Contracts and company economy
