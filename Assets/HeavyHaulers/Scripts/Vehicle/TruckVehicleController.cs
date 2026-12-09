@@ -342,7 +342,19 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (payload == null || payload.MassKg <= 0f)
+            if (payload == null)
+            {
+                reason = string.Empty;
+                return true;
+            }
+
+            if (!payload.HasValidPhysicalValues)
+            {
+                reason = "Payload volume, density, and centre-of-mass offsets must be finite and non-negative; a non-empty load must have positive density.";
+                return false;
+            }
+
+            if (payload.volumeCubicMetres <= Mathf.Epsilon)
             {
                 reason = string.Empty;
                 return true;
@@ -380,14 +392,18 @@ namespace HeavyHaulers.Vehicle
             }
 
             // A zero-mass payload is an empty bed, regardless of whether its data object exists.
-            currentPayload = payload == null || payload.MassKg <= 0f ? null : payload;
+            currentPayload = payload == null || payload.volumeCubicMetres <= Mathf.Epsilon
+                ? null
+                : payload;
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
-            body.mass = profile.kerbMassKg + payloadMass;
-            body.centerOfMass = payload == null
-                ? new Vector3(0f, -profile.centerOfMassHeightMetres, 0f)
-                : payload.CalculateCombinedCenterOfMass(
-                    profile.kerbMassKg,
-                    new Vector3(0f, -profile.centerOfMassHeightMetres, 0f));
+            float baseTruckMass = Mathf.Max(100f, profile.kerbMassKg);
+            Vector3 baseTruckCenterOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
+
+            // Keep Rigidbody mass and the weighted centre of mass based on the same kerb-mass baseline.
+            body.mass = baseTruckMass + payloadMass;
+            body.centerOfMass = currentPayload == null
+                ? baseTruckCenterOfMass
+                : currentPayload.CalculateCombinedCenterOfMass(baseTruckMass, baseTruckCenterOfMass);
             if (suspensionPhysicsReady)
             {
                 ConfigureSuspensionForCurrentMass();
