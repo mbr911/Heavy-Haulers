@@ -8,6 +8,7 @@
 
 - The raise button is shown only when a dump-body pivot is configured and the body is lowered with a relevant payload state.
 - Raising is enabled only when the truck is stopped within the dump body's configured operating-speed limit and neutral is selected.
+- Lowering is also blocked above that configured operating-speed limit; the lower button stays visible but disabled with an explanation while the truck is moving.
 - The dump-body controller exposes the same safety check used by the HUD, so UI state and the actual command cannot disagree.
 - The lower button remains available while the body is raised or raising. The raise control is not substituted until the body has left the lowered state.
 
