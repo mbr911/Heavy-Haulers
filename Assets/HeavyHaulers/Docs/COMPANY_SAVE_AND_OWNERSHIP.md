@@ -42,7 +42,7 @@ The existing workshop component currently maintains its own per-truck PlayerPref
 
 Purchase and sale operations update the in-memory state, write the career file, and roll back the in-memory change if the save fails. The file writer first writes a temporary file and preserves the previous valid file as a backup before replacing the primary save.
 
-The save service does not yet include contract history, company reputation, employees, job progress, world position, material inventory or offline time simulation. Those belong to later gameplay systems and require their own approved data models.
+The career save now includes contract acceptance/completion and physical delivery progress (schema v4), plus persistent material stockpiles (schema v3). Company reputation, employees, general job progress beyond delivery contracts, world position, and offline time simulation remain outstanding.
 
 ## Verification boundary
 
