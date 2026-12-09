@@ -54,8 +54,8 @@
 - [x] Add an ownership-aware prefab catalog and spawn service that injects persistent IDs before the first runtime frame.
 - [ ] Populate the catalog with six production prefabs and connect spawned truck state to per-truck workshop persistence.
 - [ ] Build the garage UI and approve starting funds, currency presentation and truck price data.
-- [x] Add configurable delivery contract definitions, single-active-contract acceptance/cancellation, material-aware delivery validation, delivery-zone triggers and company-fund payment integration (active contract progress is not yet persistent).
-- [ ] Add versioned contract progress persistence to the career save, including crash-safe acceptance/completion transactions.
+- [x] Add configurable delivery contract definitions, destination-bound delivery zones, single-active-contract acceptance/cancellation, material-aware delivery validation, persistent progress and atomic company-fund/completion-history payment.
+- [ ] Add Unity validation of schema-v1 migration, contract restoration, delivery trigger behaviour and payment rollback.
 - [ ] Add material inventory, stockpiles, sourcing, loading/unloading interactions and partial-delivery accounting.
 - [ ] Fuel purchasing, wear, maintenance, employee drivers, wages, and offline job simulation.
 
