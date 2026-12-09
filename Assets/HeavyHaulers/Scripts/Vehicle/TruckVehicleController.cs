@@ -20,6 +20,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private WheelCollider[] steerableWheels = new WheelCollider[0];
         [SerializeField] private TruckAxlePhysicsGroup[] axleGroups = new TruckAxlePhysicsGroup[0];
         [SerializeField] private TruckAirBrakeSystem airBrakeSystem;
+        [SerializeField] private TruckHydraulicBrakeSystem hydraulicBrakeSystem;
         [SerializeField] private TruckFuelSystem fuelSystem;
         [SerializeField] private PayloadMassModel startingPayload;
         [SerializeField, Range(0f, 1f)] private float throttle;
@@ -73,6 +74,10 @@ namespace HeavyHaulers.Vehicle
             body = GetComponent<Rigidbody>();
             if (airBrakeSystem == null)
                 airBrakeSystem = GetComponent<TruckAirBrakeSystem>();
+            if (hydraulicBrakeSystem == null)
+                hydraulicBrakeSystem = GetComponent<TruckHydraulicBrakeSystem>();
+            if (airBrakeSystem != null && hydraulicBrakeSystem != null)
+                Debug.LogError($"[BrakeSetup] {name}: both pneumatic and hydraulic brake systems are assigned. Configure only the verified brake architecture for this vehicle.", this);
             if (fuelSystem == null)
                 fuelSystem = GetComponent<TruckFuelSystem>();
             if (profile == null)
@@ -534,7 +539,9 @@ namespace HeavyHaulers.Vehicle
             if (fuelSystem != null)
                 fuelSystem.Simulate(GetRequestedEnginePowerKw(), Time.fixedDeltaTime);
             if (airBrakeSystem != null)
-                airBrakeSystem.Simulate(brake, handbrake, Time.fixedDeltaTime);
+                airBrakeSystem.Simulate(engineRpm, throttle, brake, handbrake, Time.fixedDeltaTime);
+            else if (hydraulicBrakeSystem != null)
+                hydraulicBrakeSystem.Simulate(brake, Time.fixedDeltaTime);
             ApplySteering();
             ApplyBrakes();
             ApplyDriveTorque();
@@ -943,11 +950,17 @@ namespace HeavyHaulers.Vehicle
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
-                float airBrakeFactor = airBrakeSystem == null ? 1f : airBrakeSystem.ServiceBrakeAvailability;
-                wheel.brakeTorque = brake * serviceBrakeTorque * airBrakeFactor;
-                bool parkingBrakeApplied = handbrake ||
-                    (airBrakeSystem != null && airBrakeSystem.SpringParkingBrakeApplied);
-                if (parkingBrakeApplied && wheel.transform.localPosition.z < 0f)
+                bool frontCircuit = wheel.transform.localPosition.z >= 0f;
+                float serviceAvailability = 1f;
+                if (airBrakeSystem != null)
+                    serviceAvailability = airBrakeSystem.GetWheelServiceBrakeFactor(frontCircuit);
+                else if (hydraulicBrakeSystem != null)
+                    serviceAvailability = hydraulicBrakeSystem.GetWheelBrakeFactor(frontCircuit);
+
+                wheel.brakeTorque = brake * serviceBrakeTorque * serviceAvailability;
+                bool rearWheel = !frontCircuit;
+                bool springBrakeApplied = airBrakeSystem != null && airBrakeSystem.SpringParkingBrakeApplied;
+                if (rearWheel && (handbrake || springBrakeApplied))
                     wheel.brakeTorque = Mathf.Max(wheel.brakeTorque, handbrakeTorque);
             }
         }
