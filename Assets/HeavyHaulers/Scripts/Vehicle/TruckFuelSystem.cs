@@ -101,12 +101,10 @@ namespace HeavyHaulers.Vehicle
             if (!IsFinite(deltaLitres)) return;
             if (factoryTankCapacityLitres <= 0f)
                 factoryTankCapacityLitres = tankCapacityLitres;
-            float currentFraction = tankCapacityLitres <= 0f
-                ? 0f
-                : Mathf.Clamp01(fuelLitres / tankCapacityLitres);
             workshopCapacityDeltaLitres = deltaLitres;
             tankCapacityLitres = Mathf.Max(0f, factoryTankCapacityLitres + workshopCapacityDeltaLitres);
-            fuelLitres = Mathf.Clamp(currentFraction * tankCapacityLitres, 0f, tankCapacityLitres);
+            // Capacity changes never create or consume fuel.
+            fuelLitres = Mathf.Clamp(fuelLitres, 0f, tankCapacityLitres);
         }
 
         public bool Refuel(float litres)
