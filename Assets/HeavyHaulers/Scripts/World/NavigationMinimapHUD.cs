@@ -37,6 +37,37 @@ namespace HeavyHaulers.World
         public Camera MapCamera => mapCamera;
         public RawImage MapImage => mapImage;
 
+        public void Configure(RoadNavigationTracker navigationTracker, RoadNetworkCatalog roadCatalog,
+            Transform truckTransform)
+        {
+            if (tracker != null)
+                tracker.NavigationUpdated -= HandleNavigationUpdated;
+            tracker = navigationTracker;
+            catalog = roadCatalog;
+            truck = truckTransform;
+            if (isActiveAndEnabled && tracker != null)
+            {
+                tracker.NavigationUpdated += HandleNavigationUpdated;
+                HandleNavigationUpdated(tracker.Snapshot);
+            }
+        }
+
+        public string[] GetSetupWarnings()
+        {
+            var warnings = new List<string>();
+            if (GetComponentInParent<Canvas>() == null)
+                warnings.Add("Place the minimap under a Canvas.");
+            if (tracker == null)
+                warnings.Add("Assign a RoadNavigationTracker.");
+            if (catalog == null)
+                warnings.Add("Assign the active RoadNetworkCatalog.");
+            if (truck == null)
+                warnings.Add("Assign the active truck Transform.");
+            if (Shader.Find("HeavyHaulers/Navigation/Soft Fade Map") == null)
+                warnings.Add("The soft-fade shader is missing or not included in the build.");
+            return warnings.ToArray();
+        }
+
         private void OnEnable()
         {
             BuildView();
