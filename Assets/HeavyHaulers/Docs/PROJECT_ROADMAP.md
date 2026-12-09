@@ -29,7 +29,8 @@
 - [x] Add authorable multi-approach junction surface meshes with collision, surface profile assignment and catalog reference validation.
 - [x] Add a graph route planner that finds the fewest-connection path and respects one-way/bidirectional connections.
 - [x] Add runtime truck-to-road proximity tracking, off-road movement trend hints, and automatic graph replanning when the truck rejoins a known route.
-- [ ] Add curved road-centerline sampling, map route rendering and a complete in-game off-route display.
+- [x] Add curved Catmull-Rom road-centerline sampling for navigation route visualization, persistent last-known graph route rendering and a short off-road destination-bearing cue.
+- [ ] Build and wire a complete in-game navigation map/HUD with truck marker, route labels, readable off-route state and camera framing.
 - [ ] Add terrain-aware off-road shortcut evaluation; never treat straight-line distance as proof that terrain is traversable.
 - [ ] Add calm route recalculation while the truck remains off-road, using validated terrain traversal rather than straight-line assumptions.
 - [ ] Add route cost inputs based on authored distance, surface condition, slope, obstacles and truck capability after those systems provide validated data.
