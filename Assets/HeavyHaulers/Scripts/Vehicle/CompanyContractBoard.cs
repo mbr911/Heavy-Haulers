@@ -135,7 +135,7 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
-        public bool TryCompleteDelivery(TruckVehicleController truck, out string error)
+        public bool TryCompleteDelivery(TruckVehicleController truck, string deliverySiteId, out string error)
         {
             error = string.Empty;
             if (!TryRestoreActiveContract(out error))
@@ -156,6 +156,13 @@ namespace HeavyHaulers.Vehicle
             if (truck == null)
             {
                 error = "A valid truck is required for delivery.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(deliverySiteId) ||
+                !string.Equals(activeContract.DeliverySiteId, deliverySiteId, StringComparison.OrdinalIgnoreCase))
+            {
+                error = "This is not the destination site assigned to the active contract.";
                 return false;
             }
 
