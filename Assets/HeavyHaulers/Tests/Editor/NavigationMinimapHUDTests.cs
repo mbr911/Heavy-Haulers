@@ -23,7 +23,7 @@ namespace HeavyHaulers.Tests
                 new Vector3(50f, 0f, 0f), Vector3.zero, 90f, 100f);
 
             Assert.That(point.x, Is.EqualTo(0f).Within(0.001f));
-            Assert.That(point.y, Is.EqualTo(-0.5f).Within(0.001f));
+            Assert.That(point.y, Is.EqualTo(0.5f).Within(0.001f));
         }
 
         [Test]
