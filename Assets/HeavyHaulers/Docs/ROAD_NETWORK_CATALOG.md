@@ -30,6 +30,16 @@ Use `RoadRoutePlanner` with a `RoadNetworkCatalog` to request a plan between a s
 - The plan reports explicit statuses for missing catalogs/routes and disconnected destinations.
 - A route plan is advisory data. It does not constrain truck movement or create road barriers.
 
+## Runtime navigation tracking
+
+Add `RoadNavigationTracker` to a scene object, assign the active truck Transform and the road catalog, then set a destination route ID with `SetDestination` or the Inspector field. Read its `Snapshot` or subscribe to `NavigationUpdated`.
+
+- The tracker compares the truck position with the nearest authored route centerline and exposes the nearest route, distance to the road, approximate direction to the destination route and a movement trend.
+- If the truck leaves the configured road-capture distance, the tracker reports whether its straight-line distance to the destination route is decreasing or stable/increasing. This is only a directional hint, not proof that the terrain between the truck and destination is passable.
+- When the truck comes within the capture distance of a known route, the tracker reports a one-update `RejoinedRoadNetwork` state and produces a new graph plan from that route to the destination. It does not force the truck back to the previous route.
+- Centerline proximity currently uses straight segments between authored control points. Curved mesh sampling, actual off-road terrain traversal, obstacle/slope checks, and map rendering are not implemented by this tracker.
+- Configure the capture distance to suit the authored road width and desired snap tolerance. Avoid treating nearby parallel roads as a confirmed junction; the road graph still controls which route transitions are valid.
+
 ## Validation
 
 Select the catalog asset and press **Validate Road Network** in its Inspector. It reports:
