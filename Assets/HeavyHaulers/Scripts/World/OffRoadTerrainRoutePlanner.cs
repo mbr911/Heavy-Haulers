@@ -66,6 +66,7 @@ namespace HeavyHaulers.World
         public int LastGroundRaycastCount { get; private set; }
         public int LastClearanceCastCount { get; private set; }
         public int LastSmoothingCacheHits { get; private set; }
+        public int LastSmoothingPhysicsSampleCount => smoothingSamples.Count;
 
         private struct SmoothingSample
         {
