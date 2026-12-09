@@ -119,7 +119,7 @@ namespace HeavyHaulers.Vehicle
                         16f, "Renault DXi11", 10.8f, 374f, 1800f, 16,
                         "ZF 16S1830 (16 forward + 2 reverse)", null,
                         "PMR3361 tandem rear axle, 32 t; hub ratio 3.46 / rear axle ratio 1.35",
-                        430, null, 660f, 2000f, "Electropneumatic service braking, two independent circuits managed by EBS; drum brakes; spring parking cylinders; APM-controlled air production", true,
+                        430, null, 660f, 2000f, "Electropneumatic service braking, two independent circuits managed by EBS; drum brakes; spring parking cylinders; APM-controlled air production", true, true,
                         "Published Kerax 380.34 specification sheet also lists a twin-cylinder 636 cm³ compressor, 660 L/min at 2000 rpm, and park brake on three axles. Confirm exact market/build and brake ECU/component variant before setting calibration. Published chassis kerb mass reference: 9152 kg. Do not treat this as the completed dump truck mass. Wheelbase reference: 3850 mm.")
                 },
                 {
@@ -129,7 +129,7 @@ namespace HeavyHaulers.Vehicle
                         18f, "Hino E13C-YR", 12.913f, 404f, 1618f, 16,
                         "ZF 16S1830 (16 forward + 2 reverse)", 5.410f,
                         "Tandem double-drive rear axles with inter-axle diff lock and hub reduction",
-                        430, 330f, null, null, "Full-air dual-circuit S-cam drum service brakes; rear spring parking/emergency brakes; ABS and air dryer", true,
+                        430, 330f, null, null, "Full-air dual-circuit S-cam drum service brakes; rear spring parking/emergency brakes; ABS and air dryer", true, false,
                         null,
                         "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant. The ZS-4041 brake leaflet reviewed lists E13C-TL rather than the project E13C-YR; use it for the chassis brake architecture only until an engine/build-matched Hino sheet is available.")
                 }
