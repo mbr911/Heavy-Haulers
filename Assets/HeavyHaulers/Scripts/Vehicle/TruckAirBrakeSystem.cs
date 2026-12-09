@@ -90,6 +90,30 @@ namespace HeavyHaulers.Vehicle
         private void Awake()
         {
             maximumPressureBar = SafePositive(maximumPressureBar, 10f);
+            compressorDisplacementLitresPerMinute = Mathf.Max(0f, IsFinite(compressorDisplacementLitresPerMinute) ? compressorDisplacementLitresPerMinute : 0f);
+            compressorRatedRpm = SafePositive(compressorRatedRpm, 1800f);
+            compressorDriveEfficiency = Mathf.Clamp01(IsFinite(compressorDriveEfficiency) ? compressorDriveEfficiency : 0.9f);
+            fullPedalDeliveryPressureBar = SafePositive(fullPedalDeliveryPressureBar, 6.5f);
+            relayApplyTimeSeconds = SafePositive(relayApplyTimeSeconds, 0.12f);
+            relayReleaseTimeSeconds = SafePositive(relayReleaseTimeSeconds, 0.18f);
+            airDryerPurgeLossLitres = Mathf.Max(0f, IsFinite(airDryerPurgeLossLitres) ? airDryerPurgeLossLitres : 0f);
+            leakLitresPerMinute = Mathf.Max(0f, IsFinite(leakLitresPerMinute) ? leakLitresPerMinute : 0f);
+            serviceApplicationAirLitres = Mathf.Max(0f, IsFinite(serviceApplicationAirLitres) ? serviceApplicationAirLitres : 0f);
+            springReleaseAirLitres = Mathf.Max(0f, IsFinite(springReleaseAirLitres) ? springReleaseAirLitres : 0f);
+            frontCircuitLeakLitresPerMinute = Mathf.Max(0f, IsFinite(frontCircuitLeakLitresPerMinute) ? frontCircuitLeakLitresPerMinute : 0f);
+            rearCircuitLeakLitresPerMinute = Mathf.Max(0f, IsFinite(rearCircuitLeakLitresPerMinute) ? rearCircuitLeakLitresPerMinute : 0f);
+            frontChamberEffectiveAreaSquareMetres = SafePositive(frontChamberEffectiveAreaSquareMetres, 0.008f);
+            rearChamberEffectiveAreaSquareMetres = SafePositive(rearChamberEffectiveAreaSquareMetres, 0.009f);
+            frontSlackAdjusterLengthMetres = SafePositive(frontSlackAdjusterLengthMetres, 0.17f);
+            rearSlackAdjusterLengthMetres = SafePositive(rearSlackAdjusterLengthMetres, 0.17f);
+            frontCamForceRatio = SafePositive(frontCamForceRatio, 8f);
+            rearCamForceRatio = SafePositive(rearCamForceRatio, 8f);
+            frontLiningFrictionCoefficient = Mathf.Clamp(IsFinite(frontLiningFrictionCoefficient) ? frontLiningFrictionCoefficient : 0.35f, 0.05f, 0.8f);
+            rearLiningFrictionCoefficient = Mathf.Clamp(IsFinite(rearLiningFrictionCoefficient) ? rearLiningFrictionCoefficient : 0.35f, 0.05f, 0.8f);
+            frontDrumEffectiveRadiusMetres = SafePositive(frontDrumEffectiveRadiusMetres, 0.205f);
+            rearDrumEffectiveRadiusMetres = SafePositive(rearDrumEffectiveRadiusMetres, 0.205f);
+            foundationBrakeEfficiency = Mathf.Clamp01(IsFinite(foundationBrakeEfficiency) ? foundationBrakeEfficiency : 0.85f);
+            springBrakeTorqueNmPerWheel = Mathf.Max(0f, IsFinite(springBrakeTorqueNmPerWheel) ? springBrakeTorqueNmPerWheel : 0f);
             safetyValvePressureBar = Mathf.Max(maximumPressureBar, SafePositive(safetyValvePressureBar, 12f));
             supplyReservoirLitres = SafePositive(supplyReservoirLitres, 20f);
             primaryReservoirLitres = SafePositive(primaryReservoirLitres, 30f);
