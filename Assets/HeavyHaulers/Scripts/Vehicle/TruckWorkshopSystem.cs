@@ -397,8 +397,7 @@ namespace HeavyHaulers.Vehicle
             if (part.requiresFuturePhysicsSystem)
                 return Fail(preview, "This upgrade is listed for the full workshop catalogue, but its dedicated physics subsystem is not connected yet. It cannot be installed in this build.");
             TruckPowertrainConditionSystem conditionSystem = GetComponent<TruckPowertrainConditionSystem>();
-            if (part.requiresPowertrainConditionSystem && conditionSystem == null)
-                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;
+            if (part.requiresPowertrainConditionSystem && conditionSystem == null)                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;
             turbochargedBuild |= BuildModifiers(null, null).turbochargerInstalled;
             if (part.requiresTurbochargedEngine && !turbochargedBuild)
                 return Fail(preview, "This intercooler requires a turbocharged engine or an installed compatible turbocharger kit.");
@@ -417,7 +416,7 @@ namespace HeavyHaulers.Vehicle
                 return Fail(preview, "Current payload prevents this installation: " + payloadError);
             preview.PartName = part.displayName;
             preview.Description = part.description;
-            preview.FitmentNote = part.fitmentNote;
+            preview.FitmentNote = BuildFitmentNote(part);
             preview.PurchaseCost = part.purchaseCost;
             preview.IsPrototypePart = part.prototypeGameplayPart;
             preview.ReplacesInstalledPart = replaced != null;
@@ -455,7 +454,7 @@ namespace HeavyHaulers.Vehicle
                 return Fail(preview, "Current payload prevents this removal: " + payloadError);
             preview.PartName = part.displayName;
             preview.Description = part.description;
-            preview.FitmentNote = part.fitmentNote;
+            preview.FitmentNote = BuildFitmentNote(part);
             preview.PurchaseCost = part.purchaseCost;
             preview.IsPrototypePart = part.prototypeGameplayPart;
             preview.Before = before;
@@ -749,6 +748,28 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        private string BuildFitmentNote(TruckWorkshopPart part)
+        {
+            string note = part == null ? string.Empty : part.fitmentNote ?? string.Empty;
+            if (part == null || part.fitmentRecords == null || part.fitmentRecords.Length == 0)
+                return string.IsNullOrWhiteSpace(note)
+                    ? "Prototype fitment only; measured engineering compatibility has not been verified."
+                    : note + " Prototype fitment only; measured engineering compatibility has not been verified.";
+
+            string truckId = vehicle == null || vehicle.Profile == null ? string.Empty : vehicle.Profile.truckId;
+            foreach (TruckPartFitmentRecord record in part.fitmentRecords)
+            {
+                if (record == null || !string.Equals(record.truckId, truckId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                TruckPartFitmentCompatibility.IsCompatible(record, out string assessment);
+                return string.IsNullOrWhiteSpace(note) ? assessment : note + " " + assessment;
+            }
+
+            return string.IsNullOrWhiteSpace(note)
+                ? "No engineering fitment record exists for this truck."
+                : note + " No engineering fitment record exists for this truck.";
+        }
+
         private bool IsCompatible(TruckWorkshopPart part, out string error)
         {
             error = string.Empty;
@@ -798,7 +819,6 @@ namespace HeavyHaulers.Vehicle
 
             return true;
         }
-
         private bool IsPartInstalled(string partId) =>
             FindInstalledPartIndex(partId) >= 0;
 
