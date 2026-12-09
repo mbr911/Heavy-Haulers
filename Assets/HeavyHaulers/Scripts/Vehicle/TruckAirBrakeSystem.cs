@@ -3,88 +3,201 @@ using UnityEngine;
 namespace HeavyHaulers.Vehicle
 {
     /// <summary>
-    /// Configurable simplified pneumatic brake reservoir model.
-    /// All pressure and flow values are tuning defaults, not manufacturer specifications.
+    /// Lumped-parameter dual-circuit pneumatic brake model.
+    /// Generic calibration values are not manufacturer-specific until sourced per VIN/variant.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TruckAirBrakeSystem : MonoBehaviour
     {
-        [Header("Reservoir")]
-        [SerializeField, Min(0.1f)] private float maximumPressureBar = 10f;
+        [Header("Compressor and governor")]
+        [SerializeField, Min(0f)] private float compressorDisplacementLitresPerMinute = 300f;
+        [SerializeField, Min(1f)] private float compressorRatedRpm = 1800f;
+        [SerializeField, Min(0.1f)] private float governorCutInBar = 8f;
+        [SerializeField, Min(0.1f)] private float governorCutOutBar = 10f;
+        [SerializeField, Min(0f)] private float compressorDriveEfficiency = 0.9f;
+        [SerializeField] private bool compressorOperational = true;
+
+        [Header("Reservoirs (litres)")]
+        [SerializeField, Min(0.1f)] private float supplyReservoirLitres = 20f;
+        [SerializeField, Min(0.1f)] private float primaryReservoirLitres = 30f;
+        [SerializeField, Min(0.1f)] private float secondaryReservoirLitres = 30f;
         [SerializeField, Min(0f)] private float initialPressureBar = 10f;
-        [SerializeField, Min(0f)] private float compressorChargeBarPerSecond = 0.08f;
-        [SerializeField, Min(0f)] private float systemLeakBarPerSecond = 0.005f;
+        [SerializeField, Min(0f)] private float maximumPressureBar = 10f;
+        [SerializeField, Min(0f)] private float safetyValvePressureBar = 12f;
 
-        [Header("Brake thresholds")]
-        [SerializeField, Min(0f)] private float minimumServicePressureBar = 4.5f;
+        [Header("Air treatment and losses")]
+        [SerializeField, Min(0f)] private float airDryerPurgeLossLitres = 0.35f;
+        [SerializeField, Min(0f)] private float leakLitresPerMinute = 0.02f;
+        [SerializeField, Min(0f)] private float serviceApplicationAirLitres = 0.8f;
+        [SerializeField, Min(0f)] private float springReleaseAirLitres = 1.2f;
+
+        [Header("Dual foot valve and relay response")]
+        [SerializeField, Min(0.01f)] private float fullPedalDeliveryPressureBar = 6.5f;
+        [SerializeField, Min(0.01f)] private float relayApplyTimeSeconds = 0.12f;
+        [SerializeField, Min(0.01f)] private float relayReleaseTimeSeconds = 0.18f;
+        [SerializeField, Min(0f)] private float frontCircuitLeakLitresPerMinute;
+        [SerializeField, Min(0f)] private float rearCircuitLeakLitresPerMinute;
+
+        [Header("Spring brake and warnings")]
         [SerializeField, Min(0f)] private float lowPressureWarningBar = 5.5f;
-        [SerializeField, Min(0f)] private float springBrakeApplyPressureBar = 3.5f;
-        [SerializeField, Min(0f)] private float serviceBrakeConsumptionBarPerSecond = 0.18f;
-        [SerializeField, Range(0f, 1f)] private float parkingBrakeConsumptionFactor = 0.15f;
+        [SerializeField, Min(0f)] private float springBrakeApplyBar = 3.5f;
+        [SerializeField, Min(0f)] private float springBrakeReleaseBar = 4.5f;
 
-        private float pressureBar;
+        private float supplyPressureBar;
+        private float primaryPressureBar;
+        private float secondaryPressureBar;
+        private float frontDeliveryPressureBar;
+        private float rearDeliveryPressureBar;
+        private bool governorLoading;
+        private bool dryerPurgeActive;
+        private bool parkingCommand;
         private bool initialized;
 
-        public float AirPressureBar => pressureBar;
-        public bool LowPressureWarning => initialized && pressureBar <= lowPressureWarningBar;
-        public bool SpringParkingBrakeApplied => initialized && pressureBar <= springBrakeApplyPressureBar;
-        public float ServiceBrakeAvailability => !initialized
-            ? 0f
-            : Mathf.InverseLerp(minimumServicePressureBar, maximumPressureBar, pressureBar);
+        public float AirPressureBar => Mathf.Min(primaryPressureBar, secondaryPressureBar);
+        public float SupplyPressureBar => supplyPressureBar;
+        public float PrimaryPressureBar => primaryPressureBar;
+        public float SecondaryPressureBar => secondaryPressureBar;
+        public float FrontDeliveryPressureBar => frontDeliveryPressureBar;
+        public float RearDeliveryPressureBar => rearDeliveryPressureBar;
+        public bool GovernorLoading => governorLoading;
+        public bool AirDryerPurging => dryerPurgeActive;
+        public bool LowPressureWarning => initialized &&
+            (primaryPressureBar <= lowPressureWarningBar || secondaryPressureBar <= lowPressureWarningBar);
+        public bool SpringParkingBrakeApplied => initialized &&
+            (parkingCommand || supplyPressureBar <= springBrakeApplyBar);
+        public bool FrontCircuitAvailable => primaryPressureBar > 0.1f;
+        public bool RearCircuitAvailable => secondaryPressureBar > 0.1f;
+        public float ServiceBrakeAvailability => initialized
+            ? Mathf.Min(Mathf.InverseLerp(0f, fullPedalDeliveryPressureBar, primaryPressureBar),
+                Mathf.InverseLerp(0f, fullPedalDeliveryPressureBar, secondaryPressureBar))
+            : 0f;
 
         private void Awake()
         {
-            maximumPressureBar = IsFinite(maximumPressureBar) ? Mathf.Max(0.1f, maximumPressureBar) : 10f;
-            initialPressureBar = IsFinite(initialPressureBar)
-                ? Mathf.Clamp(initialPressureBar, 0f, maximumPressureBar)
-                : maximumPressureBar;
-            minimumServicePressureBar = IsFinite(minimumServicePressureBar)
-                ? Mathf.Clamp(minimumServicePressureBar, 0f, maximumPressureBar - 0.01f)
-                : maximumPressureBar * 0.45f;
-            lowPressureWarningBar = IsFinite(lowPressureWarningBar)
-                ? Mathf.Clamp(lowPressureWarningBar, minimumServicePressureBar, maximumPressureBar)
-                : minimumServicePressureBar;
-            springBrakeApplyPressureBar = IsFinite(springBrakeApplyPressureBar)
-                ? Mathf.Clamp(springBrakeApplyPressureBar, 0f, minimumServicePressureBar)
-                : 0f;
-            compressorChargeBarPerSecond = IsFinite(compressorChargeBarPerSecond)
-                ? Mathf.Max(0f, compressorChargeBarPerSecond)
-                : 0f;
-            systemLeakBarPerSecond = IsFinite(systemLeakBarPerSecond)
-                ? Mathf.Max(0f, systemLeakBarPerSecond)
-                : 0f;
-            serviceBrakeConsumptionBarPerSecond = IsFinite(serviceBrakeConsumptionBarPerSecond)
-                ? Mathf.Max(0f, serviceBrakeConsumptionBarPerSecond)
-                : 0f;
-            parkingBrakeConsumptionFactor = IsFinite(parkingBrakeConsumptionFactor)
-                ? Mathf.Clamp01(parkingBrakeConsumptionFactor)
-                : 0f;
-            pressureBar = initialPressureBar;
+            maximumPressureBar = SafePositive(maximumPressureBar, 10f);
+            safetyValvePressureBar = Mathf.Max(maximumPressureBar, SafePositive(safetyValvePressureBar, 12f));
+            supplyReservoirLitres = SafePositive(supplyReservoirLitres, 20f);
+            primaryReservoirLitres = SafePositive(primaryReservoirLitres, 30f);
+            secondaryReservoirLitres = SafePositive(secondaryReservoirLitres, 30f);
+            governorCutInBar = Mathf.Clamp(SafePositive(governorCutInBar, 8f), 0.1f, maximumPressureBar);
+            governorCutOutBar = Mathf.Clamp(SafePositive(governorCutOutBar, 10f), governorCutInBar, maximumPressureBar);
+            lowPressureWarningBar = Mathf.Clamp(lowPressureWarningBar, 0f, maximumPressureBar);
+            springBrakeApplyBar = Mathf.Clamp(springBrakeApplyBar, 0f, lowPressureWarningBar);
+            springBrakeReleaseBar = Mathf.Clamp(springBrakeReleaseBar, springBrakeApplyBar, maximumPressureBar);
+            float initial = Mathf.Clamp(IsFinite(initialPressureBar) ? initialPressureBar : maximumPressureBar, 0f, maximumPressureBar);
+            supplyPressureBar = primaryPressureBar = secondaryPressureBar = initial;
+            governorLoading = initial < governorCutOutBar;
             initialized = true;
         }
 
-        public void Simulate(float serviceBrakeDemand, bool parkingBrakeCommand, float deltaTime)
+        public void Simulate(float engineRpm, float throttleDemand, float serviceBrakeDemand, bool parkingBrake, float deltaTime)
         {
             if (!initialized || !IsFinite(deltaTime) || deltaTime <= 0f)
                 return;
 
-            float serviceDemand = IsFinite(serviceBrakeDemand) ? Mathf.Clamp01(serviceBrakeDemand) : 0f;
-            float parkingDemand = parkingBrakeCommand ? parkingBrakeConsumptionFactor : 0f;
-            float consumption = (serviceDemand + parkingDemand) * serviceBrakeConsumptionBarPerSecond;
-            float charging = pressureBar < maximumPressureBar ? compressorChargeBarPerSecond : 0f;
-            pressureBar = Mathf.Clamp(
-                pressureBar + (charging - consumption - systemLeakBarPerSecond) * deltaTime,
-                0f,
-                maximumPressureBar);
+            parkingCommand = parkingBrake;
+            float dt = Mathf.Min(deltaTime, 0.25f);
+            float rpmFactor = Mathf.Clamp01(Mathf.Max(0f, engineRpm) / Mathf.Max(1f, compressorRatedRpm));
+            float loadFactor = Mathf.Lerp(0.82f, 1f, Mathf.Clamp01(throttleDemand));
+            float compressorLitresPerSecond = compressorOperational && governorLoading && !dryerPurgeActive
+                ? compressorDisplacementLitresPerMinute / 60f * rpmFactor * loadFactor * compressorDriveEfficiency
+                : 0f;
+
+            if (!governorLoading && supplyPressureBar <= governorCutInBar)
+                governorLoading = true;
+            if (governorLoading && supplyPressureBar >= governorCutOutBar)
+            {
+                governorLoading = false;
+                dryerPurgeActive = true;
+                float purgeDrop = airDryerPurgeLossLitres / supplyReservoirLitres;
+                supplyPressureBar = Mathf.Max(0f, supplyPressureBar - purgeDrop);
+                dryerPurgeActive = false;
+            }
+
+            float leakPerSecond = Mathf.Max(0f, leakLitresPerMinute) / 60f;
+            float supplyRise = compressorLitresPerSecond / supplyReservoirLitres;
+            supplyPressureBar = Mathf.Clamp(supplyPressureBar + (supplyRise - leakPerSecond / supplyReservoirLitres) * dt,
+                0f, safetyValvePressureBar);
+
+            // Check valves isolate the two service reservoirs from a failed supply circuit.
+            float primaryLeak = (leakPerSecond + Mathf.Max(0f, frontCircuitLeakLitresPerMinute) / 60f) / primaryReservoirLitres;
+            float secondaryLeak = (leakPerSecond + Mathf.Max(0f, rearCircuitLeakLitresPerMinute) / 60f) / secondaryReservoirLitres;
+            float supplyTransfer = Mathf.Max(0f, supplyPressureBar - Mathf.Max(primaryPressureBar, secondaryPressureBar));
+            float transferRate = supplyTransfer * 0.8f;
+            primaryPressureBar = Mathf.Clamp(primaryPressureBar + (transferRate - primaryLeak) * dt, 0f, maximumPressureBar);
+            secondaryPressureBar = Mathf.Clamp(secondaryPressureBar + (transferRate - secondaryLeak) * dt, 0f, maximumPressureBar);
+
+            float pedal = Mathf.Clamp01(IsFinite(serviceBrakeDemand) ? serviceBrakeDemand : 0f);
+            float frontTarget = pedal * fullPedalDeliveryPressureBar *
+                Mathf.Clamp01(primaryPressureBar / Mathf.Max(0.1f, fullPedalDeliveryPressureBar));
+            float rearTarget = pedal * fullPedalDeliveryPressureBar *
+                Mathf.Clamp01(secondaryPressureBar / Mathf.Max(0.1f, fullPedalDeliveryPressureBar));
+            float frontAir = pedal * serviceApplicationAirLitres * dt / primaryReservoirLitres;
+            float rearAir = pedal * serviceApplicationAirLitres * dt / secondaryReservoirLitres;
+            primaryPressureBar = Mathf.Max(0f, primaryPressureBar - frontAir);
+            secondaryPressureBar = Mathf.Max(0f, secondaryPressureBar - rearAir);
+
+            frontDeliveryPressureBar = MoveTowardsPressure(frontDeliveryPressureBar, frontTarget, dt);
+            rearDeliveryPressureBar = MoveTowardsPressure(rearDeliveryPressureBar, rearTarget, dt);
+
+            // Spring brakes are fail-safe: loss of control air applies them; release consumes stored air.
+            if (parkingCommand || supplyPressureBar <= springBrakeApplyBar)
+            {
+                frontDeliveryPressureBar = Mathf.MoveTowards(frontDeliveryPressureBar, 0f, dt * fullPedalDeliveryPressureBar / relayReleaseTimeSeconds);
+            }
+            else if (supplyPressureBar >= springBrakeReleaseBar && !parkingCommand)
+            {
+                float releaseDemand = springReleaseAirLitres / supplyReservoirLitres * dt;
+                supplyPressureBar = Mathf.Max(0f, supplyPressureBar - releaseDemand);
+            }
+        }
+
+        public void Simulate(float serviceBrakeDemand, bool parkingBrakeCommand, float deltaTime)
+        {
+            Simulate(compressorRatedRpm, 0f, serviceBrakeDemand, parkingBrakeCommand, deltaTime);
+        }
+
+        public float GetWheelServiceBrakeFactor(bool frontCircuit)
+        {
+            if (!initialized) return 0f;
+            float reservoir = frontCircuit ? primaryPressureBar : secondaryPressureBar;
+            float delivery = frontCircuit ? frontDeliveryPressureBar : rearDeliveryPressureBar;
+            float supplyFactor = Mathf.InverseLerp(0f, fullPedalDeliveryPressureBar, reservoir);
+            float deliveredFactor = Mathf.InverseLerp(0f, fullPedalDeliveryPressureBar, delivery);
+            return Mathf.Min(supplyFactor, deliveredFactor);
+        }
+
+        public void SetCompressorOperational(bool operational) => compressorOperational = operational;
+
+        public void SetCircuitLeakLitresPerMinute(bool frontCircuit, float leak)
+        {
+            if (!IsFinite(leak) || leak < 0f) return;
+            if (frontCircuit) frontCircuitLeakLitresPerMinute = leak;
+            else rearCircuitLeakLitresPerMinute = leak;
         }
 
         public void SetReservoirPressureForTesting(float pressure)
         {
-            if (!initialized)
-                return;
-            pressureBar = IsFinite(pressure) ? Mathf.Clamp(pressure, 0f, maximumPressureBar) : 0f;
+            if (!initialized) return;
+            float value = Mathf.Clamp(IsFinite(pressure) ? pressure : 0f, 0f, maximumPressureBar);
+            supplyPressureBar = primaryPressureBar = secondaryPressureBar = value;
         }
 
+        public void SetCircuitPressuresForTesting(float primary, float secondary)
+        {
+            if (!initialized) return;
+            primaryPressureBar = Mathf.Clamp(IsFinite(primary) ? primary : 0f, 0f, maximumPressureBar);
+            secondaryPressureBar = Mathf.Clamp(IsFinite(secondary) ? secondary : 0f, 0f, maximumPressureBar);
+        }
+
+        private float MoveTowardsPressure(float current, float target, float deltaTime)
+        {
+            float response = target > current ? relayApplyTimeSeconds : relayReleaseTimeSeconds;
+            return Mathf.MoveTowards(current, target, deltaTime * fullPedalDeliveryPressureBar / Mathf.Max(0.01f, response));
+        }
+
+        private static float SafePositive(float value, float fallback) =>
+            IsFinite(value) && value > 0f ? value : fallback;
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
