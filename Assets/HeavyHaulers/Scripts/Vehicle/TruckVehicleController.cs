@@ -613,11 +613,7 @@ namespace HeavyHaulers.Vehicle
 
         private float EvaluateEngineTorque()
         {
-            float peakRpm = Mathf.Clamp(profile.peakTorqueRpm, profile.idleRpm, profile.redlineRpm);
-            float normalized = engineRpm <= peakRpm
-                ? Mathf.InverseLerp(profile.idleRpm, peakRpm, engineRpm)
-                : 1f - 0.35f * Mathf.InverseLerp(peakRpm, profile.redlineRpm, engineRpm);
-            float torque = profile.peakTorqueNm * Mathf.Clamp01(normalized);
+            float torque = profile.EvaluateEngineTorqueNm(engineRpm);
             float angularVelocity = Mathf.Max(1f, engineRpm * 2f * Mathf.PI / 60f);
             float powerLimitTorque = profile.ratedPowerHp * 745.7f / angularVelocity;
             return Mathf.Min(torque, powerLimitTorque) * throttle;
