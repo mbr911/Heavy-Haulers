@@ -124,8 +124,6 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            workshop.ConfigureCareerSaveSystem(companySave);
-
             TruckInstanceIdentity identity = instance.GetComponent<TruckInstanceIdentity>();
             if (identity == null || !identity.InitializePersistentId(record.ownershipId))
             {
@@ -133,6 +131,9 @@ namespace HeavyHaulers.Vehicle
                 DestroySpawnedObject(instance);
                 return false;
             }
+
+            // Assign the owned identity before loading any per-truck career data.
+            workshop.ConfigureCareerSaveSystem(companySave);
 
             if (!instance.activeSelf)
                 instance.SetActive(true);
