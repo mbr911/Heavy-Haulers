@@ -215,6 +215,8 @@ namespace HeavyHaulers.Vehicle
             return shoeTangentialForce * drumRadius * Mathf.Clamp01(foundationBrakeEfficiency);
         }
 
+        public void ConfigureSpringBrakeFrontAxle(bool enabled) => springBrakeAppliesToFrontAxle = enabled;
+
         public bool ConfigureSourcedCompressorFlow(float litresPerMinute, float ratedRpm)
         {
             if (!IsFinite(litresPerMinute) || litresPerMinute <= 0f || !IsFinite(ratedRpm) || ratedRpm <= 0f)
