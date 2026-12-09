@@ -17,6 +17,17 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void RouteRefreshMovementThresholdsUseConfiguredMetres()
+        {
+            Assert.That(OffRoadTerrainRoutePlanner.HasMeaningfulRouteMovement(
+                Vector3.zero, new Vector3(11.9f, 0f, 0f), 12f), Is.False);
+            Assert.That(OffRoadTerrainRoutePlanner.HasMeaningfulRouteMovement(
+                Vector3.zero, new Vector3(12f, 0f, 0f), 12f), Is.True);
+            Assert.That(OffRoadTerrainRoutePlanner.HasMeaningfulRouteMovement(
+                Vector3.zero, new Vector3(0f, 0f, 4f), 4f), Is.True);
+        }
+
+        [Test]
         public void SmoothingRejectsSegmentCrossingUnwalkableSample()
         {
             Assert.That(OffRoadTerrainRoutePlanner.CanSmoothSegment(
