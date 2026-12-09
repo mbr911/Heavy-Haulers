@@ -114,6 +114,7 @@ namespace HeavyHaulers.Tests
             DeliveryContractDefinition definition = ScriptableObject.CreateInstance<DeliveryContractDefinition>();
             SetPrivateField(definition, "contractId", id);
             SetPrivateField(definition, "displayName", title);
+            SetPrivateField(definition, "deliverySiteId", id + "-destination");
             SetPrivateField(definition, "requiredMaterial", material);
             SetPrivateField(definition, "requiredVolumeCubicMetres", volume);
             SetPrivateField(definition, "rewardFunds", reward);
