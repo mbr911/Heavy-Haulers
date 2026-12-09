@@ -50,8 +50,9 @@ These are source-level foundations. They are not evidence of a finished producti
 ## 3. Gameplay systems not yet complete
 
 ### Vehicle interaction and HUD
-- [ ] Implement the approved Context-Aware HUD: show only controls supported by the current truck and its installed equipment.
-- [ ] Gate differential locks, transfer-case modes, dump-body controls, parking brake and recovery equipment using each truck's verified hardware, speed, gear and safety conditions.
+- [x] Implement a reusable contextual HUD source foundation for dump-body raise/lower and parking-brake controls, including shared safety gates and availability feedback.
+- [ ] Wire the contextual HUD into the production gameplay Canvas and validate touch interaction/layout in Unity.
+- [ ] Add selectable differential-lock, transfer-case and recovery-equipment controls only after each truck's hardware, selectable cab control and runtime physics implementation are confirmed; dump-body and parking-brake gates are implemented at source level.
 - [ ] Add safe transition behaviour so a control does not disappear while being operated; show why an action is unavailable.
 - [ ] Add touch-first Android controls and per-control position/size/opacity customization.
 - [ ] Add driver-facing telemetry and final HUD layout.
