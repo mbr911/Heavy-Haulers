@@ -85,8 +85,9 @@ namespace HeavyHaulers.Vehicle
             bool relevant = configured &&
                 (dumpBody.IsRaisedOrRaising || dumpBody.RemainingPayloadVolumeCubicMetres > 0.001f);
 
+            string reason = string.Empty;
             bool canRaise = relevant && dumpBody.IsLowered &&
-                dumpBody.CanBeginRaise(out string reason);
+                dumpBody.CanBeginRaise(out reason);
             bool showRaise = relevant && dumpBody.IsLowered;
             bool showLower = relevant && !dumpBody.IsLowered;
 
