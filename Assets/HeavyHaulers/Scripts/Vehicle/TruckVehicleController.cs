@@ -853,6 +853,8 @@ namespace HeavyHaulers.Vehicle
                     forward.stiffness = profile.forwardGrip;
                     sideways.stiffness = profile.sidewaysGrip;
                 }
+                forward.stiffness *= workshopGripMultiplier;
+                sideways.stiffness *= workshopGripMultiplier;
                 wheel.forwardFriction = forward;
                 wheel.sidewaysFriction = sideways;
             }
