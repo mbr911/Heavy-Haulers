@@ -140,8 +140,10 @@ namespace HeavyHaulers.Vehicle
             if (!companySave.TryAdjustFunds(-payment, out error))
                 return false;
 
-            if (!condition.RepairWear(repairEngine, repairClutch) ||
-                !workshop.SaveVehicleStateNow(out string saveError))
+            string saveError = string.Empty;
+            bool wearRepaired = condition.RepairWear(repairEngine, repairClutch);
+            bool vehicleStateSaved = wearRepaired && workshop.SaveVehicleStateNow(out saveError);
+            if (!wearRepaired || !vehicleStateSaved)
             {
                 condition.RestorePersistentCondition(
                     previousEngineTemperature,
