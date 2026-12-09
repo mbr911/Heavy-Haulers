@@ -20,6 +20,16 @@ The road network is authored as data and does not define the size or final geogr
 
 The current junction generator creates one triangulated convex surface from the outer edges of the approach mouths. It blends approach elevations toward a central height and applies each approach's crossfall at its mouth. This is a practical base for compact junctions, but highly irregular, skewed or non-convex multi-road layouts need a future constrained triangulation/road-edge authoring workflow. Ensure the road section mouths meet the generated junction perimeter in the Unity scene; the generator does not automatically trim road sections or snap their transforms.
 
+## Graph route planning
+
+Use `RoadRoutePlanner` with a `RoadNetworkCatalog` to request a plan between a start route ID and a destination route ID. The returned `RoadRoutePlan` contains the ordered route IDs and the connection IDs used to move between them.
+
+- Connections are traversable from `fromRouteId` to `toRouteId`; a connection marked bidirectional can also be traversed in reverse.
+- The planner uses breadth-first search, so it finds a path with the fewest authored route connections.
+- Every connection currently has equal provisional cost. This is a topology-only baseline, not a real distance, travel-time, fuel, terrain or vehicle-capability estimate.
+- The plan reports explicit statuses for missing catalogs/routes and disconnected destinations.
+- A route plan is advisory data. It does not constrain truck movement or create road barriers.
+
 ## Validation
 
 Select the catalog asset and press **Validate Road Network** in its Inspector. It reports:
@@ -36,5 +46,6 @@ Select the catalog asset and press **Validate Road Network** in its Inspector. I
 - Trucks can leave the road network and travel over open terrain.
 - Mixed surfaces and damage remain properties of individual road sections; a route can contain asphalt, dirt, gravel, sand, mud, damaged stretches, or deliberately omitted road sections.
 - Region IDs are optional metadata. This catalog does not create regions, select cities, define coordinates, or decide world scale.
-- Route connections describe graph connectivity for future navigation; they do not automatically create turn lanes, traffic rules, GPS routing or junction meshes beyond the separately authored RoadJunction component.
-- The catalog and junction mesh are authoring foundations. Production routes, traffic, pathfinding and final junction shaping remain separate follow-up work.
+- Route connections describe graph connectivity; they do not automatically create turn lanes, traffic rules, GPS routing or junction meshes beyond the separately authored RoadJunction component.
+- Live vehicle positioning, off-road terrain traversal checks, shortcut evaluation, route deviation handling, map rendering and dynamic rerouting are follow-up navigation/runtime systems. Straight-line reachability must not be assumed.
+- The catalog, junction mesh and graph planner are authoring foundations. Production routes, traffic, terrain-aware navigation and final junction shaping remain separate work.
