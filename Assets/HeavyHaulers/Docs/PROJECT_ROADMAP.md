@@ -72,8 +72,10 @@
 - [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
 - [x] Add trigger-bound fuel purchasing with explicit integer-unit pricing, tank-capacity checks and company-fund deduction.
 - [x] Add a fuel-station UI controller for requested volume, tank status, configured price and refuel feedback.
+- [x] Add a fuel-station UI controller for requested volume, tank status, configured price and refuel feedback.
 - [ ] Wire fuel station UI into the production Canvas and validate fuel mass/purchase transactions in Play Mode.
 - [x] Add configurable engine wear, clutch wear persistence and a priced powertrain maintenance station for engine/clutch service.
+- [x] Add a maintenance UI controller for engine/clutch wear selection, cost estimate and service confirmation.
 - [ ] Add tyre/brake/gearbox wear, component faults, service intervals and validated subsystem repair.
 - [ ] Add employee drivers, wages and offline job simulation.
 
