@@ -43,9 +43,6 @@ namespace HeavyHaulers.Vehicle
         public bool requiresFuturePhysicsSystem;
         public bool requiresPowertrainConditionSystem;
         public bool requiresTurbochargedEngine;
-        public float engineCoolingMultiplier = 1f;
-        public float chargeAirCoolingMultiplier = 1f;
-        public float clutchCapacityMultiplier = 1f;
 
         [Header("Physical and performance effects")]
         public float enginePowerMultiplier = 1f;
@@ -55,9 +52,9 @@ namespace HeavyHaulers.Vehicle
         public float trackWidthDeltaMetres;
         public float differentialBiasStrength;
         public float antiRollBarStiffnessNPerMetre;
-        public float engineCoolingMultiplier;
-        public float chargeAirCoolingMultiplier;
-        public float clutchCapacityMultiplier;
+        public float engineCoolingMultiplier = 1f;
+        public float chargeAirCoolingMultiplier = 1f;
+        public float clutchCapacityMultiplier = 1f;
         public float tyreGripMultiplier = 1f;
         public float suspensionSpringMultiplier = 1f;
         public float suspensionDampingMultiplier = 1f;
