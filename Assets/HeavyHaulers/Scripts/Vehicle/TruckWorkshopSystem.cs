@@ -269,7 +269,10 @@ namespace HeavyHaulers.Vehicle
             preview.IsPrototypePart = part.prototypeGameplayPart;
             preview.Before = before;
             preview.After = after;
-            preview.Metrics = BuildMetrics(vehicle.Profile, before, after, GetComponent<TruckFuelSystem>() == null ? 0f : GetComponent<TruckFuelSystem>().FactoryTankCapacityLitres);
+            TruckFuelSystem fuelSystem = GetComponent<TruckFuelSystem>();
+            preview.Metrics = BuildMetrics(vehicle.FactoryProfile, before, after,
+                fuelSystem == null ? 0f : fuelSystem.FactoryTankCapacityLitres,
+                fuelSystem == null ? 0.832f : fuelSystem.FuelDensityKgPerLitre);
             preview.IsValid = true;
             preview.Error = string.Empty;
             return preview;
