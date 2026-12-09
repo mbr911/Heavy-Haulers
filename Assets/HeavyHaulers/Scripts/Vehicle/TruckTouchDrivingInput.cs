@@ -78,6 +78,19 @@ namespace HeavyHaulers.Vehicle
                 vehicle.SetSteering(value);
         }
 
+        public void Configure(TruckVehicleController target)
+        {
+            if (vehicle != null && vehicle != target)
+                vehicle.SetSteering(0f);
+
+            vehicle = target;
+            if (steeringSlider != null)
+                steeringSlider.SetValueWithoutNotify(0f);
+            if (vehicle != null)
+                vehicle.SetSteering(0f);
+            RefreshFeedback();
+        }
+
         private void HandleToggleTransmissionMode() => ToggleTransmissionMode();
         private void HandleShiftUp() => ShiftUp();
         private void HandleShiftDown() => ShiftDown();
