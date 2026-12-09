@@ -1,7 +1,14 @@
 # Vehicle Asset Production Specification
 
 Status: Production baseline draft  
-Target: Unity 6.6, Android  
+Target: Unity 6.6, Android
+
+## Current visual asset progress (user-confirmed)
+
+- Orthographic/multi-view reference sheets for all five launch trucks are complete.
+- The DAF 1600 F218 3D model is complete.
+- Toyota DA116, Shacman F3000, Renault Kerax 380.34 and Hino 700 ZS 4041 3D models remain to be completed.
+- The completed DAF model and reference sheets have not yet appeared as imported model assets in this repository tree; treat this as confirmed production progress, not as a claim that Unity prefabs are already integrated.  
 Applies to: The five approved launch-fleet trucks  
 Authority: User-approved Gemini vehicle images and project-approved specifications
 
@@ -394,7 +401,7 @@ The intended player workflow is a physical truck workshop, not global gameplay s
 - `TruckWorkshopPreview` returns a structured list of metrics with before value, after value, delta, unit, whether higher is generally desirable, and an explanation of the trade-off. This is the data contract for the future workshop comparison panel/graph.
 - `TruckWorkshopModifiers` aggregates component effects. Multiplicative effects (power, torque, grip, brake torque, gearing, spring/damper rates) multiply; mass, centre-of-mass, payload/body and tank changes add.
 - `TruckVehicleController.ApplyWorkshopModifiers` applies the build against a cloned factory profile. It updates engine output, final drive, vehicle mass and centre of mass, tyre friction, suspension spring/damper response, service-brake torque, engine braking and rolling resistance. Reapplying a build starts from the factory profile to avoid cumulative drift.
-- `TruckFuelSystem.ApplyWorkshopCapacityDelta` changes tank capacity while preserving the current fuel fraction and without repeatedly accumulating the same installed-part delta.
+- `TruckFuelSystem.ApplyWorkshopCapacityDelta` changes tank capacity while preserving the absolute quantity of fuel (clamping only if the new tank is smaller) and without repeatedly accumulating the same installed-part delta.
 - Parts can only be installed or removed after the garage/workshop scene calls `BeginWorkshopSession(true)` and the truck is stopped. Preview is read-only and can be requested before confirmation.
 
 ### Initial part groups
@@ -415,7 +422,7 @@ Turbocharger, radiator, intercooler and clutch upgrades require `TruckPowertrain
 
 ### Remaining workshop integration gates
 
-The runtime data/API, local per-truck build persistence, metric comparison panel presenter, directional gain/loss bars, thermal/clutch condition model, limited-slip torque-bias foundation and anti-roll force foundation exist. The garage UI scripts are ready for scene hookup: `TruckWorkshopPartListUI` populates selectable part buttons, `TruckWorkshopComparisonPanel` shows before/after metric rows, and `TruckWorkshopZone` opens the workshop only while a truck is stopped inside a trigger. The actual garage scene/prefab is not wired yet: assign the list button prefab (with a legacy UI Text child), comparison panel, metric row prefab (with its bar Image set to Filled), vertical layout, labels and buttons, and configure the trigger collider as Is Trigger. Set a unique truck instance ID from the vehicle spawn/economy system. Economy charging/refunds, production 3D part prefab authoring and exact VIN/chassis fitment, save-system migration, and vehicle-specific calibration remain incomplete. Do not describe the prototype catalogue as manufacturer-approved or the scene UI as integrated until those steps are completed and tested.
+The runtime data/API, local per-truck build and condition persistence, metric comparison panel presenter, directional gain/loss bars, thermal/clutch condition model, limited-slip torque-bias foundation and anti-roll force foundation exist. The garage UI scripts are ready for scene hookup: `TruckWorkshopPartListUI` populates selectable part buttons, `TruckWorkshopComparisonPanel` shows before/after metric rows, and `TruckWorkshopZone` opens the workshop only while a truck is stopped inside a trigger. The actual garage scene/prefab is not wired yet: assign the list button prefab (with a legacy UI Text child), comparison panel, metric row prefab (with its bar Image set to Filled), vertical layout, labels and buttons, and configure the trigger collider as Is Trigger. Attach `TruckInstanceIdentity` to every production truck prefab. The ownership/garage record must create and retain one stable unique ID per purchased truck, then call `InitializePersistentId(ownedRecord.instanceId)` immediately after spawning and before the next frame. Runtime-generated fallback IDs are session-only and are deliberately not treated as durable ownership IDs. Economy charging/refunds, production 3D part prefab authoring and exact VIN/chassis fitment, save-system migration, and vehicle-specific calibration remain incomplete. Do not describe the prototype catalogue as manufacturer-approved or the scene UI as integrated until those steps are completed and tested.
 
 
 ### Workshop physics expansion
@@ -425,6 +432,6 @@ The runtime data/API, local per-truck build persistence, metric comparison panel
 - Wheel spacer parts physically widen the WheelCollider track by moving wheel-end transforms from their factory positions. This affects track width and the static stability indicator, but the actual spacer fitment, scrub radius, wheel-bearing leverage and body clearance must be verified per truck.
 - `TruckPowertrainConditionSystem` models engine coolant heat balance, charge-air temperature, thermal torque derating, clutch temperature and clutch wear/capacity loss. Radiator upgrades modify cooling capacity; intercoolers require a turbocharged engine configuration; heavy-duty clutches raise torque capacity. The thermal capacities, heat fractions, cooling curves and wear rates are provisional calibration values, not factory measurements.
 - Fuel mass is now tracked relative to the kerb-mass reference fuel level and changes Rigidbody mass as fuel is consumed or an auxiliary tank is installed. The preview separately shows full-tank fuel mass.
-- Installed part IDs persist locally using PlayerPrefs only after the vehicle purchase/spawn system calls `ConfigureTruckInstanceId(uniqueTruckInstanceId)` for each owned truck. No model-ID fallback is used, so two trucks of the same model cannot accidentally share a build; until a unique ID is assigned, the current build remains session/prefab-only.
-- The comparison panel uses a reusable metric-row prefab with before/after values and a directional gain/loss bar. The garage scene must assign the row prefab, labels, buttons, and call `BeginWorkshopSession(true)` only after the truck is actually inside the workshop.
+- Installed part IDs, fuel quantity, engine temperature, charge-air temperature, clutch temperature and clutch wear persist locally using versioned PlayerPrefs data after `TruckInstanceIdentity.InitializePersistentId(ownedRecord.instanceId)` assigns a stable unique ID. No model-ID fallback is used, so two trucks of the same model cannot accidentally share a build. Runtime-generated IDs are session-only; the garage/purchase record must persist the ownership ID across sessions.
+- The comparison panel uses a reusable metric-row prefab with before/after values and a directional gain/loss bar. The garage scene must assign the row prefab, labels, buttons, and call `BeginWorkshopSession(true)` only after the truck is actually inside the workshop. `TruckFleetPrefabValidator` also checks for the identity component and explicit pneumatic axle-circuit assignments.
 
