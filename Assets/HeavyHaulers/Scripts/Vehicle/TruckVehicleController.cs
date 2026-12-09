@@ -61,6 +61,7 @@ namespace HeavyHaulers.Vehicle
         private SurfaceGripSurface[] activeSurfaces;
         private WheelFrictionCurve[] defaultForwardFriction;
         private WheelFrictionCurve[] defaultSidewaysFriction;
+        private Vector3[] factoryWheelLocalPositions;
 
         public float EngineRpm => engineRpm;
         public int CurrentGear => currentGear;
@@ -609,6 +610,7 @@ namespace HeavyHaulers.Vehicle
             profile.kerbMassKg = Mathf.Max(100f, profile.kerbMassKg + modifiers.kerbMassDeltaKg);
             profile.centerOfMassHeightMetres = Mathf.Max(0.05f,
                 profile.centerOfMassHeightMetres + modifiers.centreOfMassHeightDeltaMetres);
+            profile.trackWidthMetres = Mathf.Max(0.1f, profile.trackWidthMetres + modifiers.trackWidthDeltaMetres);
             profile.finalDriveRatio *= Mathf.Max(0.1f, modifiers.finalDriveMultiplier);
             profile.maxPayloadMassKg = Mathf.Max(0f, profile.maxPayloadMassKg + modifiers.payloadCapacityDeltaKg);
             profile.bodyCapacityCubicMetres = Mathf.Max(0f,
@@ -632,9 +634,25 @@ namespace HeavyHaulers.Vehicle
 
             if (activeSurfaces != null)
                 for (int i = 0; i < activeSurfaces.Length; i++) activeSurfaces[i] = null;
+            ApplyWorkshopWheelTrackWidth(modifiers.trackWidthDeltaMetres);
             RefreshWorkshopGrip();
             if (suspensionPhysicsReady)
                 ConfigureSuspensionForCurrentMass();
+        }
+
+        private void ApplyWorkshopWheelTrackWidth(float totalTrackDeltaMetres)
+        {
+            if (allWheels == null || factoryWheelLocalPositions == null) return;
+            float halfTrackDelta = totalTrackDeltaMetres * 0.5f;
+            for (int i = 0; i < allWheels.Length && i < factoryWheelLocalPositions.Length; i++)
+            {
+                WheelCollider wheel = allWheels[i];
+                if (wheel == null) continue;
+                Vector3 position = factoryWheelLocalPositions[i];
+                float side = Mathf.Sign(position.x);
+                position.x += side * halfTrackDelta;
+                wheel.transform.localPosition = position;
+            }
         }
 
         private void RefreshWorkshopGrip()
@@ -803,9 +821,11 @@ namespace HeavyHaulers.Vehicle
             activeSurfaces = new SurfaceGripSurface[count];
             defaultForwardFriction = new WheelFrictionCurve[count];
             defaultSidewaysFriction = new WheelFrictionCurve[count];
+            factoryWheelLocalPositions = new Vector3[count];
             for (int i = 0; i < count; i++)
             {
                 if (allWheels[i] == null) continue;
+                factoryWheelLocalPositions[i] = allWheels[i].transform.localPosition;
                 defaultForwardFriction[i] = allWheels[i].forwardFriction;
                 defaultSidewaysFriction[i] = allWheels[i].sidewaysFriction;
             }
