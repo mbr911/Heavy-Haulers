@@ -564,6 +564,53 @@ namespace HeavyHaulers.Vehicle
                         pendingSave.clutchTemperatureC,
                         pendingSave.clutchWear01,
                         pendingSave.engineWear01);
+
+                if (pendingSave.version >= 6)
+                {
+                    TruckDumpBodyController dumpBody = GetComponent<TruckDumpBodyController>();
+                    if (pendingSave.hasPayload)
+                    {
+                        bool validPayload = PayloadMassModel.IsFinite(pendingSave.payloadVolumeCubicMetres) &&
+                            pendingSave.payloadVolumeCubicMetres > 0f &&
+                            PayloadMassModel.IsFinite(pendingSave.payloadDensityKgPerCubicMetre) &&
+                            pendingSave.payloadDensityKgPerCubicMetre > 0f &&
+                            PayloadMassModel.IsFinite(pendingSave.payloadLongitudinalCenterMetres) &&
+                            PayloadMassModel.IsFinite(pendingSave.payloadVerticalCenterMetres) &&
+                            (!pendingSave.payloadHasMaterialType ||
+                             Enum.IsDefined(typeof(PayloadMaterialType), pendingSave.payloadMaterialType));
+
+                        if (validPayload)
+                        {
+                            var restoredPayload = new PayloadMassModel
+                            {
+                                volumeCubicMetres = pendingSave.payloadVolumeCubicMetres,
+                                densityKgPerCubicMetre = pendingSave.payloadDensityKgPerCubicMetre,
+                                materialType = (PayloadMaterialType)pendingSave.payloadMaterialType,
+                                hasMaterialType = pendingSave.payloadHasMaterialType,
+                                longitudinalCenterMetres = pendingSave.payloadLongitudinalCenterMetres,
+                                verticalCenterMetres = pendingSave.payloadVerticalCenterMetres
+                            };
+                            bool payloadRestored = dumpBody != null
+                                ? dumpBody.SetLoad(restoredPayload)
+                                : vehicle.SetPayload(restoredPayload);
+                            if (!payloadRestored)
+                                Debug.LogError($"[Workshop] {name}: saved payload was rejected by the current truck configuration.", this);
+                        }
+                        else
+                        {
+                            Debug.LogError($"[Workshop] {name}: saved payload data is invalid and was not restored.", this);
+                        }
+                    }
+                    else if (dumpBody != null)
+                    {
+                        dumpBody.SetLoad(null);
+                    }
+                    else
+                    {
+                        vehicle.SetPayload(null);
+                    }
+                }
+
                 pendingStateRestore = false;
                 pendingSave = null;
             }
@@ -676,7 +723,7 @@ namespace HeavyHaulers.Vehicle
             TruckPowertrainConditionSystem condition = GetComponent<TruckPowertrainConditionSystem>();
             string json = JsonUtility.ToJson(new WorkshopBuildSave
             {
-                version = 5,
+                version = 6,
                 partIds = installedPartIds.ToArray(),
                 selectedDumpBodyConfigurationId = selectedDumpBodyConfigurationId,
                 hasVehicleState = true,
@@ -685,7 +732,14 @@ namespace HeavyHaulers.Vehicle
                 intakeAirTemperatureC = condition == null ? 30f : condition.IntakeAirTemperatureC,
                 clutchTemperatureC = condition == null ? 45f : condition.ClutchTemperatureC,
                 clutchWear01 = condition == null ? 0f : condition.ClutchWear01,
-                engineWear01 = condition == null ? 0f : condition.EngineWear01
+                engineWear01 = condition == null ? 0f : condition.EngineWear01,
+                hasPayload = vehicle != null && vehicle.CurrentPayload != null,
+                payloadVolumeCubicMetres = vehicle == null || vehicle.CurrentPayload == null ? 0f : vehicle.CurrentPayload.volumeCubicMetres,
+                payloadDensityKgPerCubicMetre = vehicle == null || vehicle.CurrentPayload == null ? 0f : vehicle.CurrentPayload.densityKgPerCubicMetre,
+                payloadMaterialType = vehicle == null || vehicle.CurrentPayload == null ? 0 : (int)vehicle.CurrentPayload.materialType,
+                payloadHasMaterialType = vehicle != null && vehicle.CurrentPayload != null && vehicle.CurrentPayload.hasMaterialType,
+                payloadLongitudinalCenterMetres = vehicle == null || vehicle.CurrentPayload == null ? 0f : vehicle.CurrentPayload.longitudinalCenterMetres,
+                payloadVerticalCenterMetres = vehicle == null || vehicle.CurrentPayload == null ? 0f : vehicle.CurrentPayload.verticalCenterMetres
             });
             PlayerPrefs.SetString(key, json);
             PlayerPrefs.Save();
@@ -699,7 +753,7 @@ namespace HeavyHaulers.Vehicle
             try { save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key)); }
             catch (Exception exception) { Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this); return; }
             if (save == null || save.partIds == null ||
-                (save.version != 0 && save.version != 1 && save.version != 2 && save.version != 3 && save.version != 4 && save.version != 5))
+                (save.version != 0 && save.version != 1 && save.version != 2 && save.version != 3 && save.version != 4 && save.version != 5 && save.version != 6))
             {
                 Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this);
                 return;
@@ -726,7 +780,7 @@ namespace HeavyHaulers.Vehicle
         [Serializable]
         private sealed class WorkshopBuildSave
         {
-            public int version = 5;
+            public int version = 6;
             public string[] partIds;
             public string selectedDumpBodyConfigurationId;
             public bool hasVehicleState;
@@ -736,6 +790,13 @@ namespace HeavyHaulers.Vehicle
             public float clutchTemperatureC;
             public float clutchWear01;
             public float engineWear01;
+            public bool hasPayload;
+            public float payloadVolumeCubicMetres;
+            public float payloadDensityKgPerCubicMetre;
+            public int payloadMaterialType;
+            public bool payloadHasMaterialType;
+            public float payloadLongitudinalCenterMetres;
+            public float payloadVerticalCenterMetres;
         }
 
         private TruckWorkshopModifiers BuildModifiers(string excludedPartId, TruckWorkshopPart addedPart)
