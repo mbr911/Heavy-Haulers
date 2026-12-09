@@ -75,6 +75,10 @@ namespace HeavyHaulers.Vehicle
 
                 if (entry.prefab.GetComponent<TruckInstanceIdentity>() == null)
                     errors.Add("Prefab root is missing TruckInstanceIdentity: " + entry.truckId);
+                if (entry.prefab.GetComponent<TruckVehicleController>() == null)
+                    errors.Add("Prefab root is missing TruckVehicleController: " + entry.truckId);
+                if (entry.prefab.GetComponent<TruckWorkshopSystem>() == null)
+                    errors.Add("Prefab root is missing TruckWorkshopSystem for career persistence: " + entry.truckId);
             }
 
             if (requireCompleteFleet)
