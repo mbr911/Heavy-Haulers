@@ -63,6 +63,62 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void TruckPayloadValidationExplainsMassLimitRejection()
+        {
+            var profile = new TruckPhysicsProfile
+            {
+                truckId = "test",
+                maxPayloadMassKg = 6000f,
+                bodyCapacityCubicMetres = 6f
+            };
+            var payload = new PayloadMassModel
+            {
+                volumeCubicMetres = 6f,
+                densityKgPerCubicMetre = 1800f
+            };
+
+            bool accepted = TruckVehicleController.TryValidatePayload(profile, payload, out string reason);
+
+            Assert.That(accepted, Is.False);
+            Assert.That(reason, Does.Contain("10800 kg"));
+            Assert.That(reason, Does.Contain("6000 kg"));
+        }
+
+        [Test]
+        public void TruckPayloadValidationExplainsBodyVolumeRejection()
+        {
+            var profile = new TruckPhysicsProfile
+            {
+                truckId = "test",
+                maxPayloadMassKg = 6000f,
+                bodyCapacityCubicMetres = 6f
+            };
+            var payload = new PayloadMassModel
+            {
+                volumeCubicMetres = 7f,
+                densityKgPerCubicMetre = 500f
+            };
+
+            bool accepted = TruckVehicleController.TryValidatePayload(profile, payload, out string reason);
+
+            Assert.That(accepted, Is.False);
+            Assert.That(reason, Does.Contain("7.00 m³"));
+            Assert.That(reason, Does.Contain("6.00 m³"));
+        }
+
+        [Test]
+        public void ZeroMassPayloadIsAcceptedAsAnEmptyPayload()
+        {
+            var profile = new TruckPhysicsProfile { truckId = "test" };
+            var payload = new PayloadMassModel { volumeCubicMetres = 0f, densityKgPerCubicMetre = 1800f };
+
+            bool accepted = TruckVehicleController.TryValidatePayload(profile, payload, out string reason);
+
+            Assert.That(accepted, Is.True);
+            Assert.That(reason, Is.Empty);
+        }
+
+        [Test]
         public void TruckProfileRejectsInvalidGearRatios()
         {
             var profile = new TruckPhysicsProfile { truckId = "test", ratedPowerHp = 100f, peakTorqueNm = 400f, forwardGears = 3, forwardGearRatios = new[] { 4f, 4.2f, 1f } };
