@@ -16,6 +16,9 @@ namespace HeavyHaulers.Vehicle
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 
+        public long EngineRepairCostPerFullWearFundUnits => engineRepairCostPerFullWearFundUnits;
+        public long ClutchRepairCostPerFullWearFundUnits => clutchRepairCostPerFullWearFundUnits;
+
         private void Awake()
         {
             Collider zoneCollider = GetComponent<Collider>();
