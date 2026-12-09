@@ -504,8 +504,8 @@ namespace HeavyHaulers.Tests
                 SetSaveDirectory(system);
                 Assert.IsTrue(system.CreateNewCareer(100L, "daf-1600-f218", out string createError), createError);
                 string ownershipId = system.ActiveTruckOwnershipId;
-                const string originalState = "{\"version\":6,\"fuelLitres\":20}";
-                const string rejectedState = "{\"version\":6,\"fuelLitres\":90}";
+                const string originalState = "{\\\"version\\\":6,\\\"partIds\\\":[],\\\"fuelLitres\\\":20}";
+                const string rejectedState = "{\\\"version\\\":6,\\\"partIds\\\":[],\\\"fuelLitres\\\":90}";
                 Assert.IsTrue(system.TrySetOwnedTruckVehicleStateJson(ownershipId, originalState, out string stateError), stateError);
 
                 Assert.IsFalse(system.TryAdjustFundsAndSetOwnedTruckVehicleState(
@@ -514,6 +514,29 @@ namespace HeavyHaulers.Tests
                 Assert.AreEqual(100L, system.CompanyFunds);
                 Assert.IsTrue(system.TryGetOwnedTruckVehicleStateJson(ownershipId, out string savedState));
                 Assert.AreEqual(originalState, savedState);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+        [Test]
+        public void VehicleStateUpdatesRejectMalformedAndUnsupportedJson()
+        {
+            GameObject gameObject = new GameObject("VehicleStateValidationTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(0L, "daf-1600-f218", out string createError), Is.True, createError);
+                string ownershipId = system.ActiveTruckOwnershipId;
+
+                Assert.That(system.TrySetOwnedTruckVehicleStateJson(
+                    ownershipId, "{ malformed", out _), Is.False);
+                Assert.That(system.TrySetOwnedTruckVehicleStateJson(
+                    ownershipId, "{\\"version\\":99,\\"partIds\\":[]}", out _), Is.False);
+                Assert.That(system.TryGetOwnedTruckVehicleStateJson(ownershipId, out string savedState), Is.True);
+                Assert.That(savedState, Is.Empty);
             }
             finally
             {
