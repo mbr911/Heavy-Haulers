@@ -149,6 +149,64 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void DeliveryRegistrationRejectsTruckUsingDifferentCareerSave()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateDeliveryTruck("MismatchedDeliveryTruck");
+            GameObject otherSaveObject = new GameObject("OtherCareerSave");
+            try
+            {
+                CompanySaveSystem otherSave = otherSaveObject.AddComponent<CompanySaveSystem>();
+                string otherDirectory = Path.Combine(saveDirectory, "other");
+                SetPrivateField(otherSave, "saveDirectoryOverride", otherDirectory);
+                Assert.IsTrue(otherSave.CreateNewCareer(0L, string.Empty, out string otherSaveError), otherSaveError);
+                truckObject.GetComponent<TruckWorkshopSystem>().ConfigureCareerSaveSystem(otherSave);
+
+                Assert.IsFalse(board.RegisterTruckAtDeliverySite(
+                    truckObject.GetComponent<TruckVehicleController>(),
+                    first.DeliverySiteId, out string error));
+                StringAssert.Contains("same company career save", error);
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+                Object.DestroyImmediate(otherSaveObject);
+            }
+        }
+
+        [Test]
+        public void DeliveryRegistrationAcceptsTruckUsingSharedCareerSave()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateDeliveryTruck("SharedSaveDeliveryTruck");
+            try
+            {
+                truckObject.GetComponent<TruckWorkshopSystem>().ConfigureCareerSaveSystem(
+                    saveObject.GetComponent<CompanySaveSystem>());
+                Assert.IsTrue(board.RegisterTruckAtDeliverySite(
+                    truckObject.GetComponent<TruckVehicleController>(),
+                    first.DeliverySiteId, out string error), error);
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+            }
+        }
+
+        private static GameObject CreateDeliveryTruck(string objectName)
+        {
+            GameObject truckObject = new GameObject(objectName);
+            truckObject.SetActive(false);
+            truckObject.AddComponent<Rigidbody>();
+            truckObject.AddComponent<BoxCollider>();
+            truckObject.AddComponent<TruckVehicleController>();
+            truckObject.AddComponent<TruckDumpBodyController>();
+            truckObject.AddComponent<TruckWorkshopSystem>();
+            truckObject.SetActive(true);
+            return truckObject;
+        }
+
+        [Test]
         public void DumpPayloadCopyPreservesMaterialIdentity()
         {
             PayloadMassModel payload = new PayloadMassModel
