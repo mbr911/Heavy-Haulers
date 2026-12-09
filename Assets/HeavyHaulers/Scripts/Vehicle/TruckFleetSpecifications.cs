@@ -120,7 +120,8 @@ namespace HeavyHaulers.Vehicle
                         18f, "Hino E13C-YR", 12.913f, 404f, 1618f, 16,
                         "ZF 16S1830 (16 forward + 2 reverse)", 5.410f,
                         "Tandem double-drive rear axles with inter-axle diff lock and hub reduction",
-                        430, 330f, null, null,
+                        430, 330f, "Full-air dual-circuit S-cam drum service brakes; rear spring parking/emergency brakes; ABS and air dryer",
+                        null,
                         "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant.")
                 }
             };
