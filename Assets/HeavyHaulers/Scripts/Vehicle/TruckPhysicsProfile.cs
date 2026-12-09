@@ -48,6 +48,14 @@ namespace HeavyHaulers.Vehicle
         [Min(1)] public int drivenAxles = 1;
         [Min(1)] public int totalAxles = 2;
 
+        public TruckPhysicsProfile Clone()
+        {
+            TruckPhysicsProfile copy = (TruckPhysicsProfile)MemberwiseClone();
+            copy.forwardGearRatios = forwardGearRatios == null ? Array.Empty<float>() : (float[])forwardGearRatios.Clone();
+            copy.engineTorqueCurve = engineTorqueCurve == null ? Array.Empty<EngineTorquePoint>() : (EngineTorquePoint[])engineTorqueCurve.Clone();
+            return copy;
+        }
+
         public float GrossMassKg => kerbMassKg + maxPayloadMassKg;
 
         public bool IsValid(out string reason)
