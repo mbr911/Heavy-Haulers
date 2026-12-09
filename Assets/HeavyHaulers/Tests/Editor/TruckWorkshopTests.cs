@@ -54,6 +54,15 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void WorkshopSaveMethodExposesPersistenceFailureToTransactions()
+        {
+            MethodInfo saveMethod = typeof(TruckWorkshopSystem).GetMethod(
+                "SaveInstalledPartIds", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(saveMethod, Is.Not.Null);
+            Assert.That(saveMethod.ReturnType, Is.EqualTo(typeof(bool)));
+        }
+
+        [Test]
         public void ProfileCloneDoesNotShareGearRatioOrTorqueCurveArrays()
         {
             var source = new TruckPhysicsProfile
