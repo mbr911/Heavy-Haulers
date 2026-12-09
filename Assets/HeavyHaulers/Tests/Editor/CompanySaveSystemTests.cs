@@ -544,5 +544,82 @@ namespace HeavyHaulers.Tests
                 UnityEngine.Object.DestroyImmediate(gameObject);
             }
         }
+        [Test]
+        public void MaterialStockpilePurchaseAtomicallyDeductsFundsAndPersistsInventory()
+        {
+            GameObject gameObject = new GameObject("MaterialPurchaseTransactionTest");
+            GameObject reloadObject = new GameObject("MaterialPurchaseReloadTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.IsTrue(system.CreateNewCareer(500L, string.Empty, out string createError), createError);
+
+                Assert.IsTrue(system.TryPurchaseMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.Sand, 2.5f, 125L,
+                    out long totalCost, out string purchaseError), purchaseError);
+                Assert.AreEqual(313L, totalCost);
+                Assert.AreEqual(187L, system.CompanyFunds);
+                Assert.IsTrue(system.TryGetMaterialStockpile(
+                    "supplier-sand", out MaterialStockpileSaveData stockpile));
+                Assert.AreEqual(2.5f, stockpile.availableVolumeCubicMetres, 0.0001f);
+
+                Assert.IsFalse(system.TryPurchaseMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.Sand, 2f, 100L,
+                    out long rejectedCost, out string insufficientError));
+                Assert.AreEqual(0L, rejectedCost);
+                StringAssert.Contains("insufficient", insufficientError);
+                Assert.AreEqual(187L, system.CompanyFunds);
+                Assert.AreEqual(2.5f, stockpile.availableVolumeCubicMetres, 0.0001f);
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.IsTrue(reloaded.Load(out string loadError), loadError);
+                Assert.AreEqual(187L, reloaded.CompanyFunds);
+                Assert.IsTrue(reloaded.TryGetMaterialStockpile(
+                    "supplier-sand", out MaterialStockpileSaveData persisted));
+                Assert.AreEqual(2.5f, persisted.availableVolumeCubicMetres, 0.0001f);
+                Assert.AreEqual(PayloadMaterialType.Sand, persisted.materialType);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+            }
+        }
+
+        [Test]
+        public void MaterialStockpilePurchaseRejectsOverflowAndMaterialIdentityChanges()
+        {
+            GameObject gameObject = new GameObject("MaterialPurchaseValidationTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.IsTrue(system.CreateNewCareer(long.MaxValue, string.Empty, out string createError), createError);
+                Assert.IsFalse(system.TryPurchaseMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.Sand, 2f, long.MaxValue,
+                    out _, out string overflowError));
+                StringAssert.Contains("currency range", overflowError);
+                Assert.AreEqual(long.MaxValue, system.CompanyFunds);
+
+                Assert.IsTrue(system.TryPurchaseMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.Sand, 1f, 0L,
+                    out _, out string freePurchaseError), freePurchaseError);
+                Assert.IsFalse(system.TryPurchaseMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.CrushedAggregate, 1f, 0L,
+                    out _, out string mismatchError));
+                StringAssert.Contains("different material", mismatchError);
+                Assert.IsTrue(system.TryGetMaterialStockpile(
+                    "supplier-sand", out MaterialStockpileSaveData stockpile));
+                Assert.AreEqual(PayloadMaterialType.Sand, stockpile.materialType);
+                Assert.AreEqual(1f, stockpile.availableVolumeCubicMetres, 0.0001f);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
     }
 }
