@@ -63,6 +63,29 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void AStarTerrainSamplesRespectConfiguredBudget()
+        {
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.localScale = new Vector3(100f, 1f, 100f);
+            GameObject plannerObject = new GameObject("OffRoadPlanner");
+            OffRoadTerrainRoutePlanner planner = plannerObject.AddComponent<OffRoadTerrainRoutePlanner>();
+
+            SerializedObject serializedPlanner = new SerializedObject(planner);
+            serializedPlanner.FindProperty("maximumTerrainPhysicsSamples").intValue = 128;
+            serializedPlanner.ApplyModifiedPropertiesWithoutUndo();
+
+            OffRoadRouteResult result = planner.FindRoute(new Vector3(-200f, 0f, 0f),
+                new Vector3(200f, 0f, 0f));
+
+            Assert.That(result.Status, Is.EqualTo(OffRoadPlanStatus.SearchLimitReached));
+            Assert.That(planner.LastTerrainSampleBudgetReached, Is.True);
+            Assert.That(planner.LastTerrainPhysicsSampleCount, Is.LessThanOrEqualTo(128));
+
+            Object.DestroyImmediate(plannerObject);
+            Object.DestroyImmediate(ground);
+        }
+
+        [Test]
         public void RejectsRouteWhenDestinationHasNoGroundCollider()
         {
             GameObject plannerObject = new GameObject("OffRoadPlanner");
