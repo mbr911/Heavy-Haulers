@@ -1,0 +1,70 @@
+using HeavyHaulers.World;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HeavyHaulers.Tests
+{
+    public sealed class RoadNetworkCatalogTests
+    {
+        [Test]
+        public void CatalogFindsRoutesAndAcceptsConnectedSections()
+        {
+            RoadSurfaceSection first = CreateSection("First", Vector3.zero, new Vector3(0f, 0f, 10f));
+            RoadSurfaceSection second = CreateSection("Second", new Vector3(0f, 0f, 10f), new Vector3(0f, 0f, 20f));
+            RoadNetworkCatalog catalog = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
+            SetRoutes(catalog, new[] { CreateRoute("north-link", first, second) });
+
+            Assert.That(catalog.FindRoute("north-link"), Is.Not.Null);
+            Assert.That(catalog.Validate(), Is.Empty);
+
+            Object.DestroyImmediate(catalog);
+            Object.DestroyImmediate(first.gameObject);
+            Object.DestroyImmediate(second.gameObject);
+        }
+
+        [Test]
+        public void CatalogReportsMissingSectionAndDuplicateRouteIds()
+        {
+            RoadSurfaceSection section = CreateSection("Only", Vector3.zero, new Vector3(0f, 0f, 10f));
+            RoadNetworkCatalog catalog = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
+            SetRoutes(catalog, new[] { CreateRoute("duplicate", section), CreateRoute("duplicate", (RoadSurfaceSection)null) });
+
+            var issues = catalog.Validate();
+            Assert.That(issues.Exists(issue => issue.Contains("Duplicate route ID")), Is.True);
+            Assert.That(issues.Exists(issue => issue.Contains("no road sections")), Is.True);
+
+            Object.DestroyImmediate(catalog);
+            Object.DestroyImmediate(section.gameObject);
+        }
+
+        private static RoadSurfaceSection CreateSection(string objectName, Vector3 start, Vector3 end)
+        {
+            GameObject go = new GameObject(objectName);
+            RoadSurfaceSection section = go.AddComponent<RoadSurfaceSection>();
+            section.ControlPoints[0].localPosition = start;
+            section.ControlPoints[1].localPosition = end;
+            return section;
+        }
+
+        private static RoadRouteDefinition CreateRoute(string id, params RoadSurfaceSection[] sections)
+        {
+            var route = new RoadRouteDefinition();
+            SetField(route, "routeId", id);
+            SetField(route, "sections", sections);
+            return route;
+        }
+
+        private static void SetRoutes(RoadNetworkCatalog catalog, RoadRouteDefinition[] routes)
+        {
+            SetField(catalog, "routes", routes);
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            var field = target.GetType().GetField(fieldName,
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, $"Missing serialized field {fieldName}.");
+            field.SetValue(target, value);
+        }
+    }
+}
