@@ -121,6 +121,8 @@ namespace HeavyHaulers.Tests
                 SetSaveDirectory(system);
                 Assert.That(system.CreateNewCareer(250000, "unknown-truck", out string unknownError), Is.False);
                 Assert.That(unknownError, Does.Contain("approved launch fleet"));
+                Assert.That(system.CreateNewCareer(250000, "ural-next-55571-5121-74", out string researchError), Is.False);
+                Assert.That(researchError, Does.Contain("approved launch fleet"));
                 Assert.That(system.IsInitialized, Is.False);
                 Assert.That(system.CreateNewCareer(250000, "daf-1600-f218", out string error), Is.True, error);
                 Assert.That(system.CompanyFunds, Is.EqualTo(250000));
