@@ -45,6 +45,7 @@ namespace HeavyHaulers.Vehicle
         public bool requiresFuturePhysicsSystem;
         public bool requiresPowertrainConditionSystem;
         public bool requiresTurbochargedEngine;
+        public bool requiresFuelSystem;
         public bool addsTurbocharger;
 
         [Header("Physical and performance effects")]
@@ -213,6 +214,7 @@ namespace HeavyHaulers.Vehicle
                         catalogue.Add(starterPart);
             }
             RemoveDuplicateInstalledIds();
+            if (!ValidateBuild(installedPartIds, out string prefabError)) { Debug.LogError($"[Workshop] {name}: invalid prefab build; clearing it. {prefabError}", this); installedPartIds.Clear(); }
             LoadInstalledPartIds();
         }
 
@@ -269,11 +271,10 @@ namespace HeavyHaulers.Vehicle
             TruckWorkshopPart replaced = null;
             if (!string.IsNullOrEmpty(replacedId))
                 TryGetPart(replacedId, out replaced);
-            if (!string.IsNullOrEmpty(replacedId) &&
-                !string.Equals(replacedId, part.partId, StringComparison.OrdinalIgnoreCase) &&
-                HasInstalledDependents(replacedId))
-                return Fail(preview, "An installed component depends on the current part in this slot. Remove that dependent component before replacing it.");
-
+            List<string> candidateBuild = new List<string>(installedPartIds);
+            if (!string.IsNullOrEmpty(replacedId)) candidateBuild.RemoveAll(id => string.Equals(id, replacedId, StringComparison.OrdinalIgnoreCase));
+            candidateBuild.Add(part.partId);
+            if (!ValidateBuild(candidateBuild, out string buildError)) return Fail(preview, buildError);
             TruckWorkshopModifiers before = BuildModifiers(null, null);
             TruckWorkshopModifiers after = BuildModifiers(replacedId, part);
             if (!vehicle.CanApplyWorkshopModifiers(after, out string payloadError))
@@ -305,9 +306,9 @@ namespace HeavyHaulers.Vehicle
                 return Fail(preview, "This part is not installed.");
             if (!TryGetPart(partId, out TruckWorkshopPart part))
                 return Fail(preview, "Installed part definition is missing from the catalogue.");
-            if (HasInstalledDependents(partId))
-                return Fail(preview, "Another installed component depends on this part. Remove the dependent component first.");
-
+            List<string> candidateBuild = new List<string>(installedPartIds);
+            candidateBuild.RemoveAll(id => string.Equals(id, partId, StringComparison.OrdinalIgnoreCase));
+            if (!ValidateBuild(candidateBuild, out string buildError)) return Fail(preview, buildError);
             TruckWorkshopModifiers before = BuildModifiers(null, null);
             TruckWorkshopModifiers after = BuildModifiers(partId, null);
             if (!vehicle.CanApplyWorkshopModifiers(after, out string payloadError))
@@ -356,6 +357,7 @@ namespace HeavyHaulers.Vehicle
             if (!string.IsNullOrEmpty(replacedId))
                 installedPartIds.Remove(replacedId);
             installedPartIds.Add(part.partId);
+            if (!ValidateBuild(installedPartIds, out error)) { installedPartIds.Remove(part.partId); if (!string.IsNullOrEmpty(replacedId)) installedPartIds.Add(replacedId); return false; }
             SaveInstalledPartIds();
             ApplyInstalledBuild();
             return true;
@@ -386,7 +388,9 @@ namespace HeavyHaulers.Vehicle
                 error = "The requested part is not installed.";
                 return false;
             }
+            string removedId = installedPartIds[installedIndex];
             installedPartIds.RemoveAt(installedIndex);
+            if (!ValidateBuild(installedPartIds, out error)) { installedPartIds.Insert(installedIndex, removedId); return false; }
             SaveInstalledPartIds();
             ApplyInstalledBuild();
             return true;
@@ -434,7 +438,7 @@ namespace HeavyHaulers.Vehicle
 
         public void ConfigureTruckInstanceId(string instanceId)
         {
-            if (string.IsNullOrWhiteSpace(instanceId)) return;
+            if (string.IsNullOrWhiteSpace(instanceId)) { Debug.LogError($"[Workshop] {name}: unique truck instance ID is required for persistence.", this); return; }
             List<string> prefabBuild = new List<string>(installedPartIds);
             truckInstanceId = instanceId.Trim();
             if (PlayerPrefs.HasKey(GetSaveKey()))
@@ -473,29 +477,20 @@ namespace HeavyHaulers.Vehicle
         {
             string key = GetSaveKey();
             if (string.IsNullOrEmpty(key) || !PlayerPrefs.HasKey(key)) return;
-            WorkshopBuildSave save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key));
-            if (save == null || save.partIds == null) return;
-
-            installedPartIds.Clear();
-            foreach (string partId in save.partIds)
-            {
-                if (!TryGetPart(partId, out TruckWorkshopPart part) ||
-                    part.requiresFuturePhysicsSystem ||
-                    (part.requiresPowertrainConditionSystem && GetComponent<TruckPowertrainConditionSystem>() == null) ||
-                    (part.requiresTurbochargedEngine && !((GetComponent<TruckPowertrainConditionSystem>() != null && GetComponent<TruckPowertrainConditionSystem>().IsTurbochargedEngine) || BuildModifiers(null, null).turbochargerInstalled)) ||
-                    !IsCompatible(part, out _))
-                    continue;
-
-                string replacedId = FindInstalledInSlot(part.slotId);
-                if (!string.IsNullOrEmpty(replacedId))
-                    installedPartIds.Remove(replacedId);
-                installedPartIds.Add(part.partId);
-            }
+            WorkshopBuildSave save;
+            try { save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key)); }
+            catch (Exception exception) { Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this); return; }
+            if (save == null || save.partIds == null || (save.version != 1 && save.version != 2)) { Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this); return; }
+            List<string> candidate = new List<string>();
+            foreach (string id in save.partIds) if (!string.IsNullOrWhiteSpace(id) && !candidate.Exists(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase))) candidate.Add(id);
+            if (!ValidateBuild(candidate, out string error)) { Debug.LogError($"[Workshop] {name}: saved build rejected without overwriting it: {error}", this); return; }
+            installedPartIds.Clear(); installedPartIds.AddRange(candidate);
         }
 
         [Serializable]
         private sealed class WorkshopBuildSave
         {
+            public int version = 2;
             public string[] partIds;
         }
 
@@ -512,6 +507,35 @@ namespace HeavyHaulers.Vehicle
             }
             if (addedPart != null) modifiers.Add(addedPart);
             return modifiers;
+        }
+
+        private bool ValidateBuild(IList<string> candidateIds, out string error)
+        {
+            error = string.Empty;
+            if (candidateIds == null) { error = "Build list is missing."; return false; }
+            HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> slots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            List<TruckWorkshopPart> parts = new List<TruckWorkshopPart>();
+            TruckPowertrainConditionSystem condition = GetComponent<TruckPowertrainConditionSystem>();
+            bool hasTurbo = condition != null && condition.IsTurbochargedEngine;
+            foreach (string id in candidateIds)
+            {
+                if (!ids.Add(id)) { error = "Build contains duplicate part IDs."; return false; }
+                if (!TryGetPart(id, out TruckWorkshopPart part)) { error = "Unknown installed part: " + id; return false; }
+                if (!IsCompatible(part, out error)) return false;
+                if (!slots.Add(part.slotId)) { error = "Duplicate workshop slot: " + part.slotId; return false; }
+                if (part.requiresFuturePhysicsSystem) { error = "Required physics subsystem is not connected for " + part.displayName; return false; }
+                if (part.requiresPowertrainConditionSystem && condition == null) { error = "Missing powertrain condition system for " + part.displayName; return false; }
+                if (part.requiresFuelSystem) { TruckFuelSystem fuel = GetComponent<TruckFuelSystem>(); if (fuel == null || !fuel.IsEnabled || fuel.FactoryTankCapacityLitres <= 0f) { error = "A configured factory fuel tank is required for " + part.displayName; return false; } }
+                hasTurbo |= part.addsTurbocharger; parts.Add(part);
+            }
+            foreach (TruckWorkshopPart part in parts)
+            {
+                if (part.requiresTurbochargedEngine && !hasTurbo) { error = part.displayName + " requires a turbocharged engine."; return false; }
+                foreach (string required in part.requiredPartIds ?? Array.Empty<string>()) if (!ids.Contains(required)) { error = part.displayName + " requires " + required; return false; }
+                foreach (string conflict in part.incompatiblePartIds ?? Array.Empty<string>()) if (ids.Contains(conflict)) { error = part.displayName + " conflicts with " + conflict; return false; }
+            }
+            return true;
         }
 
         private bool IsCompatible(TruckWorkshopPart part, out string error)
@@ -763,8 +787,8 @@ namespace HeavyHaulers.Vehicle
                 Part("reinforced-chassis-kit", "Reinforced chassis members", "chassis", TruckPartCategory.Chassis,
                     "Adds structural mass and stiffness reserve; does not automatically raise legal payload rating.", 1f, 1f, 165f),
                 Part("long-range-tank", "Auxiliary fuel tank", "fuel-tank", TruckPartCategory.FuelTank,
-                    "Adds fuel capacity and range while increasing mass when filled.", 1f, 1f, 32f,
-                    fuel: 120f),
+                    "Adds fuel capacity without creating fuel; requires a configured factory tank.", 1f, 1f, 32f,
+                    fuel: 120f, requiresFuel: true),
                 Part("reinforced-dump-body", "Reinforced dump body", "dump-body", TruckPartCategory.DumpBody,
                     "Adds body durability and volume in this prototype configuration, with a mass penalty.", 1f, 1f, 240f,
                     body: 1.5f),
@@ -783,7 +807,8 @@ namespace HeavyHaulers.Vehicle
             float differentialBias = 0f, float antiRoll = 0f,
             float engineCooling = 1f, float chargeAirCooling = 1f, float clutchCapacity = 1f,
             float engineBrake = 1f,
-            bool requiresCondition = false, bool requiresTurbo = false, bool addsTurbo = false)
+            bool requiresCondition = false, bool requiresTurbo = false, bool addsTurbo = false,
+            bool requiresFuel = false)
         {
             return new TruckWorkshopPart
             {
@@ -810,6 +835,7 @@ namespace HeavyHaulers.Vehicle
                 clutchCapacityMultiplier = clutchCapacity,
                 requiresPowertrainConditionSystem = requiresCondition,
                 requiresTurbochargedEngine = requiresTurbo,
+                requiresFuelSystem = requiresFuel,
                 addsTurbocharger = addsTurbo,
                 suspensionSpringMultiplier = spring,
                 suspensionDampingMultiplier = damping,
