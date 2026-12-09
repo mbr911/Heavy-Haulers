@@ -58,3 +58,6 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 ## Verification status
 
 Source changes are committed, but Unity compilation, Edit Mode tests, Play Mode, Android builds, and target-device profiling have not been run in this environment. No physical accuracy claim is made for the prototype drivetrain or suspension.
+
+
+Truck customization is part-based through `TruckWorkshopSystem`: compatible components are installed/removed in a stopped workshop session, and a structured before/after preview reports gains and trade-offs. The starter catalogue marks prototype fitments and gates cooling, clutch, limited-slip differential and anti-roll upgrades until their dedicated physics models are ready. There are no global handling/brake-strength sliders.
