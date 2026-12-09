@@ -20,6 +20,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private WheelCollider[] steerableWheels = new WheelCollider[0];
         [SerializeField] private TruckAxlePhysicsGroup[] axleGroups = new TruckAxlePhysicsGroup[0];
         [SerializeField] private TruckAirBrakeSystem airBrakeSystem;
+        [SerializeField] private TruckFuelSystem fuelSystem;
         [SerializeField] private PayloadMassModel startingPayload;
         [SerializeField, Range(0f, 1f)] private float throttle;
         [SerializeField, Range(0f, 1f)] private float brake;
@@ -56,6 +57,9 @@ namespace HeavyHaulers.Vehicle
         public PayloadMassModel CurrentPayload => currentPayload;
         public float AirPressureBar => airBrakeSystem == null ? 0f : airBrakeSystem.AirPressureBar;
         public bool LowAirPressureWarning => airBrakeSystem != null && airBrakeSystem.LowPressureWarning;
+        public float FuelLitres => fuelSystem == null ? 0f : fuelSystem.FuelLitres;
+        public float FuelLevel01 => fuelSystem == null ? 0f : fuelSystem.FuelLevel01;
+        public bool HasFuel => fuelSystem == null || fuelSystem.CanRunEngine;
         public int AxleGroupCount => axleGroups == null ? 0 : axleGroups.Length;
 
         private void Awake()
@@ -63,6 +67,8 @@ namespace HeavyHaulers.Vehicle
             body = GetComponent<Rigidbody>();
             if (airBrakeSystem == null)
                 airBrakeSystem = GetComponent<TruckAirBrakeSystem>();
+            if (fuelSystem == null)
+                fuelSystem = GetComponent<TruckFuelSystem>();
             if (profile == null)
                 return;
 
@@ -346,6 +352,8 @@ namespace HeavyHaulers.Vehicle
                 shiftTimer = Mathf.Max(0f, shiftTimer - Time.fixedDeltaTime);
 
             UpdateEngineModel();
+            if (fuelSystem != null)
+                fuelSystem.Simulate(GetRequestedEnginePowerKw(), Time.fixedDeltaTime);
             if (airBrakeSystem != null)
                 airBrakeSystem.Simulate(brake, handbrake, Time.fixedDeltaTime);
             ApplySteering();
@@ -621,10 +629,25 @@ namespace HeavyHaulers.Vehicle
 
         private float EvaluateEngineTorque()
         {
+            if (fuelSystem != null && !fuelSystem.CanRunEngine)
+                return 0f;
+
             float torque = profile.EvaluateEngineTorqueNm(engineRpm);
             float angularVelocity = Mathf.Max(1f, engineRpm * 2f * Mathf.PI / 60f);
             float powerLimitTorque = profile.ratedPowerHp * 745.7f / angularVelocity;
             return Mathf.Min(torque, powerLimitTorque) * throttle;
+        }
+
+        private float GetRequestedEnginePowerKw()
+        {
+            if (profile == null || throttle <= 0f ||
+                (fuelSystem != null && !fuelSystem.CanRunEngine))
+                return 0f;
+
+            float torque = profile.EvaluateEngineTorqueNm(engineRpm) * throttle;
+            float angularVelocity = engineRpm * 2f * Mathf.PI / 60f;
+            float powerKw = torque * angularVelocity / 1000f;
+            return Mathf.Clamp(powerKw, 0f, profile.ratedPowerHp * 0.7457f);
         }
 
         private float GetCurrentGearRatio()
