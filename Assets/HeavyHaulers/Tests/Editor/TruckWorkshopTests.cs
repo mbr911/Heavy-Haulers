@@ -591,7 +591,7 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
-        public void RaisedDumpBodyRestrictsAutomaticAndManualTransmissionsToFirstGear()
+        public void RaisedDumpBodyRestrictsAutomaticAndManualTransmissionsToFirstAndReverse()
         {
             var truckObject = new UnityEngine.GameObject("DumpBodyFirstGearRestrictionTest");
             try
