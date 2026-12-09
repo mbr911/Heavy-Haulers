@@ -334,3 +334,10 @@ The existing Editor test suite at `Assets/HeavyHaulers/Tests/Editor/PayloadMassM
 - Sourced fuel-tank capacity, fuel consumption, empty-tank engine cutoff and refuelling.
 
 These are authored tests, not reported passing tests. They still need to be run in the Unity 6.6 Editor test runner. Runtime integration also remains gated on configuring the actual WheelColliders, axle groups, dump-body pivot, fuel tank calibration and air-brake values on each production prefab. Play Mode testing must cover empty/loaded handling, gear shifts, braking at full and low air pressure, dump unloading on level and sloped ground, and fuel depletion/refuelling.
+
+
+## 19. Production prefab validation command
+
+After the truck prefabs are created, use **Heavy Haulers → Validate Production Truck Prefabs** in the Unity Editor. The validator scans prefabs under `Assets/HeavyHaulers` and checks each `TruckVehicleController` for a valid physics profile, fleet axle and wheel counts, unique wheel assignments, axle-role membership, Rigidbody, explicit axle groups, dump-body pivot, fuel component/tank setup, and sourced fuel/brake component requirements where the fleet catalog provides those facts.
+
+The command is a static prefab-configuration check. It does not instantiate a driving scene, simulate suspension, prove braking performance, or replace Play Mode and device testing. If no production truck prefabs exist yet, it reports that no controllers were found.
