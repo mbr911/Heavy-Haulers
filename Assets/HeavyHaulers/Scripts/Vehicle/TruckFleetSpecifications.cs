@@ -227,6 +227,27 @@ namespace HeavyHaulers.Vehicle
                 }
             };
 
+        private static readonly HashSet<string> LaunchTruckIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "daf-1600-f218",
+            "toyota-da116-1976",
+            "shacman-f3000",
+            "renault-kerax-380-34",
+            "hino-700-zs-4041"
+        };
+
+        public static bool IsApprovedLaunchTruck(string truckId) =>
+            !string.IsNullOrWhiteSpace(truckId) && LaunchTruckIds.Contains(truckId);
+
+        public static bool TryGetResearchSpecification(string truckId, out TruckFleetSpecification specification)
+        {
+            if (string.Equals(truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase))
+                return ById.TryGetValue(truckId, out specification);
+
+            specification = null;
+            return false;
+        }
+
         public static bool TryGet(string truckId, out TruckFleetSpecification specification)
         {
             if (string.IsNullOrWhiteSpace(truckId))
@@ -238,6 +259,16 @@ namespace HeavyHaulers.Vehicle
             return ById.TryGetValue(truckId, out specification);
         }
 
-        public static IReadOnlyCollection<TruckFleetSpecification> All => ById.Values;
+        public static IReadOnlyCollection<TruckFleetSpecification> All
+        {
+            get
+            {
+                var launchFleet = new List<TruckFleetSpecification>(LaunchTruckIds.Count);
+                foreach (string truckId in LaunchTruckIds)
+                    if (ById.TryGetValue(truckId, out TruckFleetSpecification specification))
+                        launchFleet.Add(specification);
+                return launchFleet.AsReadOnly();
+            }
+        }
     }
 }
