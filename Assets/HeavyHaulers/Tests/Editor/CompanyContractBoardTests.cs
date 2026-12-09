@@ -128,5 +128,43 @@ namespace HeavyHaulers.Tests
             Assert.IsNotNull(field, "Missing field: " + fieldName);
             field.SetValue(target, value);
         }
+
+        [Test]
+        public void NewBoardRestoresAcceptedContractFromCareerSave()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject restoredObject = new GameObject("RestoredContractBoardTest");
+            try
+            {
+                CompanyContractBoard restored = restoredObject.AddComponent<CompanyContractBoard>();
+                SetPrivateField(restored, "companySave", saveObject.GetComponent<CompanySaveSystem>());
+                SetPrivateField(restored, "availableContracts", new[] { first, second });
+                Assert.AreSame(first, restored.ActiveContract);
+                Assert.IsTrue(restored.HasActiveContract);
+            }
+            finally
+            {
+                Object.DestroyImmediate(restoredObject);
+            }
+        }
+
+        [Test]
+        public void DumpPayloadCopyPreservesMaterialIdentity()
+        {
+            PayloadMassModel payload = new PayloadMassModel
+            {
+                volumeCubicMetres = 3f,
+                densityKgPerCubicMetre = 1700f,
+                materialType = PayloadMaterialType.CrushedAggregate,
+                hasMaterialType = true
+            };
+            MethodInfo copyMethod = typeof(TruckDumpBodyController).GetMethod(
+                "CopyPayload", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(copyMethod);
+            PayloadMassModel copy = (PayloadMassModel)copyMethod.Invoke(null, new object[] { payload });
+            Assert.IsTrue(copy.hasMaterialType);
+            Assert.AreEqual(PayloadMaterialType.CrushedAggregate, copy.materialType);
+            Assert.AreEqual(payload.volumeCubicMetres, copy.volumeCubicMetres);
+        }
     }
 }
