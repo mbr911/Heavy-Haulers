@@ -813,7 +813,8 @@ namespace HeavyHaulers.Vehicle
         {
             if (profile == null || gear < -1 || gear > profile.forwardGears)
                 return false;
-            if (IsDumpBodyGearLocked && gear != 1)
+            // A raised dump body permits only first gear or reverse for recovery manoeuvres.
+            if (IsDumpBodyGearLocked && gear != 1 && gear != -1)
                 return false;
             if ((gear == -1 || currentGear == -1 && gear > 0) && SpeedKph > reverseEngageSpeedKph)
                 return false;
@@ -1096,7 +1097,9 @@ namespace HeavyHaulers.Vehicle
         {
             if (IsDumpBodyGearLocked)
             {
-                if (automaticTransmission && shiftTimer <= 0f && currentGear != 1)
+                // Keep a deliberate reverse selection; otherwise recover to first gear.
+                if (automaticTransmission && shiftTimer <= 0f &&
+                    currentGear != 1 && currentGear != -1)
                     TrySetGear(1);
                 return;
             }
