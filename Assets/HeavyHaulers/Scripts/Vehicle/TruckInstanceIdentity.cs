@@ -1,0 +1,51 @@
+using System;
+using UnityEngine;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Stable identity for one owned truck. The garage/purchase save must assign the
+    /// persistent ID before the truck is activated; generated runtime IDs are session-only.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class TruckInstanceIdentity : MonoBehaviour
+    {
+        [SerializeField] private string persistentId;
+        [SerializeField, HideInInspector] private bool runtimeOnlyIdentity;
+
+        public string PersistentId => persistentId;
+        public bool IsRuntimeOnlyIdentity => runtimeOnlyIdentity;
+
+        private void Awake()
+        {
+            EnsureRuntimeIdentity();
+        }
+
+        public bool InitializePersistentId(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                Debug.LogError($"[TruckIdentity] {name}: a non-empty ownership record ID is required.", this);
+                return false;
+            }
+
+            persistentId = id.Trim();
+            runtimeOnlyIdentity = false;
+            TruckWorkshopSystem workshop = GetComponent<TruckWorkshopSystem>();
+            if (workshop != null)
+                workshop.ConfigureTruckInstanceId(persistentId);
+            return true;
+        }
+
+        public string EnsureRuntimeIdentity()
+        {
+            if (string.IsNullOrWhiteSpace(persistentId))
+            {
+                persistentId = Guid.NewGuid().ToString("N");
+                runtimeOnlyIdentity = true;
+            }
+
+            return persistentId;
+        }
+    }
+}
