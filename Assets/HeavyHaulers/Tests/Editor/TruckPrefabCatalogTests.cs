@@ -86,6 +86,7 @@ namespace HeavyHaulers.Tests
             {
                 Assert.That(catalog.Validate(false, out List<string> errors), Is.False);
                 Assert.That(errors.Exists(error => error.Contains("research-only")), Is.True);
+                Assert.That(catalog.TryGetPrefab("ural-next-55571-5121-74", out _), Is.False);
             }
             finally
             {
