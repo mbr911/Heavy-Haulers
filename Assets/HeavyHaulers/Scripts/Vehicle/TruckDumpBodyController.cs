@@ -1,0 +1,151 @@
+using UnityEngine;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Drives a dump-body pivot and unloads aggregate payload as the body reaches its configured discharge angle.
+    /// Visual pivot and all rates/angles must be calibrated on the production prefab.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class TruckDumpBodyController : MonoBehaviour
+    {
+        [Header("References")]
+        [SerializeField] private TruckVehicleController truck;
+        [SerializeField] private Transform dumpBodyPivot;
+
+        [Header("Hydraulic movement")]
+        [SerializeField] private Vector3 localRotationAxis = Vector3.right;
+        [SerializeField, Min(0f)] private float raiseDegreesPerSecond = 8f;
+        [SerializeField, Min(0f)] private float lowerDegreesPerSecond = 12f;
+        [SerializeField, Range(1f, 85f)] private float maximumDumpAngleDegrees = 48f;
+        [SerializeField, Range(0f, 85f)] private float dischargeStartAngleDegrees = 22f;
+
+        [Header("Material discharge")]
+        [SerializeField, Min(0f)] private float dischargeRateCubicMetresPerSecond = 0.35f;
+        [SerializeField] private float dischargeCenterLongitudinalMetres = -0.5f;
+        [SerializeField] private float dischargeCenterVerticalMetres = 0.35f;
+
+        private Quaternion loweredLocalRotation;
+        private float currentAngleDegrees;
+        private bool raiseCommand;
+        private PayloadMassModel activePayload;
+
+        public float CurrentDumpAngleDegrees => currentAngleDegrees;
+        public bool IsRaising => raiseCommand && currentAngleDegrees < maximumDumpAngleDegrees;
+        public bool IsLowered => currentAngleDegrees <= 0.01f;
+        public float RemainingPayloadVolumeCubicMetres => activePayload == null ? 0f : activePayload.volumeCubicMetres;
+
+        private void Awake()
+        {
+            if (truck == null)
+                truck = GetComponent<TruckVehicleController>();
+            if (dumpBodyPivot != null)
+                loweredLocalRotation = dumpBodyPivot.localRotation;
+            if (truck != null && truck.CurrentPayload != null)
+                SetLoad(truck.CurrentPayload);
+        }
+
+        private void FixedUpdate()
+        {
+            if (dumpBodyPivot == null || truck == null)
+                return;
+
+            float movementRate = raiseCommand ? raiseDegreesPerSecond : lowerDegreesPerSecond;
+            float targetAngle = raiseCommand ? maximumDumpAngleDegrees : 0f;
+            currentAngleDegrees = Mathf.MoveTowards(
+                currentAngleDegrees, targetAngle, movementRate * Time.fixedDeltaTime);
+
+            Vector3 axis = localRotationAxis.sqrMagnitude > 0.0001f
+                ? localRotationAxis.normalized
+                : Vector3.right;
+            dumpBodyPivot.localRotation = loweredLocalRotation *
+                Quaternion.AngleAxis(currentAngleDegrees, axis);
+
+            if (currentAngleDegrees > dischargeStartAngleDegrees && activePayload != null)
+                DischargeMaterial(Time.fixedDeltaTime);
+        }
+
+        public void SetRaiseCommand(bool raise)
+        {
+            raiseCommand = raise;
+        }
+
+        public bool SetLoad(PayloadMassModel payload)
+        {
+            if (truck == null)
+                return false;
+
+            if (payload == null)
+            {
+                if (!truck.SetPayload(null))
+                    return false;
+                activePayload = null;
+                return true;
+            }
+
+            PayloadMassModel copy = CopyPayload(payload);
+            if (!truck.SetPayload(copy))
+                return false;
+
+            activePayload = copy;
+            return true;
+        }
+
+        public void StopHydraulics()
+        {
+            raiseCommand = false;
+        }
+
+        private void DischargeMaterial(float deltaTime)
+        {
+            if (activePayload == null || activePayload.volumeCubicMetres <= 0f)
+                return;
+
+            float angleRange = Mathf.Max(0.01f, maximumDumpAngleDegrees - dischargeStartAngleDegrees);
+            float dischargeFactor = Mathf.InverseLerp(
+                dischargeStartAngleDegrees, maximumDumpAngleDegrees, currentAngleDegrees);
+            float dischargedVolume = dischargeRateCubicMetresPerSecond *
+                                     Mathf.Clamp01(dischargeFactor) * deltaTime;
+            float remainingVolume = Mathf.Max(0f, activePayload.volumeCubicMetres - dischargedVolume);
+
+            if (remainingVolume <= 0.0001f)
+            {
+                truck.SetPayload(null);
+                activePayload = null;
+                return;
+            }
+
+            float remainingFraction = remainingVolume /
+                                      Mathf.Max(0.0001f, activePayload.volumeCubicMetres);
+            PayloadMassModel remaining = new PayloadMassModel
+            {
+                volumeCubicMetres = remainingVolume,
+                densityKgPerCubicMetre = activePayload.densityKgPerCubicMetre,
+                longitudinalCenterMetres = Mathf.Lerp(
+                    dischargeCenterLongitudinalMetres,
+                    activePayload.longitudinalCenterMetres,
+                    remainingFraction),
+                verticalCenterMetres = Mathf.Lerp(
+                    dischargeCenterVerticalMetres,
+                    activePayload.verticalCenterMetres,
+                    remainingFraction)
+            };
+
+            if (truck.SetPayload(remaining))
+                activePayload = remaining;
+            else
+                raiseCommand = false;
+        }
+
+        private static PayloadMassModel CopyPayload(PayloadMassModel source)
+        {
+            return new PayloadMassModel
+            {
+                volumeCubicMetres = source.volumeCubicMetres,
+                densityKgPerCubicMetre = source.densityKgPerCubicMetre,
+                longitudinalCenterMetres = source.longitudinalCenterMetres,
+                verticalCenterMetres = source.verticalCenterMetres
+            };
+        }
+    }
+}
