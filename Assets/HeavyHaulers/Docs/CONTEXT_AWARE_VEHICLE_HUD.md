@@ -27,7 +27,7 @@
 5. Position and size the buttons in the gameplay Canvas. The component does not overwrite layout.
 6. Keep the EventSystem and an active input module in the scene for touch and pointer clicks.
 
-## Explicit limits
+The persistent gameplay Canvas can use `TruckGameplayHUDBinder` to rebind this controller to the active garage truck after vehicle replacement. The binder is source-complete; it still requires scene references.\n\n## Explicit limits
 
 This source foundation intentionally does not expose differential locks, transfer-case/4WD, low range, winch or other equipment controls. Those controls must be connected only after the exact truck's selectable hardware and a real runtime control/physics implementation are both confirmed. A sourced driveline feature alone does not prove that the cab has a selectable control.
 
