@@ -34,6 +34,7 @@ namespace HeavyHaulers.Vehicle
         public float CurrentDumpAngleDegrees => currentAngleDegrees;
         public bool IsRaising => raiseCommand && currentAngleDegrees < maximumDumpAngleDegrees;
         public bool IsLowered => currentAngleDegrees <= 0.01f;
+        public bool HasConfiguredPivot => dumpBodyPivot != null;
         public float RemainingPayloadVolumeCubicMetres => activePayload == null ? 0f : activePayload.volumeCubicMetres;
 
         private void Awake()
