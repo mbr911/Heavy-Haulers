@@ -397,8 +397,7 @@ namespace HeavyHaulers.Vehicle
             if (part.requiresFuturePhysicsSystem)
                 return Fail(preview, "This upgrade is listed for the full workshop catalogue, but its dedicated physics subsystem is not connected yet. It cannot be installed in this build.");
             TruckPowertrainConditionSystem conditionSystem = GetComponent<TruckPowertrainConditionSystem>();
-            if (part.requiresPowertrainConditionSystem && conditionSystem == null)                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;            turbochargedBuild |= BuildModifiers(null, null).turbochargerInstalled;            if (part.requiresTurbochargedEngine && !turbochargedBuild)
-                return Fail(preview, "This intercooler requires a turbocharged engine or an installed compatible turbocharger kit.");
+            if (part.requiresPowertrainConditionSystem && conditionSystem == null)                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;            turbochargedBuild |= BuildModifiers(null, null).turbochargerInstalled;            if (part.requiresTurbochargedEngine && !turbochargedBuild)                return Fail(preview, "This intercooler requires a turbocharged engine or an installed compatible turbocharger kit.");
 
             string replacedId = FindInstalledInSlot(part.slotId);
             TruckWorkshopPart replaced = null;
@@ -797,8 +796,8 @@ namespace HeavyHaulers.Vehicle
                 }
                 if (record == null)
                 {
-                    error = "No engineering fitment record exists for this part on the selected truck.";                    return false;
-                }
+                    error = "No engineering fitment record exists for this part on the selected truck.";
+                    return false;                }
                 if (!TruckPartFitmentCompatibility.IsCompatible(record, out error))
                     return false;
             }
@@ -825,6 +824,7 @@ namespace HeavyHaulers.Vehicle
 
             return true;
         }
+
         private bool IsPartInstalled(string partId) =>
             FindInstalledPartIndex(partId) >= 0;
 
