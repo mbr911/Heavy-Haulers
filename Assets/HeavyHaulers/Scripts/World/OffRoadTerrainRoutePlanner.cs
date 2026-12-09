@@ -9,7 +9,9 @@ namespace HeavyHaulers.World
         Success,
         InvalidRequest,
         NoTraversablePath,
-        SearchLimitReached
+        SearchLimitReached,
+        WorldStreamingPending,
+        RouteCorridorLimitReached
     }
 
     [Serializable]
@@ -40,6 +42,7 @@ namespace HeavyHaulers.World
     {
         [SerializeField] private LayerMask groundMask = -1;
         [SerializeField] private RoadNavigationTracker navigationTracker;
+        [SerializeField] private WorldChunkStreamer chunkStreamer;
         [SerializeField, Min(1f)] private float automaticRefreshSeconds = 12f;
         [SerializeField, Min(1f)] private float minimumTruckMovementForRefreshMetres = 12f;
         [SerializeField, Min(0.5f)] private float minimumDestinationMovementForRefreshMetres = 4f;
@@ -180,6 +183,8 @@ namespace HeavyHaulers.World
                 snapshot.State == RoadNavigationState.OffRouteMovingAwayOrStable;
             if (!offRoad)
             {
+                if (chunkStreamer != null)
+                    chunkStreamer.ClearRouteCorridor();
                 CurrentRoute = null;
                 lastDestinationRouteId = null;
                 hasRouteRequest = false;
@@ -191,6 +196,8 @@ namespace HeavyHaulers.World
             string destinationId = navigationTracker.DestinationRouteId;
             if (!navigationTracker.TryGetDestinationPoint(out Vector3 destinationPoint))
             {
+                if (chunkStreamer != null)
+                    chunkStreamer.ClearRouteCorridor();
                 CurrentRoute = null;
                 hasRouteRequest = false;
                 return;
@@ -213,10 +220,28 @@ namespace HeavyHaulers.World
             lastRouteStart = truckPosition;
             lastRouteDestination = destinationPoint;
             hasRouteRequest = true;
-            CurrentRoute = FindRoute(truckPosition, destinationPoint);
+            if (chunkStreamer == null)
+            {
+                CurrentRoute = FindRoute(truckPosition, destinationPoint);
+            }
+            else if (!chunkStreamer.RequestRouteCorridor(truckPosition, destinationPoint))
+            {
+                CurrentRoute = new OffRoadRouteResult(OffRoadPlanStatus.RouteCorridorLimitReached, null, 0f, 0);
+            }
+            else if (!chunkStreamer.IsRouteCorridorLoaded)
+            {
+                CurrentRoute = new OffRoadRouteResult(OffRoadPlanStatus.WorldStreamingPending, null, 0f, 0);
+            }
+            else
+            {
+                CurrentRoute = FindRoute(truckPosition, destinationPoint);
+            }
+
             refreshTimer = CurrentRoute != null && CurrentRoute.IsSuccessful
                 ? Mathf.Max(1f, automaticRefreshSeconds)
-                : Mathf.Max(0.5f, failedRouteRetrySeconds);
+                : CurrentRoute != null && CurrentRoute.Status == OffRoadPlanStatus.WorldStreamingPending
+                    ? 0.5f
+                    : Mathf.Max(0.5f, failedRouteRetrySeconds);
         }
 
         public OffRoadRouteResult FindRoute(Vector3 start, Vector3 destination)
