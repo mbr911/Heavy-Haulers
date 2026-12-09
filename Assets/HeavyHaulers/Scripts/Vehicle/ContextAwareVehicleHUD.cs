@@ -90,9 +90,10 @@ namespace HeavyHaulers.Vehicle
                 dumpBody.CanBeginRaise(out reason);
             bool showRaise = relevant && dumpBody.IsLowered;
             bool showLower = relevant && !dumpBody.IsLowered;
+            bool canLower = showLower && dumpBody.CanBeginLower(out string lowerReason);
 
             SetButton(raiseDumpBodyButton, showRaise, canRaise);
-            SetButton(lowerDumpBodyButton, showLower, true);
+            SetButton(lowerDumpBodyButton, showLower, canLower);
 
             if (!showRaise)
                 SetText(dumpBodyAvailabilityText, string.Empty);
@@ -103,6 +104,9 @@ namespace HeavyHaulers.Vehicle
                 dumpBody.CanBeginRaise(out reason);
                 SetText(dumpBodyAvailabilityText, reason);
             }
+
+            if (showLower && !canLower)
+                SetText(dumpBodyAvailabilityText, lowerReason);
         }
 
         private void RefreshParkingBrakeControl()
@@ -126,7 +130,7 @@ namespace HeavyHaulers.Vehicle
 
         private void LowerDumpBody()
         {
-            if (dumpBody != null)
+            if (dumpBody != null && dumpBody.CanBeginLower(out _))
                 dumpBody.SetRaiseCommand(false);
             RefreshControls();
         }
