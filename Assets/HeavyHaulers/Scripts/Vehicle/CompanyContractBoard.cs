@@ -1,0 +1,184 @@
+using System;
+using UnityEngine;
+
+namespace HeavyHaulers.Vehicle
+{
+    [DisallowMultipleComponent]
+    public sealed class CompanyContractBoard : MonoBehaviour
+    {
+        [SerializeField] private CompanySaveSystem companySave;
+        [SerializeField] private DeliveryContractDefinition[] availableContracts =
+            Array.Empty<DeliveryContractDefinition>();
+        [SerializeField, Min(0f)] private float maximumDeliverySpeedKph = 0.5f;
+
+        private DeliveryContractDefinition activeContract;
+
+        public DeliveryContractDefinition ActiveContract => activeContract;
+        public bool HasActiveContract => activeContract != null;
+        public event Action<DeliveryContractDefinition> ContractAccepted;
+        public event Action<DeliveryContractDefinition> ContractCompleted;
+
+        private void Awake()
+        {
+            maximumDeliverySpeedKph = PayloadMassModel.IsFinite(maximumDeliverySpeedKph)
+                ? Mathf.Max(0f, maximumDeliverySpeedKph)
+                : 0.5f;
+        }
+
+        public bool ValidateCatalog(out string error)
+        {
+            error = string.Empty;
+            if (availableContracts == null || availableContracts.Length == 0)
+            {
+                error = "No delivery contracts are configured.";
+                return false;
+            }
+
+            for (int i = 0; i < availableContracts.Length; i++)
+            {
+                DeliveryContractDefinition definition = availableContracts[i];
+                if (definition == null)
+                {
+                    error = "Contract catalog contains a missing definition at index " + i + ".";
+                    return false;
+                }
+
+                if (!definition.Validate(out string definitionError))
+                {
+                    error = definition.ContractId + ": " + definitionError;
+                    return false;
+                }
+
+                for (int j = 0; j < i; j++)
+                {
+                    if (string.Equals(availableContracts[j].ContractId, definition.ContractId,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        error = "Duplicate contract ID: " + definition.ContractId;
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        public bool TryAccept(string contractId, out string error)
+        {
+            error = string.Empty;
+            if (activeContract != null)
+            {
+                error = "Complete or cancel the active contract before accepting another.";
+                return false;
+            }
+
+            if (!ValidateCatalog(out error))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(contractId))
+            {
+                error = "A contract ID is required.";
+                return false;
+            }
+
+            foreach (DeliveryContractDefinition definition in availableContracts)
+            {
+                if (!string.Equals(definition.ContractId, contractId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                activeContract = definition;
+                ContractAccepted?.Invoke(activeContract);
+                return true;
+            }
+
+            error = "The requested contract is not available.";
+            return false;
+        }
+
+        public bool CancelActiveContract(out string error)
+        {
+            error = string.Empty;
+            if (activeContract == null)
+            {
+                error = "There is no active contract to cancel.";
+                return false;
+            }
+
+            activeContract = null;
+            return true;
+        }
+
+        public bool TryCompleteDelivery(TruckVehicleController truck, out string error)
+        {
+            error = string.Empty;
+            if (activeContract == null)
+            {
+                error = "There is no active delivery contract.";
+                return false;
+            }
+
+            if (companySave == null || !companySave.IsInitialized)
+            {
+                error = "The company career save is not connected or initialized.";
+                return false;
+            }
+
+            if (truck == null)
+            {
+                error = "A valid truck is required for delivery.";
+                return false;
+            }
+
+            if (truck.SpeedKph > maximumDeliverySpeedKph)
+            {
+                error = "Stop the truck completely before unloading at the delivery site.";
+                return false;
+            }
+
+            TruckDumpBodyController dumpBody = truck.GetComponent<TruckDumpBodyController>();
+            if (dumpBody == null || !dumpBody.IsLowered)
+            {
+                error = "The dump body must be fully lowered before contract handover.";
+                return false;
+            }
+
+            PayloadMassModel payload = truck.CurrentPayload;
+            if (payload == null || !payload.HasValidPhysicalValues || !payload.hasMaterialType)
+            {
+                error = "The truck must carry a recognized material payload.";
+                return false;
+            }
+
+            if (payload.materialType != activeContract.RequiredMaterial)
+            {
+                error = "The loaded material does not match the active contract.";
+                return false;
+            }
+
+            if (payload.volumeCubicMetres + 0.0001f < activeContract.RequiredVolumeCubicMetres)
+            {
+                error = "The delivered volume is below the contract requirement.";
+                return false;
+            }
+
+            DeliveryContractDefinition completed = activeContract;
+            if (!dumpBody.SetLoad(null))
+            {
+                error = "The payload could not be handed over safely.";
+                return false;
+            }
+
+            if (!companySave.TryAdjustFunds(completed.RewardFunds, out string paymentError))
+            {
+                if (!dumpBody.SetLoad(payload))
+                    paymentError += " Payload restoration also failed; inspect the truck before continuing.";
+                error = "Contract payment failed: " + paymentError;
+                return false;
+            }
+
+            activeContract = null;
+            ContractCompleted?.Invoke(completed);
+            return true;
+        }
+    }
+}
