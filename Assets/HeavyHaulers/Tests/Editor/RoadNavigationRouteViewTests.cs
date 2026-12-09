@@ -26,7 +26,7 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
-        public void ReturnsNoSamplesForSectionWithoutEnoughControlPoints()
+        public void ReturnsNoSamplesForNullSection()
         {
             Assert.That(RoadNavigationRouteView.SampleSection(null, 8), Is.Empty);
         }
