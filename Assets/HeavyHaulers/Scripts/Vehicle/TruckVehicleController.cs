@@ -858,11 +858,15 @@ namespace HeavyHaulers.Vehicle
             if (body == null || profile == null || fuelSystem == null) return;
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
             float baseMass = Mathf.Max(100f, profile.kerbMassKg + fuelSystem.FuelMassDeltaFromInitialKg);
-            body.mass = baseMass + payloadMass;
+            float targetMass = baseMass + payloadMass;
             Vector3 baseCom = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
-            body.centerOfMass = currentPayload == null
+            Vector3 targetCom = currentPayload == null
                 ? baseCom
                 : currentPayload.CalculateCombinedCenterOfMass(baseMass, baseCom);
+            if (Mathf.Abs(body.mass - targetMass) > 0.05f)
+                body.mass = targetMass;
+            if ((body.centerOfMass - targetCom).sqrMagnitude > 0.000001f)
+                body.centerOfMass = targetCom;
         }
 
         private void CacheWheelFrictionDefaults()
