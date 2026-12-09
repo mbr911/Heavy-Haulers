@@ -56,7 +56,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Add safe transition behaviour so a control does not disappear while being operated; show why an action is unavailable.
 - [x] Add touch-first steering and transmission input bindings alongside the existing independent throttle, brake and clutch pedal bindings.
 - [x] Add runtime HUD position/size/opacity customization, versioned persistence, an in-game editor UI controller and authored-layout reset; production Canvas wiring and Android validation remain pending. Focused Edit Mode test source added; execution is pending Unity.
-- [ ] Add driver-facing telemetry and final HUD layout.
+- [x] Add a reusable driver telemetry HUD source controller for speed, RPM, gear, fuel, payload, temperatures, air pressure and warnings.\n- [ ] Wire telemetry and final HUD layout into the production gameplay Canvas and validate Android readability.
 
 ### Garage, ownership and persistence
 - [x] Add a versioned company career save, owned-truck registry, funds balance, active-truck selection, purchase/sale transactions and backup recovery at source level.
@@ -106,7 +106,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - The repository has no production gameplay scene; Assets/HeavyHaulers/Scenes contains only a README.
 - Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts now have destination-bound physical unloading and persisted progress in career schema v4; material stockpiles persist in schema v3; workshop save v6 persists fuel, powertrain wear and payload identity. Unity tests have not been run.
 - Atomic material restock purchasing now updates company funds and stockpile inventory in one save transaction; supplier pricing remains explicit configuration and has no invented default.
-- A reusable HUD layout customization/persistence controller now exists at source level; the production layout-editor screen and Canvas event wiring are still pending.
+- A reusable HUD layout customization/persistence controller and editor UI controller now exist at source level; production Canvas event wiring and Android validation are still pending.\n- A garage offer catalog, owned-truck garage UI, contract-board UI and driver telemetry HUD source controllers now exist; their production Canvas/prefab wiring remains pending.
 - The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
