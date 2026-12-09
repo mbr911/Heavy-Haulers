@@ -90,7 +90,11 @@ namespace HeavyHaulers.Vehicle
                     maximumByMass)
                 : 0f;
 
-            interactionReady = loadingStation.IsTruckInsideZone(activeTruck) &&
+            if (!PayloadMassModel.IsFinite(maximumLoadableVolume))
+                maximumLoadableVolume = 0f;
+
+            interactionReady = requestedVolumeSlider != null &&
+                loadingStation.IsTruckInsideZone(activeTruck) &&
                 activeTruck.SpeedKph <= loadingStation.MaximumLoadingSpeedKph &&
                 dumpBody.IsLowered && maximumLoadableVolume > 0.0001f;
 
@@ -145,8 +149,9 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             requestedVolumeSlider.minValue = 0f;
-            requestedVolumeSlider.maxValue = Mathf.Max(0f, maximum);
-            requestedVolumeSlider.SetValueWithoutNotify(Mathf.Max(0f, maximum));
+            maximum = PayloadMassModel.IsFinite(maximum) ? Mathf.Max(0f, maximum) : 0f;
+            requestedVolumeSlider.maxValue = maximum;
+            requestedVolumeSlider.SetValueWithoutNotify(maximum);
             requestedVolumeSlider.interactable = interactionReady && maximum > 0.0001f;
             UpdateRequestedLabel(requestedVolumeSlider.value);
         }
