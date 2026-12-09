@@ -239,5 +239,89 @@ namespace HeavyHaulers.Tests
                 UnityEngine.Object.DestroyImmediate(gameObject);
             }
         }
+
+        [Test]
+        public void VersionOneCareerSaveMigratesWithoutLosingFundsOrOwnedTrucks()
+        {
+            Directory.CreateDirectory(directory);
+            string legacyJson = "{\\n" +
+                "  \\"schemaVersion\\": 1,\\n" +
+                "  \\"companyFunds\\": 7654,\\n" +
+                "  \\"activeTruckOwnershipId\\": \\"\\",\\n" +
+                "  \\"ownedTrucks\\": []\\n" +
+                "}";
+            File.WriteAllText(savePath, legacyJson);
+
+            Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error),
+                Is.True, error);
+            Assert.That(loaded.schemaVersion, Is.EqualTo(CompanySaveFile.CurrentSchemaVersion));
+            Assert.That(loaded.companyFunds, Is.EqualTo(7654));
+            Assert.That(loaded.activeContractId, Is.Empty);
+            Assert.That(loaded.completedContractIds, Is.Empty);
+        }
+
+        [Test]
+        public void ContractAcceptanceAndCompletionPersistAsOneCareerTransaction()
+        {
+            GameObject gameObject = new GameObject("CompanyContractSaveTest");
+            GameObject reloadObject = new GameObject("CompanyContractSaveReloadTest");
+            GameObject finalReloadObject = new GameObject("CompanyContractFinalReloadTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(1000, string.Empty, out string createError), Is.True, createError);
+                Assert.That(system.TryAcceptContract("site-sand-01", out string acceptError), Is.True, acceptError);
+                Assert.That(system.ActiveContractId, Is.EqualTo("site-sand-01"));
+                Assert.That(system.ActiveContractAcceptedAtUnixSeconds, Is.GreaterThan(0));
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.That(reloaded.ActiveContractId, Is.EqualTo("site-sand-01"));
+                Assert.That(reloaded.TryCompleteActiveContract(2500, out string completeError), Is.True, completeError);
+                Assert.That(reloaded.CompanyFunds, Is.EqualTo(3500));
+                Assert.That(reloaded.ActiveContractId, Is.Empty);
+                CollectionAssert.Contains(reloaded.CompletedContractIds, "site-sand-01");
+
+                CompanySaveSystem finalReload = finalReloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(finalReload);
+                Assert.That(finalReload.Load(out string finalError), Is.True, finalError);
+                Assert.That(finalReload.CompanyFunds, Is.EqualTo(3500));
+                CollectionAssert.Contains(finalReload.CompletedContractIds, "site-sand-01");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+                UnityEngine.Object.DestroyImmediate(finalReloadObject);
+            }
+        }
+
+        [Test]
+        public void ContractCancellationPersistsAndAllowsReacceptance()
+        {
+            GameObject gameObject = new GameObject("CompanyContractCancelTest");
+            GameObject reloadObject = new GameObject("CompanyContractCancelReloadTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(0, string.Empty, out string createError), Is.True, createError);
+                Assert.That(system.TryAcceptContract("site-gravel-02", out string acceptError), Is.True, acceptError);
+                Assert.That(system.TryCancelActiveContract(out string cancelError), Is.True, cancelError);
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.That(reloaded.ActiveContractId, Is.Empty);
+                Assert.That(reloaded.TryAcceptContract("site-gravel-02", out string retryError), Is.True, retryError);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+            }
+        }
     }
 }
