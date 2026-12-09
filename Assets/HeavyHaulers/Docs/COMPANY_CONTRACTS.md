@@ -2,12 +2,12 @@
 
 ## Included
 
-- `DeliveryContractDefinition` is a ScriptableObject containing a stable contract ID, display text, required material category, required volume in cubic metres and reward in integer company-fund units.
+- `DeliveryContractDefinition` is a ScriptableObject containing a stable contract ID, display text, destination site ID, required material category, required volume in cubic metres and reward in integer company-fund units.
 - `CompanyContractBoard` validates the configured catalog, accepts one contract at a time, permits cancellation, and validates a delivery before payment.
 - `ContractDeliveryZone` detects a truck entering a configured trigger and asks the board to complete the active contract.
 - Payloads created by `PayloadMaterialDefinition` now retain their material category through dump-body discharge and payload copies. Legacy payloads without a category are deliberately rejected for contract delivery.
 - Delivery requires the truck to be stopped, the dump body to be fully lowered, and the payload material and volume to meet the contract definition.
-- Payment is routed through `CompanySaveSystem.TryAdjustFunds`. If payment persistence fails after the payload is cleared, the board attempts to restore the payload and reports a restoration failure explicitly.
+- Payment and completion history are committed together through `CompanySaveSystem.TryCompleteActiveContract`. If the save fails after the payload is cleared, the board attempts to restore the payload and reports a restoration failure explicitly.
 
 ## Unity setup
 
@@ -19,9 +19,10 @@
 
 ## Explicit limitations
 
-- Accepted contract state is currently runtime-only. It is not yet written into the company career save; quitting or restarting loses the active contract. Do not ship this lifecycle as production-ready until versioned contract progress persistence and recovery are implemented.
+- Accepted contract ID, acceptance timestamp and completed contract IDs are stored in career save schema version 2. Version 1 career files migrate in memory without discarding funds or owned trucks; the next save writes schema 2. Completion updates funds and contract history in one save transaction.
 - There is no material stockpile, purchase/sourcing, loader, loading interaction, partial delivery, destination-specific capacity, contract expiry, reputation, penalties or customer scheduling yet.
 - Delivery currently requires the complete required volume in one load. Excess material is not separately credited.
+- Each contract is bound to one configured destination site ID; delivery zones must use the matching ID. A different site cannot complete the active contract.
 - A configured reward is a data value in the game's integer fund units; the game currency display and actual economy balance remain unapproved.
 - Trigger entry is the delivery-site signal. Final collider sizing, truck stopping tolerance and body interlocks must be validated in Unity Play Mode.
 - No Unity compilation or Edit Mode tests have been run in the current environment.
