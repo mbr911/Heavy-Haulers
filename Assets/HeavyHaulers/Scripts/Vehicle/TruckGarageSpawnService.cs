@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace HeavyHaulers.Vehicle
@@ -11,6 +12,10 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private GameObject activeTruckInstance;
 
         public GameObject ActiveTruckInstance => activeTruckInstance;
+        public TruckVehicleController ActiveVehicle => activeTruckInstance == null
+            ? null : activeTruckInstance.GetComponent<TruckVehicleController>();
+
+        public event Action<TruckVehicleController> ActiveTruckChanged;
 
         public bool TrySpawnActiveTruck(Transform spawnPoint, out GameObject spawnedTruck, out string error)
         {
@@ -185,6 +190,7 @@ namespace HeavyHaulers.Vehicle
                 DestroySpawnedObject(activeTruckInstance);
 
             activeTruckInstance = nextTruck;
+            ActiveTruckChanged?.Invoke(ActiveVehicle);
         }
 
         private static void DestroySpawnedObject(GameObject target)
