@@ -16,7 +16,6 @@ namespace HeavyHaulers.World
         [SerializeField] private Transform truck;
         [SerializeField] private float mapRangeMetres = 180f;
         [SerializeField] private float mapCameraHeightMetres = 260f;
-        [SerializeField] private float mapCameraFieldOfView = 60f;
         [SerializeField] private int mapResolution = 512;
         [SerializeField] private LayerMask mapCullingMask = -1;
         [SerializeField] private Vector2 mapSize = new Vector2(270f, 270f);
@@ -40,12 +39,12 @@ namespace HeavyHaulers.World
 
         private void OnEnable()
         {
+            BuildView();
             if (tracker != null)
             {
                 tracker.NavigationUpdated += HandleNavigationUpdated;
                 HandleNavigationUpdated(tracker.Snapshot);
             }
-            BuildView();
         }
 
         private void LateUpdate()
@@ -173,6 +172,29 @@ namespace HeavyHaulers.World
                 destinationMarker.gameObject.SetActive(true);
             }
             UpdateBearing();
+            UpdateDestinationMarker(snapshot);
+        }
+
+        private void UpdateDestinationMarker(RoadNavigationSnapshot snapshot)
+        {
+            if (destinationMarker == null || truck == null)
+                return;
+
+            bool hasDestination = snapshot.State != RoadNavigationState.NoDestination &&
+                snapshot.State != RoadNavigationState.DestinationRouteUnavailable &&
+                snapshot.DestinationDirection.sqrMagnitude > 0.001f;
+            destinationMarker.gameObject.SetActive(hasDestination);
+            if (!hasDestination)
+                return;
+
+            Vector3 localDirection = Quaternion.Inverse(Quaternion.Euler(0f, truck.eulerAngles.y, 0f)) *
+                snapshot.DestinationDirection;
+            Vector2 direction = new Vector2(localDirection.x, localDirection.z).normalized;
+            float distanceFraction = Mathf.Clamp(snapshot.DistanceToDestinationRouteMetres /
+                Mathf.Max(10f, mapRangeMetres), 0f, 0.88f);
+            RectTransform markerRect = destinationMarker.rectTransform;
+            markerRect.anchoredPosition = new Vector2(direction.x * distanceFraction * mapSize.x * 0.5f,
+                direction.y * distanceFraction * mapSize.y * 0.5f);
         }
 
         private void DrawPlan(RoadRoutePlan plan)
