@@ -10,7 +10,7 @@ The branch already contains code foundations for:
 - Service braking, optional pneumatic/hydraulic brake models, ABS foundation, fuel system and dump-body lift/discharge.
 - Truck-specific specification records and workshop part compatibility/preview/save foundations.
 - Terrain grip and soft-ground resistance.
-- Chunk catalog, chunk coordinate conversion, truck-following chunk streamer and a terrain prototype generator.
+- Chunk catalog, chunk coordinate conversion, truck-following chunk streamer, region catalog/change events and a terrain prototype generator.
 - Curved road sections, surface damage, road network catalog, junction mesh authoring and graph route planning.
 - Road tracking, off-road A* suggestions, terrain-aware smoothing, route visualization and minimap HUD/setup tooling.
 - Editor validators and Edit Mode test source.
@@ -37,7 +37,8 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Validate empty and loaded behaviour for every truck in Play Mode.
 
 ### World and navigation
-- [ ] Implement the runtime region catalog; it is not present in the current branch despite an older roadmap checkbox.
+- [x] Implement the runtime region catalog, explicit chunk membership, connection validation and chunk-streamer region-change events.
+- [ ] Create and populate the region catalog asset in Unity with the approved geographic regions and chunk coordinates.
 - [ ] Run the 5×5 terrain generator in Unity; inspect seams, materials, colliders and chunk prefab origins.
 - [ ] Create the world bootstrap scene and connect the chunk streamer to the production truck.
 - [ ] Decide the final geographic coverage, selected locations and compressed travel scale.
