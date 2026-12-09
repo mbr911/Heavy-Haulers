@@ -1,0 +1,72 @@
+# Claude Code — Heavy Haulers Read-Only Review Checkpoint
+
+**Repository:** `mbr911/Heavy-Haulers`  
+**Branch:** `chatgpt-edits`  
+**Engine target:** Unity 6.6, Android
+
+## Mission
+
+Perform a thorough, evidence-based audit of the current Heavy Haulers project. This is a review checkpoint before further feature expansion and before the first Unity build.
+
+**READ-ONLY REVIEW. Do not edit files, generate assets, reformat code, change project settings, create commits, or push changes.** Report findings and proposed fixes only. Do not infer that source code is wired into a playable scene.
+
+## Required review areas
+
+1. Read the project README, project roadmap, completion checklist, relevant system documentation, package manifest, assembly definitions and GitHub workflows.
+2. Inspect all runtime C# source, Editor tooling and Editor tests. Do not rely on documentation summaries alone.
+3. Verify the latest branch head and confirm that the review is actually on `chatgpt-edits`.
+4. Audit the recent company/logistics systems in detail:
+   - `CompanySaveSystem`: career save schema v4, v1–v3 migration, backup recovery, owned-truck records, funds, contract state, delivery progress and material stockpiles.
+   - `CompanyContractBoard`, `DeliveryContractDefinition`, `ContractDeliveryZone`: single active contract, destination matching, physical dump-body discharge events, partial delivery progress, persistence cadence, cancellation and reward completion.
+   - `TruckDumpBodyController` and `PayloadMassModel`: material identity preservation, physical discharge accounting, payload mass/centre-of-mass updates and event ordering.
+   - `MaterialLoadingStation`: trigger registration, stockpile initialization, material matching, partial loading, payload mass/body-volume checks, inventory rollback and workshop save integration.
+   - `TruckFuelStation`: explicit pricing, tank-capacity checks, fund deduction, immediate fuel persistence and rollback paths.
+   - `TruckMaintenanceStation` and `TruckPowertrainConditionSystem`: engine/clutch wear, torque degradation, service pricing, repair rollback and persistence.
+   - `TruckWorkshopSystem`: save version 6 compatibility, older-version loading, payload/material persistence, fuel and powertrain condition persistence.
+   - `TruckGarageSpawnService`, `TruckPrefabCatalog` and `CompanySaveSystem`: stable ownership ID assignment before the first runtime frame.
+5. Review all new and existing Editor tests. Check that test fixtures are isolated, clean up temporary files and PlayerPrefs, and do not write to the real career save.
+6. Review all Unity asset metadata. Check for duplicate GUIDs, missing `.meta` files, broken references, invalid assembly definitions and package incompatibilities.
+7. Audit the world/road/navigation systems and their tests. Confirm which systems are data/code foundations and which require scene wiring.
+8. Search the repository for production scenes, truck prefabs, imported truck models, terrain assets, materials, shaders and audio. Report exactly what exists. The DAF 1600 F218 model has been reported as completed outside the repository; do not claim it is imported unless the asset is present.
+9. Check for hidden assumptions, placeholder values, unapproved prices, unsupported factory specifications, incomplete equipment and systems that are described as complete but are not actually connected.
+
+## Verification instructions
+
+- If a compatible Unity 6.6 Editor and Android build tools are available, first open the project without modifying assets, capture all import/compiler errors, then run the complete Edit Mode test suite.
+- Run Play Mode tests only after compilation succeeds.
+- Do not generate production scenes or prefabs as part of this audit.
+- Do not build an APK unless the project compiles and the owner explicitly starts the build/test phase.
+- If Unity is unavailable, state that compilation and Unity tests could not be executed. Do not substitute a source-text scan and call it a successful build.
+- Never modify the working tree. If Unity import creates untracked metadata or generated files, report them and leave them untouched.
+
+## Required report format
+
+1. **Executive status:** one short paragraph describing the real project state.
+2. **Verification matrix:** for each major system, report:
+   - source implementation: complete / partial / absent
+   - tests authored: yes / no
+   - Unity compilation verified: yes / no
+   - Edit Mode tests executed: pass / fail / not run
+   - Play Mode verified: yes / no
+   - production scene/prefab wired: yes / no
+   - Android device verified: yes / no
+3. **P0 blockers:** issues that can corrupt saves, duplicate money/material, lose cargo, crash the game or prevent project import/build.
+4. **P1 gameplay gaps:** incomplete or incorrectly connected gameplay systems.
+5. **P2 polish/performance gaps:** UI, audio, visuals, optimization and Android-specific issues.
+6. **Exact source evidence:** file paths and line numbers for every important finding.
+7. **Unity test sequence:** the safest ordered set of steps to execute when the Editor/PC is available.
+8. **APK readiness verdict:** choose exactly one:
+   - Not ready to open in Unity
+   - Ready for Unity import and compilation only
+   - Ready for Edit Mode tests
+   - Ready for Play Mode integration
+   - Ready for first development APK
+   Explain the evidence for the verdict.
+
+## Accuracy rules
+
+- Separate code written, tests authored, tests actually executed, scene wiring and device validation.
+- Do not invent truck specifications, material densities, prices, fuel costs, repair costs, stock volumes, world dimensions or factory options.
+- Treat configured values as provisional unless the project contains an approved source/reference.
+- Identify transaction boundaries between career JSON and per-truck PlayerPrefs, especially around delivery, loading, refuelling and maintenance.
+- Do not make code changes. Return the report so the owner can decide the next implementation batch.
