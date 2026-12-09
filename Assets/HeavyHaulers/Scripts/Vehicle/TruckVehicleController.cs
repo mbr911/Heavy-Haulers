@@ -47,6 +47,14 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float revLimiterCutRpm = 75f;
         [SerializeField, Min(0f)] private float revLimiterResumeRpm = 175f;
         private Rigidbody body;
+        private TruckPhysicsProfile factoryProfile;
+        private float workshopGripMultiplier = 1f;
+        private float workshopSpringMultiplier = 1f;
+        private float workshopDampingMultiplier = 1f;
+        private float workshopBrakeMultiplier = 1f;
+        private float workshopFinalDriveMultiplier = 1f;
+        private float workshopEngineBrakeMultiplier = 1f;
+        private float workshopRollingResistanceMultiplier = 1f;
         private float shiftTimer;
         private bool revLimiterActive;
         private bool suspensionPhysicsReady;
@@ -86,6 +94,7 @@ namespace HeavyHaulers.Vehicle
             if (profile == null)
                 return;
 
+            factoryProfile = profile.Clone();
             ValidateFleetSpecification();
             ConfigureFuelTankFromFleetSpecification();
             ConfigureBrakeSystemFromFleetSpecification();
@@ -586,6 +595,76 @@ namespace HeavyHaulers.Vehicle
 
         }
 
+        public void ApplyWorkshopModifiers(TruckWorkshopModifiers modifiers)
+        {
+            if (factoryProfile == null || body == null)
+                return;
+
+            profile = factoryProfile.Clone();
+            profile.ratedPowerHp *= Mathf.Max(0.1f, modifiers.enginePowerMultiplier);
+            profile.peakTorqueNm *= Mathf.Max(0.1f, modifiers.engineTorqueMultiplier);
+            profile.kerbMassKg = Mathf.Max(100f, profile.kerbMassKg + modifiers.kerbMassDeltaKg);
+            profile.centerOfMassHeightMetres = Mathf.Max(0.05f,
+                profile.centerOfMassHeightMetres + modifiers.centreOfMassHeightDeltaMetres);
+            profile.finalDriveRatio *= Mathf.Max(0.1f, modifiers.finalDriveMultiplier);
+            profile.maxPayloadMassKg = Mathf.Max(0f, profile.maxPayloadMassKg + modifiers.payloadCapacityDeltaKg);
+            profile.bodyCapacityCubicMetres = Mathf.Max(0f,
+                profile.bodyCapacityCubicMetres + modifiers.bodyCapacityDeltaCubicMetres);
+
+            workshopGripMultiplier = Mathf.Clamp(modifiers.tyreGripMultiplier, 0.25f, 2.5f);
+            workshopSpringMultiplier = Mathf.Clamp(modifiers.suspensionSpringMultiplier, 0.5f, 2f);
+            workshopDampingMultiplier = Mathf.Clamp(modifiers.suspensionDampingMultiplier, 0.5f, 2f);
+            workshopBrakeMultiplier = Mathf.Clamp(modifiers.serviceBrakeTorqueMultiplier, 0.5f, 2f);
+            workshopFinalDriveMultiplier = Mathf.Clamp(modifiers.finalDriveMultiplier, 0.5f, 2f);
+            workshopEngineBrakeMultiplier = Mathf.Clamp(modifiers.engineBrakeMultiplier, 0.5f, 2f);
+            workshopRollingResistanceMultiplier = Mathf.Clamp(modifiers.rollingResistanceMultiplier, 0.5f, 2f);
+
+            float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
+            body.mass = Mathf.Max(100f, profile.kerbMassKg + payloadMass);
+            Vector3 baseCom = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
+            body.centerOfMass = currentPayload == null
+                ? baseCom
+                : currentPayload.CalculateCombinedCenterOfMass(profile.kerbMassKg, baseCom);
+
+            if (activeSurfaces != null)
+                for (int i = 0; i < activeSurfaces.Length; i++) activeSurfaces[i] = null;
+            RefreshWorkshopGrip();
+            if (suspensionPhysicsReady)
+                ConfigureSuspensionForCurrentMass();
+        }
+
+        private void RefreshWorkshopGrip()
+        {
+            if (allWheels == null) return;
+            for (int i = 0; i < allWheels.Length; i++)
+            {
+                WheelCollider wheel = allWheels[i];
+                if (wheel == null) continue;
+                SurfaceGripSurface surface = null;
+                if (wheel.GetGroundHit(out WheelHit hit))
+                    surface = hit.collider.GetComponent<SurfaceGripSurface>();
+                WheelFrictionCurve forward = surface == null
+                    ? defaultForwardFriction[i]
+                    : wheel.forwardFriction;
+                WheelFrictionCurve sideways = surface == null
+                    ? defaultSidewaysFriction[i]
+                    : wheel.sidewaysFriction;
+                if (surface != null && surface.Profile != null)
+                {
+                    forward.stiffness = surface.Profile.forwardGrip;
+                    sideways.stiffness = surface.Profile.sidewaysGrip;
+                }
+                forward.stiffness *= workshopGripMultiplier;
+                sideways.stiffness *= workshopGripMultiplier;
+                forward.stiffness *= workshopGripMultiplier;
+                sideways.stiffness *= workshopGripMultiplier;
+                wheel.forwardFriction = forward;
+                wheel.sidewaysFriction = sideways;
+                if (activeSurfaces != null && i < activeSurfaces.Length)
+                    activeSurfaces[i] = surface;
+            }
+        }
+
         public void SetControls(float throttleInput, float brakeInput)
         {
             throttle = IsFinite(throttleInput) ? Mathf.Clamp01(throttleInput) : 0f;
@@ -799,8 +878,8 @@ namespace HeavyHaulers.Vehicle
                 float sprungMass = wheel.sprungMass;
                 JointSpring spring = wheel.suspensionSpring;
                 spring.spring = sprungMass * Physics.gravity.magnitude /
-                                targetDeflection * springMultiplier;
-                spring.damper = 2f * Mathf.Sqrt(spring.spring * sprungMass) * dampingRatio;
+                                targetDeflection * springMultiplier * workshopSpringMultiplier;
+                spring.damper = 2f * Mathf.Sqrt(spring.spring * sprungMass) * dampingRatio * workshopDampingMultiplier;
                 spring.targetPosition = suspensionTargetPosition;
                 wheel.suspensionSpring = spring;
             }
@@ -960,9 +1039,9 @@ namespace HeavyHaulers.Vehicle
 
             float engineTorque = throttle > 0.001f
                 ? (revLimiterActive ? 0f : EvaluateEngineTorque())
-                : Mathf.Min(engineBrakingTorqueNm, engineRpm * 0.08f);
+                : Mathf.Min(engineBrakingTorqueNm * workshopEngineBrakeMultiplier, engineRpm * 0.08f);
             float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
-            float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio *
+            float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio * workshopFinalDriveMultiplier *
                                 drivetrainEfficiency * clutchEngagement / drivenWheels.Length;
             bool shifting = shiftTimer > 0f;
             foreach (WheelCollider wheel in drivenWheels)
@@ -1009,6 +1088,7 @@ namespace HeavyHaulers.Vehicle
                         wheel, serviceTorque, longitudinalSpeed, Time.fixedDeltaTime);
                 }
 
+                serviceTorque *= workshopBrakeMultiplier;
                 wheel.brakeTorque = serviceTorque;
                 bool rearWheel = !frontCircuit;
                 bool springBrakeApplied = airBrakeSystem != null && airBrakeSystem.SpringParkingBrakeApplied;
@@ -1035,7 +1115,7 @@ namespace HeavyHaulers.Vehicle
             Vector3 velocity = body.linearVelocity;
             if (velocity.sqrMagnitude < 0.01f) return;
 
-            Vector3 drag = -velocity.normalized * rollingResistanceForce;
+            Vector3 drag = -velocity.normalized * rollingResistanceForce * workshopRollingResistanceMultiplier;
             const float airDensity = 1.225f;
             float speed = velocity.magnitude;
             float aeroMagnitude = 0.5f * airDensity * profile.aerodynamicDragCoefficient *
