@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Source-backed fleet data. Unknown values stay null instead of being replaced
+    /// with guessed values or runtime tuning defaults.
+    /// </summary>
+    public sealed class TruckFleetSpecification
+    {
+        public string TruckId { get; }
+        public string DisplayName { get; }
+        public int? TotalAxles { get; }
+        public int? DrivenAxles { get; }
+        public string DriveLayout { get; }
+        public float? BodyCapacityCubicMetres { get; }
+        public string Engine { get; }
+        public float? EngineDisplacementLitres { get; }
+        public float? RatedPowerHp { get; }
+        public float? PeakTorqueNm { get; }
+        public int? ForwardGears { get; }
+        public string Gearbox { get; }
+        public float? DifferentialRatio { get; }
+        public string RearAxle { get; }
+        public int? ClutchDiameterMm { get; }
+        public float? FuelTankLitres { get; }
+        public string Brakes { get; }
+        public string Suspension { get; }
+        public string Notes { get; }
+
+        public TruckFleetSpecification(
+            string truckId, string displayName, int? totalAxles, int? drivenAxles,
+            string driveLayout, float? bodyCapacityCubicMetres, string engine,
+            float? engineDisplacementLitres, float? ratedPowerHp, float? peakTorqueNm,
+            int? forwardGears, string gearbox, float? differentialRatio, string rearAxle,
+            int? clutchDiameterMm, float? fuelTankLitres, string brakes,
+            string suspension, string notes)
+        {
+            TruckId = truckId;
+            DisplayName = displayName;
+            TotalAxles = totalAxles;
+            DrivenAxles = drivenAxles;
+            DriveLayout = driveLayout;
+            BodyCapacityCubicMetres = bodyCapacityCubicMetres;
+            Engine = engine;
+            EngineDisplacementLitres = engineDisplacementLitres;
+            RatedPowerHp = ratedPowerHp;
+            PeakTorqueNm = peakTorqueNm;
+            ForwardGears = forwardGears;
+            Gearbox = gearbox;
+            DifferentialRatio = differentialRatio;
+            RearAxle = rearAxle;
+            ClutchDiameterMm = clutchDiameterMm;
+            FuelTankLitres = fuelTankLitres;
+            Brakes = brakes;
+            Suspension = suspension;
+            Notes = notes;
+        }
+    }
+
+    /// <summary>
+    /// Canonical technical reference data for the approved launch fleet.
+    /// This catalog is not a physics-tuning preset: unverified values remain unknown.
+    /// </summary>
+    public static class TruckFleetSpecifications
+    {
+        private static readonly Dictionary<string, TruckFleetSpecification> ById =
+            new Dictionary<string, TruckFleetSpecification>(StringComparer.OrdinalIgnoreCase)
+            {
+                {
+                    "daf-1600-f218",
+                    new TruckFleetSpecification(
+                        "daf-1600-f218", "DAF 1600 F218", 2, null, "Not confirmed",
+                        6f, "DAF 615: DF615 naturally aspirated or DT615 turbo; variant not selected",
+                        6.17f, null, null, 5, "S5-35/2 or AK5-35/2; exact gearbox not selected",
+                        null, "DAF 1635", 330, 120f, null, "Leaf springs",
+                        "Engine output depends on the selected DF615/DT615 variant. Do not assign 116 or 151 hp until the variant is confirmed. Axle count is confirmed as two; driven axle count is not locked in this data set.")
+                },
+                {
+                    "toyota-da116-1976",
+                    new TruckFleetSpecification(
+                        "toyota-da116-1976", "Toyota DA116 (1976)", null, null, "Not confirmed",
+                        6f, "Toyota 2D six-cylinder diesel", 6.494f, null, null, 5,
+                        "5F or 5FO; exact gearbox not confirmed", null, null, null, null,
+                        null, null,
+                        "130 PS is associated with the DA115C family and is not confirmed for this exact DA116 model year. Axle layout and other missing values must follow the approved truck reference or verified documentation.")
+                },
+                {
+                    "shacman-f3000",
+                    new TruckFleetSpecification(
+                        "shacman-f3000", "Shacman F3000", 3, 2, "6x4",
+                        16f, "Weichai WP10.380E22", 9.726f, 380f, null, 12,
+                        "FAST 12JSD200T-B", 5.262f, "HANDE/MAN; 9.5 t front and 16 t rear axle ratings",
+                        430, 400f, "Dual-circuit air brakes, spring parking brake, exhaust brake",
+                        "Leaf springs",
+                        "A separate source reports 1600 Nm, but torque is left unset pending confirmation. The 5.262 ratio is the reported rear axle ratio.")
+                },
+                {
+                    "renault-kerax-380-34",
+                    new TruckFleetSpecification(
+                        "renault-kerax-380-34", "Renault Kerax 380.34", 3, 2, "6x4",
+                        16f, "Renault DXi11", 10.8f, 374f, 1800f, 16,
+                        "ZF 16S1830 (16 forward + 2 reverse)", null,
+                        "PMR3361 tandem rear axle, 32 t; hub ratio 3.46 / rear axle ratio 1.35",
+                        430, null, null, null,
+                        "Published chassis kerb mass reference: 9152 kg. Do not treat this as the completed dump truck mass. Wheelbase reference: 3850 mm.")
+                },
+                {
+                    "hino-700-zs-4041",
+                    new TruckFleetSpecification(
+                        "hino-700-zs-4041", "Hino 700 ZS 4041", 3, 2, "6x4",
+                        18f, "Hino E13C-YR", 12.913f, 404f, 1618f, 16,
+                        "ZF 16S1830 (16 forward + 2 reverse)", 5.410f,
+                        "Tandem double-drive rear axles with inter-axle diff lock and hub reduction",
+                        430, 330f, null, null,
+                        "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant.")
+                }
+            };
+
+        public static bool TryGet(string truckId, out TruckFleetSpecification specification)
+        {
+            if (string.IsNullOrWhiteSpace(truckId))
+            {
+                specification = null;
+                return false;
+            }
+
+            return ById.TryGetValue(truckId, out specification);
+        }
+
+        public static IReadOnlyCollection<TruckFleetSpecification> All => ById.Values;
+    }
+}
