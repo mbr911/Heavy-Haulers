@@ -43,6 +43,8 @@ namespace HeavyHaulers.Vehicle
         public TruckPartFitmentRecord[] fitmentRecords = Array.Empty<TruckPartFitmentRecord>();
         [Min(0f)] public float purchaseCost;
         public bool prototypeGameplayPart = true;
+        public bool configurationOnly;
+        public bool priceRequiresQuote;
         public bool requiresFuturePhysicsSystem;
         public bool requiresPowertrainConditionSystem;
         public bool requiresTurbochargedEngine;
@@ -173,6 +175,8 @@ namespace HeavyHaulers.Vehicle
         public string FitmentNote { get; internal set; }
         public float PurchaseCost { get; internal set; }
         public bool IsPrototypePart { get; internal set; }
+        public bool IsConfigurationOnly { get; internal set; }
+        public bool PriceRequiresQuote { get; internal set; }
         public bool ReplacesInstalledPart { get; internal set; }
         public string ReplacedPartName { get; internal set; }
         public TruckWorkshopMetricDelta[] Metrics { get; internal set; } =
@@ -416,6 +420,8 @@ namespace HeavyHaulers.Vehicle
             preview.FitmentNote = BuildFitmentNote(part);
             preview.PurchaseCost = part.purchaseCost;
             preview.IsPrototypePart = part.prototypeGameplayPart;
+            preview.IsConfigurationOnly = part.configurationOnly;
+            preview.PriceRequiresQuote = part.priceRequiresQuote;
             preview.ReplacesInstalledPart = replaced != null;
             preview.ReplacedPartName = replaced == null ? string.Empty : replaced.displayName;
             preview.Before = before;
@@ -454,6 +460,8 @@ namespace HeavyHaulers.Vehicle
             preview.FitmentNote = BuildFitmentNote(part);
             preview.PurchaseCost = part.purchaseCost;
             preview.IsPrototypePart = part.prototypeGameplayPart;
+            preview.IsConfigurationOnly = part.configurationOnly;
+            preview.PriceRequiresQuote = part.priceRequiresQuote;
             preview.Before = before;
             preview.After = after;
             TruckFuelSystem fuelSystem = GetComponent<TruckFuelSystem>();
@@ -1072,6 +1080,8 @@ namespace HeavyHaulers.Vehicle
                 fitmentNote = "Measured tyre fitment record; handling coefficients are unchanged until a tyre-specific physics model is implemented.",
                 purchaseCost = 0f,
                 prototypeGameplayPart = false,
+                configurationOnly = true,
+                priceRequiresQuote = true,
                 tyreGripMultiplier = 1f,
                 rollingResistanceMultiplier = 1f,
                 compatibleTruckIds = new[] { "ural-next-55571-5121-74" },
