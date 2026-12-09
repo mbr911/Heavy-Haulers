@@ -31,7 +31,7 @@ namespace HeavyHaulers.World
         private NavigationMinimapMarkerGraphic truckMarker;
         private NavigationMinimapMarkerGraphic destinationMarker;
         private Material fadeMaterial;
-        private readonly List<Vector2> routePoints = new List<Vector2>();
+        private readonly List<Vector3> routeWorldPoints = new List<Vector3>();
         private string displayedPlanKey;
 
         public Camera MapCamera => mapCamera;
@@ -56,6 +56,8 @@ namespace HeavyHaulers.World
             mapCamera.transform.rotation = Quaternion.Euler(90f, truck.eulerAngles.y, 0f);
             mapCamera.orthographicSize = Mathf.Max(10f, mapRangeMetres);
             UpdateBearing();
+            UpdateDestinationMarker(tracker != null ? tracker.Snapshot : default(RoadNavigationSnapshot));
+            UpdateRouteProjection();
         }
 
         private void OnDisable()
@@ -173,6 +175,7 @@ namespace HeavyHaulers.World
             }
             UpdateBearing();
             UpdateDestinationMarker(snapshot);
+            UpdateRouteProjection();
         }
 
         private void UpdateDestinationMarker(RoadNavigationSnapshot snapshot)
@@ -206,7 +209,7 @@ namespace HeavyHaulers.World
             if (key == displayedPlanKey)
                 return;
 
-            routePoints.Clear();
+            routeWorldPoints.Clear();
             for (int routeIndex = 0; routeIndex < plan.RouteIds.Count; routeIndex++)
             {
                 RoadRouteDefinition route = catalog.FindRoute(plan.RouteIds[routeIndex]);
@@ -218,14 +221,27 @@ namespace HeavyHaulers.World
                     Vector3[] samples = RoadNavigationRouteView.SampleSection(route.Sections[sectionIndex], 8);
                     for (int i = 0; i < samples.Length; i++)
                     {
-                        Vector2 point = WorldToMap(samples[i]);
-                        if (point.sqrMagnitude <= 1.05f * 1.05f)
-                            routePoints.Add(point);
+                        routeWorldPoints.Add(samples[i]);
                     }
                 }
             }
-            routeGraphic.SetPoints(routePoints);
             displayedPlanKey = key;
+            UpdateRouteProjection();
+        }
+
+        private void UpdateRouteProjection()
+        {
+            if (routeGraphic == null || truck == null)
+                return;
+
+            var visiblePoints = new List<Vector2>();
+            for (int i = 0; i < routeWorldPoints.Count; i++)
+            {
+                Vector2 point = WorldToMap(routeWorldPoints[i]);
+                if (point.sqrMagnitude <= 1.05f * 1.05f)
+                    visiblePoints.Add(point);
+            }
+            routeGraphic.SetPoints(visiblePoints);
         }
 
         private void UpdateBearing()
