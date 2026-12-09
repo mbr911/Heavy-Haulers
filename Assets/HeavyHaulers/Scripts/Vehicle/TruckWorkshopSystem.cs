@@ -892,6 +892,37 @@ namespace HeavyHaulers.Vehicle
             };
         }
 
+        private static string[] GetPrototypeCompatibleTruckIds(string partId)
+        {
+            string[] allFleet = { "daf-1600-f218", "toyota-da116-1976", "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
+            string[] heavyTurboFleet = { "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
+            string[] confirmedHeavyBrakeFleet = { "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
+            string[] rearDriveFleet = { "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
+
+            switch (partId)
+            {
+                // Turbo and charge-air packages are limited to the confirmed turbocharged launch engines.
+                case "turbo-upgrade":
+                case "intercooler-upgrade":
+                    return heavyTurboFleet;
+                // These systems require a confirmed driven tandem and/or confirmed pneumatic brake hardware.
+                case "limited-slip-diff":
+                case "anti-roll-kit":
+                case "high-friction-linings":
+                case "brake-overhaul":
+                    return partId == "limited-slip-diff" || partId == "anti-roll-kit"
+                        ? rearDriveFleet
+                        : confirmedHeavyBrakeFleet;
+                // Shacman already has a sourced exhaust brake; the other models remain prototype fitments.
+                case "exhaust-brake-upgrade":
+                    return new[] { "daf-1600-f218", "toyota-da116-1976", "renault-kerax-380-34", "hino-700-zs-4041" };
+                default:
+                    // Generic gameplay prototypes remain available across the launch roster;
+                    // each exact physical fitment still requires prefab and manufacturer verification.
+                    return allFleet;
+            }
+        }
+
         private static TruckWorkshopPart Part(
             string id, string name, string slot, TruckPartCategory category, string description,
             float power, float torque, float mass,
@@ -930,6 +961,7 @@ namespace HeavyHaulers.Vehicle
                 requiresPowertrainConditionSystem = requiresCondition,
                 requiresTurbochargedEngine = requiresTurbo,
                 requiresFuelSystem = requiresFuel,
+                compatibleTruckIds = GetPrototypeCompatibleTruckIds(id),
                 addsTurbocharger = addsTurbo,
                 suspensionSpringMultiplier = spring,
                 suspensionDampingMultiplier = damping,
