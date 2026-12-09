@@ -73,8 +73,9 @@ namespace HeavyHaulers.Tests
             });
             SetPrivateField(service, "companySave", save);
             SetPrivateField(service, "prefabCatalog", catalog);
-            SetPrivateField(save, "saveDirectoryOverride",
-                System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HHSpawnTest_" + System.Guid.NewGuid().ToString("N")));
+            string saveDirectory = System.IO.Path.Combine(
+                System.IO.Path.GetTempPath(), "HHSpawnTest_" + System.Guid.NewGuid().ToString("N"));
+            SetPrivateField(save, "saveDirectoryOverride", saveDirectory);
 
             try
             {
@@ -93,6 +94,8 @@ namespace HeavyHaulers.Tests
                 Object.DestroyImmediate(prefab);
                 Object.DestroyImmediate(spawnPointObject);
                 Object.DestroyImmediate(catalog);
+                if (System.IO.Directory.Exists(saveDirectory))
+                    System.IO.Directory.Delete(saveDirectory, true);
             }
         }
 
