@@ -39,6 +39,11 @@ namespace HeavyHaulers.World
     public sealed class OffRoadTerrainRoutePlanner : MonoBehaviour
     {
         [SerializeField] private LayerMask groundMask = -1;
+        [SerializeField] private RoadNavigationTracker navigationTracker;
+        [SerializeField, Min(0.25f)] private float automaticRefreshSeconds = 1.5f;
+        private float refreshTimer;
+        private string lastDestinationRouteId;
+        public OffRoadRouteResult CurrentRoute { get; private set; }
         [SerializeField, Min(1f)] private float gridSpacingMetres = 8f;
         [SerializeField, Min(1f)] private float sampleRayHeightMetres = 120f;
         [SerializeField, Min(1f)] private float sampleRayDepthMetres = 260f;
@@ -67,6 +72,34 @@ namespace HeavyHaulers.World
             public float G;
             public float F;
             public Node Parent;
+        }
+
+        private void Update()
+        {
+            if (navigationTracker == null || navigationTracker.Truck == null)
+                return;
+
+            RoadNavigationSnapshot snapshot = navigationTracker.Snapshot;
+            bool offRoad = snapshot.State == RoadNavigationState.OffRouteMovingTowardDestination ||
+                snapshot.State == RoadNavigationState.OffRouteMovingAwayOrStable;
+            if (!offRoad)
+            {
+                CurrentRoute = null;
+                lastDestinationRouteId = null;
+                return;
+            }
+
+            refreshTimer -= Time.deltaTime;
+            string destinationId = navigationTracker.DestinationRouteId;
+            if (refreshTimer > 0f && destinationId == lastDestinationRouteId && CurrentRoute != null)
+                return;
+
+            refreshTimer = Mathf.Max(0.25f, automaticRefreshSeconds);
+            lastDestinationRouteId = destinationId;
+            if (navigationTracker.TryGetDestinationPoint(out Vector3 destinationPoint))
+                CurrentRoute = FindRoute(navigationTracker.Truck.position, destinationPoint);
+            else
+                CurrentRoute = null;
         }
 
         public OffRoadRouteResult FindRoute(Vector3 start, Vector3 destination)
@@ -240,6 +273,7 @@ namespace HeavyHaulers.World
             searchMarginMetres = Mathf.Max(1f, searchMarginMetres);
             maximumExpandedNodes = Mathf.Max(100, maximumExpandedNodes);
             maximumSlopeDegrees = Mathf.Clamp(maximumSlopeDegrees, 1f, 89f);
+            automaticRefreshSeconds = Mathf.Max(0.25f, automaticRefreshSeconds);
         }
     }
 }
