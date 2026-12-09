@@ -251,6 +251,8 @@ namespace HeavyHaulers.Vehicle
 
             TruckWorkshopModifiers before = BuildModifiers(null, null);
             TruckWorkshopModifiers after = BuildModifiers(replacedId, part);
+            if (!vehicle.CanApplyWorkshopModifiers(after, out string payloadError))
+                return Fail(preview, "Current payload prevents this installation: " + payloadError);
             preview.PartName = part.displayName;
             preview.Description = part.description;
             preview.FitmentNote = part.fitmentNote;
@@ -281,6 +283,8 @@ namespace HeavyHaulers.Vehicle
 
             TruckWorkshopModifiers before = BuildModifiers(null, null);
             TruckWorkshopModifiers after = BuildModifiers(partId, null);
+            if (!vehicle.CanApplyWorkshopModifiers(after, out string payloadError))
+                return Fail(preview, "Current payload prevents this removal: " + payloadError);
             preview.PartName = part.displayName;
             preview.Description = part.description;
             preview.FitmentNote = part.fitmentNote;
