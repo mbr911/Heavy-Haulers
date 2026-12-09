@@ -32,9 +32,10 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 
 ## Visual asset production status
 
-- User-confirmed: orthographic/multi-view reference sheets are complete for all five launch trucks.
+- User-confirmed: orthographic/multi-view reference sheets are complete for the original five trucks.
+- The Ural NEXT 55571-5121-74 was subsequently added as the sixth truck in the small-capacity tipper family; its visual reference/model production is still pending in this repository.
 - User-confirmed: the DAF 1600 F218 3D model is complete.
-- Remaining 3D models: Toyota DA116, Shacman F3000, Renault Kerax 380.34 and Hino 700 ZS 4041.
+- Remaining 3D models: Toyota DA116, Shacman F3000, Renault Kerax 380.34, Hino 700 ZS 4041 and Ural NEXT 55571-5121-74.
 - The current Git tree does not yet contain imported vehicle model files or production truck prefabs; completion status above records the external modelling workflow, not Unity integration.
 
 ## Current implementation boundaries
@@ -60,7 +61,7 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - `Assets/HeavyHaulers/Scripts/Camera`: prototype chase camera.
 - `Assets/HeavyHaulers/Editor`: editor utilities, including test-scene generation and the **Heavy Haulers → Validate Production Truck Prefabs** command.
 - `Assets/HeavyHaulers/Tests/Editor`: Edit Mode unit tests.
-- `Assets/HeavyHaulers/Docs`: approved fleet baseline, technical baseline, roadmap, [vehicle asset production specification](Assets/HeavyHaulers/Docs/VEHICLE_ASSET_PRODUCTION_SPEC.md), and [payload mass integration notes](Assets/HeavyHaulers/Docs/PAYLOAD_MASS_INTEGRATION.md).
+- `Assets/HeavyHaulers/Docs`: approved fleet baseline, technical baseline, roadmap, [vehicle asset production specification](Assets/HeavyHaulers/Docs/VEHICLE_ASSET_PRODUCTION_SPEC.md), [truck file closure record](Assets/HeavyHaulers/Docs/TRUCK_FILE_CLOSURE.md), and [payload mass integration notes](Assets/HeavyHaulers/Docs/PAYLOAD_MASS_INTEGRATION.md).
 
 ## Verification status
 
