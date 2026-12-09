@@ -35,6 +35,7 @@ namespace HeavyHaulers.Vehicle
         public bool IsRaising => raiseCommand && currentAngleDegrees < maximumDumpAngleDegrees;
         public bool IsLowered => currentAngleDegrees <= 0.01f;
         public bool HasConfiguredPivot => dumpBodyPivot != null;
+        public float MaximumDumpAngleDegrees => maximumDumpAngleDegrees;
         public float RemainingPayloadVolumeCubicMetres => activePayload == null ? 0f : activePayload.volumeCubicMetres;
 
         private void Awake()
@@ -121,6 +122,18 @@ namespace HeavyHaulers.Vehicle
                 return false;
 
             activePayload = copy;
+            return true;
+        }
+
+        public bool ConfigureMaximumDumpAngle(float angleDegrees)
+        {
+            if (!IsFinite(angleDegrees) || angleDegrees < 1f || angleDegrees > 85f)
+                return false;
+
+            maximumDumpAngleDegrees = angleDegrees;
+            dischargeStartAngleDegrees = Mathf.Clamp(
+                dischargeStartAngleDegrees, 0f, maximumDumpAngleDegrees - 0.1f);
+            raiseCommand = false;
             return true;
         }
 
