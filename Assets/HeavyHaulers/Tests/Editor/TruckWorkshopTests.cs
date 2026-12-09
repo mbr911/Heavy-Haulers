@@ -622,13 +622,18 @@ namespace HeavyHaulers.Vehicle.Tests
                 Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
                 Assert.That(truck.CurrentGear, Is.EqualTo(1));
                 Assert.That(truck.TrySetGear(2), Is.False);
-                Assert.That(truck.TrySetGear(-1), Is.False);
+                Assert.That(truck.TrySetGear(0), Is.False);
+                Assert.That(truck.TrySetGear(-1), Is.True);
 
                 MethodInfo automaticShift = typeof(TruckVehicleController).GetMethod(
                     "UpdateAutomaticTransmission", BindingFlags.Instance | BindingFlags.NonPublic);
                 typeof(TruckVehicleController).GetField(
                     "engineRpm", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(truck, 2500f);
+                automaticShift.Invoke(truck, null);
+                Assert.That(truck.CurrentGear, Is.EqualTo(-1),
+                    "Automatic transmission must preserve reverse while the dump body is raised.");
+                Assert.That(truck.TrySetGear(1), Is.True);
                 automaticShift.Invoke(truck, null);
                 Assert.That(truck.CurrentGear, Is.EqualTo(1));
 
@@ -655,6 +660,8 @@ namespace HeavyHaulers.Vehicle.Tests
                 Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
                 Assert.That(truck.CurrentGear, Is.EqualTo(1));
                 Assert.That(truck.TrySetGear(2), Is.False);
+                Assert.That(truck.TrySetGear(0), Is.False);
+                Assert.That(truck.TrySetGear(-1), Is.True);
 
                 typeof(TruckDumpBodyController).GetField(
                     "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
