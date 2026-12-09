@@ -119,6 +119,9 @@ namespace HeavyHaulers.Tests
             {
                 CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
                 SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(250000, "unknown-truck", out string unknownError), Is.False);
+                Assert.That(unknownError, Does.Contain("approved launch fleet"));
+                Assert.That(system.IsInitialized, Is.False);
                 Assert.That(system.CreateNewCareer(250000, "daf-1600-f218", out string error), Is.True, error);
                 Assert.That(system.CompanyFunds, Is.EqualTo(250000));
                 Assert.That(system.OwnedTrucks.Count, Is.EqualTo(1));
@@ -188,6 +191,7 @@ namespace HeavyHaulers.Tests
         public void FinancialAdjustmentsRejectOverspendingAndPersistValidChanges()
         {
             GameObject gameObject = new GameObject("CompanySaveFinanceTest");
+            GameObject reloadObject = null;
             try
             {
                 CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
@@ -202,15 +206,17 @@ namespace HeavyHaulers.Tests
                 Assert.That(system.TryAdjustFunds(350, out string incomeError), Is.True, incomeError);
                 Assert.That(system.CompanyFunds, Is.EqualTo(650));
 
-                CompanySaveSystem reloaded = new GameObject("CompanySaveFinanceReload").AddComponent<CompanySaveSystem>();
+                reloadObject = new GameObject("CompanySaveFinanceReload");
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
                 SetSaveDirectory(reloaded);
                 Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
                 Assert.That(reloaded.CompanyFunds, Is.EqualTo(650));
-                UnityEngine.Object.DestroyImmediate(reloaded.gameObject);
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(gameObject);
+                if (reloadObject != null)
+                    UnityEngine.Object.DestroyImmediate(reloadObject);
             }
         }
 
