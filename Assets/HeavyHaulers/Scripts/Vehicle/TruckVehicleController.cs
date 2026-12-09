@@ -1223,7 +1223,6 @@ namespace HeavyHaulers.Vehicle
                 {
                     if (wheel == null) continue;
                     wheel.GetWorldPose(out Vector3 wheelPosition, out _);
-                    float suspensionDistance = Mathf.Max(0.01f, wheel.suspensionDistance);
                     float travel = Vector3.Dot(wheel.transform.position - wheelPosition, transform.up);
                     if (transform.InverseTransformPoint(wheel.transform.position).x < 0f)
                     {
