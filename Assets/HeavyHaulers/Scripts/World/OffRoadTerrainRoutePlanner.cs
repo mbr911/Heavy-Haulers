@@ -78,6 +78,7 @@ namespace HeavyHaulers.World
         public int LastTerrainPhysicsSampleCount => samples.Count;
         public bool LastTerrainSampleBudgetReached { get; private set; }
         private bool terrainSampleBudgetReached;
+        private bool worldCoverageMissing;
         public int LastSmoothingCacheHits { get; private set; }
         public int LastSmoothingPhysicsSampleCount => smoothingSamples.Count;
 
@@ -252,6 +253,7 @@ namespace HeavyHaulers.World
             LastClearanceCastCount = 0;
             LastSmoothingCacheHits = 0;
             terrainSampleBudgetReached = false;
+            worldCoverageMissing = false;
             LastTerrainSampleBudgetReached = false;
 
             if (!IsFinite(start) || !IsFinite(destination))
@@ -271,6 +273,8 @@ namespace HeavyHaulers.World
             TerrainSample goalSample = Sample(goalCell, spacing);
             if (terrainSampleBudgetReached)
                 return CreateSearchLimitResult(0);
+            if (worldCoverageMissing)
+                return new OffRoadRouteResult(OffRoadPlanStatus.RouteCorridorLimitReached, null, 0f, 0);
             if (!startSample.Walkable || !goalSample.Walkable)
                 return new OffRoadRouteResult(OffRoadPlanStatus.NoTraversablePath, null, 0f, 0);
 
@@ -345,9 +349,11 @@ namespace HeavyHaulers.World
                 }
             }
 
-            return expanded >= maximumExpandedNodes || terrainSampleBudgetReached
-                ? CreateSearchLimitResult(expanded)
-                : new OffRoadRouteResult(OffRoadPlanStatus.NoTraversablePath, null, 0f, expanded);
+            if (expanded >= maximumExpandedNodes || terrainSampleBudgetReached)
+                return CreateSearchLimitResult(expanded);
+            if (worldCoverageMissing)
+                return new OffRoadRouteResult(OffRoadPlanStatus.RouteCorridorLimitReached, null, 0f, expanded);
+            return new OffRoadRouteResult(OffRoadPlanStatus.NoTraversablePath, null, 0f, expanded);
         }
 
         private TerrainSample Sample(Vector2Int coordinate, float spacing)
@@ -365,6 +371,12 @@ namespace HeavyHaulers.World
             Vector3 position = new Vector3(coordinate.x * spacing,
                 sampleReferenceHeight + sampleRayHeightMetres, coordinate.y * spacing);
             TerrainSample result = new TerrainSample { Walkable = false };
+            if (chunkStreamer != null && !chunkStreamer.IsWorldPositionLoaded(position))
+            {
+                worldCoverageMissing = true;
+                samples[coordinate] = result;
+                return result;
+            }
             LastGroundRaycastCount++;
             if (Physics.Raycast(position, Vector3.down, out RaycastHit hit,
                 sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore))
