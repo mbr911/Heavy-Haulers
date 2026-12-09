@@ -37,6 +37,30 @@ namespace HeavyHaulers.Tests
             Object.DestroyImmediate(section.gameObject);
         }
 
+
+        [Test]
+        public void CatalogReportsConnectionsToMissingJunctions()
+        {
+            RoadSurfaceSection first = CreateSection("RouteA", Vector3.zero, new Vector3(0f, 0f, 10f));
+            RoadSurfaceSection second = CreateSection("RouteB", new Vector3(10f, 0f, 0f), new Vector3(10f, 0f, 10f));
+            RoadNetworkCatalog catalog = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
+            SetRoutes(catalog, new[] { CreateRoute("route-a", first), CreateRoute("route-b", second) });
+
+            var connection = new RoadRouteConnection();
+            SetField(connection, "connectionId", "a-to-b");
+            SetField(connection, "fromRouteId", "route-a");
+            SetField(connection, "toRouteId", "route-b");
+            SetField(connection, "junctionId", "missing-junction");
+            SetField(catalog, "connections", new[] { connection });
+
+            var issues = catalog.Validate();
+            Assert.That(issues.Exists(issue => issue.Contains("references missing junction")), Is.True);
+
+            Object.DestroyImmediate(catalog);
+            Object.DestroyImmediate(first.gameObject);
+            Object.DestroyImmediate(second.gameObject);
+        }
+
         private static RoadSurfaceSection CreateSection(string objectName, Vector3 start, Vector3 end)
         {
             GameObject go = new GameObject(objectName);
