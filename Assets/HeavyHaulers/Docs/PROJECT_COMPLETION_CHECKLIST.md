@@ -77,6 +77,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [x] Persist contract acceptance, physical discharge progress and completion in career save schema v4; migrate schema v1–3 and commit reward plus completion history in one save transaction.
 - [ ] Run Unity tests for schema-v1–3 migration, physical dump-body discharge events, destination triggers and payment rollback.
 - [x] Add persistent material stockpiles in career schema v3 and trigger-bound loading stations with payload mass/volume validation and partial loading.
+- [x] Add a material loading station UI for stock visibility, safe load-volume limits and partial loading; production Canvas wiring remains pending.
 - [x] Add atomic material stockpile purchasing with configured integer-unit pricing, funds deduction and inventory update in one career-save transaction; expose supplier-zone purchase only while a truck is stopped.
 - [ ] Add physical loader equipment, visual loading/unloading and production supplier/sourcing rules.
 - [ ] Integrate truck payload persistence with stockpile transactions so both sides recover atomically after interruption.
