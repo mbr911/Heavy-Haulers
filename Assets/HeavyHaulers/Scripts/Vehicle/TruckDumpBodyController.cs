@@ -39,6 +39,7 @@ namespace HeavyHaulers.Vehicle
         public bool IsRaisedOrRaising => raiseCommand || !IsLowered;
         public bool HasConfiguredPivot => dumpBodyPivot != null;
         public float MaximumDumpAngleDegrees => maximumDumpAngleDegrees;
+        public float MaximumDumpOperatingSpeedKph => maximumDumpOperatingSpeedKph;
         public float RemainingPayloadVolumeCubicMetres => activePayload == null ? 0f : activePayload.volumeCubicMetres;
         public event Action<PayloadMaterialType, float> MaterialDischarged;
 
@@ -113,9 +114,26 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public bool CanBeginLower(out string reason)
+        {
+            if (truck == null)
+            {
+                reason = "Truck controller is unavailable.";
+                return false;
+            }
+            if (truck.SpeedKph > maximumDumpOperatingSpeedKph)
+            {
+                reason = $"Stop the truck (maximum {maximumDumpOperatingSpeedKph:0.0} km/h) before lowering the body.";
+                return false;
+            }
+
+            reason = string.Empty;
+            return true;
+        }
+
         public void SetRaiseCommand(bool raise)
         {
-            if (raise && !CanBeginRaise(out _))
+            if (raise ? !CanBeginRaise(out _) : !CanBeginLower(out _))
                 return;
 
             raiseCommand = raise;
