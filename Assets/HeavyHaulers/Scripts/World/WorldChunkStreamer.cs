@@ -16,7 +16,9 @@ namespace HeavyHaulers.World
         [SerializeField, Min(1)] private int unloadRadiusChunks = 3;
         [SerializeField, Min(0.05f)] private float refreshIntervalSeconds = 0.25f;
         [SerializeField, Min(1)] private int maximumChunkOperationsPerFrame = 1;
+        [SerializeField, Min(1)] private int maximumRouteCorridorChunks = 64;
 
+        private readonly HashSet<Vector2Int> routeCorridorChunks = new HashSet<Vector2Int>();
         private readonly Dictionary<Vector2Int, GameObject> chunkPrefabs =
             new Dictionary<Vector2Int, GameObject>();
         private readonly Dictionary<Vector2Int, GameObject> loadedChunks =
@@ -27,7 +29,79 @@ namespace HeavyHaulers.World
         private bool hasFocusCoordinate;
 
         public int LoadedChunkCount => loadedChunks.Count;
+        public bool IsRouteCorridorLoaded
+        {
+            get
+            {
+                if (routeCorridorChunks.Count == 0)
+                    return false;
+                foreach (Vector2Int coordinate in routeCorridorChunks)
+                    if (!loadedChunks.ContainsKey(coordinate))
+                        return false;
+                return true;
+            }
+        }
         public string CurrentRegionId { get; private set; }
+
+        public bool RequestRouteCorridor(Vector3 start, Vector3 destination)
+        {
+            routeCorridorChunks.Clear();
+            refreshTimer = 0f;
+            if (catalog == null || focus == null || !isActiveAndEnabled ||
+                !IsFinite(start) || !IsFinite(destination))
+                return false;
+
+            Vector2Int first = WorldChunkCoordinates.FromWorldPosition(start, worldOrigin, catalog.chunkSizeMetres);
+            Vector2Int last = WorldChunkCoordinates.FromWorldPosition(destination, worldOrigin, catalog.chunkSizeMetres);
+            int dx = Mathf.Abs(last.x - first.x);
+            int dz = Mathf.Abs(last.y - first.y);
+            int stepX = first.x < last.x ? 1 : -1;
+            int stepZ = first.y < last.y ? 1 : -1;
+            int error = dx - dz;
+            int x = first.x;
+            int z = first.y;
+            var requested = new HashSet<Vector2Int>();
+
+            while (true)
+            {
+                Vector2Int center = new Vector2Int(x, z);
+                if (!chunkPrefabs.ContainsKey(center))
+                    return false;
+
+                for (int ox = -1; ox <= 1; ox++)
+                for (int oz = -1; oz <= 1; oz++)
+                {
+                    Vector2Int candidate = center + new Vector2Int(ox, oz);
+                    if (chunkPrefabs.ContainsKey(candidate))
+                        requested.Add(candidate);
+                    if (requested.Count > Mathf.Max(1, maximumRouteCorridorChunks))
+                        return false;
+                }
+
+                if (x == last.x && z == last.y)
+                    break;
+
+                int twiceError = 2 * error;
+                if (twiceError > -dz) { error -= dz; x += stepX; }
+                if (twiceError < dx) { error += dx; z += stepZ; }
+            }
+
+            foreach (Vector2Int coordinate in requested)
+                routeCorridorChunks.Add(coordinate);
+            return routeCorridorChunks.Count > 0;
+        }
+
+        public void ClearRouteCorridor()
+        {
+            if (routeCorridorChunks.Count == 0)
+                return;
+            routeCorridorChunks.Clear();
+            refreshTimer = 0f;
+        }
+
+        private static bool IsFinite(Vector3 value) =>
+            !float.IsNaN(value.x) && !float.IsNaN(value.y) && !float.IsNaN(value.z) &&
+            !float.IsInfinity(value.x) && !float.IsInfinity(value.y) && !float.IsInfinity(value.z);
         public event Action<string, string> RegionChanged;
 
         private void OnEnable()
@@ -91,7 +165,8 @@ namespace HeavyHaulers.World
 
             foreach (KeyValuePair<Vector2Int, GameObject> loaded in loadedChunks)
             {
-                if (!WorldChunkCoordinates.IsWithinRadius(loaded.Key, focusCoordinate, unloadRadius))
+                if (!WorldChunkCoordinates.IsWithinRadius(loaded.Key, focusCoordinate, unloadRadius) &&
+                    !routeCorridorChunks.Contains(loaded.Key))
                     unloadCoordinates.Add(loaded.Key);
             }
 
@@ -121,8 +196,16 @@ namespace HeavyHaulers.World
                 }
             }
 
+            foreach (Vector2Int routeCoordinate in routeCorridorChunks)
+                if (!loadCoordinates.Contains(routeCoordinate))
+                    loadCoordinates.Add(routeCoordinate);
+
             loadCoordinates.Sort((a, b) =>
             {
+                bool routeA = routeCorridorChunks.Contains(a);
+                bool routeB = routeCorridorChunks.Contains(b);
+                if (routeA != routeB)
+                    return routeA ? -1 : 1;
                 int distanceA = (a - focusCoordinate).sqrMagnitude;
                 int distanceB = (b - focusCoordinate).sqrMagnitude;
                 return distanceA.CompareTo(distanceB);
@@ -184,6 +267,7 @@ namespace HeavyHaulers.World
 
         private void OnDisable()
         {
+            routeCorridorChunks.Clear();
             if (refreshRoutine != null)
             {
                 StopCoroutine(refreshRoutine);
@@ -208,6 +292,7 @@ namespace HeavyHaulers.World
         {
             loadRadiusChunks = Mathf.Clamp(loadRadiusChunks, 0, 64);
             unloadRadiusChunks = Mathf.Clamp(unloadRadiusChunks, loadRadiusChunks, 96);
+            maximumRouteCorridorChunks = Mathf.Clamp(maximumRouteCorridorChunks, 1, 256);
             refreshIntervalSeconds = Mathf.Max(0.05f, refreshIntervalSeconds);
             maximumChunkOperationsPerFrame = Mathf.Max(1, maximumChunkOperationsPerFrame);
         }
