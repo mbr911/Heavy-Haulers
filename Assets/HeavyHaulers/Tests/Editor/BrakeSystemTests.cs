@@ -88,5 +88,37 @@ namespace HeavyHaulers.Tests
             }
             finally { Object.DestroyImmediate(gameObject); }
         }
+
+        [Test]
+        public void AirBrakeFoundationTorqueIncreasesWithDeliveredChamberPressure()
+        {
+            var gameObject = new GameObject("AirBrakeTorqueTest");
+            try
+            {
+                var brakes = gameObject.AddComponent<TruckAirBrakeSystem>();
+                brakes.Simulate(1800f, 0f, 0.4f, false, 0.02f);
+                float partialTorque = brakes.GetWheelBrakeTorqueNm(true);
+                brakes.Simulate(1800f, 0f, 1f, false, 0.02f);
+                float greaterTorque = brakes.GetWheelBrakeTorqueNm(true);
+                Assert.That(partialTorque, Is.GreaterThan(0f));
+                Assert.That(greaterTorque, Is.GreaterThan(partialTorque));
+            }
+            finally { Object.DestroyImmediate(gameObject); }
+        }
+
+        [Test]
+        public void AbsControllerDumpsBrakeDemandWhenWheelLocks()
+        {
+            var gameObject = new GameObject("AbsControllerTest");
+            try
+            {
+                var wheel = gameObject.AddComponent<WheelCollider>();
+                var abs = gameObject.AddComponent<TruckAbsController>();
+                float modulated = abs.ModulateBrakeTorque(wheel, 1000f, 10f, 0.1f);
+                Assert.That(modulated, Is.LessThan(1000f));
+                Assert.That(abs.IsModulating(wheel), Is.True);
+            }
+            finally { Object.DestroyImmediate(gameObject); }
+        }
     }
 }
