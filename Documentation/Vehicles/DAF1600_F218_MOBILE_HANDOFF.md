@@ -16,9 +16,9 @@ This asset is the **DAF 1600 F218**, not the Shacman F3000.
 |---|---:|---:|---:|
 | LOD0 | 92,071 | 24 | 2,158,860 bytes |
 | LOD1 | 55,349 | 24 | 1,275,656 bytes |
-| LOD2 | 51,683 | 24 | 1,187,656 bytes |
+| LOD2 | 24,796 | 24 | 448,392 bytes |
 
-These are geometry-only LOD candidates. LOD2 is a distant-view candidate only until its silhouette and transitions are visually inspected in Unity. Simplification preserves the separate part structure, but does not assign semantic roles to the generic part names.
+These are geometry-only LOD candidates. LOD2 is a hybrid distant-view candidate: selected large parts use 80% target quadric decimation, while small or drift-sensitive parts reuse LOD1 geometry. It has 55.2% fewer triangles than LOD1 and 73.1% fewer than LOD0. All 24 part objects remain separate; maximum reported LOD2 bounds-centre drift is 0.261 source units. Quadric simplification can change local topology, so inspect silhouette and transitions in Unity before production use. No semantic roles are assigned to generic part names.
 
 ## Preliminary visual part review
 
