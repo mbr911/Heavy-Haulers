@@ -214,12 +214,17 @@ namespace HeavyHaulers.Vehicle
                         catalogue.Add(starterPart);
             }
             RemoveDuplicateInstalledIds();
-            if (!ValidateBuild(installedPartIds, out string prefabError)) { Debug.LogError($"[Workshop] {name}: invalid prefab build; clearing it. {prefabError}", this); installedPartIds.Clear(); }
-            LoadInstalledPartIds();
         }
 
         private void Start()
         {
+            // Start runs after every component Awake, so sourced tank and powertrain baselines are ready.
+            if (!ValidateBuild(installedPartIds, out string prefabError))
+            {
+                Debug.LogError($"[Workshop] {name}: invalid prefab build; clearing it. {prefabError}", this);
+                installedPartIds.Clear();
+            }
+            LoadInstalledPartIds();
             ApplyInstalledBuild();
         }
 
@@ -534,7 +539,7 @@ namespace HeavyHaulers.Vehicle
                 if (!slots.Add(part.slotId)) { error = "Duplicate workshop slot: " + part.slotId; return false; }
                 if (part.requiresFuturePhysicsSystem) { error = "Required physics subsystem is not connected for " + part.displayName; return false; }
                 if (part.requiresPowertrainConditionSystem && condition == null) { error = "Missing powertrain condition system for " + part.displayName; return false; }
-                if (part.requiresFuelSystem) { TruckFuelSystem fuel = GetComponent<TruckFuelSystem>(); if (fuel == null || !fuel.IsEnabled || fuel.FactoryTankCapacityLitres <= 0f) { error = "A configured factory fuel tank is required for " + part.displayName; return false; } }
+                if (part.requiresFuelSystem) { TruckFuelSystem fuel = GetComponent<TruckFuelSystem>(); if (fuel == null || !fuel.IsEnabled || fuel.TankCapacityLitres <= 0f) { error = "A configured factory fuel tank is required for " + part.displayName; return false; } }
                 hasTurbo |= part.addsTurbocharger; parts.Add(part);
             }
             foreach (TruckWorkshopPart part in parts)
