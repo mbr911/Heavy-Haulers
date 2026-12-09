@@ -73,6 +73,30 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        // Void wrappers are provided for standard Unity Button and UnityEvent bindings.
+        public void SetCustomizationMode(bool enabled) => SetCustomizationEnabled(enabled);
+        public void SelectControlFromUI(string controlId) => SelectControl(controlId);
+        public void SaveLayoutFromUI() => SaveLayout();
+        public void ResetLayoutFromUI() => ResetLayout();
+        public void MoveSelectedLeft() => NudgeSelected(Vector2.left);
+        public void MoveSelectedRight() => NudgeSelected(Vector2.right);
+        public void MoveSelectedUp() => NudgeSelected(Vector2.up);
+        public void MoveSelectedDown() => NudgeSelected(Vector2.down);
+
+        public void SetSelectedWidth(float width)
+        {
+            HudLayoutControl control = GetSelectedControl();
+            if (control != null)
+                SetSelectedSize(new Vector2(width, control.target.sizeDelta.y));
+        }
+
+        public void SetSelectedHeight(float height)
+        {
+            HudLayoutControl control = GetSelectedControl();
+            if (control != null)
+                SetSelectedSize(new Vector2(control.target.sizeDelta.x, height));
+        }
+
         public bool NudgeSelected(Vector2 direction)
         {
             HudLayoutControl control = GetSelectedControl();
