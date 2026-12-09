@@ -71,6 +71,7 @@ namespace HeavyHaulers.Vehicle
         public float EngineRpm => engineRpm;
         public int CurrentGear => currentGear;
         public bool IsAutomaticTransmission => automaticTransmission;
+        public bool IsHandbrakeApplied => handbrake;
         public float ClutchInput => clutchInput;
         public bool IsDumpBodyGearLocked
         {
