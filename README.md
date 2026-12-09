@@ -52,7 +52,7 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - The optional fuel component models sourced tank capacities where known, configurable fuel consumption, refuelling and empty-tank engine cutoff.
 - The dump-body component drives a configurable pivot and progressively unloads aggregate payload above its discharge angle.
 - Steering, engine braking, aerodynamic drag, air-brake calibration, fuel consumption and dump-body motion remain prototype systems requiring Play Mode calibration.
-- SurfaceGrip profiles can be assigned to terrain colliders; forward/sideways WheelCollider stiffness and rolling resistance respond to the active surface. Physical wheel sink/terrain deformation and recovery behaviour are not yet modelled.
+- SurfaceGrip profiles can be assigned to terrain colliders; each grounded wheel reads its current surface every physics step, and forward/sideways WheelCollider stiffness responds to that surface. Soft-ground sinkFactor increases bogging/rolling resistance and reduces available grip as wheel slip rises, while firm ground avoids the soft-ground slip penalty. Physical terrain deformation, visible tyre sink, and dedicated self-recovery/winch behaviour are not yet modelled.
 
 ## Project structure
 
