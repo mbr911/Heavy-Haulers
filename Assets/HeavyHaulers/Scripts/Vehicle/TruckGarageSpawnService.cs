@@ -31,6 +31,14 @@ namespace HeavyHaulers.Vehicle
             if (!TrySpawnRecord(record, spawnPoint, out spawnedTruck, out error))
                 return false;
 
+            if (!TrySaveActiveTruckBeforeReplacement(spawnedTruck, out error))
+            {
+                if (spawnedTruck != activeTruckInstance)
+                    DestroySpawnedObject(spawnedTruck);
+                spawnedTruck = null;
+                return false;
+            }
+
             ReplaceActiveTruck(spawnedTruck);
             return true;
         }
@@ -69,6 +77,13 @@ namespace HeavyHaulers.Vehicle
 
             if (!TrySpawnRecord(record, spawnPoint, out spawnedTruck, out error))
                 return false;
+
+            if (!TrySaveActiveTruckBeforeReplacement(spawnedTruck, out error))
+            {
+                DestroySpawnedObject(spawnedTruck);
+                spawnedTruck = null;
+                return false;
+            }
 
             if (!companySave.TrySetActiveTruck(record.ownershipId, out error))
             {
@@ -139,6 +154,28 @@ namespace HeavyHaulers.Vehicle
                 instance.SetActive(true);
 
             spawnedTruck = instance;
+            return true;
+        }
+
+        private bool TrySaveActiveTruckBeforeReplacement(GameObject nextTruck, out string error)
+        {
+            error = string.Empty;
+            if (activeTruckInstance == null || activeTruckInstance == nextTruck)
+                return true;
+
+            TruckWorkshopSystem workshop = activeTruckInstance.GetComponent<TruckWorkshopSystem>();
+            if (workshop == null)
+            {
+                error = "The current truck has no persistence component; it cannot be safely replaced.";
+                return false;
+            }
+
+            if (!workshop.SaveVehicleStateNow(out error))
+            {
+                error = "The current truck could not be saved before switching: " + error;
+                return false;
+            }
+
             return true;
         }
 
