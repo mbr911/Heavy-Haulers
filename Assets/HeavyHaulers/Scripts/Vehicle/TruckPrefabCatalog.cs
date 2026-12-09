@@ -21,7 +21,7 @@ namespace HeavyHaulers.Vehicle
         public bool TryGetPrefab(string truckId, out GameObject prefab)
         {
             prefab = null;
-            if (string.IsNullOrWhiteSpace(truckId) || entries == null)
+            if (!TruckFleetSpecifications.IsApprovedLaunchTruck(truckId) || entries == null)
                 return false;
 
             for (int i = 0; i < entries.Length; i++)
