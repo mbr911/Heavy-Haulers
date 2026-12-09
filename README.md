@@ -34,13 +34,13 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 
 - Payload mass is volume × bulk density; both payload mass and body volume capacity are checked.
 - Payload center of mass is combined through one tested mass-weighted calculation.
-- The optional dual-circuit pneumatic model includes compressor/governor cycling, supply/primary/secondary reservoirs, leakage, metered pedal pressure, relay response and fail-safe rear spring brakes. The optional hydraulic model is separate and supports independently failing front/rear circuits.
+- The optional dual-circuit pneumatic model includes compressor/governor cycling, supply/primary/secondary reservoirs, leakage, metered pedal pressure, relay response, fail-safe rear spring brakes, and pressure-derived drum-brake torque. The optional hydraulic model is separate and supports independently failing front/rear circuits. An optional wheel-slip ABS foundation modulates brake demand.
 - The truck HUD can bind throttle, service brake and clutch independently to vertical sliders or momentary touch buttons, with per-pedal sensitivity and progressive response. Manual clutch bite is progressive and clutch input is disabled in automatic mode.
-- Brake architectures are assigned only where variant-matched evidence exists: Shacman F3000 and Hino 700 ZS-4041 are documented as air-braked; Renault Kerax 380.34, DAF 1600 F218 and Toyota DA116 remain unconfigured pending exact matching brake documentation.
+- Brake architecture notes are source-backed but variant-specific: Shacman F3000, Renault Kerax 380.34 and Hino 700 ZS-4041 have documented pneumatic systems; DAF F1600 has three documented brake options and its exact F218 chassis option is unresolved; Toyota DA116 parts catalogues show air-brake variants but the project's exact chassis code is unresolved.
 - Engine torque can use an optional measured RPM/torque curve; the generic fallback remains provisional until exact engine data is supplied.
 - The transmission supports automatic shift thresholds and manual clutch input. Gear ratios and clutch/shift calibration remain per-truck setup tasks.
 - Payload changes update Rigidbody mass, weighted centre of mass, WheelCollider sprung masses and per-axle suspension tuning.
-- Brake simulation is a configurable engineering foundation, not a 100% reproduction: exact chamber geometry, valve part numbers, pressure calibration, ABS/EBS logic, brake thermal/fade behaviour and matching workshop-manual data remain required.
+- Brake simulation remains an engineering foundation, not a 100% reproduction: exact component-level chamber geometry, valve/ECU part numbers, pressure-flow calibration, manufacturer-specific ABS/EBS logic, ASR, hill-start and brake blending, brake thermal/fade behaviour and matching workshop-manual data remain required.
 - The optional fuel component models sourced tank capacities where known, configurable fuel consumption, refuelling and empty-tank engine cutoff.
 - The dump-body component drives a configurable pivot and progressively unloads aggregate payload above its discharge angle.
 - Steering, engine braking, aerodynamic drag, air-brake calibration, fuel consumption and dump-body motion remain prototype systems requiring Play Mode calibration.
