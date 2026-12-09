@@ -684,6 +684,8 @@ namespace HeavyHaulers.Vehicle
         }
 
         public bool UsesCareerSave => careerSaveSystem != null && careerSaveSystem.IsInitialized;
+        public bool UsesCareerSaveSystem(CompanySaveSystem saveSystem) =>
+            UsesCareerSave && ReferenceEquals(careerSaveSystem, saveSystem);
 
         public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
         {
