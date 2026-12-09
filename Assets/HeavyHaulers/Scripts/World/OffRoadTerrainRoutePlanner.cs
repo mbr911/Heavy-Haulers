@@ -212,6 +212,7 @@ namespace HeavyHaulers.World
 
                 closed.Add(current.Coordinate);
                 expanded++;
+                TerrainSample currentSample = Sample(current.Coordinate, spacing);
 
                 for (int dx = -1; dx <= 1; dx++)
                 for (int dz = -1; dz <= 1; dz++)
@@ -236,7 +237,6 @@ namespace HeavyHaulers.World
                             continue;
                     }
 
-                    TerrainSample currentSample = Sample(current.Coordinate, spacing);
                     float horizontal = spacing * (dx != 0 && dz != 0 ? 1.41421356f : 1f);
                     float elevation = Mathf.Abs(nextSample.Position.y - currentSample.Position.y);
                     if (elevation > maximumStepHeightMetres)
