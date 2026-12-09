@@ -228,7 +228,7 @@ namespace HeavyHaulers.Vehicle
             preview.ReplacedPartName = replaced == null ? string.Empty : replaced.displayName;
             preview.Before = before;
             preview.After = after;
-            preview.Metrics = BuildMetrics(vehicle.Profile, before, after);
+            preview.Metrics = BuildMetrics(vehicle.Profile, before, after, GetComponent<TruckFuelSystem>() == null ? 0f : GetComponent<TruckFuelSystem>().FactoryTankCapacityLitres);
             preview.IsValid = true;
             preview.Error = string.Empty;
             return preview;
@@ -399,7 +399,8 @@ namespace HeavyHaulers.Vehicle
         private static TruckWorkshopMetricDelta[] BuildMetrics(
             TruckPhysicsProfile profile,
             TruckWorkshopModifiers before,
-            TruckWorkshopModifiers after)
+            TruckWorkshopModifiers after,
+            float factoryFuelCapacityLitres)
         {
             float beforeMass = Mathf.Max(100f, profile.kerbMassKg + before.kerbMassDeltaKg);
             float afterMass = Mathf.Max(100f, profile.kerbMassKg + after.kerbMassDeltaKg);
@@ -430,7 +431,7 @@ namespace HeavyHaulers.Vehicle
                 Metric("rolling", "Rolling-resistance multiplier", "x", before.rollingResistanceMultiplier, after.rollingResistanceMultiplier, false, "Higher rolling resistance reduces efficiency and road speed."),
                 Metric("payload", "Payload mass capacity", "kg", profile.maxPayloadMassKg + before.payloadCapacityDeltaKg, profile.maxPayloadMassKg + after.payloadCapacityDeltaKg, true, "Capacity only increases if chassis, axle and legal ratings support the upgrade."),
                 Metric("body", "Dump-body volume", "m³", profile.bodyCapacityCubicMetres + before.bodyCapacityDeltaCubicMetres, profile.bodyCapacityCubicMetres + after.bodyCapacityDeltaCubicMetres, true, "A larger body is useful only if payload mass and stability remain within limits."),
-                Metric("fuel", "Fuel tank capacity change", "L", before.fuelCapacityDeltaLitres, after.fuelCapacityDeltaLitres, true, "Tank volume increases range but also adds fuel-system mass when full.")
+                Metric("fuel", "Fuel tank capacity", "L", factoryFuelCapacityLitres + before.fuelCapacityDeltaLitres, factoryFuelCapacityLitres + after.fuelCapacityDeltaLitres, true, "Tank volume increases range but also adds fuel-system mass when full.")
             };
         }
 
