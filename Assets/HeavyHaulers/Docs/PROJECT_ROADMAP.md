@@ -51,7 +51,8 @@
 
 ## Milestone 4 — Contracts and company economy
 - [x] Add a versioned company career save, owned-truck registry, company funds, active-truck selection and purchase/sale transaction foundation.
-- [ ] Connect owned-truck records to production prefab spawning and per-truck workshop persistence.
+- [x] Add an ownership-aware prefab catalog and spawn service that injects persistent IDs before the first runtime frame.
+- [ ] Populate the catalog with six production prefabs and connect spawned truck state to per-truck workshop persistence.
 - [ ] Build the garage UI and approve starting funds, currency presentation and truck price data.
 - [ ] Construction-company contracts and individual customer jobs.
 - [ ] Material inventory, loading/unloading, delivery validation and customer payments.
