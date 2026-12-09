@@ -249,8 +249,9 @@ namespace HeavyHaulers.Vehicle
                     error += " Previous truck payload could not be restored.";
                 if (!inventoryRestored)
                     error += " Stockpile rollback failed: " + inventoryError;
-                else if (payloadRestored)
-                    workshop.SaveVehicleStateNow(out _);
+                if (payloadRestored &&
+                    !workshop.SaveVehicleStateNow(out string rollbackSaveError))
+                    error += " Previous truck payload rollback could not be saved: " + rollbackSaveError;
                 return false;
             }
 
