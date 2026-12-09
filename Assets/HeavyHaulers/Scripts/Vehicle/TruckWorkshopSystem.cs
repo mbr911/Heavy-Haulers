@@ -48,6 +48,8 @@ namespace HeavyHaulers.Vehicle
         public float kerbMassDeltaKg;
         public float centreOfMassHeightDeltaMetres;
         public float trackWidthDeltaMetres;
+        public float differentialBiasStrength;
+        public float antiRollBarStiffnessNPerMetre;
         public float tyreGripMultiplier = 1f;
         public float suspensionSpringMultiplier = 1f;
         public float suspensionDampingMultiplier = 1f;
@@ -100,6 +102,8 @@ namespace HeavyHaulers.Vehicle
             kerbMassDeltaKg += Safe(part.kerbMassDeltaKg);
             centreOfMassHeightDeltaMetres += Safe(part.centreOfMassHeightDeltaMetres);
             trackWidthDeltaMetres += Safe(part.trackWidthDeltaMetres);
+            differentialBiasStrength = Mathf.Clamp01(Mathf.Max(differentialBiasStrength, Safe(part.differentialBiasStrength)));
+            antiRollBarStiffnessNPerMetre += Mathf.Max(0f, Safe(part.antiRollBarStiffnessNPerMetre));
             tyreGripMultiplier *= SafeMultiplier(part.tyreGripMultiplier);
             suspensionSpringMultiplier *= SafeMultiplier(part.suspensionSpringMultiplier);
             suspensionDampingMultiplier *= SafeMultiplier(part.suspensionDampingMultiplier);
@@ -508,6 +512,8 @@ namespace HeavyHaulers.Vehicle
                 Metric("mass", "Kerb mass", "kg", beforeMass, afterMass, false, "Added mass affects acceleration, fuel use, braking demand and axle loads."),
                 Metric("power_to_mass", "Power-to-mass index", "hp/t", beforeAccel * 1000f, afterAccel * 1000f, true, "A higher index generally improves acceleration potential; it is not a measured 0-100 time."),
                 Metric("track_width", "Wheel track width", "m", beforeTrack, afterTrack, true, "Wider track can improve static lateral stability but changes steering scrub and wheel-bearing loads."),
+                Metric("differential_bias", "Differential torque-bias strength", "ratio", before.differentialBiasStrength, after.differentialBiasStrength, true, "Higher bias can improve traction when one driven wheel loses grip; it does not create additional total axle torque."),
+                Metric("anti_roll", "Anti-roll stiffness", "N/m", before.antiRollBarStiffnessNPerMetre, after.antiRollBarStiffnessNPerMetre, true, "More roll stiffness reduces body roll but increases lateral load transfer and can reduce rough-road articulation."),
                 Metric("com_height", "Centre-of-mass height", "m", beforeCom, afterCom, false, "Lower centre of mass generally reduces load transfer and rollover tendency."),
                 Metric("stability_index", "Static stability index", "ratio", beforeStability, afterStability, true, "Geometry-only indicator; it is not a certified rollover threshold."),
                 Metric("grip", "Tyre grip multiplier", "x", before.tyreGripMultiplier, after.tyreGripMultiplier, true, "Grip changes affect traction and lateral force limits; terrain and tyre model still matter."),
@@ -561,7 +567,8 @@ namespace HeavyHaulers.Vehicle
                 Part("heavy-duty-clutch", "Heavy-duty clutch assembly", "clutch", TruckPartCategory.Clutch,
                     "Improves torque-handling reserve; clutch temperature and wear are not yet modelled.", 1f, 1f, 24f, futureSystem: true),
                 Part("limited-slip-diff", "Limited-slip differential", "differential", TruckPartCategory.Differential,
-                    "Improves usable traction when one driven wheel has less grip; requires differential torque-bias simulation.", 1f, 1f, 38f, futureSystem: true),
+                    "Biases torque toward the slower driven wheel when opposite wheel speeds diverge.", 1f, 1f, 38f,
+                    differentialBias: 0.45f),
                 Part("heavy-duty-springs", "Heavy-duty leaf spring pack", "suspension-springs", TruckPartCategory.Suspension,
                     "Higher spring rate supports heavy loads but reduces compliance on rough roads.", 1f, 1f, 95f,
                     spring: 1.22f, damping: 1.08f),
@@ -572,7 +579,8 @@ namespace HeavyHaulers.Vehicle
                     "Controls suspension oscillation after bumps and load changes.", 1f, 1f, 18f,
                     damping: 1.25f),
                 Part("anti-roll-kit", "Anti-roll bar kit", "anti-roll", TruckPartCategory.AntiRoll,
-                    "Reduces body roll in cornering; requires axle-specific anti-roll linkage setup.", 1f, 1f, 26f, futureSystem: true),
+                    "Adds axle-paired roll stiffness; increases wheel load transfer across an axle.", 1f, 1f, 26f,
+                    antiRoll: 18000f),
                 Part("high-friction-linings", "High-friction brake lining set", "brake-linings", TruckPartCategory.BrakeLining,
                     "Raises foundation-brake torque potential; fade and temperature limits are not yet modelled.", 1f, 1f, 14f,
                     brake: 1.12f),
@@ -610,7 +618,8 @@ namespace HeavyHaulers.Vehicle
             float power, float torque, float mass,
             float spring = 1f, float damping = 1f, float brake = 1f, float grip = 1f,
             float finalDrive = 1f, float rolling = 1f, float com = 0f,
-            float body = 0f, float fuel = 0f, bool futureSystem = false, float trackWidth = 0f)
+            float body = 0f, float fuel = 0f, bool futureSystem = false, float trackWidth = 0f,
+            float differentialBias = 0f, float antiRoll = 0f)
         {
             return new TruckWorkshopPart
             {
@@ -625,6 +634,8 @@ namespace HeavyHaulers.Vehicle
                 kerbMassDeltaKg = mass,
                 centreOfMassHeightDeltaMetres = com,
                 trackWidthDeltaMetres = trackWidth,
+                differentialBiasStrength = differentialBias,
+                antiRollBarStiffnessNPerMetre = antiRoll,
                 suspensionSpringMultiplier = spring,
                 suspensionDampingMultiplier = damping,
                 serviceBrakeTorqueMultiplier = brake,
