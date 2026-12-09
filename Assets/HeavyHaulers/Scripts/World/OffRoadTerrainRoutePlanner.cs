@@ -119,8 +119,8 @@ namespace HeavyHaulers.World
 
             samples.Clear();
             sampleReferenceHeight = Mathf.Max(start.y, destination.y);
-            TerrainSample startSample = Sample(startCell, start, spacing);
-            TerrainSample goalSample = Sample(goalCell, destination, spacing);
+            TerrainSample startSample = Sample(startCell, spacing);
+            TerrainSample goalSample = Sample(goalCell, spacing);
             if (!startSample.Walkable || !goalSample.Walkable)
                 return new OffRoadRouteResult(OffRoadPlanStatus.NoTraversablePath, null, 0f, 0);
 
@@ -157,7 +157,7 @@ namespace HeavyHaulers.World
                         closed.Contains(nextCoordinate))
                         continue;
 
-                    TerrainSample nextSample = Sample(nextCoordinate, destination, spacing);
+                    TerrainSample nextSample = Sample(nextCoordinate, spacing);
                     if (!nextSample.Walkable)
                         continue;
 
@@ -165,12 +165,12 @@ namespace HeavyHaulers.World
                     {
                         Vector2Int sideX = current.Coordinate + new Vector2Int(dx, 0);
                         Vector2Int sideZ = current.Coordinate + new Vector2Int(0, dz);
-                        if (!CanTraverseDiagonal(Sample(sideX, destination, spacing).Walkable,
-                            Sample(sideZ, destination, spacing).Walkable))
+                        if (!CanTraverseDiagonal(Sample(sideX, spacing).Walkable,
+                            Sample(sideZ, spacing).Walkable))
                             continue;
                     }
 
-                    TerrainSample currentSample = Sample(current.Coordinate, start, spacing);
+                    TerrainSample currentSample = Sample(current.Coordinate, spacing);
                     float horizontal = spacing * (dx != 0 && dz != 0 ? 1.41421356f : 1f);
                     float elevation = Mathf.Abs(nextSample.Position.y - currentSample.Position.y);
                     if (elevation > maximumStepHeightMetres)
@@ -200,7 +200,7 @@ namespace HeavyHaulers.World
             return new OffRoadRouteResult(status, null, 0f, expanded);
         }
 
-        private TerrainSample Sample(Vector2Int coordinate, Vector3 fallbackHeight, float spacing)
+        private TerrainSample Sample(Vector2Int coordinate, float spacing)
         {
             if (samples.TryGetValue(coordinate, out TerrainSample cached))
                 return cached;
@@ -247,7 +247,7 @@ namespace HeavyHaulers.World
             Node cursor = goal;
             while (cursor != null)
             {
-                TerrainSample sample = Sample(cursor.Coordinate, start, spacing);
+                TerrainSample sample = Sample(cursor.Coordinate, spacing);
                 reversed.Add(sample.Position);
                 cursor = cursor.Parent;
             }
