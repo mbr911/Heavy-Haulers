@@ -1,0 +1,112 @@
+using System.Reflection;
+using HeavyHaulers.Vehicle;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HeavyHaulers.Tests
+{
+    public sealed class CompanyContractBoardTests
+    {
+        private GameObject boardObject;
+        private CompanyContractBoard board;
+        private DeliveryContractDefinition first;
+        private DeliveryContractDefinition second;
+
+        [SetUp]
+        public void SetUp()
+        {
+            boardObject = new GameObject("ContractBoardTest");
+            board = boardObject.AddComponent<CompanyContractBoard>();
+            first = CreateContract("site-sand-01", "Sand delivery", PayloadMaterialType.Sand, 4f, 2500L);
+            second = CreateContract("site-gravel-01", "Aggregate delivery", PayloadMaterialType.CrushedAggregate, 3f, 3500L);
+            SetPrivateField(board, "availableContracts", new[] { first, second });
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (boardObject != null)
+                Object.DestroyImmediate(boardObject);
+            if (first != null)
+                Object.DestroyImmediate(first);
+            if (second != null)
+                Object.DestroyImmediate(second);
+        }
+
+        [Test]
+        public void ValidCatalogAcceptsKnownContract()
+        {
+            Assert.IsTrue(board.ValidateCatalog(out string validationError), validationError);
+            Assert.IsTrue(board.TryAccept("SITE-SAND-01", out string acceptError), acceptError);
+            Assert.AreSame(first, board.ActiveContract);
+        }
+
+        [Test]
+        public void BoardRejectsSecondActiveContract()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out _));
+            Assert.IsFalse(board.TryAccept(second.ContractId, out string error));
+            StringAssert.Contains("active contract", error);
+            Assert.AreSame(first, board.ActiveContract);
+        }
+
+        [Test]
+        public void BoardCanCancelAcceptedContract()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out _));
+            Assert.IsTrue(board.CancelActiveContract(out string error), error);
+            Assert.IsFalse(board.HasActiveContract);
+        }
+
+        [Test]
+        public void CatalogRejectsDuplicateIds()
+        {
+            SetPrivateField(board, "availableContracts", new[] { first, CreateDuplicate() });
+            Assert.IsFalse(board.ValidateCatalog(out string error));
+            StringAssert.Contains("Duplicate contract ID", error);
+        }
+
+        [Test]
+        public void MaterialDefinitionTagsCreatedPayload()
+        {
+            PayloadMaterialDefinition material = ScriptableObject.CreateInstance<PayloadMaterialDefinition>();
+            try
+            {
+                SetPrivateField(material, "materialType", PayloadMaterialType.MudMortar);
+                PayloadMassModel payload = material.CreatePayload(2.5f);
+                Assert.IsTrue(payload.hasMaterialType);
+                Assert.AreEqual(PayloadMaterialType.MudMortar, payload.materialType);
+                Assert.AreEqual(2.5f, payload.volumeCubicMetres);
+            }
+            finally
+            {
+                Object.DestroyImmediate(material);
+            }
+        }
+
+        private DeliveryContractDefinition CreateDuplicate()
+        {
+            return CreateContract(first.ContractId, "Duplicate", PayloadMaterialType.Sand, 1f, 1L);
+        }
+
+        private static DeliveryContractDefinition CreateContract(
+            string id, string title, PayloadMaterialType material, float volume, long reward)
+        {
+            DeliveryContractDefinition definition = ScriptableObject.CreateInstance<DeliveryContractDefinition>();
+            SetPrivateField(definition, "contractId", id);
+            SetPrivateField(definition, "displayName", title);
+            SetPrivateField(definition, "requiredMaterial", material);
+            SetPrivateField(definition, "requiredVolumeCubicMetres", volume);
+            SetPrivateField(definition, "rewardFunds", reward);
+            return definition;
+        }
+
+        private static void SetPrivateField(object target, string fieldName, object value)
+        {
+            FieldInfo field = target.GetType().GetField(
+                fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Missing field: " + fieldName);
+            field.SetValue(target, value);
+        }
+    }
+}
