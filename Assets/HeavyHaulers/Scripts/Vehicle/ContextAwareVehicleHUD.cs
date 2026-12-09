@@ -1,0 +1,158 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Shows only the equipment controls relevant to the current truck state.
+    /// Assign buttons in the gameplay Canvas; layout remains fully designer-controlled.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ContextAwareVehicleHUD : MonoBehaviour
+    {
+        [Header("Vehicle")]
+        [SerializeField] private TruckVehicleController vehicle;
+        [SerializeField] private TruckDumpBodyController dumpBody;
+
+        [Header("Contextual controls")]
+        [SerializeField] private Button raiseDumpBodyButton;
+        [SerializeField] private Button lowerDumpBodyButton;
+        [SerializeField] private Button parkingBrakeButton;
+
+        [Header("Availability feedback")]
+        [SerializeField] private Text dumpBodyAvailabilityText;
+        [SerializeField] private Text parkingBrakeAvailabilityText;
+        [SerializeField, Min(0f)] private float stationarySpeedKph = 0.5f;
+        [SerializeField, Min(0.02f)] private float refreshIntervalSeconds = 0.1f;
+
+        private float nextRefreshTime;
+
+        private void Awake()
+        {
+            if (vehicle == null)
+                vehicle = GetComponentInParent<TruckVehicleController>();
+            if (dumpBody == null && vehicle != null)
+                dumpBody = vehicle.GetComponent<TruckDumpBodyController>();
+
+            if (raiseDumpBodyButton != null)
+                raiseDumpBodyButton.onClick.AddListener(RaiseDumpBody);
+            if (lowerDumpBodyButton != null)
+                lowerDumpBodyButton.onClick.AddListener(LowerDumpBody);
+            if (parkingBrakeButton != null)
+                parkingBrakeButton.onClick.AddListener(ToggleParkingBrake);
+
+            RefreshControls();
+        }
+
+        private void Update()
+        {
+            if (Time.unscaledTime < nextRefreshTime)
+                return;
+
+            nextRefreshTime = Time.unscaledTime + Mathf.Max(0.02f, refreshIntervalSeconds);
+            RefreshControls();
+        }
+
+        private void OnDestroy()
+        {
+            if (raiseDumpBodyButton != null)
+                raiseDumpBodyButton.onClick.RemoveListener(RaiseDumpBody);
+            if (lowerDumpBodyButton != null)
+                lowerDumpBodyButton.onClick.RemoveListener(LowerDumpBody);
+            if (parkingBrakeButton != null)
+                parkingBrakeButton.onClick.RemoveListener(ToggleParkingBrake);
+        }
+
+        public void RefreshControls()
+        {
+            if (vehicle == null)
+            {
+                SetButton(raiseDumpBodyButton, false, false);
+                SetButton(lowerDumpBodyButton, false, false);
+                SetButton(parkingBrakeButton, false, false);
+                SetText(dumpBodyAvailabilityText, "Vehicle controller is unavailable.");
+                SetText(parkingBrakeAvailabilityText, string.Empty);
+                return;
+            }
+
+            RefreshDumpBodyControls();
+            RefreshParkingBrakeControl();
+        }
+
+        private void RefreshDumpBodyControls()
+        {
+            bool configured = dumpBody != null && dumpBody.HasConfiguredPivot;
+            bool relevant = configured &&
+                (dumpBody.IsRaisedOrRaising || dumpBody.RemainingPayloadVolumeCubicMetres > 0.001f);
+
+            bool canRaise = relevant && dumpBody.IsLowered &&
+                dumpBody.CanBeginRaise(out string reason);
+            bool showRaise = relevant && dumpBody.IsLowered;
+            bool showLower = relevant && !dumpBody.IsLowered;
+
+            SetButton(raiseDumpBodyButton, showRaise, canRaise);
+            SetButton(lowerDumpBodyButton, showLower, true);
+
+            if (!showRaise)
+                SetText(dumpBodyAvailabilityText, string.Empty);
+            else if (canRaise)
+                SetText(dumpBodyAvailabilityText, string.Empty);
+            else
+            {
+                dumpBody.CanBeginRaise(out reason);
+                SetText(dumpBodyAvailabilityText, reason);
+            }
+        }
+
+        private void RefreshParkingBrakeControl()
+        {
+            bool stopped = vehicle.SpeedKph <= Mathf.Max(0f, stationarySpeedKph);
+            bool applied = vehicle.IsHandbrakeApplied;
+            bool visible = stopped || applied;
+            bool canToggle = stopped;
+
+            SetButton(parkingBrakeButton, visible, canToggle);
+            SetText(parkingBrakeAvailabilityText,
+                visible && !canToggle ? "Stop before releasing the parking brake." : string.Empty);
+        }
+
+        private void RaiseDumpBody()
+        {
+            if (dumpBody != null && dumpBody.CanBeginRaise(out _))
+                dumpBody.SetRaiseCommand(true);
+            RefreshControls();
+        }
+
+        private void LowerDumpBody()
+        {
+            if (dumpBody != null)
+                dumpBody.SetRaiseCommand(false);
+            RefreshControls();
+        }
+
+        private void ToggleParkingBrake()
+        {
+            if (vehicle == null || vehicle.SpeedKph > Mathf.Max(0f, stationarySpeedKph))
+                return;
+
+            vehicle.SetHandbrake(!vehicle.IsHandbrakeApplied);
+            RefreshControls();
+        }
+
+        private static void SetButton(Button button, bool visible, bool interactable)
+        {
+            if (button == null)
+                return;
+
+            if (button.gameObject.activeSelf != visible)
+                button.gameObject.SetActive(visible);
+            button.interactable = visible && interactable;
+        }
+
+        private static void SetText(Text target, string value)
+        {
+            if (target != null && target.text != value)
+                target.text = value;
+        }
+    }
+}
