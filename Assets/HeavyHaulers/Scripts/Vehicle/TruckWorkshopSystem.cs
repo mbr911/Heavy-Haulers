@@ -321,9 +321,16 @@ namespace HeavyHaulers.Vehicle
             if (!vehicle.TryApplyWorkshopDumpBodyCapacity(option.CapacityCubicMetres, out error))
                 return false;
 
+            string previousConfigurationId = selectedDumpBodyConfigurationId;
             selectedDumpBodyConfigurationId = option.ConfigurationId;
             ApplySelectedDumpBodyConfiguration();
-            SaveInstalledPartIds();
+            if (!SaveInstalledPartIds())
+            {
+                selectedDumpBodyConfigurationId = previousConfigurationId;
+                ApplySelectedDumpBodyConfiguration();
+                error = "The dump-body change could not be saved. The previous configuration has been restored.";
+                return false;
+            }
             return true;
         }
 
@@ -503,8 +510,19 @@ namespace HeavyHaulers.Vehicle
             if (!string.IsNullOrEmpty(replacedId))
                 installedPartIds.Remove(replacedId);
             installedPartIds.Add(part.partId);
-            if (!ValidateBuild(installedPartIds, out error)) { installedPartIds.Remove(part.partId); if (!string.IsNullOrEmpty(replacedId)) installedPartIds.Add(replacedId); return false; }
-            SaveInstalledPartIds();
+            if (!ValidateBuild(installedPartIds, out error))
+            {
+                installedPartIds.Remove(part.partId);
+                if (!string.IsNullOrEmpty(replacedId)) installedPartIds.Add(replacedId);
+                return false;
+            }
+            if (!SaveInstalledPartIds())
+            {
+                installedPartIds.Remove(part.partId);
+                if (!string.IsNullOrEmpty(replacedId)) installedPartIds.Add(replacedId);
+                error = "The workshop change could not be saved. The previous installed build has been restored.";
+                return false;
+            }
             ApplyInstalledBuild();
             return true;
         }
@@ -536,8 +554,17 @@ namespace HeavyHaulers.Vehicle
             }
             string removedId = installedPartIds[installedIndex];
             installedPartIds.RemoveAt(installedIndex);
-            if (!ValidateBuild(installedPartIds, out error)) { installedPartIds.Insert(installedIndex, removedId); return false; }
-            SaveInstalledPartIds();
+            if (!ValidateBuild(installedPartIds, out error))
+            {
+                installedPartIds.Insert(installedIndex, removedId);
+                return false;
+            }
+            if (!SaveInstalledPartIds())
+            {
+                installedPartIds.Insert(installedIndex, removedId);
+                error = "The workshop change could not be saved. The previous installed build has been restored.";
+                return false;
+            }
             ApplyInstalledBuild();
             return true;
         }
@@ -818,10 +845,21 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
-        private void SaveInstalledPartIds()
+        private bool SaveInstalledPartIds()
         {
-            if (!TrySaveVehicleStateJson(BuildVehicleStateJson(), out string error))
+            try
+            {
+                if (TrySaveVehicleStateJson(BuildVehicleStateJson(), out string error))
+                    return true;
+
                 Debug.LogError($"[Workshop] {name}: vehicle state save failed. {error}", this);
+                return false;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"[Workshop] {name}: vehicle state save failed. {exception.Message}", this);
+                return false;
+            }
         }
 
         private void LoadInstalledPartIds()
