@@ -250,7 +250,7 @@ namespace HeavyHaulers.Vehicle
 
         public static bool TryGet(string truckId, out TruckFleetSpecification specification)
         {
-            if (string.IsNullOrWhiteSpace(truckId))
+            if (!IsApprovedLaunchTruck(truckId))
             {
                 specification = null;
                 return false;
