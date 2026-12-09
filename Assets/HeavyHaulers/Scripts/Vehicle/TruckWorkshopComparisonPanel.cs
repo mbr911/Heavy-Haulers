@@ -80,17 +80,12 @@ namespace HeavyHaulers.Vehicle
                     Destroy(rowsRoot.GetChild(i).gameObject);
             }
 
-            float maxDelta = 0f;
-            if (preview.Metrics != null)
-                foreach (TruckWorkshopMetricDelta metric in preview.Metrics)
-                    if (metric != null) maxDelta = Mathf.Max(maxDelta, Mathf.Abs(metric.delta));
-
             if (rowsRoot != null && metricRowPrefab != null && preview.Metrics != null)
             {
                 foreach (TruckWorkshopMetricDelta metric in preview.Metrics)
                 {
                     TruckWorkshopMetricRowUI row = Instantiate(metricRowPrefab, rowsRoot);
-                    row.Bind(metric, maxDelta);
+                    row.Bind(metric, 1f);
                 }
             }
 
