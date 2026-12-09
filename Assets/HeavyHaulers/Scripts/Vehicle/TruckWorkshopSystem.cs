@@ -797,7 +797,8 @@ namespace HeavyHaulers.Vehicle
                 if (record == null)
                 {
                     error = "No engineering fitment record exists for this part on the selected truck.";
-                    return false;                }
+                    return false;
+                }
                 if (!TruckPartFitmentCompatibility.IsCompatible(record, out error))
                     return false;
             }
