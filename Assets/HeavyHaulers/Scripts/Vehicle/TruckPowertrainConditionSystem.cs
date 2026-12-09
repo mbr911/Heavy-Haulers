@@ -29,6 +29,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0.1f)] private float clutchThermalCapacityKjPerC = 24f;
         [SerializeField, Min(0f)] private float clutchCoolingCapacityKw = 4f;
         [SerializeField] private float clutchTemperatureC = 45f;
+        [SerializeField] private float ambientTemperatureC = 25f;
         [SerializeField, Range(0f, 1f)] private float clutchWear01;
 
         private float engineCoolingMultiplier = 1f;
@@ -44,6 +45,9 @@ namespace HeavyHaulers.Vehicle
         public float EngineTorqueAvailability => engineTemperatureC <= overheatWarningC
             ? 1f
             : Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(overheatWarningC, criticalTemperatureC, engineTemperatureC));
+        public float ChargeAirTorqueAvailability => !turbochargedEngine
+            ? 1f
+            : Mathf.Clamp(1.05f - Mathf.Max(0f, intakeAirTemperatureC - 30f) * 0.0025f, 0.85f, 1.05f);
         public float ClutchTorqueCapacityNm => clutchTorqueCapacityNm * clutchCapacityMultiplier *
             Mathf.Lerp(1f, 0.3f, clutchWear01) *
             Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(110f, 190f, clutchTemperatureC));
@@ -69,6 +73,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (!IsFinite(deltaTime) || deltaTime <= 0f) return;
             float ambient = IsFinite(ambientTemperatureC) ? ambientTemperatureC : 25f;
+            this.ambientTemperatureC = ambient;
             float power = IsFinite(enginePowerKw) ? Mathf.Max(0f, enginePowerKw) : 0f;
             float safeThrottle = Mathf.Clamp01(IsFinite(throttle) ? throttle : 0f);
             float speedFactor = Mathf.Lerp(0.35f, 1f, Mathf.Clamp01(Mathf.Max(0f, vehicleSpeedKph) / 70f));
@@ -95,7 +100,6 @@ namespace HeavyHaulers.Vehicle
 
             float engagement = Mathf.Clamp01(IsFinite(clutchEngagement01) ? clutchEngagement01 : 1f);
             float slipFraction = 1f - engagement;
-            float angularVelocity = Mathf.Max(0f, engineRpm) * 2f * Mathf.PI / 60f;
             float clutchSlipHeatKw = power * slipFraction * 0.65f;
             float clutchCoolingKw = clutchCoolingCapacityKw *
                 Mathf.Clamp01((clutchTemperatureC - ambient) / 90f);
