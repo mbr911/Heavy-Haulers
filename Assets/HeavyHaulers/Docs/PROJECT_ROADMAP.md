@@ -52,6 +52,7 @@
 ## Milestone 3.5 — Touch driving controls
 - [x] Add configurable steering slider binding and gear up/down, reverse, neutral and transmission-mode touch actions.
 - [x] Keep pedal input independently configurable through the existing throttle, service-brake and clutch bindings.
+- [x] Rebind telemetry, contextual controls, steering and pedals to the active garage truck; clear held inputs safely when switching vehicles.
 - [x] Add reusable per-control HUD layout customization APIs, clamped sizing, versioned local persistence, and a Unity UI editor controller for selection, sizing, opacity, nudging, save and reset.
 - [ ] Wire the HUD layout editor controller to the production Canvas controls and validate layout ranges and touch behaviour on Android devices.
 
