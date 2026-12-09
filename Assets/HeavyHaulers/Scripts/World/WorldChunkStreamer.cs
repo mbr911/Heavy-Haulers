@@ -66,7 +66,10 @@ namespace HeavyHaulers.World
                 UnloadChunk(unloadCoordinates[i]);
                 operations++;
                 if (operations >= Mathf.Max(1, maximumChunkOperationsPerRefresh))
+                {
+                    operations = 0;
                     yield return null;
+                }
             }
 
             WorldChunkEntry[] entries = catalog.chunks;
@@ -88,7 +91,10 @@ namespace HeavyHaulers.World
 
                     operations++;
                     if (operations >= Mathf.Max(1, maximumChunkOperationsPerRefresh))
+                    {
+                        operations = 0;
                         yield return null;
+                    }
                 }
             }
 
