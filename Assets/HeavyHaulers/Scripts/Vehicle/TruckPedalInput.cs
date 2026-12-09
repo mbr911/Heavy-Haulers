@@ -37,6 +37,7 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
+            if (pedals == null) pedals = Array.Empty<TruckPedalBinding>();
             if (vehicle == null) vehicle = GetComponentInParent<TruckVehicleController>();
             foreach (TruckPedalBinding binding in pedals)
             {
@@ -56,7 +57,7 @@ namespace HeavyHaulers.Vehicle
 
         private void Update()
         {
-            if (vehicle == null) return;
+            if (vehicle == null || pedals == null) return;
             float dt = Time.unscaledDeltaTime;
             foreach (TruckPedalBinding binding in pedals)
             {
@@ -172,6 +173,7 @@ namespace HeavyHaulers.Vehicle
 
         private TruckPedalBinding Find(TruckPedalKind pedal)
         {
+            if (pedals == null) return null;
             foreach (TruckPedalBinding binding in pedals)
                 if (binding != null && binding.pedal == pedal) return binding;
             return null;
