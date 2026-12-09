@@ -18,7 +18,7 @@ The HUD refreshes on an unscaled interval and does not modify vehicle physics, i
 ## Unity setup
 
 1. Add `TruckTelemetryHUD` to the gameplay HUD controller or a dedicated telemetry panel.
-2. Assign the active truck or call `Configure` whenever the garage spawn service replaces the active truck.
+2. Assign the active truck directly or use `TruckGameplayHUDBinder` to call `Configure` whenever the garage spawn service replaces the active truck.
 3. Assign the desired legacy UI Text fields and optional Filled Image for fuel level.
 4. Use separate Text objects for each telemetry item so the Canvas can position and scale them independently.
 5. Keep the telemetry panel within the safe area and test text scaling at the supported Android resolutions.
