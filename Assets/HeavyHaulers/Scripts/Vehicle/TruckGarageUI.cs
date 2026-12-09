@@ -63,7 +63,8 @@ namespace HeavyHaulers.Vehicle
                 row.onClick.AddListener(() => SelectOwnedTruck(ownershipId));
             }
 
-            if (offerCatalog != null && offerCatalog.Offers != null)
+            bool offerCatalogValid = offerCatalog != null && offerCatalog.Validate(out var offerErrors);
+            if (offerCatalogValid && offerCatalog.Offers != null)
             {
                 foreach (TruckGarageOffer offer in offerCatalog.Offers)
                 {
@@ -72,7 +73,7 @@ namespace HeavyHaulers.Vehicle
 
                     bool prefabAvailable = prefabCatalog != null &&
                         prefabCatalog.TryGetPrefab(offer.truckId, out _);
-                    bool canPurchase = offer.availableForPurchase && prefabAvailable &&
+                    bool canPurchase = offer.availableForPurchase && offer.purchasePrice >= 0L && prefabAvailable &&
                         offer.purchasePrice <= companySave.CompanyFunds &&
                         spawnService != null && spawnPoint != null;
 
@@ -99,6 +100,8 @@ namespace HeavyHaulers.Vehicle
 
             if (offerCatalog == null)
                 SetText(statusText, "No garage offer catalog is assigned. Owned trucks remain available.");
+            else if (!offerCatalogValid)
+                SetText(statusText, "Garage offer catalog is invalid: " + string.Join("; ", offerErrors));
         }
 
         public void SelectOwnedTruck(string ownershipId)
@@ -144,8 +147,9 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
-            if (offerCatalog == null || !offerCatalog.TryGetOffer(truckId, out TruckGarageOffer offer) ||
-                !offer.availableForPurchase || offer.purchasePrice != purchasePrice)
+            if (offerCatalog == null || !offerCatalog.Validate(out _) ||
+                !offerCatalog.TryGetOffer(truckId, out TruckGarageOffer offer) ||
+                !offer.availableForPurchase || offer.purchasePrice < 0L || offer.purchasePrice != purchasePrice)
             {
                 SetText(statusText, "This truck has no matching active purchase offer.");
                 return;
