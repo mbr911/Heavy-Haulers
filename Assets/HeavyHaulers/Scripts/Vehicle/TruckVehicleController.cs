@@ -19,6 +19,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private WheelCollider[] allWheels = new WheelCollider[0];
         [SerializeField] private WheelCollider[] steerableWheels = new WheelCollider[0];
         [SerializeField] private TruckAxlePhysicsGroup[] axleGroups = new TruckAxlePhysicsGroup[0];
+        [SerializeField] private TruckAirBrakeSystem airBrakeSystem;
         [SerializeField] private PayloadMassModel startingPayload;
         [SerializeField, Range(0f, 1f)] private float throttle;
         [SerializeField, Range(0f, 1f)] private float brake;
@@ -52,11 +53,16 @@ namespace HeavyHaulers.Vehicle
         public float SpeedKph => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
         public TruckPhysicsProfile Profile => profile;
         public float PayloadMassKg => currentPayload == null ? 0f : currentPayload.MassKg;
+        public PayloadMassModel CurrentPayload => currentPayload;
+        public float AirPressureBar => airBrakeSystem == null ? 0f : airBrakeSystem.AirPressureBar;
+        public bool LowAirPressureWarning => airBrakeSystem != null && airBrakeSystem.LowPressureWarning;
         public int AxleGroupCount => axleGroups == null ? 0 : axleGroups.Length;
 
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            if (airBrakeSystem == null)
+                airBrakeSystem = GetComponent<TruckAirBrakeSystem>();
             if (profile == null)
                 return;
 
@@ -340,6 +346,8 @@ namespace HeavyHaulers.Vehicle
                 shiftTimer = Mathf.Max(0f, shiftTimer - Time.fixedDeltaTime);
 
             UpdateEngineModel();
+            if (airBrakeSystem != null)
+                airBrakeSystem.Simulate(brake, handbrake, Time.fixedDeltaTime);
             ApplySteering();
             ApplyBrakes();
             ApplyDriveTorque();
@@ -690,8 +698,11 @@ namespace HeavyHaulers.Vehicle
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
-                wheel.brakeTorque = brake * serviceBrakeTorque;
-                if (handbrake && wheel.transform.localPosition.z < 0f)
+                float airBrakeFactor = airBrakeSystem == null ? 1f : airBrakeSystem.ServiceBrakeAvailability;
+                wheel.brakeTorque = brake * serviceBrakeTorque * airBrakeFactor;
+                bool parkingBrakeApplied = handbrake ||
+                    (airBrakeSystem != null && airBrakeSystem.SpringParkingBrakeApplied);
+                if (parkingBrakeApplied && wheel.transform.localPosition.z < 0f)
                     wheel.brakeTorque = Mathf.Max(wheel.brakeTorque, handbrakeTorque);
             }
         }
