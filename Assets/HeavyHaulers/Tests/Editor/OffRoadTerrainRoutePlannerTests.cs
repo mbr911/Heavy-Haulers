@@ -1,0 +1,43 @@
+using HeavyHaulers.World;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HeavyHaulers.Tests
+{
+    public sealed class OffRoadTerrainRoutePlannerTests
+    {
+        [Test]
+        public void RejectsRouteWhenDestinationHasNoGroundCollider()
+        {
+            GameObject plannerObject = new GameObject("OffRoadPlanner");
+            OffRoadTerrainRoutePlanner planner = plannerObject.AddComponent<OffRoadTerrainRoutePlanner>();
+            OffRoadRouteResult result = planner.FindRoute(Vector3.zero, new Vector3(24f, 0f, 0f));
+
+            Assert.That(result.Status, Is.EqualTo(OffRoadPlanStatus.NoTraversablePath));
+            Assert.That(result.IsSuccessful, Is.False);
+
+            Object.DestroyImmediate(plannerObject);
+        }
+
+        [Test]
+        public void FindsRouteAcrossFlatGround()
+        {
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.position = Vector3.zero;
+            ground.transform.localScale = new Vector3(10f, 1f, 10f);
+            GameObject plannerObject = new GameObject("OffRoadPlanner");
+            OffRoadTerrainRoutePlanner planner = plannerObject.AddComponent<OffRoadTerrainRoutePlanner>();
+
+            OffRoadRouteResult result = planner.FindRoute(new Vector3(-8f, 0f, 0f),
+                new Vector3(8f, 0f, 0f));
+
+            Assert.That(result.IsSuccessful, Is.True);
+            Assert.That(result.Points.Count, Is.GreaterThan(1));
+            Assert.That(result.Points[0].x, Is.EqualTo(-8f).Within(0.01f));
+            Assert.That(result.Points[result.Points.Count - 1].x, Is.EqualTo(8f).Within(0.01f));
+
+            Object.DestroyImmediate(plannerObject);
+            Object.DestroyImmediate(ground);
+        }
+    }
+}
