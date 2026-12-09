@@ -457,10 +457,10 @@ Do not generate a new ownership ID each time the same saved truck is spawned. Ec
 
 ## Per-truck selectable driveline controls
 
-HUD switches must be driven by the exact truck's source-backed capability data, never by a fleet-wide default. TruckFleetSpecification.HasConfirmedSelectableFeature returns true only for a feature explicitly verified for that launch variant; unknown fitment is treated as unavailable to the HUD.
+HUD switches must be driven by the exact truck's source-backed capability data, never by a fleet-wide default. TruckFleetSpecification keeps confirmed installed driveline hardware separate from confirmed driver-selectable controls. The HUD must use HasConfirmedSelectableControl, never infer a switch from HasConfirmedDrivelineFeature.
 
-- Hino 700 ZS-4041: the approved reference identifies a tandem rear axle with an **inter-axle differential lock**. This is not a generic all-wheel-drive switch.
+- Hino 700 ZS-4041: the approved reference identifies tandem rear-axle hardware with an **inter-axle differential lock**. The exact cab switch/control method is not yet confirmed, so the HUD must not show a button until a matching operator manual or cab reference verifies it.
 - DAF 1600 F218, Toyota DA116 (1976), Shacman F3000 and Renault Kerax 380.34: the current project references do not confirm a selectable differential-lock control.
 - No launch truck currently has source-confirmed selectable AWD/4WD. A 6x4 drive layout describes driven axles; it does not prove a driver-selectable AWD mode.
 
-The capability registry is metadata for future HUD binding, not a claim that the corresponding runtime switch behaviour is already implemented. Do not display an unverified switch, and do not make an unavailable switch appear merely because another truck supports it. Add a feature only after the exact chassis/axle specification or matching operator manual confirms it.
+The hardware registry is metadata only. No selectable diff-lock or AWD/4WD control is currently confirmed for display on any launch truck, and no runtime lock actuation is implemented. Do not display an unverified switch, and do not make an unavailable switch appear merely because another truck has the underlying hardware. Add a feature only after the exact chassis/axle specification or matching operator manual confirms it.
