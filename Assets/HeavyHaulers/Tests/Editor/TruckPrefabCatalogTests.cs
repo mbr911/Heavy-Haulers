@@ -99,6 +99,62 @@ namespace HeavyHaulers.Tests
             }
         }
 
+        [Test]
+        public void SwitchingOwnedTruckUpdatesActiveRecordAndReusesSpawnedInstance()
+        {
+            GameObject managerObject = new GameObject("GarageSwitchServiceTest");
+            GameObject firstPrefab = new GameObject("FirstTruckPrefab");
+            GameObject secondPrefab = new GameObject("SecondTruckPrefab");
+            GameObject spawnPointObject = new GameObject("SpawnPoint");
+            CompanySaveSystem save = managerObject.AddComponent<CompanySaveSystem>();
+            TruckGarageSpawnService service = managerObject.AddComponent<TruckGarageSpawnService>();
+            TruckPrefabCatalog catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
+            firstPrefab.AddComponent<TruckInstanceIdentity>();
+            secondPrefab.AddComponent<TruckInstanceIdentity>();
+            SetPrivateField(catalog, "entries", new[]
+            {
+                new TruckPrefabEntry { truckId = "daf-1600-f218", prefab = firstPrefab },
+                new TruckPrefabEntry { truckId = "ural-next-55571-5121-74", prefab = secondPrefab }
+            });
+            SetPrivateField(service, "companySave", save);
+            SetPrivateField(service, "prefabCatalog", catalog);
+            string saveDirectory = System.IO.Path.Combine(
+                System.IO.Path.GetTempPath(), "HHSpawnSwitchTest_" + System.Guid.NewGuid().ToString("N"));
+            SetPrivateField(save, "saveDirectoryOverride", saveDirectory);
+
+            try
+            {
+                Assert.That(save.CreateNewCareer(0, "daf-1600-f218", out string createError), Is.True, createError);
+                Assert.That(save.TryPurchaseTruck("ural-next-55571-5121-74", 0,
+                    out string secondOwnershipId, out string purchaseError), Is.True, purchaseError);
+
+                Assert.That(service.TrySpawnActiveTruck(spawnPointObject.transform,
+                    out GameObject firstSpawn, out string firstError), Is.True, firstError);
+                Assert.That(service.TrySpawnOwnedTruck(secondOwnershipId, spawnPointObject.transform,
+                    out GameObject secondSpawn, out string secondError), Is.True, secondError);
+                Assert.That(secondSpawn, Is.Not.SameAs(firstSpawn));
+                Assert.That(save.ActiveTruckOwnershipId, Is.EqualTo(secondOwnershipId));
+                Assert.That(secondSpawn.GetComponent<TruckInstanceIdentity>().PersistentId,
+                    Is.EqualTo(secondOwnershipId));
+
+                Assert.That(service.TrySpawnOwnedTruck(secondOwnershipId, spawnPointObject.transform,
+                    out GameObject reusedSpawn, out string reuseError), Is.True, reuseError);
+                Assert.That(reusedSpawn, Is.SameAs(secondSpawn));
+            }
+            finally
+            {
+                if (service.ActiveTruckInstance != null)
+                    Object.DestroyImmediate(service.ActiveTruckInstance);
+                Object.DestroyImmediate(managerObject);
+                Object.DestroyImmediate(firstPrefab);
+                Object.DestroyImmediate(secondPrefab);
+                Object.DestroyImmediate(spawnPointObject);
+                Object.DestroyImmediate(catalog);
+                if (System.IO.Directory.Exists(saveDirectory))
+                    System.IO.Directory.Delete(saveDirectory, true);
+            }
+        }
+
         private static void SetPrivateField(object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName,
