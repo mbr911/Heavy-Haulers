@@ -182,6 +182,8 @@ namespace HeavyHaulers.Vehicle
             if (!initialized) return;
             float value = Mathf.Clamp(IsFinite(pressure) ? pressure : 0f, 0f, maximumPressureBar);
             supplyPressureBar = primaryPressureBar = secondaryPressureBar = value;
+            if (value <= springBrakeApplyBar) springBrakeLatched = true;
+            else if (value >= springBrakeReleaseBar) springBrakeLatched = false;
         }
 
         public void SetCircuitPressuresForTesting(float primary, float secondary)
