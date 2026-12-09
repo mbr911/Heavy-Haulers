@@ -41,4 +41,4 @@ This note records code changes made from the supplied static audit. It does not 
 - Production truck prefabs still need workshop/condition/identity components, stable IDs injected by the future ownership/spawn pipeline, axle circuit assignments, and visual mounts.
 - No Unity or Android build result is claimed by this remediation note.
 
-- **Per-truck HUD controls:** added a source-confirmed selectable-feature registry. Only Hino 700 ZS-4041 currently exposes confirmed inter-axle differential-lock capability; no selectable AWD/4WD control is confirmed for any launch truck. Other unknown controls must remain hidden. This metadata does not yet implement the Hino lock's runtime actuation.
+- **Per-truck HUD controls:** added separate registries for confirmed driveline hardware and confirmed cab-selectable controls. Hino 700 ZS-4041 has documented inter-axle differential-lock hardware, but its exact cab control method is not yet confirmed; no selectable diff-lock or AWD/4WD switch is approved for display on any launch truck. The HUD must gate controls on the selectable-control registry, not hardware fitment.
