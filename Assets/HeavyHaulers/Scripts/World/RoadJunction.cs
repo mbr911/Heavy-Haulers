@@ -61,13 +61,18 @@ namespace HeavyHaulers.World
             for (int i = 0; i < boundary.Count; i++) averageHeight += boundary[i].y;
             center.y = averageHeight / boundary.Count;
 
+            float maxRadius = 0.1f;
+            for (int i = 0; i < boundary.Count; i++)
+                maxRadius = Mathf.Max(maxRadius, Vector2.Distance(
+                    new Vector2(center.x, center.z), new Vector2(boundary[i].x, boundary[i].z)));
+
             var vertices = new Vector3[boundary.Count + 1];
             vertices[0] = center;
             for (int i = 0; i < boundary.Count; i++)
             {
                 Vector3 point = boundary[i];
-                float blend = Mathf.Clamp01(Vector3.Distance(new Vector3(point.x, 0f, point.z),
-                    new Vector3(center.x, 0f, center.z)) / Mathf.Max(0.1f, centerBlendHeight));
+                float blend = Mathf.Clamp01(Vector2.Distance(new Vector2(center.x, center.z),
+                    new Vector2(point.x, point.z)) / maxRadius);
                 point.y = Mathf.Lerp(center.y, point.y, blend);
                 vertices[i + 1] = point;
             }
@@ -77,8 +82,8 @@ namespace HeavyHaulers.World
             {
                 int next = (i + 1) % boundary.Count;
                 triangles[i * 3] = 0;
-                triangles[i * 3 + 1] = i + 1;
-                triangles[i * 3 + 2] = next + 1;
+                triangles[i * 3 + 1] = next + 1;
+                triangles[i * 3 + 2] = i + 1;
             }
 
             Mesh mesh = new Mesh { name = name + "_JunctionSurface" };
