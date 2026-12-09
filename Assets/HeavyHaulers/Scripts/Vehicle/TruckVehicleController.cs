@@ -666,7 +666,7 @@ namespace HeavyHaulers.Vehicle
             }
             profile.kerbMassKg = Mathf.Max(100f, profile.kerbMassKg + modifiers.kerbMassDeltaKg);
             profile.centerOfMassHeightMetres = Mathf.Max(0.05f,
-                profile.centerOfMassHeightMetres + modifiers.centreOfMassHeightDeltaMetres);
+                profile.centerOfMassHeightMetres - modifiers.centreOfMassHeightDeltaMetres);
             profile.trackWidthMetres = Mathf.Max(0.1f, profile.trackWidthMetres + modifiers.trackWidthDeltaMetres);
             profile.finalDriveRatio *= Mathf.Max(0.1f, modifiers.finalDriveMultiplier);
             profile.maxPayloadMassKg = Mathf.Max(0f, profile.maxPayloadMassKg + modifiers.payloadCapacityDeltaKg);
@@ -1252,9 +1252,9 @@ namespace HeavyHaulers.Vehicle
                 leftPosition /= leftCount;
                 rightPosition /= rightCount;
                 float antiRollForce = (leftTravel - rightTravel) * workshopAntiRollBarStiffnessNPerMetre;
-                // A more-extended side is higher; push it down and the opposite side up.
-                body.AddForceAtPosition(-transform.up * antiRollForce, leftPosition, ForceMode.Force);
-                body.AddForceAtPosition(transform.up * antiRollForce, rightPosition, ForceMode.Force);
+                // The more-compressed side is pushed upward; the opposite side is pushed downward.
+                body.AddForceAtPosition(transform.up * antiRollForce, leftPosition, ForceMode.Force);
+                body.AddForceAtPosition(-transform.up * antiRollForce, rightPosition, ForceMode.Force);
             }
         }
 
