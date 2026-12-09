@@ -54,7 +54,8 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Wire the contextual HUD into the production gameplay Canvas and validate touch interaction/layout in Unity.
 - [ ] Add selectable differential-lock, transfer-case and recovery-equipment controls only after each truck's hardware, selectable cab control and runtime physics implementation are confirmed; dump-body and parking-brake gates are implemented at source level.
 - [ ] Add safe transition behaviour so a control does not disappear while being operated; show why an action is unavailable.
-- [ ] Add touch-first Android controls and per-control position/size/opacity customization.
+- [x] Add touch-first steering and transmission input bindings alongside the existing independent throttle, brake and clutch pedal bindings.
+- [ ] Add in-game per-control position/size/opacity customization and persist the player's HUD layout.
 - [ ] Add driver-facing telemetry and final HUD layout.
 
 ### Garage, ownership and persistence
