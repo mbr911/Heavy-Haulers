@@ -515,6 +515,7 @@ namespace HeavyHaulers.Vehicle
         private bool ValidateBuild(IList<string> candidateIds, out string error)
         {
             error = string.Empty;
+            if (vehicle == null || vehicle.Profile == null) { error = "Truck profile is unavailable for build validation."; return false; }
             if (candidateIds == null) { error = "Build list is missing."; return false; }
             HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             HashSet<string> slots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -569,29 +570,6 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
-            if (part.requiredPartIds != null)
-            {
-                foreach (string requiredId in part.requiredPartIds)
-                {
-                    if (!IsPartInstalled(requiredId))
-                    {
-                        error = $"Requires installed component: {requiredId}.";
-                        return false;
-                    }
-                }
-            }
-
-            if (part.incompatiblePartIds != null)
-            {
-                foreach (string incompatibleId in part.incompatiblePartIds)
-                {
-                    if (IsPartInstalled(incompatibleId))
-                    {
-                        error = $"Conflicts with installed component: {incompatibleId}.";
-                        return false;
-                    }
-                }
-            }
             return true;
         }
 
