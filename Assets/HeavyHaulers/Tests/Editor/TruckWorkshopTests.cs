@@ -258,11 +258,12 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
-        public void SelectableHudFeaturesAreOnlyEnabledWhenConfirmedForThatTruck()
+        public void DrivelineHardwareDoesNotImplyASelectableHudControl()
         {
             Assert.That(TruckFleetSpecifications.TryGet("hino-700-zs-4041", out TruckFleetSpecification hino), Is.True);
-            Assert.That(hino.HasConfirmedSelectableFeature(TruckSelectableFeature.InterAxleDifferentialLock), Is.True);
-            Assert.That(hino.HasConfirmedSelectableFeature(TruckSelectableFeature.SelectableFourWheelDrive), Is.False);
+            Assert.That(hino.HasConfirmedDrivelineFeature(TruckDrivelineFeature.InterAxleDifferentialLock), Is.True);
+            Assert.That(hino.HasConfirmedSelectableControl(TruckDrivelineFeature.InterAxleDifferentialLock), Is.False);
+            Assert.That(hino.HasConfirmedSelectableControl(TruckDrivelineFeature.SelectableFourWheelDrive), Is.False);
 
             string[] unconfirmedTrucks =
             {
@@ -275,8 +276,8 @@ namespace HeavyHaulers.Vehicle.Tests
             foreach (string truckId in unconfirmedTrucks)
             {
                 Assert.That(TruckFleetSpecifications.TryGet(truckId, out TruckFleetSpecification truck), Is.True);
-                Assert.That(truck.HasConfirmedSelectableFeature(TruckSelectableFeature.InterAxleDifferentialLock), Is.False, truckId);
-                Assert.That(truck.HasConfirmedSelectableFeature(TruckSelectableFeature.SelectableFourWheelDrive), Is.False, truckId);
+                Assert.That(truck.HasConfirmedDrivelineFeature(TruckDrivelineFeature.InterAxleDifferentialLock), Is.False, truckId);
+                Assert.That(truck.HasConfirmedSelectableControl(TruckDrivelineFeature.SelectableFourWheelDrive), Is.False, truckId);
             }
         }
 
