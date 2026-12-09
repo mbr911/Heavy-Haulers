@@ -21,6 +21,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private TruckAxlePhysicsGroup[] axleGroups = new TruckAxlePhysicsGroup[0];
         [SerializeField] private TruckAirBrakeSystem airBrakeSystem;
         [SerializeField] private TruckHydraulicBrakeSystem hydraulicBrakeSystem;
+        [SerializeField] private TruckAbsController absController;
         [SerializeField] private TruckFuelSystem fuelSystem;
         [SerializeField] private PayloadMassModel startingPayload;
         [SerializeField, Range(0f, 1f)] private float throttle;
@@ -76,6 +77,8 @@ namespace HeavyHaulers.Vehicle
                 airBrakeSystem = GetComponent<TruckAirBrakeSystem>();
             if (hydraulicBrakeSystem == null)
                 hydraulicBrakeSystem = GetComponent<TruckHydraulicBrakeSystem>();
+            if (absController == null)
+                absController = GetComponent<TruckAbsController>();
             if (airBrakeSystem != null && hydraulicBrakeSystem != null)
                 Debug.LogError($"[BrakeSetup] {name}: both pneumatic and hydraulic brake systems are assigned. Configure only the verified brake architecture for this vehicle.", this);
             if (fuelSystem == null)
@@ -951,16 +954,29 @@ namespace HeavyHaulers.Vehicle
             {
                 if (wheel == null) continue;
                 bool frontCircuit = wheel.transform.localPosition.z >= 0f;
-                float serviceAvailability = 1f;
+                float serviceTorque;
                 if (airBrakeSystem != null)
-                    serviceAvailability = airBrakeSystem.GetWheelServiceBrakeFactor(frontCircuit);
+                {
+                    // Chamber pressure, actuator area, slack-adjuster/cam gain, lining friction and drum radius determine torque.
+                    serviceTorque = airBrakeSystem.GetWheelBrakeTorqueNm(frontCircuit);
+                }
                 else if (hydraulicBrakeSystem != null)
-                    serviceAvailability = hydraulicBrakeSystem.GetWheelBrakeFactor(frontCircuit);
+                {
+                    serviceTorque = serviceBrakeTorque * hydraulicBrakeSystem.GetWheelBrakeFactor(frontCircuit);
+                }
+                else
+                {
+                    serviceTorque = brake * serviceBrakeTorque;
+                }
 
-                // Brake-system pressure already contains pedal travel; do not multiply pedal demand twice.
-                wheel.brakeTorque = (airBrakeSystem != null || hydraulicBrakeSystem != null)
-                    ? serviceBrakeTorque * serviceAvailability
-                    : brake * serviceBrakeTorque;
+                if (absController != null && brake > 0.001f)
+                {
+                    float longitudinalSpeed = Vector3.Dot(body.linearVelocity, transform.forward);
+                    serviceTorque = absController.ModulateBrakeTorque(
+                        wheel, serviceTorque, longitudinalSpeed, Time.fixedDeltaTime);
+                }
+
+                wheel.brakeTorque = serviceTorque;
                 bool rearWheel = !frontCircuit;
                 bool springBrakeApplied = airBrakeSystem != null && airBrakeSystem.SpringParkingBrakeApplied;
                 if (rearWheel && (handbrake || springBrakeApplied))
