@@ -38,6 +38,19 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float frontCircuitLeakLitresPerMinute;
         [SerializeField, Min(0f)] private float rearCircuitLeakLitresPerMinute;
 
+        [Header("Foundation drum brake geometry - calibrate per axle")]
+        [SerializeField, Min(0.0001f)] private float frontChamberEffectiveAreaSquareMetres = 0.008f;
+        [SerializeField, Min(0.0001f)] private float rearChamberEffectiveAreaSquareMetres = 0.009f;
+        [SerializeField, Min(0.01f)] private float frontSlackAdjusterLengthMetres = 0.17f;
+        [SerializeField, Min(0.01f)] private float rearSlackAdjusterLengthMetres = 0.17f;
+        [SerializeField, Min(0.1f)] private float frontCamForceRatio = 8f;
+        [SerializeField, Min(0.1f)] private float rearCamForceRatio = 8f;
+        [SerializeField, Range(0.05f, 0.8f)] private float frontLiningFrictionCoefficient = 0.35f;
+        [SerializeField, Range(0.05f, 0.8f)] private float rearLiningFrictionCoefficient = 0.35f;
+        [SerializeField, Min(0.05f)] private float frontDrumEffectiveRadiusMetres = 0.205f;
+        [SerializeField, Min(0.05f)] private float rearDrumEffectiveRadiusMetres = 0.205f;
+        [SerializeField, Range(0.1f, 1f)] private float foundationBrakeEfficiency = 0.85f;
+
         [Header("Spring brake and warnings")]
         [SerializeField, Min(0f)] private float lowPressureWarningBar = 5.5f;
         [SerializeField, Min(0f)] private float springBrakeApplyBar = 3.5f;
@@ -156,6 +169,31 @@ namespace HeavyHaulers.Vehicle
         public void Simulate(float serviceBrakeDemand, bool parkingBrakeCommand, float deltaTime)
         {
             Simulate(compressorRatedRpm, 0f, serviceBrakeDemand, parkingBrakeCommand, deltaTime);
+        }
+
+        public float GetWheelBrakeTorqueNm(bool frontCircuit)
+        {
+            if (!initialized) return 0f;
+            float reservoir = frontCircuit ? primaryPressureBar : secondaryPressureBar;
+            float delivery = frontCircuit ? frontDeliveryPressureBar : rearDeliveryPressureBar;
+            float chamberPressurePa = Mathf.Min(reservoir, delivery) * 100000f;
+            float area = frontCircuit ? frontChamberEffectiveAreaSquareMetres : rearChamberEffectiveAreaSquareMetres;
+            float slackLength = frontCircuit ? frontSlackAdjusterLengthMetres : rearSlackAdjusterLengthMetres;
+            float camRatio = frontCircuit ? frontCamForceRatio : rearCamForceRatio;
+            float liningMu = frontCircuit ? frontLiningFrictionCoefficient : rearLiningFrictionCoefficient;
+            float drumRadius = frontCircuit ? frontDrumEffectiveRadiusMetres : rearDrumEffectiveRadiusMetres;
+            float pushrodForce = chamberPressurePa * Mathf.Max(0.0001f, area);
+            float shoeTangentialForce = pushrodForce * slackLength * camRatio * liningMu * 2f;
+            return shoeTangentialForce * drumRadius * Mathf.Clamp01(foundationBrakeEfficiency);
+        }
+
+        public bool ConfigureSourcedCompressorFlow(float litresPerMinute, float ratedRpm)
+        {
+            if (!IsFinite(litresPerMinute) || litresPerMinute <= 0f || !IsFinite(ratedRpm) || ratedRpm <= 0f)
+                return false;
+            compressorDisplacementLitresPerMinute = litresPerMinute;
+            compressorRatedRpm = ratedRpm;
+            return true;
         }
 
         public float GetWheelServiceBrakeFactor(bool frontCircuit)
