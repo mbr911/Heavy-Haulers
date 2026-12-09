@@ -5,11 +5,12 @@ Target: Unity 6.6, Android
 
 ## Current visual asset progress (user-confirmed)
 
-- Orthographic/multi-view reference sheets for all five launch trucks are complete.
+- Orthographic/multi-view reference sheets are complete for the original five trucks.
+- The Ural NEXT 55571-5121-74 was added as the sixth approved truck after the original visual reference batch; its approved visual sheet and 3D model are not yet recorded in this repository.
 - The DAF 1600 F218 3D model is complete.
-- Toyota DA116, Shacman F3000, Renault Kerax 380.34 and Hino 700 ZS 4041 3D models remain to be completed.
+- Toyota DA116, Shacman F3000, Renault Kerax 380.34, Hino 700 ZS 4041 and Ural NEXT 55571-5121-74 3D models remain to be completed.
 - The completed DAF model and reference sheets have not yet appeared as imported model assets in this repository tree; treat this as confirmed production progress, not as a claim that Unity prefabs are already integrated.  
-Applies to: The five approved launch-fleet trucks  
+Applies to: The six approved trucks; Ural visual production is pending its own approved reference sheet.  
 Authority: User-approved Gemini vehicle images and project-approved specifications
 
 ## 1. Reference authority and change control
@@ -29,6 +30,7 @@ A visual change to an approved truck is not required merely because a generic re
 | shacman-f3000 | Shacman F3000 | 6×4 | 16 m³ reference configuration; capacity may be a later body option | White cab. No Sudanese flag or Sudanese plate. |
 | renault-kerax-380-34 | Renault Kerax 380.34 | 6×4 | 16 m³ | Preserve the approved Kerax cab. Dump body design is shared visually with Hino. |
 | hino-700-zs-4041 | Hino 700 ZS 4041 | 6×4 | 18 m³ | Preserve the approved Hino 700 cab. Dump body design is shared visually with Renault. |
+| ural-next-55571-5121-74 | Ural NEXT 55571-5121-74 | 6×6 | Factory rear-tip body options: 8 m³ bucket, 8.5 m³ box, 10 m³ bucket, 11.5 m³ box | Visual reference sheet is pending. Do not invent cab/body appearance; use the approved Ural reference once supplied/approved. |
 
 The approved fleet order and identities are fixed for the launch scope. Do not substitute another model or silently change an axle configuration.
 
@@ -119,7 +121,7 @@ Names may be adapted to the imported model, but keep physics objects and visual 
 - Use Unity's standard scale: 1 Unity unit = 1 metre.
 - Use Unity Y-up and Z-forward consistently.
 - Apply model scale and rotations before final prefab setup.
-- Place the vehicle root at a documented ground-level reference point near the chassis centreline. Keep the chosen origin consistent across all five trucks.
+- Place the vehicle root at a documented ground-level reference point near the chassis centreline. Keep the chosen origin consistent across all six trucks.
 - Set wheel collider positions from measured wheel centres, not from visual guesses alone.
 - Keep the dump-body pivot at the actual hinge axis. The body mesh and tailgate must remain separate moving parts where the design requires it.
 - Do not invent exact overall dimensions or wheelbase values. Populate them only from approved technical data or reliable measurements.
@@ -164,6 +166,7 @@ Visual wheel meshes and WheelColliders must be mapped explicitly. Never infer th
 - DAF: configure a two-axle vehicle, matching the approved reference.
 - Toyota: follow the axle count and wheel arrangement in its approved image; do not assume a configuration not yet confirmed.
 - Shacman, Renault and Hino: configure three axles with 6×4 drive layout; front axle steers, both rear axles are driven.
+- Ural NEXT 55571-5121-74: configure three axles with 6×6 drive layout; all three axles are driven, with the front axle steering.
 - A dual-tyre wheel end is a visual pair on one axle end, not an additional axle.
 - Service braking, parking braking, steering and motor torque assignments must be configured by axle/wheel role, not by array position assumptions.
 - The current generated physics test scene is a four-wheel placeholder only. It is not a production truck prefab and must not be reused as the axle layout for the fleet.
@@ -195,7 +198,7 @@ A truck asset is ready for integration only when it has:
 
 ## 11. Current implementation gap and next engineering work
 
-The current prototype has a serializable `TruckPhysicsProfile` and a `TruckVehicleController`, but the generated test-scene builder creates a four-wheel placeholder. It does not create any of the five production truck prefabs.
+The current prototype has a serializable `TruckPhysicsProfile` and a `TruckVehicleController`, but the generated test-scene builder creates a four-wheel placeholder. It does not create any of the six production truck prefabs.
 
 Before producing production prefabs:
 
@@ -260,7 +263,7 @@ The source-backed launch-fleet reference data is maintained in
 - Wheel layout validation uses one WheelCollider per wheel end. Dual tyres remain a visual pair on one wheel end, not two physics colliders.
 - The DAF record expects four wheel ends from its confirmed two-axle layout; its driven wheel count remains unset.
 - Shacman, Renault and Hino each expect six wheel ends, four driven wheel ends and two steerable front wheel ends for their 6×4 layout.
-- The DAF engine variant remains undecided (DF615 naturally aspirated or DT615 turbo).
+- The DAF engine variant remains undecided (DF615 naturally aspirated or DTD615 turbo).
 - Toyota DA116 power and axle layout remain unconfirmed; do not copy DA115C power data onto it.
 - Shacman peak torque remains unset pending source confirmation.
 - Renault's 9152 kg figure is a chassis reference, not the completed dump truck kerb mass.
@@ -302,7 +305,7 @@ The default pressure and flow values are gameplay tuning placeholders, not manuf
 
 The component requires a real dump-body pivot and per-prefab calibration of the axis, pivot, angles, movement rates, discharge rate and residual-load centre. A configurable low-speed interlock blocks raising while the truck is moving and commands lowering if the truck exceeds the allowed operating speed. The aggregate discharge model does not simulate individual particles, material heaps, bridging, gate geometry, or hydraulic pressure/force limits. It must not be treated as a finished physical hydraulic simulation until validated with the actual body mesh and materials.
 
-Both components are code foundations only until attached and configured on the five production truck prefabs and tested in Play Mode.
+Both components are code foundations only until attached and configured on the six production truck prefabs and tested in Play Mode.
 
 
 ## 16. Fuel tank and consumption foundation
