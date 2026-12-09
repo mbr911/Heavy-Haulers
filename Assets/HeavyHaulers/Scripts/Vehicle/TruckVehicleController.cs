@@ -216,6 +216,7 @@ namespace HeavyHaulers.Vehicle
         private IEnumerator InitializeSuspensionAfterPhysicsStep()
         {
             yield return new WaitForFixedUpdate();
+            yield return new WaitForEndOfFrame();
             suspensionPhysicsReady = true;
             ConfigureSuspensionForCurrentMass();
             LogSuspensionSnapshot("After first physics step");
@@ -224,6 +225,7 @@ namespace HeavyHaulers.Vehicle
         private IEnumerator LogSuspensionAfterPhysicsStep(string phase)
         {
             yield return new WaitForFixedUpdate();
+            yield return new WaitForEndOfFrame();
             LogSuspensionSnapshot(phase);
         }
 
