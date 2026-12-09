@@ -656,8 +656,6 @@ namespace HeavyHaulers.Vehicle
                 }
                 forward.stiffness *= workshopGripMultiplier;
                 sideways.stiffness *= workshopGripMultiplier;
-                forward.stiffness *= workshopGripMultiplier;
-                sideways.stiffness *= workshopGripMultiplier;
                 wheel.forwardFriction = forward;
                 wheel.sidewaysFriction = sideways;
                 if (activeSurfaces != null && i < activeSurfaces.Length)
