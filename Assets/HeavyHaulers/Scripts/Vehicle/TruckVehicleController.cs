@@ -424,8 +424,11 @@ namespace HeavyHaulers.Vehicle
 
             if (GetComponent<TruckWorkshopSystem>() == null)
                 issues.Add("Missing TruckWorkshopSystem component for per-truck part customization.");
-            if (GetComponent<TruckInstanceIdentity>() == null)
+            TruckInstanceIdentity identity = GetComponent<TruckInstanceIdentity>();
+            if (identity == null)
                 issues.Add("Missing TruckInstanceIdentity; the garage/spawn system must inject a stable owned-truck ID before activation.");
+            else if (!string.IsNullOrWhiteSpace(identity.PersistentId))
+                issues.Add("A production prefab contains a shared truck instance ID; keep prefab IDs empty and inject a unique ownership-record ID at spawn.");
             if (GetComponent<TruckPowertrainConditionSystem>() == null)
                 issues.Add("Missing TruckPowertrainConditionSystem component for engine, charge-air and clutch thermal behaviour.");
 
