@@ -422,7 +422,25 @@ Turbocharger, radiator, intercooler and clutch upgrades require `TruckPowertrain
 
 ### Remaining workshop integration gates
 
-The runtime data/API, local per-truck build and condition persistence, metric comparison panel presenter, directional gain/loss bars, thermal/clutch condition model, limited-slip torque-bias foundation and anti-roll force foundation exist. The garage UI scripts are ready for scene hookup: `TruckWorkshopPartListUI` populates selectable part buttons, `TruckWorkshopComparisonPanel` shows before/after metric rows, and `TruckWorkshopZone` opens the workshop only while a truck is stopped inside a trigger. The actual garage scene/prefab is not wired yet: assign the list button prefab (with a legacy UI Text child), comparison panel, metric row prefab (with its bar Image set to Filled), vertical layout, labels and buttons, and configure the trigger collider as Is Trigger. Attach `TruckInstanceIdentity` to every production truck prefab. The ownership/garage record must create and retain one stable unique ID per purchased truck, then call `InitializePersistentId(ownedRecord.instanceId)` immediately after spawning and before the next frame. Runtime-generated fallback IDs are session-only and are deliberately not treated as durable ownership IDs. Economy charging/refunds, production 3D part prefab authoring and exact VIN/chassis fitment, save-system migration, and vehicle-specific calibration remain incomplete. Do not describe the prototype catalogue as manufacturer-approved or the scene UI as integrated until those steps are completed and tested.
+The runtime data/API, local per-truck build and condition persistence, metric comparison panel presenter, directional gain/loss bars, thermal/clutch condition model, limited-slip torque-bias foundation and anti-roll force foundation exist. The garage UI scripts are ready for scene hookup: `TruckWorkshopPartListUI` populates selectable part buttons, `TruckWorkshopComparisonPanel` shows before/after metric rows, and `TruckWorkshopZone` opens the workshop only while a truck is stopped inside a trigger. The actual garage scene/prefab is not wired yet: assign the list button prefab (with a legacy UI Text child), comparison panel, metric row prefab (with its bar Image set to Filled), vertical layout, labels and buttons, and configure the trigger collider as Is Trigger. Attach `TruckInstanceIdentity` to every production truck prefab. The ownership/garage record must create and retain one stable unique ID per purchased truck, then call `InitializePersistentId(ownedRecord.instanceId)` immediately after spawning and before the next frame. Runtime-generated fallback IDs are session-only and are deliberately not treated as durable ownership IDs.
+
+Recommended ownership/spawn contract (the garage/ownership manager is not present in the current repository yet):
+
+```csharp
+// Create this once when the player purchases/receives a truck and persist it in the owned-vehicle record.
+ownedRecord.instanceId = TruckInstanceIdentity.CreateNewOwnershipId();
+
+// When spawning that owned truck, inject the saved ID immediately after Instantiate.
+GameObject truck = Instantiate(truckPrefab);
+TruckInstanceIdentity identity = truck.GetComponent<TruckInstanceIdentity>();
+if (identity == null || !identity.InitializePersistentId(ownedRecord.instanceId))
+{
+    Destroy(truck);
+    throw new InvalidOperationException("Truck prefab is missing a valid persistent identity.");
+}
+```
+
+Do not generate a new ownership ID each time the same saved truck is spawned. Economy charging/refunds, production 3D part prefab authoring and exact VIN/chassis fitment, save-system migration, and vehicle-specific calibration remain incomplete. Do not describe the prototype catalogue as manufacturer-approved or the scene UI as integrated until those steps are completed and tested.
 
 
 ### Workshop physics expansion
