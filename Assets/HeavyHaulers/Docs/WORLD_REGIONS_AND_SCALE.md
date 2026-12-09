@@ -22,11 +22,11 @@ The current branch contains:
 - WorldChunkStreamer: truck-following chunk loading/unloading, hysteresis and a per-frame operation budget.
 - WorldTerrainPrototypeGenerator: an Editor command that can generate a deterministic 5×5 terrain prototype and its catalog.
 
-The current branch does not contain a runtime region catalog, region membership/connection validation, region-change events, generated terrain assets, or a production world bootstrap scene. The roadmap tracks the region catalog as unimplemented. Do not treat the generator source as proof that its generated assets have been created or tested.
+The current branch now contains a runtime region catalog with explicit chunk membership, connection validation and chunk-streamer region-change events. It still does not contain generated terrain assets or a production world bootstrap scene. Do not treat the generator source as proof that its generated assets have been created or tested.
 
 ## Required production work
 
-1. Implement and test a region catalog with stable IDs, explicit chunk membership, unique-coordinate validation and region connections.
+1. Create a region catalog asset in Unity, populate approved regions/chunks, and validate its IDs, unique chunk membership and connections.
 2. Decide the geographic coverage and compressed travel scale before authoring production geography.
 3. Run the terrain generator in Unity and inspect chunk seams, colliders, surface assignments and streaming behaviour.
 4. Create the world bootstrap scene and connect the truck, chunk catalog, streamer, terrain and road network.
