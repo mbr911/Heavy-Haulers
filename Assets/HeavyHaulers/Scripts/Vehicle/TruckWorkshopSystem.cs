@@ -1018,6 +1018,18 @@ namespace HeavyHaulers.Vehicle
                 Part("highway-tyres", "Highway tyre set", "tyres", TruckPartCategory.Tyres,
                     "Reduces rolling resistance on paved roads but offers less loose-surface grip.", 1f, 1f, -18f,
                     grip: 0.94f, rolling: 0.94f),
+                CreateVerifiedTyrePart(
+                    "ural-kama-1260-2-156g",
+                    "KAMA-1260-2 425/85R21 156G",
+                    "Factory replacement tyre. 18PR, 4,000 kg maximum single-tyre load, 90 km/h speed category, 585 mm static loaded radius, 560 kPa nominal rated pressure.",
+                    156, 90f, 0.585f, 560f,
+                    "Ural factory change notice lists KAMA-1260-2 as the replacement for KAMA-1260 in 425/85R21; KAMA technical catalogue gives 156G, 4,000 kg, 90 km/h, 585 mm and 5.6 bar."),
+                CreateVerifiedTyrePart(
+                    "ural-o184-156j",
+                    "O-184 425/85R21 156J",
+                    "High-mobility tyre. 18PR, 4,000 kg maximum single-tyre load, 100 km/h speed category, 580 mm static loaded radius. Manufacturer tyre pressure at rated maximum load is 490 kPa; follow the truck-specific CTIS pressure chart.",
+                    156, 100f, 0.580f, 490f,
+                    "O-184 technical data gives 425/85R21, recommended 310-533 rim, load index 156, 4,000 kg, 100 km/h and 580 mm static radius. Ural NEXT family documentation lists O-184 among the 425/85R21 tyre alternatives.");
                 Part("wheel-spacer-kit", "Heavy-duty wheel spacer kit", "wheel-offset", TruckPartCategory.Wheels,
                     "Widens the wheel track for a broader stance; increases scrub radius and bearing leverage.", 1f, 1f, 12f,
                     trackWidth: 0.12f),
@@ -1035,6 +1047,47 @@ namespace HeavyHaulers.Vehicle
                 Part("high-capacity-dump-body", "High-capacity dump body", "dump-body", TruckPartCategory.DumpBody,
                     "Increases body volume; the payload mass limit remains unchanged.", 1f, 1f, 185f,
                     body: 2f)
+            };
+        }
+
+        private static TruckWorkshopPart CreateVerifiedTyrePart(
+            string id, string name, string description, int loadIndex,
+            float maximumSpeedKph, float staticLoadedRadiusMetres,
+            float nominalPressureKpa, string evidence)
+        {
+            return new TruckWorkshopPart
+            {
+                partId = id,
+                displayName = name,
+                slotId = "tyres",
+                category = TruckPartCategory.Tyres,
+                description = description,
+                fitmentNote = "Measured tyre fitment record; handling coefficients are unchanged until a tyre-specific physics model is implemented.",
+                purchaseCost = 0f,
+                prototypeGameplayPart = false,
+                tyreGripMultiplier = 1f,
+                rollingResistanceMultiplier = 1f,
+                compatibleTruckIds = new[] { "ural-next-55571-5121-74" },
+                fitmentRecords = new[]
+                {
+                    new TruckPartFitmentRecord
+                    {
+                        truckId = "ural-next-55571-5121-74",
+                        fitmentType = TruckPartFitmentType.DirectBoltOn,
+                        isTyreFitment = true,
+                        tyreSize = "425/85R21",
+                        requiredTyreSize = "425/85R21",
+                        wheelRimInterfaceId = "533-310-ET100",
+                        requiredWheelRimInterfaceId = "533-310-ET100",
+                        tyreLoadIndex = loadIndex,
+                        minimumTyreLoadIndex = 156,
+                        tyreMaximumSpeedKph = maximumSpeedKph,
+                        minimumTyreSpeedKph = 85f,
+                        tyreStaticLoadedRadiusMetres = staticLoadedRadiusMetres,
+                        tyreNominalPressureKpa = nominalPressureKpa,
+                        evidenceSummary = evidence
+                    }
+                }
             };
         }
 
