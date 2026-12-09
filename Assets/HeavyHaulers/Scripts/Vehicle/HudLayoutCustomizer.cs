@@ -47,14 +47,39 @@ namespace HeavyHaulers.Vehicle
         private const int CurrentVersion = 1;
         private const string PreferencePrefix = "HeavyHaulers.HudLayout.";
         private string SelectedControlId { get; set; }
+        private readonly List<HudLayoutEntry> defaultLayout = new List<HudLayoutEntry>();
 
         public bool IsCustomizationEnabled { get; private set; }
         public string SelectedId => SelectedControlId;
+
+        private void Awake()
+        {
+            CaptureDefaultLayout();
+        }
 
         private void OnEnable()
         {
             if (applySavedLayoutOnEnable)
                 LoadLayout();
+        }
+
+        public void CaptureDefaultLayout()
+        {
+            defaultLayout.Clear();
+            for (int i = 0; i < controls.Count; i++)
+            {
+                HudLayoutControl control = controls[i];
+                if (!IsUsable(control))
+                    continue;
+
+                defaultLayout.Add(new HudLayoutEntry
+                {
+                    id = control.id,
+                    anchoredPosition = control.target.anchoredPosition,
+                    sizeDelta = control.target.sizeDelta,
+                    opacity = GetOpacity(control)
+                });
+            }
         }
 
         public void SetCustomizationEnabled(bool enabled)
@@ -246,6 +271,19 @@ namespace HeavyHaulers.Vehicle
         {
             PlayerPrefs.DeleteKey(GetPreferenceKey());
             PlayerPrefs.Save();
+
+            for (int i = 0; i < defaultLayout.Count; i++)
+            {
+                HudLayoutEntry entry = defaultLayout[i];
+                HudLayoutControl control = FindControl(entry.id);
+                if (control == null || !IsUsable(control))
+                    continue;
+
+                control.target.anchoredPosition = entry.anchoredPosition;
+                control.target.sizeDelta = entry.sizeDelta;
+                ApplyOpacity(control, entry.opacity);
+            }
+
             SelectedControlId = null;
         }
 
