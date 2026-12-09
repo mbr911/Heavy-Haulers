@@ -674,7 +674,8 @@ namespace HeavyHaulers.Vehicle
                 powertrainConditionSystem.ApplyWorkshopUpgrades(
                     modifiers.engineCoolingMultiplier,
                     modifiers.chargeAirCoolingMultiplier,
-                    modifiers.clutchCapacityMultiplier);
+                    modifiers.clutchCapacityMultiplier,
+                    modifiers.turbochargerInstalled);
 
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
             float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassKg;
