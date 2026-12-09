@@ -68,6 +68,47 @@ namespace HeavyHaulers.Tests
             Object.DestroyImmediate(catalog);
         }
 
+        [Test]
+        public void ChunkStreamerPublishesRegionEntryAndExit()
+        {
+            WorldRegionCatalog catalog = ScriptableObject.CreateInstance<WorldRegionCatalog>();
+            SetPrivateField(catalog, "regions", new[]
+            {
+                CreateRegion("yard", new[] { Vector2Int.zero }, new string[0])
+            });
+
+            GameObject streamerObject = new GameObject("WorldChunkStreamer");
+            WorldChunkStreamer streamer = streamerObject.AddComponent<WorldChunkStreamer>();
+            SetPrivateField(streamer, "regionCatalog", catalog);
+
+            string previous = null;
+            string current = null;
+            int eventCount = 0;
+            streamer.RegionChanged += (from, to) =>
+            {
+                previous = from;
+                current = to;
+                eventCount++;
+            };
+
+            MethodInfo updateRegion = typeof(WorldChunkStreamer).GetMethod(
+                "UpdateCurrentRegion", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(updateRegion, Is.Not.Null);
+            updateRegion.Invoke(streamer, new object[] { Vector2Int.zero });
+            Assert.That(streamer.CurrentRegionId, Is.EqualTo("yard"));
+            Assert.That(previous, Is.Null);
+            Assert.That(current, Is.EqualTo("yard"));
+
+            updateRegion.Invoke(streamer, new object[] { new Vector2Int(4, 4) });
+            Assert.That(streamer.CurrentRegionId, Is.Null);
+            Assert.That(previous, Is.EqualTo("yard"));
+            Assert.That(current, Is.Null);
+            Assert.That(eventCount, Is.EqualTo(2));
+
+            Object.DestroyImmediate(streamerObject);
+            Object.DestroyImmediate(catalog);
+        }
+
         private static WorldRegionEntry CreateRegion(string id, Vector2Int[] chunks, string[] connections)
         {
             WorldRegionEntry region = new WorldRegionEntry();
