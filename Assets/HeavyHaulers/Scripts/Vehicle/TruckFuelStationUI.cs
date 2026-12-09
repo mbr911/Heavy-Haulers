@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,6 +17,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text tankStatusText;
         [SerializeField] private Text priceText;
         [SerializeField] private Text requestedLitresText;
+        [SerializeField] private Text estimatedCostText;
         [SerializeField] private Text feedbackText;
 
         private void OnEnable()
@@ -115,6 +117,28 @@ namespace HeavyHaulers.Vehicle
                 refuelButton.interactable = fuelStation != null && activeTruck != null &&
                     requestedLitresSlider != null && litres > 0.0001f &&
                     fuelStation.PricePerLitreFundUnits > 0L;
+            if (estimatedCostText != null)
+            {
+                if (fuelStation == null || fuelStation.PricePerLitreFundUnits <= 0L || litres <= 0f)
+                {
+                    estimatedCostText.text = "Estimated cost: unavailable";
+                }
+                else
+                {
+                    try
+                    {
+                        decimal estimate = decimal.Ceiling(
+                            (decimal)litres * fuelStation.PricePerLitreFundUnits);
+                        estimatedCostText.text = estimate > long.MaxValue
+                            ? "Estimated cost: out of range"
+                            : "Estimated cost: " + ((long)estimate).ToString("N0");
+                    }
+                    catch (OverflowException)
+                    {
+                        estimatedCostText.text = "Estimated cost: out of range";
+                    }
+                }
+            }
         }
 
         private static void SetText(Text target, string value)
