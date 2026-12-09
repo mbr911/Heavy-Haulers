@@ -66,6 +66,8 @@ namespace HeavyHaulers.Vehicle
 
                 if (!TruckFleetSpecifications.TryGet(entry.truckId, out _))
                     errors.Add("Prefab entry references an unknown fleet truck: " + entry.truckId);
+                else if (!TruckFleetSpecifications.IsApprovedLaunchTruck(entry.truckId))
+                    errors.Add("Prefab entry references a research-only truck, not an approved launch truck: " + entry.truckId);
 
                 if (entry.prefab == null)
                 {
