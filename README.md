@@ -62,6 +62,6 @@ Source changes are committed, but Unity compilation, Edit Mode tests, Play Mode,
 
 Truck customization is part-based through `TruckWorkshopSystem`: compatible components are installed/removed in a stopped workshop session, and a structured before/after preview reports gains and trade-offs. The starter catalogue marks prototype fitments and gates cooling, clutch, limited-slip differential and anti-roll upgrades until their dedicated physics models are ready. There are no global handling/brake-strength sliders.
 
-Workshop physics also includes limited-slip torque bias, axle-paired anti-roll forces, wheel spacer track-width changes, engine/charge-air/clutch thermal condition, and fuel-mass effects. Per-truck builds persist locally; the vehicle spawn/economy system must assign a unique instance ID.
+Workshop physics also includes limited-slip torque bias, axle-paired anti-roll forces, wheel spacer track-width changes, engine/charge-air/clutch thermal condition, and fuel-mass effects. Per-truck builds and vehicle condition (fuel, engine/charge-air/clutch temperatures and clutch wear) persist locally when the garage ownership record injects a stable ID through `TruckInstanceIdentity.InitializePersistentId`. Runtime-generated fallback IDs are session-only until the ownership/save pipeline supplies a durable ID.
 
 The garage scene hookup uses `TruckWorkshopZone`, `TruckWorkshopPartListUI`, and `TruckWorkshopComparisonPanel`; the comparison row prefab must use a Filled UI Image. The scene and actual 3D part prefabs still need to be assigned in Unity.
