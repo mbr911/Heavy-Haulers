@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,6 +8,7 @@ namespace HeavyHaulers.World
     public sealed class WorldChunkStreamer : MonoBehaviour
     {
         [SerializeField] private WorldChunkCatalog catalog;
+        [SerializeField] private WorldRegionCatalog regionCatalog;
         [SerializeField] private Transform focus;
         [SerializeField] private Transform chunkParent;
         [SerializeField] private Vector3 worldOrigin;
@@ -25,6 +27,8 @@ namespace HeavyHaulers.World
         private bool hasFocusCoordinate;
 
         public int LoadedChunkCount => loadedChunks.Count;
+        public string CurrentRegionId { get; private set; }
+        public event Action<string, string> RegionChanged;
 
         private void OnEnable()
         {
@@ -71,6 +75,7 @@ namespace HeavyHaulers.World
             lastFocusCoordinate = focusCoordinate;
             hasFocusCoordinate = true;
             refreshTimer = Mathf.Max(0.05f, refreshIntervalSeconds);
+            UpdateCurrentRegion(focusCoordinate);
 
             if (refreshRoutine == null)
                 refreshRoutine = StartCoroutine(RefreshChunks(focusCoordinate));
@@ -145,6 +150,20 @@ namespace HeavyHaulers.World
             }
 
             refreshRoutine = null;
+        }
+
+        private void UpdateCurrentRegion(Vector2Int focusCoordinate)
+        {
+            WorldRegionEntry region = regionCatalog != null
+                ? regionCatalog.FindRegionForChunk(focusCoordinate)
+                : null;
+            string nextRegionId = region != null ? region.RegionId : null;
+            if (string.Equals(CurrentRegionId, nextRegionId, StringComparison.Ordinal))
+                return;
+
+            string previousRegionId = CurrentRegionId;
+            CurrentRegionId = nextRegionId;
+            RegionChanged?.Invoke(previousRegionId, nextRegionId);
         }
 
         private Vector2Int GetFocusCoordinate()
