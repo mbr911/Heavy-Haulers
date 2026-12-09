@@ -48,6 +48,13 @@ profiles use conservative fallback penalties.
 - A failed result means no path was found within the sampled corridor/search budget;
   it does not prove that the entire world is impassable.
 - The physics world must contain loaded terrain colliders along the search corridor.
+- When a WorldChunkStreamer is assigned, the planner first requests a bounded chunk corridor
+  between the truck and destination, including a one-chunk neighborhood for modest detours.
+  The streamer prioritizes those chunks and keeps them loaded while the request is active.
+- While requested chunks are loading, the planner reports WorldStreamingPending and retries
+  without running A*. If the corridor exceeds its configured chunk budget or a required
+  centerline chunk is absent from the catalog, it reports RouteCorridorLimitReached.
+  These states are distinct from a genuine NoTraversablePath result.
 - A* ground sampling is bounded by `maximumTerrainPhysicsSamples` (default 12000). If
   the limit is reached before a route is found, the planner returns
   `SearchLimitReached` rather than treating unsampled cells as blocked terrain.
@@ -62,10 +69,12 @@ profiles use conservative fallback penalties.
 ## Scene wiring
 1. Add `OffRoadTerrainRoutePlanner` to a navigation GameObject and assign its
    `Navigation Tracker` reference.
-2. Tune its slope, step-height and clearance limits for the active truck only after
+2. Assign the active world's `WorldChunkStreamer` to the planner's `Chunk Streamer`
+   field so long off-road routes can request their terrain corridor before A* begins.
+3. Tune its slope, step-height and clearance limits for the active truck only after
    validated capability data is available.
-3. Assign that planner to the `Off Road Planner` field on `NavigationMinimapHUD`.
-4. Ensure the planner's ground mask includes loaded terrain and excludes non-ground
+4. Assign that planner to the `Off Road Planner` field on `NavigationMinimapHUD`.
+5. Ensure the planner's ground mask includes loaded terrain and excludes non-ground
    trigger volumes. Keep the road network and minimap references configured as before.
 
 When the tracker reports an off-road state, the planner periodically searches toward
