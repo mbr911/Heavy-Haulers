@@ -31,6 +31,6 @@
 
 ## Non-negotiable design rules
 - Keep the world feeling continuous; stream content internally without city transition screens.
-- Preserve the five approved launch trucks and their model-specific compatible powertrains.
+- Preserve the six approved trucks (the original five plus Ural NEXT 55571-5121-74) and their model-specific compatible powertrains.
 - Do not simulate every grain or stone as an independent rigidbody.
 - Keep all economy, truck, and payload values data-driven and testable.
