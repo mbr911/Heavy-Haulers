@@ -12,6 +12,7 @@ namespace HeavyHaulers.Vehicle
             public string SiteId;
             public TruckDumpBodyController DumpBody;
             public Action<PayloadMaterialType, float> DischargeHandler;
+            public bool PendingUnregister;
         }
 
         [SerializeField] private CompanySaveSystem companySave;
@@ -59,15 +60,20 @@ namespace HeavyHaulers.Vehicle
 
         private void Update()
         {
-            if (pendingDeliveryVolume <= 0f)
-                return;
-
-            deliveryProgressSaveTimer += Time.unscaledDeltaTime;
-            if (deliveryProgressSaveTimer < deliveryProgressSaveIntervalSeconds)
-                return;
-
-            deliveryProgressSaveTimer = 0f;
-            FlushPendingDeliveryProgress(out _);
+            if (pendingDeliveryVolume > 0f)
+            {
+                deliveryProgressSaveTimer += Time.unscaledDeltaTime;
+                if (deliveryProgressSaveTimer >= deliveryProgressSaveIntervalSeconds)
+                {
+                    deliveryProgressSaveTimer = 0f;
+                    if (FlushPendingDeliveryProgress(out _))
+                        FinalizePendingUnregisters();
+                }
+            }
+            else
+            {
+                FinalizePendingUnregisters();
+            }
         }
 
         private void OnApplicationPause(bool paused)
@@ -84,8 +90,15 @@ namespace HeavyHaulers.Vehicle
 
         private void OnDisable()
         {
-            FlushPendingDeliveryProgress(out _);
-            UnregisterAllDeliverySessions();
+            if (FlushPendingDeliveryProgress(out string error))
+            {
+                UnregisterAllDeliverySessions();
+                return;
+            }
+
+            MarkAllSessionsPendingUnregister();
+            if (!string.IsNullOrEmpty(error))
+                Debug.LogError("[Contracts] Delivery progress remains pending; delivery sessions were retained for retry: " + error, this);
         }
 
         public bool ValidateCatalog(out string error)
@@ -259,13 +272,11 @@ namespace HeavyHaulers.Vehicle
             if (truck == null || !deliverySessions.TryGetValue(truck, out DeliverySession session))
                 return;
 
-            if (pendingDeliveryVolume > 0f)
-                FlushPendingDeliveryProgress(out _);
+            session.PendingUnregister = true;
+            DetachDischargeHandler(session);
 
-            if (session.DumpBody != null && session.DischargeHandler != null)
-                session.DumpBody.MaterialDischarged -= session.DischargeHandler;
-
-            deliverySessions.Remove(truck);
+            if (pendingDeliveryVolume <= 0f || FlushPendingDeliveryProgress(out _))
+                FinalizePendingUnregisters();
         }
 
         public bool TryCompleteDelivery(TruckVehicleController truck, string deliverySiteId, out string error)
@@ -418,6 +429,40 @@ namespace HeavyHaulers.Vehicle
             var trucks = new List<TruckVehicleController>(deliverySessions.Keys);
             foreach (TruckVehicleController truck in trucks)
                 UnregisterTruckAtDeliverySite(truck);
+        }
+
+        private void MarkAllSessionsPendingUnregister()
+        {
+            foreach (DeliverySession session in deliverySessions.Values)
+            {
+                session.PendingUnregister = true;
+                DetachDischargeHandler(session);
+            }
+        }
+
+        private static void DetachDischargeHandler(DeliverySession session)
+        {
+            if (session == null || session.DumpBody == null || session.DischargeHandler == null)
+                return;
+
+            session.DumpBody.MaterialDischarged -= session.DischargeHandler;
+            session.DischargeHandler = null;
+        }
+
+        private void FinalizePendingUnregisters()
+        {
+            if (pendingDeliveryVolume > 0f || deliverySessions.Count == 0)
+                return;
+
+            var trucksToRemove = new List<TruckVehicleController>();
+            foreach (KeyValuePair<TruckVehicleController, DeliverySession> pair in deliverySessions)
+            {
+                if (pair.Value.PendingUnregister)
+                    trucksToRemove.Add(pair.Key);
+            }
+
+            foreach (TruckVehicleController truck in trucksToRemove)
+                deliverySessions.Remove(truck);
         }
 
         private bool TryRestoreActiveContract(out string error)
