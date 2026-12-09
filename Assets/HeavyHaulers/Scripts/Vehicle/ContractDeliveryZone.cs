@@ -15,18 +15,28 @@ namespace HeavyHaulers.Vehicle
                 zoneCollider.isTrigger = true;
         }
 
+        private void OnTriggerStay(Collider other)
+        {
+            TryProcessTruck(other);
+        }
+
         private void OnTriggerEnter(Collider other)
         {
-            if (contractBoard == null || other == null)
+            TryProcessTruck(other);
+        }
+
+        private void TryProcessTruck(Collider other)
+        {
+            if (contractBoard == null || other == null || !contractBoard.HasActiveContract)
                 return;
 
             TruckVehicleController truck = other.GetComponentInParent<TruckVehicleController>();
             if (truck == null)
                 return;
 
-            if (!contractBoard.TryCompleteDelivery(truck, out string error) &&
-                contractBoard.HasActiveContract)
-                Debug.Log("[ContractDelivery] " + error, this);
+            // Retry while the truck remains inside the zone so stopping after entry still completes delivery.
+            if (truck.SpeedKph <= 0.5f)
+                contractBoard.TryCompleteDelivery(truck, out _);
         }
     }
 }
