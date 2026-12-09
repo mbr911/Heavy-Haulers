@@ -85,7 +85,7 @@ namespace HeavyHaulers.Vehicle
                 foreach (TruckWorkshopMetricDelta metric in preview.Metrics)
                 {
                     TruckWorkshopMetricRowUI row = Instantiate(metricRowPrefab, rowsRoot);
-                    row.Bind(metric, 1f);
+                    row.Bind(metric);
                 }
             }
 
