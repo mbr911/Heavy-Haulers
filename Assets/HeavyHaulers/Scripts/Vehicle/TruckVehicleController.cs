@@ -72,6 +72,14 @@ namespace HeavyHaulers.Vehicle
         public int CurrentGear => currentGear;
         public bool IsAutomaticTransmission => automaticTransmission;
         public float ClutchInput => clutchInput;
+        public bool IsDumpBodyGearLocked
+        {
+            get
+            {
+                TruckDumpBodyController dumpBody = GetComponent<TruckDumpBodyController>();
+                return dumpBody != null && dumpBody.IsRaisedOrRaising;
+            }
+        }
         public float SpeedKph => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
         public TruckPhysicsProfile Profile => profile;
         public TruckPhysicsProfile FactoryProfile => factoryProfile;
@@ -805,6 +813,8 @@ namespace HeavyHaulers.Vehicle
         {
             if (profile == null || gear < -1 || gear > profile.forwardGears)
                 return false;
+            if (IsDumpBodyGearLocked && gear != 1)
+                return false;
             if ((gear == -1 || currentGear == -1 && gear > 0) && SpeedKph > reverseEngageSpeedKph)
                 return false;
             // Re-selecting the active gear must not restart the shift timer.
@@ -1084,6 +1094,13 @@ namespace HeavyHaulers.Vehicle
 
         private void UpdateAutomaticTransmission()
         {
+            if (IsDumpBodyGearLocked)
+            {
+                if (automaticTransmission && shiftTimer <= 0f && currentGear != 1)
+                    TrySetGear(1);
+                return;
+            }
+
             if (!automaticTransmission || shiftTimer > 0f || profile == null)
                 return;
 

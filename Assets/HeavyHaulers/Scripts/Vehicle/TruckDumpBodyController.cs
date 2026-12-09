@@ -34,8 +34,8 @@ namespace HeavyHaulers.Vehicle
         public float CurrentDumpAngleDegrees => currentAngleDegrees;
         public bool IsRaising => raiseCommand && currentAngleDegrees < maximumDumpAngleDegrees;
         public bool IsLowered => currentAngleDegrees <= 0.01f;
+        public bool IsRaisedOrRaising => raiseCommand || !IsLowered;
         public bool HasConfiguredPivot => dumpBodyPivot != null;
-        public bool IsSpeedInterlocked => truck != null && truck.SpeedKph > maximumDumpOperatingSpeedKph;
         public float MaximumDumpAngleDegrees => maximumDumpAngleDegrees;
         public float RemainingPayloadVolumeCubicMetres => activePayload == null ? 0f : activePayload.volumeCubicMetres;
 
@@ -68,13 +68,6 @@ namespace HeavyHaulers.Vehicle
             if (dumpBodyPivot == null || truck == null)
                 return;
 
-            if (truck.SpeedKph > maximumDumpOperatingSpeedKph)
-            {
-                // Hold the body angle while moving; lowering a raised body at speed is unsafe.
-                raiseCommand = false;
-                return;
-            }
-
             float movementRate = raiseCommand ? raiseDegreesPerSecond : lowerDegreesPerSecond;
             float targetAngle = raiseCommand ? maximumDumpAngleDegrees : 0f;
             currentAngleDegrees = Mathf.MoveTowards(
@@ -92,8 +85,15 @@ namespace HeavyHaulers.Vehicle
 
         public void SetRaiseCommand(bool raise)
         {
-            if (raise && truck != null && truck.SpeedKph > maximumDumpOperatingSpeedKph)
-                return;
+            if (raise)
+            {
+                if (truck == null || truck.SpeedKph > maximumDumpOperatingSpeedKph)
+                    return;
+
+                // Select first gear before lifting; the drivetrain then locks out every other gear.
+                if (!truck.TrySetGear(1))
+                    return;
+            }
 
             raiseCommand = raise;
         }

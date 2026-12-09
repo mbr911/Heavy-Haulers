@@ -591,9 +591,76 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
-        public void DumpBodyHoldsItsCurrentAngleUntilTruckStopsWhenSpeedInterlockActivates()
+        public void RaisedDumpBodyRestrictsAutomaticAndManualTransmissionsToFirstGear()
         {
-            var truckObject = new UnityEngine.GameObject("DumpBodySpeedInterlockTest");
+            var truckObject = new UnityEngine.GameObject("DumpBodyFirstGearRestrictionTest");
+            try
+            {
+                truckObject.AddComponent<UnityEngine.Rigidbody>();
+                var truck = truckObject.AddComponent<TruckVehicleController>();
+                typeof(TruckVehicleController).GetField(
+                    "profile", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(truck, new TruckPhysicsProfile
+                    {
+                        truckId = "dump-body-test",
+                        forwardGears = 5
+                    });
+
+                var pivotObject = new UnityEngine.GameObject("DumpBodyPivot");
+                pivotObject.transform.SetParent(truckObject.transform, false);
+                var dumpBody = truckObject.AddComponent<TruckDumpBodyController>();
+                typeof(TruckDumpBodyController).GetField(
+                    "dumpBodyPivot", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(dumpBody, pivotObject.transform);
+
+                typeof(TruckVehicleController).GetField(
+                    "currentGear", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(truck, 3);
+                truck.SetTransmissionMode(true);
+                dumpBody.SetRaiseCommand(true);
+
+                Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
+                Assert.That(truck.CurrentGear, Is.EqualTo(1));
+                Assert.That(truck.TrySetGear(2), Is.False);
+                Assert.That(truck.TrySetGear(-1), Is.False);
+
+                MethodInfo automaticShift = typeof(TruckVehicleController).GetMethod(
+                    "UpdateAutomaticTransmission", BindingFlags.Instance | BindingFlags.NonPublic);
+                typeof(TruckVehicleController).GetField(
+                    "engineRpm", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(truck, 2500f);
+                automaticShift.Invoke(truck, null);
+                Assert.That(truck.CurrentGear, Is.EqualTo(1));
+
+                dumpBody.SetRaiseCommand(false);
+                Assert.That(dumpBody.IsRaisedOrRaising, Is.False);
+                Assert.That(truck.TrySetGear(2), Is.True);
+
+                truck.SetTransmissionMode(false);
+                truck.SetClutch(1f);
+                typeof(TruckVehicleController).GetField(
+                    "currentGear", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(truck, 3);
+                dumpBody.SetRaiseCommand(true);
+
+                Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
+                Assert.That(truck.CurrentGear, Is.EqualTo(1));
+                Assert.That(truck.TrySetGear(2), Is.False);
+
+                dumpBody.SetRaiseCommand(false);
+                Assert.That(truck.IsDumpBodyGearLocked, Is.False);
+                Assert.That(truck.TrySetGear(2), Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(truckObject);
+            }
+        }
+
+        [Test]
+        public void DumpBodyCanContinueLoweringWhileTruckMovesInFirstGear()
+        {
+            var truckObject = new UnityEngine.GameObject("DumpBodyMovingLowerTest");
             try
             {
                 var rigidbody = truckObject.AddComponent<UnityEngine.Rigidbody>();
@@ -609,21 +676,13 @@ namespace HeavyHaulers.Vehicle.Tests
                     "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(dumpBody, 30f);
 
-                rigidbody.linearVelocity = UnityEngine.Vector3.forward;
+                rigidbody.linearVelocity = UnityEngine.Vector3.forward * 2f;
                 MethodInfo fixedUpdate = typeof(TruckDumpBodyController).GetMethod(
                     "FixedUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
-
                 fixedUpdate.Invoke(dumpBody, null);
 
-                Assert.That(dumpBody.IsSpeedInterlocked, Is.True);
-                Assert.That(dumpBody.CurrentDumpAngleDegrees, Is.EqualTo(30f).Within(0.001f));
-                Assert.That(dumpBody.IsRaising, Is.False);
-
-                rigidbody.linearVelocity = UnityEngine.Vector3.zero;
-                fixedUpdate.Invoke(dumpBody, null);
-
-                Assert.That(dumpBody.IsSpeedInterlocked, Is.False);
                 Assert.That(dumpBody.CurrentDumpAngleDegrees, Is.LessThan(30f));
+                Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
             }
             finally
             {
