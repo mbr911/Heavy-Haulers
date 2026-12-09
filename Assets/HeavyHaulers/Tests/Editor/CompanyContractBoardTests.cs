@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Reflection;
 using HeavyHaulers.Vehicle;
 using NUnit.Framework;
@@ -12,12 +14,21 @@ namespace HeavyHaulers.Tests
         private DeliveryContractDefinition first;
         private DeliveryContractDefinition second;
         private DeliveryContractDefinition duplicate;
+        private GameObject saveObject;
+        private string saveDirectory;
 
         [SetUp]
         public void SetUp()
         {
+            saveDirectory = Path.Combine(Path.GetTempPath(), "HeavyHaulersContractTests_" + Guid.NewGuid().ToString("N"));
+            saveObject = new GameObject("ContractSaveTest");
+            CompanySaveSystem save = saveObject.AddComponent<CompanySaveSystem>();
+            SetPrivateField(save, "saveDirectoryOverride", saveDirectory);
+            Assert.IsTrue(save.CreateNewCareer(0L, string.Empty, out string saveError), saveError);
+
             boardObject = new GameObject("ContractBoardTest");
             board = boardObject.AddComponent<CompanyContractBoard>();
+            SetPrivateField(board, "companySave", save);
             first = CreateContract("site-sand-01", "Sand delivery", PayloadMaterialType.Sand, 4f, 2500L);
             second = CreateContract("site-gravel-01", "Aggregate delivery", PayloadMaterialType.CrushedAggregate, 3f, 3500L);
             SetPrivateField(board, "availableContracts", new[] { first, second });
@@ -28,6 +39,10 @@ namespace HeavyHaulers.Tests
         {
             if (boardObject != null)
                 Object.DestroyImmediate(boardObject);
+            if (saveObject != null)
+                Object.DestroyImmediate(saveObject);
+            if (Directory.Exists(saveDirectory))
+                Directory.Delete(saveDirectory, true);
             if (first != null)
                 Object.DestroyImmediate(first);
             if (second != null)
