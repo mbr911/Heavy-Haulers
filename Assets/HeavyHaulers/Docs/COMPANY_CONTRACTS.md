@@ -23,7 +23,7 @@
 - Material stockpiles and loading stations exist separately; physical loader vehicles/animations, material purchasing, destination stock capacity, contract expiry, reputation, penalties and customer scheduling are not implemented yet.
 - Partial deliveries can accumulate across visits and trucks as long as the material category and destination match. Excess material is not separately credited.
 - Each contract is bound to one configured destination site ID; delivery zones must use the matching ID. A different site cannot add delivery progress or complete the active contract.
-- Progress is saved periodically and on normal application pause/quit. A force-stop or power loss between the per-truck payload save and career progress save can still leave a small cross-store mismatch.
+- Progress is saved periodically and on normal application pause/quit. Legacy PlayerPrefs fallback remains non-atomic and is intended only for isolated test/preview trucks; production owned trucks must receive the career save from the garage spawn service.
 - A configured reward is a data value in the game's integer fund units; the game currency display and actual economy balance remain unapproved.
 - The delivery trigger registers the truck and subscribes to actual dump-body discharge events. Final collider sizing, truck stopping tolerance and body interlocks must be validated in Unity Play Mode.
 - No Unity compilation or Edit Mode tests have been run in the current environment.
