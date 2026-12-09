@@ -1022,14 +1022,20 @@ namespace HeavyHaulers.Vehicle
                     "ural-kama-1260-2-156g",
                     "KAMA-1260-2 425/85R21 156G",
                     "Factory replacement tyre. 18PR, 4,000 kg maximum single-tyre load, 90 km/h speed category, 585 mm static loaded radius, 560 kPa nominal rated pressure.",
-                    156, 90f, 0.585f, 560f,
+                    156, 90f, 0.585f, 1.260f, 0.425f, 560f,
                     "Ural factory change notice lists KAMA-1260-2 as the replacement for KAMA-1260 in 425/85R21; KAMA technical catalogue gives 156G, 4,000 kg, 90 km/h, 585 mm and 5.6 bar."),
                 CreateVerifiedTyrePart(
                     "ural-o184-156j",
                     "O-184 425/85R21 156J",
                     "High-mobility tyre. 18PR, 4,000 kg maximum single-tyre load, 100 km/h speed category, 580 mm static loaded radius. Manufacturer tyre pressure at rated maximum load is 490 kPa; follow the truck-specific CTIS pressure chart.",
-                    156, 100f, 0.580f, 490f,
+                    156, 100f, 0.580f, 1.260f, 0.430f, 490f,
                     "O-184 technical data gives 425/85R21, recommended 310-533 rim, load index 156, 4,000 kg, 100 km/h and 580 mm static radius. Ural NEXT family documentation lists O-184 among the 425/85R21 tyre alternatives.");
+                CreateVerifiedTyrePart(
+                    "ural-hilo-kt666-156",
+                    "HILO KT666 425/85R21 156",
+                    "Aftermarket off-road tyre. 18PR, 4,000 kg maximum single-tyre load, 90 km/h, 1,260 mm overall diameter, 425 mm section width and 550 kPa standard pressure. Static loaded radius is not published and is not changed in physics.",
+                    156, 90f, 0f, 1.260f, 0.425f, 550f,
+                    "HILO product technical data gives size 425/85R21, 18PR, load index 156, 4,000 kg, 90 km/h, standard 12.00 rim, 1,260 mm diameter, 425 mm section width and 5.5 bar.");
                 Part("wheel-spacer-kit", "Heavy-duty wheel spacer kit", "wheel-offset", TruckPartCategory.Wheels,
                     "Widens the wheel track for a broader stance; increases scrub radius and bearing leverage.", 1f, 1f, 12f,
                     trackWidth: 0.12f),
@@ -1053,6 +1059,7 @@ namespace HeavyHaulers.Vehicle
         private static TruckWorkshopPart CreateVerifiedTyrePart(
             string id, string name, string description, int loadIndex,
             float maximumSpeedKph, float staticLoadedRadiusMetres,
+            float overallDiameterMetres, float sectionWidthMetres,
             float nominalPressureKpa, string evidence)
         {
             return new TruckWorkshopPart
@@ -1084,6 +1091,10 @@ namespace HeavyHaulers.Vehicle
                         tyreMaximumSpeedKph = maximumSpeedKph,
                         minimumTyreSpeedKph = 85f,
                         tyreStaticLoadedRadiusMetres = staticLoadedRadiusMetres,
+                        tyreOverallDiameterMetres = overallDiameterMetres,
+                        maximumTyreOverallDiameterMetres = 1.279f,
+                        tyreSectionWidthMetres = sectionWidthMetres,
+                        maximumTyreSectionWidthMetres = 0.430f,
                         tyreNominalPressureKpa = nominalPressureKpa,
                         evidenceSummary = evidence
                     }
