@@ -24,6 +24,18 @@ namespace HeavyHaulers.Vehicle
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 
+        private void Awake()
+        {
+            maximumLoadingSpeedKph = PayloadMassModel.IsFinite(maximumLoadingSpeedKph)
+                ? Mathf.Max(0f, maximumLoadingSpeedKph)
+                : 0.5f;
+            if (!PayloadMassModel.IsFinite(loadedMaterialLongitudinalCenterMetres))
+                loadedMaterialLongitudinalCenterMetres = 0f;
+            if (!PayloadMassModel.IsFinite(loadedMaterialVerticalCenterMetres))
+                loadedMaterialVerticalCenterMetres = 0.8f;
+            loadedMaterialVerticalCenterMetres = Mathf.Max(0f, loadedMaterialVerticalCenterMetres);
+        }
+
         public float AvailableVolumeCubicMetres
         {
             get
@@ -149,9 +161,10 @@ namespace HeavyHaulers.Vehicle
             }
 
             PayloadMassModel current = truck.CurrentPayload;
-            if (current != null && (!current.hasMaterialType || current.materialType != material.MaterialType))
+            if (current != null && (!current.HasValidPhysicalValues ||
+                !current.hasMaterialType || current.materialType != material.MaterialType))
             {
-                error = "Different material categories cannot be mixed in one dump body.";
+                error = "Only a valid payload of the same material category can be topped up.";
                 return false;
             }
 
@@ -188,7 +201,7 @@ namespace HeavyHaulers.Vehicle
             var combinedPayload = new PayloadMassModel
             {
                 volumeCubicMetres = totalVolume,
-                densityKgPerCubicMetre = density,
+                densityKgPerCubicMetre = totalMass / Mathf.Max(0.0001f, totalVolume),
                 materialType = material.MaterialType,
                 hasMaterialType = true,
                 longitudinalCenterMetres = totalMass <= Mathf.Epsilon
