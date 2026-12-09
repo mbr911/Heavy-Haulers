@@ -13,7 +13,7 @@ namespace HeavyHaulers.World
         [SerializeField, Min(0)] private int loadRadiusChunks = 2;
         [SerializeField, Min(1)] private int unloadRadiusChunks = 3;
         [SerializeField, Min(0.05f)] private float refreshIntervalSeconds = 0.25f;
-        [SerializeField, Min(1)] private int maximumChunkOperationsPerRefresh = 1;
+        [SerializeField, Min(1)] private int maximumChunkOperationsPerFrame = 1;
 
         private readonly Dictionary<Vector2Int, GameObject> loadedChunks =
             new Dictionary<Vector2Int, GameObject>();
@@ -51,6 +51,8 @@ namespace HeavyHaulers.World
 
         private IEnumerator RefreshChunks(Vector2Int focusCoordinate)
         {
+            yield return null;
+
             int operations = 0;
             int unloadRadius = Mathf.Max(loadRadiusChunks, unloadRadiusChunks);
             List<Vector2Int> unloadCoordinates = new List<Vector2Int>();
@@ -65,7 +67,7 @@ namespace HeavyHaulers.World
             {
                 UnloadChunk(unloadCoordinates[i]);
                 operations++;
-                if (operations >= Mathf.Max(1, maximumChunkOperationsPerRefresh))
+                if (operations >= Mathf.Max(1, maximumChunkOperationsPerFrame))
                 {
                     operations = 0;
                     yield return null;
@@ -90,7 +92,7 @@ namespace HeavyHaulers.World
                     loadedChunks.Add(entry.coordinate, instance);
 
                     operations++;
-                    if (operations >= Mathf.Max(1, maximumChunkOperationsPerRefresh))
+                    if (operations >= Mathf.Max(1, maximumChunkOperationsPerFrame))
                     {
                         operations = 0;
                         yield return null;
@@ -144,7 +146,7 @@ namespace HeavyHaulers.World
             loadRadiusChunks = Mathf.Max(0, loadRadiusChunks);
             unloadRadiusChunks = Mathf.Max(loadRadiusChunks, unloadRadiusChunks);
             refreshIntervalSeconds = Mathf.Max(0.05f, refreshIntervalSeconds);
-            maximumChunkOperationsPerRefresh = Mathf.Max(1, maximumChunkOperationsPerRefresh);
+            maximumChunkOperationsPerFrame = Mathf.Max(1, maximumChunkOperationsPerFrame);
         }
     }
 }
