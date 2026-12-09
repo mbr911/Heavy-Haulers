@@ -279,5 +279,35 @@ namespace HeavyHaulers.Vehicle.Tests
                 Assert.That(truck.HasConfirmedSelectableFeature(TruckSelectableFeature.SelectableFourWheelDrive), Is.False, truckId);
             }
         }
+
+        [Test]
+        public void ClutchHeatUsesEngineToInputShaftSpeedDifference()
+        {
+            var slippingObject = new UnityEngine.GameObject("SlippingClutchThermalTest");
+            var matchedObject = new UnityEngine.GameObject("MatchedClutchThermalTest");
+            var disengagedObject = new UnityEngine.GameObject("DisengagedClutchThermalTest");
+            try
+            {
+                var slipping = slippingObject.AddComponent<TruckPowertrainConditionSystem>();
+                var matched = matchedObject.AddComponent<TruckPowertrainConditionSystem>();
+                var disengaged = disengagedObject.AddComponent<TruckPowertrainConditionSystem>();
+
+                for (int i = 0; i < 500; i++)
+                {
+                    slipping.Simulate(80f, 1800f, 1f, 0.5f, 0f, 25f, 0.02f, 0f);
+                    matched.Simulate(80f, 1800f, 1f, 1f, 0f, 25f, 0.02f, 1800f);
+                    disengaged.Simulate(80f, 1800f, 1f, 0f, 0f, 25f, 0.02f, 0f);
+                }
+
+                Assert.That(slipping.ClutchTemperatureC, Is.GreaterThan(matched.ClutchTemperatureC));
+                Assert.That(disengaged.ClutchTemperatureC, Is.LessThanOrEqualTo(matched.ClutchTemperatureC + 0.001f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(slippingObject);
+                UnityEngine.Object.DestroyImmediate(matchedObject);
+                UnityEngine.Object.DestroyImmediate(disengagedObject);
+            }
+        }
     }
 }
