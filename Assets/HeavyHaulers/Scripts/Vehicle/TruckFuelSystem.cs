@@ -20,6 +20,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float idleFuelLitresPerHour = 1.5f;
 
         private float fuelLitres;
+        private float factoryTankCapacityLitres;
+        private float workshopCapacityDeltaLitres;
         private bool initialized;
 
         public float FuelLitres => fuelLitres;
@@ -31,6 +33,7 @@ namespace HeavyHaulers.Vehicle
         private void Awake()
         {
             tankCapacityLitres = IsFinite(tankCapacityLitres) ? Mathf.Max(0f, tankCapacityLitres) : 0f;
+            factoryTankCapacityLitres = tankCapacityLitres;
             initialFillFraction = IsFinite(initialFillFraction) ? Mathf.Clamp01(initialFillFraction) : 1f;
             startingFuelLitres = IsFinite(startingFuelLitres)
                 ? Mathf.Clamp(startingFuelLitres, 0f, tankCapacityLitres)
@@ -74,6 +77,7 @@ namespace HeavyHaulers.Vehicle
                        Mathf.Max(0.1f, capacityLitres * 0.01f);
 
             tankCapacityLitres = capacityLitres;
+            factoryTankCapacityLitres = capacityLitres;
             float initialFraction = IsFinite(initialFillFraction)
                 ? Mathf.Clamp01(initialFillFraction)
                 : 1f;
@@ -81,6 +85,19 @@ namespace HeavyHaulers.Vehicle
             if (initialized)
                 fuelLitres = startingFuelLitres;
             return true;
+        }
+
+        public void ApplyWorkshopCapacityDelta(float deltaLitres)
+        {
+            if (!IsFinite(deltaLitres)) return;
+            if (factoryTankCapacityLitres <= 0f)
+                factoryTankCapacityLitres = tankCapacityLitres;
+            float currentFraction = tankCapacityLitres <= 0f
+                ? 0f
+                : Mathf.Clamp01(fuelLitres / tankCapacityLitres);
+            workshopCapacityDeltaLitres = deltaLitres;
+            tankCapacityLitres = Mathf.Max(0f, factoryTankCapacityLitres + workshopCapacityDeltaLitres);
+            fuelLitres = Mathf.Clamp(currentFraction * tankCapacityLitres, 0f, tankCapacityLitres);
         }
 
         public bool Refuel(float litres)
