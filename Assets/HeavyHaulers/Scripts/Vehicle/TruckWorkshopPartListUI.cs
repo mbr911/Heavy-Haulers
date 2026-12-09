@@ -43,7 +43,8 @@ namespace HeavyHaulers.Vehicle
                 {
                     string state = installed ? "INSTALLED - inspect removal" : "Available";
                     string availability = preview.IsValid ? string.Empty : " - unavailable";
-                    label.text = $"{part.displayName} | {part.category} | {part.purchaseCost:0} | {state}{availability}";
+                    string price = part.priceRequiresQuote ? "Price on request" : part.purchaseCost.ToString("0");
+                    label.text = $"{part.displayName} | {part.category} | {price} | {state}{availability}";
                 }
 
                 bool removeInstalledPart = installed;
