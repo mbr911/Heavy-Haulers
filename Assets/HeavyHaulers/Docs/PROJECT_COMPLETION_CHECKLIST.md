@@ -57,8 +57,10 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Add driver-facing telemetry and final HUD layout.
 
 ### Garage, ownership and persistence
-- [ ] Build the garage/ownership registry and truck purchase/spawn flow.
-- [ ] Inject durable truck IDs before the first runtime frame and persist per-truck workshop build and condition state.
+- [x] Add a versioned company career save, owned-truck registry, funds balance, active-truck selection, purchase/sale transactions and backup recovery at source level.
+- [ ] Build the garage UI and connect purchase/spawn flow to owned-truck records.
+- [ ] Inject each durable truck ownership ID into the spawned truck before its first runtime frame.
+- [ ] Connect workshop build, fuel and condition persistence to the company ownership lifecycle and test multi-truck save/restore.
 - [ ] Build production workshop scenes, part mounting points and visual part prefabs.
 - [ ] Replace prototype gameplay catalogue values with verified, measured and priced production parts; obtain quotes where prices require them.
 - [ ] Connect selected tyres and other upgrades to rendered meshes and their actual physics/pressure behaviour.
@@ -87,6 +89,7 @@ These are source-level foundations. They are not evidence of a finished producti
 ## 6. Verification status at the time of this checklist
 - Repository branch: chatgpt-edits.
 - The repository has no production gameplay scene; Assets/HeavyHaulers/Scenes contains only a README.
+- Company career/ownership persistence now exists as source code with version validation and backup recovery, but it is not yet connected to a garage scene or tested in Unity.
 - The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
