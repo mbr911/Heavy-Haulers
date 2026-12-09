@@ -109,10 +109,11 @@ For every selectable option, establish either (a) a factory-listed configuration
 
 ## Ural NEXT 55571-5121-74 — tyre compatibility work
 
-The workshop now contains two measured 425/85R21 tyre options for the Ural entry:
+The workshop now contains three measured 425/85R21 tyre options for the Ural entry:
 
 - KAMA-1260-2, 156G: 4,000 kg single-tyre load, 90 km/h, 585 mm static loaded radius, 560 kPa nominal pressure. Ural's 2020 factory change notice identifies KAMA-1260-2 as the replacement for KAMA-1260 while preserving the 425/85R21 size.
 - O-184, 156J: 4,000 kg single-tyre load, 100 km/h, 580 mm static loaded radius, 490 kPa tyre pressure. Manufacturer data gives recommended rim 310-533; Ural NEXT family documentation lists O-184 among the 425/85R21 tyre alternatives.
+- HILO KT666, 18PR 156: aftermarket tyre with 4,000 kg load, 90 km/h, 1,260 mm overall diameter, 425 mm section width, 12.00-inch rim and 550 kPa standard pressure. It meets the truck's size/rim/load/speed envelope. Its static loaded radius is not published, so no rolling-radius change is applied.
 
 The truck wheel is 533-310 (310-533), 12.00-21, with 100 mm wheel offset. Tyre/rim validation checks the 310-533 rim size separately from the wheel-to-hub offset. Both tyre options meet the truck's 425/85R21 size, 156 load index and 85 km/h maximum vehicle speed.
 
@@ -126,3 +127,4 @@ Sources:
 - Ural NEXT wheel/rim specification: https://shop.uralaz.ru/upload/iblock/c55/4tyhl8axu43yr63xwl12d2jhbabhw8yu.pdf
 - Ural NEXT family tyre table: https://ural-tsvostok.ru/servis-zapchasti/servisnoe-obslujivanie/tech-dokumentaciya/rukovodstva/docs/re_21.02.20.pdf
 - O-184 manufacturer data: https://www.truck-sc.ru/katalogi-proizvoditeley/Tyrex.pdf
+- HILO KT666 technical data: https://www.tnr-international.com/products/radial-otr/hilo-425-85r21-kt666/
