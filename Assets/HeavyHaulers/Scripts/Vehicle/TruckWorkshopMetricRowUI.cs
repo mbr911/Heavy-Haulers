@@ -17,7 +17,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Color adverseColor = new Color(0.82f, 0.25f, 0.20f, 1f);
         [SerializeField] private Color neutralColor = new Color(0.55f, 0.58f, 0.62f, 1f);
 
-        public void Bind(TruckWorkshopMetricDelta metric, float maximumAbsoluteDelta)
+        public void Bind(TruckWorkshopMetricDelta metric)
         {
             if (metric == null) return;
             if (metricLabel != null)
