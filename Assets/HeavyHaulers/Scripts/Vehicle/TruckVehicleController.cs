@@ -1266,14 +1266,13 @@ namespace HeavyHaulers.Vehicle
                     serviceTorque = brake * serviceBrakeTorque;
                 }
 
+                serviceTorque *= workshopBrakeMultiplier;
                 if (absController != null && brake > 0.001f)
                 {
                     float longitudinalSpeed = Vector3.Dot(body.linearVelocity, transform.forward);
                     serviceTorque = absController.ModulateBrakeTorque(
                         wheel, serviceTorque, longitudinalSpeed, Time.fixedDeltaTime);
                 }
-
-                serviceTorque *= workshopBrakeMultiplier;
                 wheel.brakeTorque = serviceTorque;
                 bool rearWheel = !frontCircuit;
                 bool springBrakeApplied = airBrakeSystem != null && airBrakeSystem.SpringParkingBrakeApplied;
