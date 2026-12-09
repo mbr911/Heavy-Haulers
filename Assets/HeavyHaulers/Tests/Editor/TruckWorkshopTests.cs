@@ -282,6 +282,27 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void FleetCatalogueKeepsUnverifiedBuildValuesOutOfConfirmedFields()
+        {
+            Assert.That(TruckFleetSpecifications.TryGet("toyota-da116-1976", out TruckFleetSpecification toyota), Is.True);
+            Assert.That(toyota.Gearbox, Does.Contain("5FD"));
+            Assert.That(toyota.Gearbox, Does.Contain("5F shift type"));
+
+            Assert.That(TruckFleetSpecifications.TryGet("renault-kerax-380-34", out TruckFleetSpecification renault), Is.True);
+            Assert.That(renault.EngineDisplacementLitres, Is.EqualTo(10.8f));
+            Assert.That(renault.RatedPowerHp, Is.Null);
+            Assert.That(renault.PeakTorqueNm, Is.Null);
+            Assert.That(renault.ForwardGears, Is.Null);
+            Assert.That(renault.ClutchDiameterMm, Is.Null);
+            Assert.That(renault.BrakeArchitectureConfirmed, Is.False);
+
+            Assert.That(TruckFleetSpecifications.TryGet("shacman-f3000", out TruckFleetSpecification shacman), Is.True);
+            Assert.That(shacman.BodyCapacityCubicMetres, Is.EqualTo(16f));
+            Assert.That(TruckFleetSpecifications.TryGet("hino-700-zs-4041", out TruckFleetSpecification hino), Is.True);
+            Assert.That(hino.BodyCapacityCubicMetres, Is.EqualTo(18f));
+        }
+
+        [Test]
         public void UralNextDumpTruckUsesItsOwnVerifiedSixBySixSpecification()
         {
             Assert.That(TruckFleetSpecifications.TryGet("ural-next-55571-5121-74", out TruckFleetSpecification ural), Is.True);
