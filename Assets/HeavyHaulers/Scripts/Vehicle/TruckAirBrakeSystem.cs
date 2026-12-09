@@ -183,13 +183,13 @@ namespace HeavyHaulers.Vehicle
 
             // Spring brakes latch on low control pressure and release only after recovery above the release threshold.
             if (parkingCommand || supplyPressureBar <= springBrakeApplyBar)
-                springBrakeLatched = true;
-            else if (springBrakeLatched && supplyPressureBar >= springBrakeReleaseBar && !parkingCommand)
-                springBrakeLatched = false;
-
-            if (springBrakeLatched && !parkingCommand && supplyPressureBar >= springBrakeReleaseBar)
             {
-                float releaseDemand = springReleaseAirLitres / supplyReservoirLitres * dt;
+                springBrakeLatched = true;
+            }
+            else if (springBrakeLatched && supplyPressureBar >= springBrakeReleaseBar && !parkingCommand)
+            {
+                springBrakeLatched = false;
+                float releaseDemand = springReleaseAirLitres / supplyReservoirLitres;
                 supplyPressureBar = Mathf.Max(0f, supplyPressureBar - releaseDemand);
             }
         }
