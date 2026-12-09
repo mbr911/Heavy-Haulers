@@ -21,7 +21,6 @@ namespace HeavyHaulers.World
         [SerializeField] private Material visualMaterial;
         [SerializeField] private Vector3 centerLocalPosition;
         [SerializeField] private RoadJunctionApproach[] approaches = Array.Empty<RoadJunctionApproach>();
-        [SerializeField, Min(0.1f)] private float centerBlendHeight = 0.25f;
 
         public string JunctionId => junctionId;
         public IReadOnlyList<RoadJunctionApproach> Approaches => approaches ?? Array.Empty<RoadJunctionApproach>();
@@ -148,7 +147,6 @@ namespace HeavyHaulers.World
                 if (approaches[i] == null) approaches[i] = new RoadJunctionApproach();
                 approaches[i].widthMetres = Mathf.Max(2f, approaches[i].widthMetres);
             }
-            centerBlendHeight = Mathf.Max(0.1f, centerBlendHeight);
         }
     }
 }
