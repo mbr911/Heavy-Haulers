@@ -52,7 +52,7 @@
 ## Milestone 3.5 — Touch driving controls
 - [x] Add configurable steering slider binding and gear up/down, reverse, neutral and transmission-mode touch actions.
 - [x] Keep pedal input independently configurable through the existing throttle, service-brake and clutch bindings.
-- [ ] Build and position the production touch HUD, add layout customization/persistence and validate on Android devices.
+- [x] Add reusable per-control HUD layout customization APIs with clamped sizing and versioned local persistence.\n- [ ] Build the in-game layout editor UI, wire its buttons/sliders to the customization APIs, and validate on Android devices.
 
 ## Milestone 4 — Contracts and company economy
 - [x] Add a versioned company career save, owned-truck registry, company funds, active-truck selection and purchase/sale transaction foundation.
@@ -73,7 +73,7 @@
 ## Milestone 4.5 — Context-aware vehicle controls
 - [x] Add a reusable contextual HUD controller for dump-body raise/lower and parking-brake controls.
 - [x] Share dump-body safety validation between HUD availability and the runtime command.
-- [ ] Wire the contextual HUD into the production Canvas and validate touch behaviour in Unity.
+- [ ] Wire the contextual HUD and layout editor into the production Canvas and validate touch behaviour in Unity.
 - [ ] Add further driveline/equipment controls only when both selectable hardware and runtime physics actions are confirmed.
 
 ## Milestone 5 — Android optimization and release readiness
