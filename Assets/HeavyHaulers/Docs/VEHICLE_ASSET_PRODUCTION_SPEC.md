@@ -366,3 +366,13 @@ These are simulation foundations, not a claim of 100% reproduction of a real veh
 The hydraulic component is also a foundation, not a complete vehicle-specific hydraulic circuit: master-cylinder bore/stroke, booster characteristics, proportioning/combination valves, caliper or wheel-cylinder dimensions, fluid compressibility, temperature, pad friction and fade still require verified data. Do not add it to a truck prefab unless its exact brake architecture is confirmed.
 
 The pedal script binds existing Unity UI controls; it does not generate a finished HUD, save layout settings, or prove touch behaviour on a device. Connect the slider/button references in the truck HUD prefab, then implement persistent user layout/sensitivity settings and test on target Android devices.
+
+
+### Brake-source references reviewed
+
+1. SHACMAN F3000 6×4 dump-truck specification — identifies dual-circuit compressed-air running brakes, spring-controlled parking brake and exhaust brake: https://www.shacman-truck.com/dump-truck/shacman-f3000-6x4-380hp-heavy-duty-dump-truck-for-mining-construction.html
+2. Hino 700 ZS-4041 product leaflet — identifies full-air dual-circuit S-cam drum brakes, rear spring brakes, ABS and air dryer: https://hino.com.sa/wp-content/uploads/2020/12/ZS-leaflet.pdf
+3. Bendix Air Brake Handbook — charging system, compressor/governor, air dryer, reservoirs, dual service circuits, control valves, actuators and foundation brakes: https://www.anythingtruck.com/instructions/060-AirBrakeHandbook.pdf
+4. Ontario Official Air Brake Handbook — supply subsystem, primary/secondary tanks, service chambers and spring brake diagrams: https://www.ontario.ca/document/print/book/82162
+
+These sources establish architecture and component relationships; they do not supply all exact calibration data for the specific game vehicles. Use the vehicle-specific workshop manual and installed component numbers for final values.
