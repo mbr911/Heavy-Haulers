@@ -163,7 +163,7 @@ namespace HeavyHaulers.Vehicle
                     new TruckFleetSpecification(
                         "toyota-da116-1976", "Toyota DA116 (1976)", null, null, null, null, null, "Not confirmed",
                         6f, "Toyota 2D six-cylinder diesel", 6.494f, null, null, 5,
-                        "5F or 5FO; exact gearbox not confirmed", null, null, null, null,
+                        "Toyota DA116-H OEM catalogue: 5FD transmission; 5F shift type; exact 1976 chassis suffix still unconfirmed", null, null, null, null,
                         null, null, "Toyota parts catalog lists an AIR BRAKE SYSTEM for DA115/116 variants with 5FD/5FO; exact 1976 chassis code and brake variant remain unconfirmed", false, false, null,
                         "130 PS is associated with the DA115C family and is not confirmed for this exact DA116 model year. A parts catalogue shows air-brake assemblies for some DA115/116 variants, but the exact 1976 chassis/transmission code is needed before selecting the system.")
                 },
@@ -181,12 +181,12 @@ namespace HeavyHaulers.Vehicle
                     "renault-kerax-380-34",
                     new TruckFleetSpecification(
                         "renault-kerax-380-34", "Renault Kerax 380.34", 3, 2, 6, 4, 2, "6x4",
-                        16f, "Renault DXi11", 10.8f, 374f, 1800f, 16,
-                        "ZF 16S1830 (16 forward + 2 reverse)", null,
-                        "PMR3361 tandem rear axle, 32 t; hub ratio 3.46 / rear axle ratio 1.35",
-                        430, null, 660f, 2000f, "Electropneumatic service braking, two independent circuits managed by EBS; drum brakes; spring parking cylinders; APM-controlled air production", true, true,
+                        16f, "Renault DXi11 family; exact engine rating/build variant not locked", 10.8f, null, null, null,
+                        "ZF 16S1830 is listed in a personalized Kerax 380.34 sheet; exact installed gearbox not confirmed", null,
+                        "Exact rear axle/tandem build not confirmed",
+                        null, null, null, null, "Exact service-brake architecture and calibration not confirmed for the selected completed truck", false, false,
                         null,
-                        "Published Kerax 380.34 specification sheet also lists a twin-cylinder 636 cm³ compressor, 660 L/min at 2000 rpm, and park brake on three axles. Confirm exact market/build and brake ECU/component variant before setting calibration. Published chassis kerb mass reference: 9152 kg. Do not treat this as the completed dump truck mass. Wheelbase reference: 3850 mm.")
+                        "The personalized 380.34 sheet is a third-party-hosted copy, not an authenticated factory build record. It reports 374 hp, 1800 Nm, ZF 16S1830, PMR3361 tandem/hub reduction and a 430 mm clutch; these remain research candidates and are deliberately not loaded as confirmed powertrain/brake values. A 2010 road-test gives a coherent 379 hp / 1800 Nm dump-truck example, while Renault's Euro 5 brochure shows a separate 380 hp DXi11 rating. Do not combine these market/year variants. Keep exact torque curve, gearbox, axle, clutch, tank, brakes, suspension, chassis mass and PTO/hydraulics unresolved until a matching build sheet is available.")
                 },
                 {
                     "hino-700-zs-4041",
@@ -204,7 +204,7 @@ namespace HeavyHaulers.Vehicle
                     "ural-next-55571-5121-74",
                     new TruckFleetSpecification(
                         "ural-next-55571-5121-74", "Ural NEXT 55571-5121-74", 3, 3, 6, 6, 2, "6x6",
-                        10f, "YaMZ-536-series turbo-diesel inline-six (exact submodel not identified on the factory model page)", 6.65f, 310f, 1226f, null,
+                        10f, "YaMZ-53613-10 (listed by the authorized Ural dealer for 55571-5121-74; factory page confirms 6.65 L / 310 hp / 1,226 Nm)", 6.65f, 310f, 1226f, null,
                         "Factory-listed alternatives: mechanical 9-speed or KP-1105 mechanical 5-speed; exact installed gearbox requires build-sheet confirmation",
                         null, "Three driven axles; drive axle ratio 7.49; inter-axle differential lock; inter-wheel locks on middle and rear axles",
                         null, 480f, null, null,
@@ -220,7 +220,8 @@ namespace HeavyHaulers.Vehicle
                         new[] {
                             new TruckDumpBodyOption("bucket-8-tailgate", TruckDumpBodyType.Bucket, 8f, true, true, 55f),
                             new TruckDumpBodyOption("bucket-10-tailgate", TruckDumpBodyType.Bucket, 10f, true, true, 55f),
-                            new TruckDumpBodyOption("box-8_5-tailgate", TruckDumpBodyType.Box, 8.5f, true, true, 50f)
+                            new TruckDumpBodyOption("box-8_5-tailgate", TruckDumpBodyType.Box, 8.5f, true, true, 50f),
+                            new TruckDumpBodyOption("box-11_5-tailgate", TruckDumpBodyType.Box, 11.5f, true, true, 50f)
                         },
                         10000f, null)
                 }
