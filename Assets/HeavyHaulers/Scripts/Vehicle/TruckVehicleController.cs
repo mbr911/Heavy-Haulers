@@ -975,7 +975,7 @@ namespace HeavyHaulers.Vehicle
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
-                bool frontCircuit = wheel.transform.localPosition.z >= 0f;
+                bool frontCircuit = transform.InverseTransformPoint(wheel.transform.position).z >= 0f;
                 float serviceTorque;
                 if (airBrakeSystem != null)
                 {
@@ -984,7 +984,7 @@ namespace HeavyHaulers.Vehicle
                 }
                 else if (hydraulicBrakeSystem != null)
                 {
-                    serviceTorque = serviceBrakeTorque * hydraulicBrakeSystem.GetWheelBrakeFactor(frontCircuit);
+                    serviceTorque = hydraulicBrakeSystem.GetWheelBrakeTorqueNm(frontCircuit);
                 }
                 else
                 {
