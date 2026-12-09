@@ -60,6 +60,15 @@ Add `NavigationMinimapHUD` to a `RectTransform` child under the active screen-sp
 - The component must be placed under a Canvas and assigned its references in a scene. This repository change provides the reusable HUD implementation, not a finished scene prefab or production scene wiring.
 - Off-road bearing remains directional guidance only; it does not imply that the terrain between the truck and destination is traversable.
 
+
+### Editor setup wizard
+
+Open **Heavy Haulers → Navigation → Minimap Setup**. Choose an existing gameplay Canvas (or leave it empty to create a screen-space overlay Canvas), then assign the active `RoadNavigationTracker`, `RoadNetworkCatalog` and truck Transform. Press **Create Minimap HUD**.
+
+The wizard creates the minimap as a child of the Canvas before adding the HUD component, so its runtime UI hierarchy initializes under the correct Canvas. If references are not ready yet, create the HUD with empty fields and assign them later through the Inspector or `NavigationMinimapHUD.Configure(tracker, catalog, truck)`. Select the HUD object to review its setup warnings with `GetSetupWarnings()`.
+
+The wizard creates scene objects and does not overwrite an existing Canvas or HUD. Review Canvas sorting order and the map camera culling mask against the actual gameplay scene before release.
+
 ## Validation
 
 Select the catalog asset and press **Validate Road Network** in its Inspector. It reports:
