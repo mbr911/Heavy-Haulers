@@ -423,5 +423,64 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(record, out _), Is.False);
         }
 
+
+        [Test]
+        public void UralNextFactoryReplacementTyrePassesMeasuredFitment()
+        {
+            var kama = new TruckPartFitmentRecord
+            {
+                truckId = "ural-next-55571-5121-74",
+                fitmentType = TruckPartFitmentType.DirectBoltOn,
+                isTyreFitment = true,
+                tyreSize = "425/85R21",
+                requiredTyreSize = "425/85R21",
+                wheelRimInterfaceId = "533-310-ET100",
+                requiredWheelRimInterfaceId = "533-310-ET100",
+                tyreLoadIndex = 156,
+                minimumTyreLoadIndex = 156,
+                tyreMaximumSpeedKph = 90f,
+                minimumTyreSpeedKph = 85f,
+                tyreStaticLoadedRadiusMetres = 0.585f,
+                tyreNominalPressureKpa = 560f
+            };
+
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(kama, out string reason), Is.True);
+            Assert.That(reason, Does.Contain("load index and speed rating match"));
+        }
+
+        [Test]
+        public void UralNextTyreFitmentRejectsWrongSizeRimOrInsufficientRating()
+        {
+            var tyre = new TruckPartFitmentRecord
+            {
+                truckId = "ural-next-55571-5121-74",
+                fitmentType = TruckPartFitmentType.DirectBoltOn,
+                isTyreFitment = true,
+                tyreSize = "425/85R21",
+                requiredTyreSize = "425/85R21",
+                wheelRimInterfaceId = "533-310-ET100",
+                requiredWheelRimInterfaceId = "533-310-ET100",
+                tyreLoadIndex = 156,
+                minimumTyreLoadIndex = 156,
+                tyreMaximumSpeedKph = 100f,
+                minimumTyreSpeedKph = 85f,
+                tyreStaticLoadedRadiusMetres = 0.580f,
+                tyreNominalPressureKpa = 490f
+            };
+
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.True);
+            tyre.tyreSize = "12.00R20";
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
+            tyre.tyreSize = "425/85R21";
+            tyre.wheelRimInterfaceId = "254-508";
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
+            tyre.wheelRimInterfaceId = "533-310-ET100";
+            tyre.tyreLoadIndex = 149;
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
+            tyre.tyreLoadIndex = 156;
+            tyre.tyreMaximumSpeedKph = 80f;
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
+        }
+
     }
 }
