@@ -18,13 +18,13 @@ It lists platform volumes 8 / 8.5 / 10 / 11.5 m3 and the drawings explicitly pai
 
 Factory supplement DE 143-1 (2018): https://shop.uralaz.ru/upload/iblock/206/8rdllnfd5nirsqqcfghn5q249yl1tmxv.pdf
 
-### Existing-code discrepancies
+### Current-code status and remaining Ural build boundaries
 
-- Code hard-selects ZF 9S1310TO, while the current factory model page lists 9-speed and KP-1105 5-speed. The game must represent both only as separately compatible factory configurations; it must not assume every body/gearbox combination is approved.
-- Code labels the engine YaMZ-53602-10. The current factory model page gives displacement/output/torque but does not identify the engine submodel. Dealer sources name YaMZ-53613-10; match engine submodel to exact production year/build before fixing it.
-- Code uses 10,500/11,200 kg payload variants; current factory model page states 10,000 kg. Other factory tables show differing mass/load approvals. Do not expose alternate payload ratings until exact approval/build conditions are identified.
-- Code has only three body options. Factory documents show more body volumes, but don't add all possible body/volume combinations until exact pairings are evidenced.
-- Code stores 480 L total; factory page lists 300+180 L and notes exceptions without the additional tank. Preserve separate tank fitment.
+- The current code records the factory-listed 9-speed or KP-1105 5-speed alternatives; it does not select one installed gearbox. Do not assume every body/gearbox combination is approved.
+- The current code records YaMZ-53613-10 as the authorized-dealer-listed engine submodel for this model, qualified by the fact that the factory model page itself publishes engine-family ratings rather than a serial build record.
+- The current default payload is 10,000 kg, matching the current factory model page. Higher payload approvals in older factory tables require reinforced suspension and/or a chassis-specific approval protocol; they are not selectable defaults.
+- The current code exposes four illustrated body configurations: 8 m3 bucket, 8.5 m3 box, 10 m3 bucket and 11.5 m3 box. The 2016 supplement drawings establish these pairings. The 8 m3 bucket without a tailgate remains unselectable until its distinct rear-gate hardware is represented.
+- The current code's 480 L capacity represents the listed twin-tank configuration (300+180 L). The factory page notes that some modifications omit the auxiliary tank; a 300 L-only build is not currently exposed as a selectable option.
 - 7.49 is the drive axle ratio, not a differential ratio.
 
 ## Other launch fleet source status
