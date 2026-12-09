@@ -57,6 +57,24 @@ namespace HeavyHaulers.Tests
             Assert.That(errors.Count, Is.GreaterThanOrEqualTo(3));
         }
 
+        [Test]
+        public void ResearchOnlyTruckCannotBeOfferedForLaunchPurchase()
+        {
+            SetOffers(new[]
+            {
+                new TruckGarageOffer
+                {
+                    truckId = "ural-next-55571-5121-74",
+                    availableForPurchase = true,
+                    purchasePrice = 100L
+                }
+            });
+
+            Assert.IsFalse(catalog.Validate(out List<string> errors));
+            Assert.That(errors.Exists(error => error.Contains("research-only")), Is.True);
+            Assert.IsFalse(catalog.TryGetOffer("ural-next-55571-5121-74", out _));
+        }
+
         private void SetOffers(TruckGarageOffer[] offers)
         {
             FieldInfo field = typeof(TruckGarageOfferCatalog).GetField(
