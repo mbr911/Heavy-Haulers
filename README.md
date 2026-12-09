@@ -30,6 +30,13 @@ Unity-generated `.meta` files and editor settings should be committed after the 
 
 The generated test vehicle is a four-wheel-drive placeholder. Its suspension is sized from current Rigidbody mass and recalculated when a payload is applied. The controller supports optional starting payload assignment in the Inspector.
 
+## Visual asset production status
+
+- User-confirmed: orthographic/multi-view reference sheets are complete for all five launch trucks.
+- User-confirmed: the DAF 1600 F218 3D model is complete.
+- Remaining 3D models: Toyota DA116, Shacman F3000, Renault Kerax 380.34 and Hino 700 ZS 4041.
+- The current Git tree does not yet contain imported vehicle model files or production truck prefabs; completion status above records the external modelling workflow, not Unity integration.
+
 ## Current implementation boundaries
 
 - Payload mass is volume × bulk density; both payload mass and body volume capacity are checked.
@@ -44,7 +51,7 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - The optional fuel component models sourced tank capacities where known, configurable fuel consumption, refuelling and empty-tank engine cutoff.
 - The dump-body component drives a configurable pivot and progressively unloads aggregate payload above its discharge angle.
 - Steering, engine braking, aerodynamic drag, air-brake calibration, fuel consumption and dump-body motion remain prototype systems requiring Play Mode calibration.
-- SurfaceGrip profiles can be assigned to terrain colliders; forward and sideways WheelCollider stiffness changes when a wheel enters a surface. Rolling resistance and sink behaviour are not yet modelled per surface.
+- SurfaceGrip profiles can be assigned to terrain colliders; forward/sideways WheelCollider stiffness and rolling resistance respond to the active surface. Physical wheel sink/terrain deformation and recovery behaviour are not yet modelled.
 
 ## Project structure
 
