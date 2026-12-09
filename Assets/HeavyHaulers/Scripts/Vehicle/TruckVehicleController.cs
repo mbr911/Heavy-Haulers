@@ -122,7 +122,11 @@ namespace HeavyHaulers.Vehicle
         private void ValidateAxleGroups()
         {
             if (axleGroups == null || axleGroups.Length == 0)
+            {
+                if (profile != null && TruckFleetSpecifications.TryGet(profile.truckId, out TruckFleetSpecification knownTruck))
+                    Debug.LogWarning($"[AxleSetup] {name}: {knownTruck.DisplayName} has no explicit axle groups; legacy all-wheel suspension settings are active. Configure axle groups before production use.", this);
                 return;
+            }
 
             HashSet<WheelCollider> groupedWheels = new HashSet<WheelCollider>();
             HashSet<WheelCollider> expectedDrivenWheels = new HashSet<WheelCollider>();
