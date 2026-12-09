@@ -19,14 +19,14 @@ This note records code changes made from the supplied static audit. It does not 
 - **E12 — Brakes:** the workshop lining multiplier is applied before ABS modulation. Brake overhaul no longer adds a second arbitrary torque multiplier; actual wear repair remains unimplemented until brake wear exists.
 - **E13 — Part semantics:** final-drive upgrades are named as final-drive changes rather than gearbox gear-spacing changes. The redundant exhaust-brake upgrade is hidden for the Shacman F3000, whose fleet spec already lists one.
 - **E14 — Anti-roll:** suspension displacement is used in metres with the configured N/m stiffness, and the restoring force direction has been reversed based on the WheelCollider extension geometry. This still requires a Unity roll test.
-- **R1 — Workshop zone:** trigger presence is registered on Enter/Exit rather than depending on repeated Stay callbacks. Installation/removal still checks that the truck is stopped at action time.
+- **R1 — Workshop zone:** trigger presence is registered on Enter/Exit rather than depending on repeated Stay callbacks. Installation/removal still checks that the truck is stopped at action time. Instantiated workshop visuals have their colliders disabled and child rigidbodies made kinematic to avoid false occupants and physics side effects.
 - **R4 — Rigidbody writes:** fuel-driven mass and COM are only written when the target changes beyond a small threshold.
 - **R5 — Brake circuit mapping:** axle groups now expose explicit front-circuit assignment fields. Production prefabs must set them; the controller retains its old Z-position fallback until they are configured.
 
 ## Still requires project integration or Unity verification
 
 - **E15 — Unique truck identity:** no spawn/purchase caller currently invokes ConfigureTruckInstanceId. The system now logs when an empty ID is supplied, but the spawn/purchase pipeline must assign a stable, unique ID per truck instance. Clutch wear, thermal state, and fuel quantity are not yet part of workshop persistence.
-- **R2 — Suspension damping:** the displayed multiplier represents the damping-ratio multiplier; the physical damper coefficient also varies with spring rate. UI wording should be confirmed against the intended comparison.
+- **R2 — Suspension damping:** the UI now explicitly labels the value as a damping-ratio (ζ) multiplier. The physical damper coefficient also varies with spring rate; runtime response still needs measurement.
 - **R3 — Static suspension deflection:** record loaded and unloaded WheelCollider compression for each spring setup in Play Mode.
 - **R5 — Axle setup:** explicitly mark front/rear brake circuits on every production axle group; the fallback remains for unconfigured prefabs.
 - **R6 — Track width:** wheel colliders move, but chassis geometry, wheel meshes, mudguards, and other colliders need coordinated prefab-level fitment.
