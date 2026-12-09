@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -63,7 +64,8 @@ namespace HeavyHaulers.Vehicle
                 row.onClick.AddListener(() => SelectOwnedTruck(ownershipId));
             }
 
-            bool offerCatalogValid = offerCatalog != null && offerCatalog.Validate(out var offerErrors);
+            List<string> offerErrors = null;
+            bool offerCatalogValid = offerCatalog != null && offerCatalog.Validate(out offerErrors);
             if (offerCatalogValid && offerCatalog.Offers != null)
             {
                 foreach (TruckGarageOffer offer in offerCatalog.Offers)
