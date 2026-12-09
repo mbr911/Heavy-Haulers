@@ -467,7 +467,11 @@ namespace HeavyHaulers.Vehicle
         private void SaveInstalledPartIds()
         {
             string key = GetSaveKey();
-            if (string.IsNullOrEmpty(key)) return;
+            if (string.IsNullOrEmpty(key))
+            {
+                Debug.LogWarning($"[Workshop] {name}: no unique truck instance ID; this build cannot be saved. Assign one from the spawn system.", this);
+                return;
+            }
             string json = JsonUtility.ToJson(new WorkshopBuildSave
             {
                 partIds = installedPartIds.ToArray()
@@ -483,7 +487,7 @@ namespace HeavyHaulers.Vehicle
             WorkshopBuildSave save;
             try { save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key)); }
             catch (Exception exception) { Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this); return; }
-            if (save == null || save.partIds == null || (save.version != 1 && save.version != 2)) { Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this); return; }
+            if (save == null || save.partIds == null || (save.version != 0 && save.version != 1 && save.version != 2)) { Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this); return; }
             List<string> candidate = new List<string>();
             foreach (string id in save.partIds) if (!string.IsNullOrWhiteSpace(id) && !candidate.Exists(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase))) candidate.Add(id);
             if (!ValidateBuild(candidate, out string error)) { Debug.LogError($"[Workshop] {name}: saved build rejected without overwriting it: {error}", this); return; }
