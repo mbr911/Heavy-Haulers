@@ -76,7 +76,9 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Implement contract reputation, expiry, penalties and customer scheduling only after the game economy and time model are approved.
 - [x] Add a trigger-bound fuel station with explicit configured pricing, tank-capacity validation and company-fund deduction.
 - [ ] Integrate refuelling into production UI and validate fuel mass/purchase transactions in Play Mode.
-- [ ] Implement truck wear/repair, scheduled maintenance, wages and operating costs.
+- [x] Add configurable engine wear, engine torque degradation, clutch wear persistence and a priced engine/clutch maintenance bay.
+- [ ] Add tyre/brake/gearbox wear, component faults, scheduled service intervals and full subsystem repair.
+- [ ] Implement employee wages, operating costs and offline job simulation.
 - [ ] Implement employees/AI drivers and offline job simulation with save-safe time progression.
 
 ## 4. Physical and content validation
