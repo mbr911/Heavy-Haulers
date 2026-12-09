@@ -436,7 +436,7 @@ TruckInstanceIdentity identity = truck.GetComponent<TruckInstanceIdentity>();
 if (identity == null || !identity.InitializePersistentId(ownedRecord.instanceId))
 {
     Destroy(truck);
-    throw new InvalidOperationException("Truck prefab is missing a valid persistent identity.");
+    throw new System.InvalidOperationException("Truck prefab is missing a valid persistent identity.");
 }
 ```
 
