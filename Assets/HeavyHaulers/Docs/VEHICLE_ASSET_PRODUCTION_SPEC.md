@@ -296,3 +296,12 @@ The default pressure and flow values are gameplay tuning placeholders, not manuf
 The component requires a real dump-body pivot and per-prefab calibration of the axis, pivot, angles, movement rates, discharge rate and residual-load centre. The aggregate discharge model does not simulate individual particles, material heaps, bridging, gate geometry, or hydraulic pressure/force limits. It must not be treated as a finished physical hydraulic simulation until validated with the actual body mesh and materials.
 
 Both components are code foundations only until attached and configured on the five production truck prefabs and tested in Play Mode.
+
+
+## 16. Fuel tank and consumption foundation
+
+`TruckFuelSystem` provides a configurable tank, current fuel level, refuelling, and aggregate consumption based on estimated engine output power plus idle consumption. When a configured tank is empty, the truck controller suppresses positive engine torque while retaining engine braking and vehicle braking.
+
+Tank capacity and starting fuel are per-prefab configuration. The fleet catalog contains some sourced tank capacities, but this component does not silently assign them. Specific fuel consumption, fuel density and idle burn are calibration inputs and must be replaced with verified engine data or deliberately approved gameplay tuning. A zero-capacity tank disables fuel depletion for prototypes.
+
+The system does not yet include fuel return flow, tank reserve/pickup geometry, fuel gauge animation, refuelling stations, engine start/stall sequences, or temperature/altitude corrections. Those require gameplay and prefab integration.
