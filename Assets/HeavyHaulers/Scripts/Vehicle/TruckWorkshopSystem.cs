@@ -196,6 +196,9 @@ namespace HeavyHaulers.Vehicle
 
         private readonly List<GameObject> spawnedPartVisuals = new List<GameObject>();
         private bool workshopSessionOpen;
+        private float persistenceTimer;
+        private bool pendingStateRestore;
+        private WorkshopBuildSave pendingSave;
 
         public IReadOnlyList<TruckWorkshopPart> Catalogue => catalogue;
         public IReadOnlyList<string> InstalledPartIds => installedPartIds;
@@ -224,8 +227,40 @@ namespace HeavyHaulers.Vehicle
                 Debug.LogError($"[Workshop] {name}: invalid prefab build; clearing it. {prefabError}", this);
                 installedPartIds.Clear();
             }
-            LoadInstalledPartIds();
-            ApplyInstalledBuild();
+
+            TruckInstanceIdentity identity = GetComponent<TruckInstanceIdentity>();
+            if (identity != null && !identity.IsRuntimeOnlyIdentity &&
+                !string.IsNullOrWhiteSpace(identity.PersistentId))
+            {
+                ConfigureTruckInstanceId(identity.PersistentId);
+            }
+            else
+            {
+                if (identity == null)
+                    Debug.LogWarning($"[Workshop] {name}: no TruckInstanceIdentity is attached; workshop changes are session-only.", this);
+                else
+                    Debug.LogWarning($"[Workshop] {name}: a runtime-only truck ID was generated. Assign the stable owned-vehicle record ID before activation to persist this truck across sessions.", this);
+                ApplyInstalledBuild();
+            }
+        }
+
+        private void Update()
+        {
+            if (string.IsNullOrWhiteSpace(truckInstanceId)) return;
+            persistenceTimer += Time.unscaledDeltaTime;
+            if (persistenceTimer < 30f) return;
+            persistenceTimer = 0f;
+            SaveInstalledPartIds();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveInstalledPartIds();
+        }
+
+        private void OnApplicationQuit()
+        {
+            SaveInstalledPartIds();
         }
 
         public void BeginWorkshopSession(bool vehicleIsInsideWorkshop)
@@ -418,6 +453,21 @@ namespace HeavyHaulers.Vehicle
             TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
             if (fuel != null)
                 fuel.ApplyWorkshopCapacityDelta(modifiers.fuelCapacityDeltaLitres);
+
+            if (pendingStateRestore && pendingSave != null)
+            {
+                if (fuel != null && pendingSave.hasVehicleState)
+                    fuel.RestorePersistentFuelLevel(pendingSave.fuelLitres);
+                TruckPowertrainConditionSystem condition = GetComponent<TruckPowertrainConditionSystem>();
+                if (condition != null && pendingSave.hasVehicleState)
+                    condition.RestorePersistentCondition(
+                        pendingSave.engineTemperatureC,
+                        pendingSave.intakeAirTemperatureC,
+                        pendingSave.clutchTemperatureC,
+                        pendingSave.clutchWear01);
+                pendingStateRestore = false;
+                pendingSave = null;
+            }
             RefreshInstalledPartVisuals();
         }
 
@@ -460,21 +510,24 @@ namespace HeavyHaulers.Vehicle
 
         public void ConfigureTruckInstanceId(string instanceId)
         {
-            if (string.IsNullOrWhiteSpace(instanceId)) { Debug.LogError($"[Workshop] {name}: unique truck instance ID is required for persistence.", this); return; }
+            if (string.IsNullOrWhiteSpace(instanceId))
+            {
+                Debug.LogError($"[Workshop] {name}: unique truck instance ID is required for persistence.", this);
+                return;
+            }
+
+            string normalizedId = instanceId.Trim();
+            if (string.Equals(truckInstanceId, normalizedId, StringComparison.Ordinal))
+                return;
+
             List<string> prefabBuild = new List<string>(installedPartIds);
-            truckInstanceId = instanceId.Trim();
+            truckInstanceId = normalizedId;
+            pendingSave = null;
+            pendingStateRestore = false;
+            installedPartIds.Clear();
+            installedPartIds.AddRange(prefabBuild);
             if (PlayerPrefs.HasKey(GetSaveKey()))
-            {
-                // Keep the prefab build as a recovery fallback if the saved set is invalid.
-                installedPartIds.Clear();
-                installedPartIds.AddRange(prefabBuild);
                 LoadInstalledPartIds();
-            }
-            else
-            {
-                installedPartIds.Clear();
-                installedPartIds.AddRange(prefabBuild);
-            }
             ApplyInstalledBuild();
         }
 
@@ -493,9 +546,18 @@ namespace HeavyHaulers.Vehicle
                 Debug.LogWarning($"[Workshop] {name}: no unique truck instance ID; this build cannot be saved. Assign one from the spawn system.", this);
                 return;
             }
+            TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
+            TruckPowertrainConditionSystem condition = GetComponent<TruckPowertrainConditionSystem>();
             string json = JsonUtility.ToJson(new WorkshopBuildSave
             {
-                partIds = installedPartIds.ToArray()
+                version = 3,
+                partIds = installedPartIds.ToArray(),
+                hasVehicleState = true,
+                fuelLitres = fuel == null ? 0f : fuel.FuelLitres,
+                engineTemperatureC = condition == null ? 85f : condition.EngineTemperatureC,
+                intakeAirTemperatureC = condition == null ? 30f : condition.IntakeAirTemperatureC,
+                clutchTemperatureC = condition == null ? 45f : condition.ClutchTemperatureC,
+                clutchWear01 = condition == null ? 0f : condition.ClutchWear01
             });
             PlayerPrefs.SetString(key, json);
             PlayerPrefs.Save();
@@ -508,18 +570,39 @@ namespace HeavyHaulers.Vehicle
             WorkshopBuildSave save;
             try { save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key)); }
             catch (Exception exception) { Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this); return; }
-            if (save == null || save.partIds == null || (save.version != 0 && save.version != 1 && save.version != 2)) { Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this); return; }
+            if (save == null || save.partIds == null ||
+                (save.version != 0 && save.version != 1 && save.version != 2 && save.version != 3))
+            {
+                Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this);
+                return;
+            }
             List<string> candidate = new List<string>();
             foreach (string id in save.partIds) if (!string.IsNullOrWhiteSpace(id) && !candidate.Exists(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase))) candidate.Add(id);
-            if (!ValidateBuild(candidate, out string error)) { Debug.LogError($"[Workshop] {name}: saved build rejected without overwriting it: {error}", this); return; }
-            installedPartIds.Clear(); installedPartIds.AddRange(candidate);
+            if (!ValidateBuild(candidate, out string error))
+            {
+                Debug.LogError($"[Workshop] {name}: saved build rejected without overwriting it: {error}", this);
+                return;
+            }
+            installedPartIds.Clear();
+            installedPartIds.AddRange(candidate);
+            if (save.version >= 3 && save.hasVehicleState)
+            {
+                pendingSave = save;
+                pendingStateRestore = true;
+            }
         }
 
         [Serializable]
         private sealed class WorkshopBuildSave
         {
-            public int version = 2;
+            public int version = 3;
             public string[] partIds;
+            public bool hasVehicleState;
+            public float fuelLitres;
+            public float engineTemperatureC;
+            public float intakeAirTemperatureC;
+            public float clutchTemperatureC;
+            public float clutchWear01;
         }
 
         private TruckWorkshopModifiers BuildModifiers(string excludedPartId, TruckWorkshopPart addedPart)
