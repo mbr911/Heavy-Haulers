@@ -473,7 +473,8 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (data.completedContractIds == null ||
-                data.completedContractIds.Contains(contractId, StringComparer.OrdinalIgnoreCase))
+                new HashSet<string>(data.completedContractIds, StringComparer.OrdinalIgnoreCase)
+                    .Contains(contractId.Trim()))
             {
                 error = "This contract has already been completed or the career save is invalid.";
                 return false;
