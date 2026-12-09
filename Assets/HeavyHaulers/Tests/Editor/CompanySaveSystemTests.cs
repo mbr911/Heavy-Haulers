@@ -335,14 +335,14 @@ namespace HeavyHaulers.Tests
         public void VersionTwoCareerSaveMigratesContractProgressIntoSchemaFour()
         {
             Directory.CreateDirectory(directory);
-            string legacyJson = "{\\n" +
-                "  \\"schemaVersion\\": 2,\\n" +
-                "  \\"companyFunds\\": 8800,\\n" +
-                "  \\"activeTruckOwnershipId\\": \\"\",\\n" +
-                "  \\"ownedTrucks\\": [],\\n" +
-                "  \\"activeContractId\\": \\"site-concrete-03\",\\n" +
-                "  \\"activeContractAcceptedAtUnixSeconds\\": 1700000000,\\n" +
-                "  \\"completedContractIds\\": [\\"site-sand-01\\"]\\n" +
+            string legacyJson = "{\n" +
+                "  \"schemaVersion\": 2,\n" +
+                "  \"companyFunds\": 8800,\n" +
+                "  \"activeTruckOwnershipId\": \"\",\n" +
+                "  \"ownedTrucks\": [],\n" +
+                "  \"activeContractId\": \"site-concrete-03\",\n" +
+                "  \"activeContractAcceptedAtUnixSeconds\": 1700000000,\n" +
+                "  \"completedContractIds\": [\"site-sand-01\"]\n" +
                 "}";
             File.WriteAllText(savePath, legacyJson);
 
