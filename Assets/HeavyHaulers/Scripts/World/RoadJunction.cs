@@ -13,7 +13,8 @@ namespace HeavyHaulers.World
         [Range(-15f, 15f)] public float crossfallDegrees;
     }
 
-    [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider), typeof(SurfaceGripSurface))]
+    [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
+    [RequireComponent(typeof(SurfaceGripSurface))]
     public sealed class RoadJunction : MonoBehaviour
     {
         [SerializeField] private string junctionId;
