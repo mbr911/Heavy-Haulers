@@ -126,6 +126,11 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public bool RestorePersistentFuelLevel(float litres)
+        {
+            return SetFuelLevel(litres);
+        }
+
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
