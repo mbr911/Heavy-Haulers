@@ -98,7 +98,15 @@ namespace HeavyHaulers.Vehicle
             serviceBrakeTorqueMultiplier = 1f,
             finalDriveMultiplier = 1f,
             engineBrakeMultiplier = 1f,
-            rollingResistanceMultiplier = 1f
+            rollingResistanceMultiplier = 1f,
+            tyreGripMultiplier = 1f,
+            suspensionSpringMultiplier = 1f,
+            suspensionDampingMultiplier = 1f,
+            serviceBrakeTorqueMultiplier = 1f,
+            finalDriveMultiplier = 1f,
+            engineCoolingMultiplier = 1f,
+            chargeAirCoolingMultiplier = 1f,
+            clutchCapacityMultiplier = 1f
         };
 
         public void Add(TruckWorkshopPart part)
