@@ -8,7 +8,7 @@ The world is authored as independent chunk prefabs and registered in a WorldChun
 
 - Scripts/World/WorldChunkCatalog.cs: data-driven chunk coordinate to prefab mapping, with duplicate-coordinate validation.
 - Scripts/World/WorldChunkCoordinates.cs: world-to-chunk mapping, chunk origin placement and circular radius checks.
-- Scripts/World/WorldChunkStreamer.cs: distance-based loading/unloading with separate load/unload radii and a per-frame operation budget.
+- Scripts/World/WorldChunkStreamer.cs: distance-based loading/unloading with separate load/unload radii and a per-frame operation budget, plus bounded route-corridor pinning for off-road navigation.
 - Scripts/World/SurfaceGrip.cs and SurfaceGripSurface.cs: physical surface profiles attached to terrain colliders.
 - Scripts/World/SurfaceGripPhysics.cs: soft-ground slip and rolling-resistance response consumed by the truck controller.
 
@@ -23,6 +23,11 @@ The world is authored as independent chunk prefabs and registered in a WorldChun
 7. Start with a load radius of 2 chunks and an unload radius of 3 chunks. Keep the unload radius at least as large as the load radius to prevent boundary thrashing.
 
 The streamer loads only catalog entries that exist. Missing coordinates remain unloaded; it does not fabricate flat terrain or silently substitute another chunk.
+
+Off-road route requests can pin a bounded corridor from the truck to its destination. Corridor
+chunks are prioritized ahead of ordinary nearby loads and are protected from unloading until
+the planner releases the request. The configurable route-corridor budget prevents a distant
+destination from triggering an unbounded world load.
 
 ## Coordinate and scale rules
 
