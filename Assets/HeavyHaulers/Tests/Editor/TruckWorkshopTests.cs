@@ -122,6 +122,51 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void IntercoolerUpgradeProducesMeasurableChargeAirCooling()
+        {
+            var stockObject = new UnityEngine.GameObject("StockTurboThermalTest");
+            var upgradedObject = new UnityEngine.GameObject("UpgradedTurboThermalTest");
+            try
+            {
+                var stock = stockObject.AddComponent<TruckPowertrainConditionSystem>();
+                var upgraded = upgradedObject.AddComponent<TruckPowertrainConditionSystem>();
+                upgraded.ApplyWorkshopUpgrades(1f, 1.25f, 1f, true);
+                for (int i = 0; i < 3000; i++)
+                {
+                    stock.Simulate(120f, 1600f, 1f, 1f, 70f, 25f, 0.02f);
+                    upgraded.Simulate(120f, 1600f, 1f, 1f, 70f, 25f, 0.02f);
+                }
+                Assert.That(upgraded.IntakeAirTemperatureC, Is.LessThan(stock.IntakeAirTemperatureC));
+                Assert.That(upgraded.ChargeAirTorqueAvailability, Is.GreaterThan(stock.ChargeAirTorqueAvailability));
+                Assert.That(stock.ChargeAirTorqueAvailability, Is.LessThanOrEqualTo(1f));
+                Assert.That(upgraded.ChargeAirTorqueAvailability, Is.LessThanOrEqualTo(1f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(stockObject);
+                UnityEngine.Object.DestroyImmediate(upgradedObject);
+            }
+        }
+
+        [Test]
+        public void FuelCapacityUpgradePreservesLitresInsteadOfFillPercentage()
+        {
+            var gameObject = new UnityEngine.GameObject("FuelCapacityTest");
+            try
+            {
+                var fuel = gameObject.AddComponent<TruckFuelSystem>();
+                Assert.That(fuel.ConfigureSourcedTankCapacity(200f), Is.True);
+                Assert.That(fuel.SetFuelLevel(80f), Is.True);
+                fuel.ApplyWorkshopCapacityDelta(120f);
+                Assert.That(fuel.TankCapacityLitres, Is.EqualTo(320f).Within(0.001f));
+                Assert.That(fuel.FuelLitres, Is.EqualTo(80f).Within(0.001f));
+                fuel.ApplyWorkshopCapacityDelta(0f);
+                Assert.That(fuel.FuelLitres, Is.EqualTo(80f).Within(0.001f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(gameObject); }
+        }
+
+        [Test]
         public void WorkshopIdentityKeepsThermalAndClutchSystemsUnmodified()
         {
             TruckWorkshopModifiers modifiers = TruckWorkshopModifiers.Identity;
