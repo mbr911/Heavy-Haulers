@@ -1,0 +1,176 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.Vehicle
+{
+    public enum TruckPedalKind { Throttle, ServiceBrake, Clutch }
+    public enum TruckPedalInputMode { Slider, PressButton }
+
+    /// <summary>One pedal's independently configurable touch binding.</summary>
+    [Serializable]
+    public sealed class TruckPedalBinding
+    {
+        public TruckPedalKind pedal;
+        public TruckPedalInputMode mode = TruckPedalInputMode.Slider;
+        public Slider slider;
+        public TruckPedalButton button;
+        [Range(0.1f, 3f)] public float sensitivity = 1f;
+        [Range(0.01f, 1f)] public float riseRate = 4f;
+        [Range(0.01f, 2f)] public float releaseRate = 8f;
+        [Range(0f, 1f)] public float clutchBitePoint = 0.45f;
+        [Range(0.01f, 0.5f)] public float clutchBiteWidth = 0.12f;
+        [NonSerialized] internal float rawValue;
+        [NonSerialized] internal float smoothedValue;
+    }
+
+    /// <summary>
+    /// Binds three independent pedals to vertical sliders or momentary touch buttons.
+    /// RectTransform layout is intentionally left to the user's HUD layout/persistence layer.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class TruckPedalInput : MonoBehaviour
+    {
+        [SerializeField] private TruckVehicleController vehicle;
+        [SerializeField] private TruckPedalBinding[] pedals = Array.Empty<TruckPedalBinding>();
+
+        private void Awake()
+        {
+            if (vehicle == null) vehicle = GetComponentInParent<TruckVehicleController>();
+            foreach (TruckPedalBinding binding in pedals)
+            {
+                if (binding == null) continue;
+                if (binding.slider != null)
+                {
+                    binding.slider.direction = Slider.Direction.BottomToTop;
+                    binding.slider.minValue = 0f;
+                    binding.slider.maxValue = 1f;
+                    binding.slider.onValueChanged.AddListener(value => SetRawValue(binding, value));
+                }
+                if (binding.button != null)
+                    binding.button.Configure(this, binding);
+                ApplyMode(binding);
+            }
+        }
+
+        private void Update()
+        {
+            if (vehicle == null) return;
+            float dt = Time.unscaledDeltaTime;
+            foreach (TruckPedalBinding binding in pedals)
+            {
+                if (binding == null) continue;
+                float target = Mathf.Clamp01(binding.rawValue * Mathf.Max(0.1f, binding.sensitivity));
+                float rate = target > binding.smoothedValue ? binding.riseRate : binding.releaseRate;
+                binding.smoothedValue = Mathf.MoveTowards(binding.smoothedValue, target, Mathf.Max(0.01f, rate) * dt);
+                float value = binding.smoothedValue;
+                if (binding.pedal == TruckPedalKind.Clutch && !vehicle.IsAutomaticTransmission)
+                    value = EvaluateClutchEngagement(binding, value);
+                ApplyPedal(binding.pedal, value);
+            }
+        }
+
+        public void SetMode(TruckPedalKind pedal, TruckPedalInputMode mode)
+        {
+            TruckPedalBinding binding = Find(pedal);
+            if (binding == null) return;
+            binding.mode = mode;
+            ApplyMode(binding);
+        }
+
+        public void SetSensitivity(TruckPedalKind pedal, float sensitivity)
+        {
+            TruckPedalBinding binding = Find(pedal);
+            if (binding != null && IsFinite(sensitivity))
+                binding.sensitivity = Mathf.Clamp(sensitivity, 0.1f, 3f);
+        }
+
+        public void SetSliderLayout(TruckPedalKind pedal, Vector2 anchoredPosition, Vector2 size)
+        {
+            TruckPedalBinding binding = Find(pedal);
+            if (binding == null || binding.slider == null) return;
+            RectTransform rect = binding.slider.GetComponent<RectTransform>();
+            if (rect == null) return;
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = new Vector2(Mathf.Max(24f, size.x), Mathf.Max(80f, size.y));
+        }
+
+        internal void SetButtonValue(TruckPedalBinding binding, bool pressed)
+        {
+            if (binding != null && binding.mode == TruckPedalInputMode.PressButton)
+                SetRawValue(binding, pressed ? 1f : 0f);
+        }
+
+        private void SetRawValue(TruckPedalBinding binding, float value)
+        {
+            if (binding == null) return;
+            binding.rawValue = Mathf.Clamp01(IsFinite(value) ? value : 0f);
+        }
+
+        private void ApplyMode(TruckPedalBinding binding)
+        {
+            if (binding.slider != null) binding.slider.gameObject.SetActive(binding.mode == TruckPedalInputMode.Slider);
+            if (binding.button != null) binding.button.gameObject.SetActive(binding.mode == TruckPedalInputMode.PressButton);
+            if (binding.mode == TruckPedalInputMode.PressButton && binding.slider != null)
+                binding.slider.SetValueWithoutNotify(0f);
+            binding.rawValue = 0f;
+        }
+
+        private void ApplyPedal(TruckPedalKind pedal, float value)
+        {
+            switch (pedal)
+            {
+                case TruckPedalKind.Throttle:
+                    vehicle.SetControls(value, 0f);
+                    break;
+                case TruckPedalKind.ServiceBrake:
+                    vehicle.SetControls(GetCurrentThrottle(), value);
+                    break;
+                case TruckPedalKind.Clutch:
+                    vehicle.SetClutch(value);
+                    break;
+            }
+        }
+
+        private float GetCurrentThrottle()
+        {
+            TruckPedalBinding throttle = Find(TruckPedalKind.Throttle);
+            return throttle == null ? 0f : throttle.smoothedValue;
+        }
+
+        private static float EvaluateClutchEngagement(TruckPedalBinding binding, float pedalDown)
+        {
+            float disengaged = 1f - pedalDown;
+            float biteStart = Mathf.Clamp01(binding.clutchBitePoint - binding.clutchBiteWidth * 0.5f);
+            float biteEnd = Mathf.Clamp01(binding.clutchBitePoint + binding.clutchBiteWidth * 0.5f);
+            return disengaged <= biteStart ? 1f :
+                disengaged >= biteEnd ? 0f :
+                1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(biteStart, biteEnd, disengaged));
+        }
+
+        private TruckPedalBinding Find(TruckPedalKind pedal)
+        {
+            foreach (TruckPedalBinding binding in pedals)
+                if (binding != null && binding.pedal == pedal) return binding;
+            return null;
+        }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+    }
+
+    public sealed class TruckPedalButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        private TruckPedalInput owner;
+        private TruckPedalBinding binding;
+        internal void Configure(TruckPedalInput input, TruckPedalBinding pedalBinding)
+        {
+            owner = input;
+            binding = pedalBinding;
+        }
+        public void OnPointerDown(PointerEventData eventData) => owner?.SetButtonValue(binding, true);
+        public void OnPointerUp(PointerEventData eventData) => owner?.SetButtonValue(binding, false);
+        public void OnPointerExit(PointerEventData eventData) => owner?.SetButtonValue(binding, false);
+        private void OnDisable() => owner?.SetButtonValue(binding, false);
+    }
+}
