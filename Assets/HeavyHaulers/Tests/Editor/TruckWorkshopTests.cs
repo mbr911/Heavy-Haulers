@@ -282,6 +282,25 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void UralNextDumpTruckUsesItsOwnVerifiedSixBySixSpecification()
+        {
+            Assert.That(TruckFleetSpecifications.TryGet("ural-next-55571-5121-74", out TruckFleetSpecification ural), Is.True);
+            Assert.That(ural.TotalAxles, Is.EqualTo(3));
+            Assert.That(ural.DrivenAxles, Is.EqualTo(3));
+            Assert.That(ural.DriveLayout, Is.EqualTo("6x6"));
+            Assert.That(ural.BodyCapacityCubicMetres, Is.EqualTo(10f));
+            Assert.That(ural.EngineDisplacementLitres, Is.EqualTo(6.65f));
+            Assert.That(ural.RatedPowerHp, Is.EqualTo(310f));
+            Assert.That(ural.PeakTorqueNm, Is.EqualTo(1226f));
+            Assert.That(ural.ForwardGears, Is.EqualTo(9));
+            Assert.That(ural.FuelTankLitres, Is.EqualTo(480f));
+            Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.InterAxleDifferentialLock), Is.True);
+            Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.MiddleAxleDifferentialLock), Is.True);
+            Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.RearAxleDifferentialLock), Is.True);
+            Assert.That(ural.HasConfirmedSelectableControl(TruckDrivelineFeature.SelectableFourWheelDrive), Is.False);
+        }
+
+        [Test]
         public void ClutchHeatUsesEngineToInputShaftSpeedDifference()
         {
             var slippingObject = new UnityEngine.GameObject("SlippingClutchThermalTest");
