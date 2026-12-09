@@ -194,6 +194,14 @@ namespace HeavyHaulers.World
 
         public OffRoadRouteResult FindRoute(Vector3 start, Vector3 destination)
         {
+            samples.Clear();
+            smoothingSamples.Clear();
+            LastGroundRaycastCount = 0;
+            LastClearanceCastCount = 0;
+            LastSmoothingCacheHits = 0;
+            terrainSampleBudgetReached = false;
+            LastTerrainSampleBudgetReached = false;
+
             if (!IsFinite(start) || !IsFinite(destination))
                 return new OffRoadRouteResult(OffRoadPlanStatus.InvalidRequest, null, 0f, 0);
 
@@ -206,13 +214,6 @@ namespace HeavyHaulers.World
             int minZ = Mathf.Min(startCell.y, goalCell.y) - margin;
             int maxZ = Mathf.Max(startCell.y, goalCell.y) + margin;
 
-            samples.Clear();
-            smoothingSamples.Clear();
-            LastGroundRaycastCount = 0;
-            LastClearanceCastCount = 0;
-            LastSmoothingCacheHits = 0;
-            terrainSampleBudgetReached = false;
-            LastTerrainSampleBudgetReached = false;
             sampleReferenceHeight = Mathf.Max(start.y, destination.y);
             TerrainSample startSample = Sample(startCell, spacing);
             TerrainSample goalSample = Sample(goalCell, spacing);
