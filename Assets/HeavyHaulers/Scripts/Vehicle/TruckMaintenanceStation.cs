@@ -137,31 +137,57 @@ namespace HeavyHaulers.Vehicle
             }
 
             long payment = (long)cost;
-            if (!companySave.TryAdjustFunds(-payment, out error))
-                return false;
 
-            string saveError = string.Empty;
-            bool wearRepaired = condition.RepairWear(repairEngine, repairClutch);
-            bool vehicleStateSaved = wearRepaired && workshop.SaveVehicleStateNow(out saveError);
-            if (!wearRepaired || !vehicleStateSaved)
+            if (workshop.UsesCareerSaveSystem(companySave))
             {
-                condition.RestorePersistentCondition(
-                    previousEngineTemperature,
-                    previousIntakeTemperature,
-                    previousClutchTemperature,
-                    previousClutchWear,
-                    previousEngineWear);
+                if (!condition.RepairWear(repairEngine, repairClutch))
+                {
+                    error = "The selected powertrain systems have no repairable wear.";
+                    return false;
+                }
 
-                string rollbackError = string.Empty;
-                workshop.SaveVehicleStateNow(out rollbackError);
-                if (!companySave.TryAdjustFunds(payment, out string refundError))
-                    error = "Maintenance save failed and payment refund failed: " + refundError;
-                else
-                    error = "Maintenance could not be saved; wear was restored. " + saveError;
+                if (!workshop.TryCommitFundsDelta(-payment, out error))
+                {
+                    condition.RestorePersistentCondition(
+                        previousEngineTemperature,
+                        previousIntakeTemperature,
+                        previousClutchTemperature,
+                        previousClutchWear,
+                        previousEngineWear);
+                    workshop.SaveVehicleStateNow(out string rollbackError);
+                    if (!string.IsNullOrEmpty(rollbackError))
+                        error += " Previous wear state could not be saved: " + rollbackError;
+                    return false;
+                }
+            }
+            else
+            {
+                if (!companySave.TryAdjustFunds(-payment, out error))
+                    return false;
 
-                if (!string.IsNullOrEmpty(rollbackError))
-                    error += " Vehicle-state rollback warning: " + rollbackError;
-                return false;
+                string saveError = string.Empty;
+                bool wearRepaired = condition.RepairWear(repairEngine, repairClutch);
+                bool vehicleStateSaved = wearRepaired && workshop.SaveVehicleStateNow(out saveError);
+                if (!wearRepaired || !vehicleStateSaved)
+                {
+                    condition.RestorePersistentCondition(
+                        previousEngineTemperature,
+                        previousIntakeTemperature,
+                        previousClutchTemperature,
+                        previousClutchWear,
+                        previousEngineWear);
+
+                    string rollbackError = string.Empty;
+                    workshop.SaveVehicleStateNow(out rollbackError);
+                    if (!companySave.TryAdjustFunds(payment, out string refundError))
+                        error = "Maintenance save failed and payment refund failed: " + refundError;
+                    else
+                        error = "Maintenance could not be saved; wear was restored. " + saveError;
+
+                    if (!string.IsNullOrEmpty(rollbackError))
+                        error += " Vehicle-state rollback warning: " + rollbackError;
+                    return false;
+                }
             }
 
             totalCostFundUnits = payment;
