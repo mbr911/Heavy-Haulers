@@ -416,3 +416,15 @@ Not every catalogue entry is installable yet. Cooling upgrades require a thermal
 ### Remaining workshop integration gates
 
 The runtime data/API and physics application exist, but a finished visual garage UI, 2D before/after graph, persistence/save migration, economy purchase transaction, actual 3D part mesh swapping, fitment validation by exact VIN/chassis, thermal model, differential torque-bias model, clutch wear/capacity model and anti-roll force model are not yet complete. Do not describe these as implemented until they are built and tested.
+
+
+### Workshop physics expansion
+
+- Limited-slip differential parts now bias wheel torque toward the slower wheel on each configured driven axle when wheel-speed divergence indicates wheelspin. This is a simplified torque-bias foundation; exact differential type, preload, ramp angles, locking ratio and inter-axle differential behaviour still require matching axle data.
+- Anti-roll bar parts now apply paired vertical forces across the left/right wheel ends of each configured axle. The added roll stiffness reduces body roll while increasing lateral load transfer; axle-specific bar rates and link geometry still require source data.
+- Wheel spacer parts physically widen the WheelCollider track by moving wheel-end transforms from their factory positions. This affects track width and the static stability indicator, but the actual spacer fitment, scrub radius, wheel-bearing leverage and body clearance must be verified per truck.
+- `TruckPowertrainConditionSystem` models engine coolant heat balance, charge-air temperature, thermal torque derating, clutch temperature and clutch wear/capacity loss. Radiator upgrades modify cooling capacity; intercoolers require a turbocharged engine configuration; heavy-duty clutches raise torque capacity. The thermal capacities, heat fractions, cooling curves and wear rates are provisional calibration values, not factory measurements.
+- Fuel mass is now tracked relative to the kerb-mass reference fuel level and changes Rigidbody mass as fuel is consumed or an auxiliary tank is installed. The preview separately shows full-tank fuel mass.
+- Installed part IDs persist locally using PlayerPrefs. The vehicle purchase/spawn system must call `ConfigureTruckInstanceId(uniqueTruckInstanceId)` for each owned truck; otherwise the fallback model ID causes trucks of the same model to share a build.
+- The comparison panel uses a reusable metric-row prefab with before/after values and a directional gain/loss bar. The garage scene must assign the row prefab, labels, buttons, and call `BeginWorkshopSession(true)` only after the truck is actually inside the workshop.
+
