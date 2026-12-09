@@ -64,3 +64,14 @@ Career schema version 3 introduced persistent material stockpiles keyed by stabl
 ## Physical contract delivery progress (schema version 4)
 
 Career schema version 4 stores the active contract's delivered material category and accumulated discharged volume. Version 1–3 files migrate through the required schema steps while preserving funds, owned trucks, contract history and material stockpiles. Contract delivery progress is saved as physical discharge is flushed by the contract board, and completion clears the progress while adding the reward and completed ID in one career-save transaction.
+
+
+## Owned-truck vehicle state (schema version 5)
+
+Career schema version 5 adds a serialized `vehicleStateJson` field to each owned-truck record. `TruckWorkshopSystem` uses the company career JSON as the primary vehicle-state store when the garage injects the initialized `CompanySaveSystem`. The state includes workshop part IDs, selected dump-body configuration, fuel, powertrain temperatures and wear, payload volume/density/centre of mass and material identity.
+
+Schema-v4 owned-truck records migrate with an empty central vehicle state. On first spawn, the workshop can migrate a legacy per-truck PlayerPrefs record into the career save. PlayerPrefs remains a fallback for isolated test objects or trucks that have not been connected to a company save.
+
+The company save now exposes atomic transactions that update vehicle state together with company funds, material stockpile volume, physical contract delivery progress, or contract reward/completion. Production garage-spawned trucks use these transactions for refuelling, material loading, maintenance and contract delivery. This removes the ordinary two-file crash window for those operations when the central career save is correctly injected.
+
+Vehicle-state JSON is limited to 1 MB per owned truck. A failed transaction restores the in-memory career data and does not commit the associated fund/inventory/progress change.
