@@ -269,6 +269,10 @@ namespace HeavyHaulers.Vehicle
             TruckWorkshopPart replaced = null;
             if (!string.IsNullOrEmpty(replacedId))
                 TryGetPart(replacedId, out replaced);
+            if (!string.IsNullOrEmpty(replacedId) &&
+                !string.Equals(replacedId, part.partId, StringComparison.OrdinalIgnoreCase) &&
+                HasInstalledDependents(replacedId))
+                return Fail(preview, "An installed component depends on the current part in this slot. Remove that dependent component before replacing it.");
 
             TruckWorkshopModifiers before = BuildModifiers(null, null);
             TruckWorkshopModifiers after = BuildModifiers(replacedId, part);
@@ -297,10 +301,12 @@ namespace HeavyHaulers.Vehicle
             TruckWorkshopPreview preview = new TruckWorkshopPreview { PartId = partId };
             if (vehicle == null || vehicle.Profile == null)
                 return Fail(preview, "Truck physics controller/profile is missing.");
-            if (!installedPartIds.Contains(partId))
+            if (!IsPartInstalled(partId))
                 return Fail(preview, "This part is not installed.");
             if (!TryGetPart(partId, out TruckWorkshopPart part))
                 return Fail(preview, "Installed part definition is missing from the catalogue.");
+            if (HasInstalledDependents(partId))
+                return Fail(preview, "Another installed component depends on this part. Remove the dependent component first.");
 
             TruckWorkshopModifiers before = BuildModifiers(null, null);
             TruckWorkshopModifiers after = BuildModifiers(partId, null);
@@ -374,11 +380,13 @@ namespace HeavyHaulers.Vehicle
                 error = "Unload or reduce the current payload before removing this part: " + error;
                 return false;
             }
-            if (!installedPartIds.Remove(partId))
+            int installedIndex = FindInstalledPartIndex(partId);
+            if (installedIndex < 0)
             {
                 error = "The requested part is not installed.";
                 return false;
             }
+            installedPartIds.RemoveAt(installedIndex);
             SaveInstalledPartIds();
             ApplyInstalledBuild();
             return true;
@@ -532,7 +540,7 @@ namespace HeavyHaulers.Vehicle
             {
                 foreach (string requiredId in part.requiredPartIds)
                 {
-                    if (!installedPartIds.Contains(requiredId))
+                    if (!IsPartInstalled(requiredId))
                     {
                         error = $"Requires installed component: {requiredId}.";
                         return false;
@@ -544,7 +552,7 @@ namespace HeavyHaulers.Vehicle
             {
                 foreach (string incompatibleId in part.incompatiblePartIds)
                 {
-                    if (installedPartIds.Contains(incompatibleId))
+                    if (IsPartInstalled(incompatibleId))
                     {
                         error = $"Conflicts with installed component: {incompatibleId}.";
                         return false;
@@ -552,6 +560,46 @@ namespace HeavyHaulers.Vehicle
                 }
             }
             return true;
+        }
+
+        private bool IsPartInstalled(string partId) =>
+            FindInstalledPartIndex(partId) >= 0;
+
+        private int FindInstalledPartIndex(string partId)
+        {
+            if (string.IsNullOrWhiteSpace(partId) || installedPartIds == null) return -1;
+            for (int i = 0; i < installedPartIds.Count; i++)
+                if (string.Equals(installedPartIds[i], partId, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            return -1;
+        }
+
+        public static bool HasDependencyOnPart(
+            IEnumerable<TruckWorkshopPart> installedParts, string partId)
+        {
+            if (installedParts == null || string.IsNullOrWhiteSpace(partId)) return false;
+            foreach (TruckWorkshopPart installed in installedParts)
+            {
+                if (installed == null || installed.requiredPartIds == null) continue;
+                foreach (string requiredId in installed.requiredPartIds)
+                    if (string.Equals(requiredId, partId, StringComparison.OrdinalIgnoreCase))
+                        return true;
+            }
+            return false;
+        }
+
+        private bool HasInstalledDependents(string partId)
+        {
+            if (installedPartIds == null) return false;
+            List<TruckWorkshopPart> installedParts = new List<TruckWorkshopPart>();
+            foreach (string installedId in installedPartIds)
+            {
+                if (string.Equals(installedId, partId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (TryGetPart(installedId, out TruckWorkshopPart installed))
+                    installedParts.Add(installed);
+            }
+            return HasDependencyOnPart(installedParts, partId);
         }
 
         private string FindInstalledInSlot(string slotId)
