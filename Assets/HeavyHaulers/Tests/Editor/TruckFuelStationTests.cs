@@ -9,6 +9,7 @@ namespace HeavyHaulers.Tests
 {
     public sealed class TruckFuelStationTests
     {
+        private const string TestTruckId = "fuel-station-purchase-test";
         private string saveDirectory;
         private GameObject saveObject;
         private GameObject stationObject;
@@ -36,7 +37,11 @@ namespace HeavyHaulers.Tests
             SetPrivateField(fuelSystem, "tankCapacityLitres", 100f);
             SetPrivateField(fuelSystem, "startingFuelLitres", 50f);
             SetPrivateField(fuelSystem, "initialFillFraction", 0.5f);
+            truckObject.AddComponent<TruckPowertrainConditionSystem>();
+            truckObject.AddComponent<TruckWorkshopSystem>();
+            TruckInstanceIdentity identity = truckObject.AddComponent<TruckInstanceIdentity>();
             truckObject.SetActive(true);
+            Assert.IsTrue(identity.InitializePersistentId(TestTruckId));
 
             stationObject = new GameObject("FuelStationTest");
             stationObject.AddComponent<BoxCollider>().isTrigger = true;
@@ -55,6 +60,8 @@ namespace HeavyHaulers.Tests
                 Object.DestroyImmediate(truckObject);
             if (saveObject != null)
                 Object.DestroyImmediate(saveObject);
+            PlayerPrefs.DeleteKey("HeavyHaulers.WorkshopBuild." + TestTruckId);
+            PlayerPrefs.Save();
             if (Directory.Exists(saveDirectory))
                 Directory.Delete(saveDirectory, true);
         }
