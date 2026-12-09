@@ -639,6 +639,15 @@ namespace HeavyHaulers.Vehicle
             profile = factoryProfile.Clone();
             profile.ratedPowerHp *= Mathf.Max(0.1f, modifiers.enginePowerMultiplier);
             profile.peakTorqueNm *= Mathf.Max(0.1f, modifiers.engineTorqueMultiplier);
+            if (profile.engineTorqueCurve != null)
+            {
+                for (int i = 0; i < profile.engineTorqueCurve.Length; i++)
+                {
+                    EngineTorquePoint point = profile.engineTorqueCurve[i];
+                    point.torqueNm *= Mathf.Max(0.1f, modifiers.engineTorqueMultiplier);
+                    profile.engineTorqueCurve[i] = point;
+                }
+            }
             profile.kerbMassKg = Mathf.Max(100f, profile.kerbMassKg + modifiers.kerbMassDeltaKg);
             profile.centerOfMassHeightMetres = Mathf.Max(0.05f,
                 profile.centerOfMassHeightMetres + modifiers.centreOfMassHeightDeltaMetres);
