@@ -275,8 +275,20 @@ namespace HeavyHaulers.Vehicle
             session.PendingUnregister = true;
             DetachDischargeHandler(session);
 
-            if (pendingDeliveryVolume <= 0f || FlushPendingDeliveryProgress(out _))
+            if (pendingDeliveryVolume <= 0f)
+            {
                 FinalizePendingUnregisters();
+                return;
+            }
+
+            if (FlushPendingDeliveryProgress(out string error))
+            {
+                FinalizePendingUnregisters();
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(error))
+                Debug.LogError("[Contracts] Delivery session retained because pending progress could not be saved: " + error, this);
         }
 
         public bool TryCompleteDelivery(TruckVehicleController truck, string deliverySiteId, out string error)
