@@ -13,6 +13,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private ContextAwareVehicleHUD contextualHUD;
         [SerializeField] private TruckTouchDrivingInput touchDrivingInput;
         [SerializeField] private TruckPedalInput pedalInput;
+        [SerializeField] private TruckFuelStationUI fuelStationUI;
+        [SerializeField] private TruckMaintenanceStationUI maintenanceStationUI;
 
         private TruckVehicleController boundVehicle;
         private bool hasBoundVehicle;
@@ -70,6 +72,10 @@ namespace HeavyHaulers.Vehicle
                 touchDrivingInput.Configure(vehicle);
             if (pedalInput != null)
                 pedalInput.Configure(vehicle);
+            if (fuelStationUI != null)
+                fuelStationUI.ConfigureTruck(vehicle);
+            if (maintenanceStationUI != null)
+                maintenanceStationUI.ConfigureTruck(vehicle);
         }
     }
 }
