@@ -90,7 +90,8 @@ namespace HeavyHaulers.Vehicle
                 dumpBody.CanBeginRaise(out reason);
             bool showRaise = relevant && dumpBody.IsLowered;
             bool showLower = relevant && !dumpBody.IsLowered;
-            bool canLower = showLower && dumpBody.CanBeginLower(out string lowerReason);
+            string lowerReason = string.Empty;
+            bool canLower = showLower && dumpBody.CanBeginLower(out lowerReason);
 
             SetButton(raiseDumpBodyButton, showRaise, canRaise);
             SetButton(lowerDumpBodyButton, showLower, canLower);
