@@ -97,6 +97,15 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void StreamingPendingAndCorridorLimitAreDistinctFromTerrainFailure()
+        {
+            Assert.That(System.Enum.IsDefined(typeof(OffRoadPlanStatus), OffRoadPlanStatus.WorldStreamingPending), Is.True);
+            Assert.That(System.Enum.IsDefined(typeof(OffRoadPlanStatus), OffRoadPlanStatus.RouteCorridorLimitReached), Is.True);
+            Assert.That(OffRoadPlanStatus.WorldStreamingPending, Is.Not.EqualTo(OffRoadPlanStatus.NoTraversablePath));
+            Assert.That(OffRoadPlanStatus.RouteCorridorLimitReached, Is.Not.EqualTo(OffRoadPlanStatus.SearchLimitReached));
+        }
+
+        [Test]
         public void RejectsRouteWhenDestinationHasNoGroundCollider()
         {
             GameObject plannerObject = new GameObject("OffRoadPlanner");
