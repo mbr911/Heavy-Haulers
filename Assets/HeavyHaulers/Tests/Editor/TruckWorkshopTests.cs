@@ -289,8 +289,8 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(ural.DrivenAxles, Is.EqualTo(3));
             Assert.That(ural.DriveLayout, Is.EqualTo("6x6"));
             Assert.That(ural.BodyCapacityCubicMetres, Is.EqualTo(10f));
-            Assert.That(ural.RatedPayloadMassKg, Is.EqualTo(10500f));
-            Assert.That(ural.ReinforcedSuspensionPayloadMassKg, Is.EqualTo(11200f));
+            Assert.That(ural.RatedPayloadMassKg, Is.EqualTo(10000f));
+            Assert.That(ural.ReinforcedSuspensionPayloadMassKg, Is.Null);
             Assert.That(ural.DifferentialRatio, Is.Null, "7.49 is the drive axle ratio, not a differential ratio.");
             Assert.That(ural.DumpBodyOptions.Count, Is.EqualTo(3));
             Assert.That(ural.DumpBodyOptions[0].ConfigurationId, Is.EqualTo("bucket-8-tailgate"));
@@ -305,8 +305,9 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(ural.DumpBodyOptions[2].CapacityCubicMetres, Is.EqualTo(8.5f));
             Assert.That(ural.DumpBodyOptions[2].BodyType, Is.EqualTo(TruckDumpBodyType.Box));
             Assert.That(ural.DumpBodyOptions[2].MaximumTippingAngleDegrees, Is.EqualTo(50f));
-            Assert.That(ural.Engine, Does.Contain("YaMZ-53602-10"));
-            Assert.That(ural.Gearbox, Does.Contain("ZF 9S1310TO"));
+            Assert.That(ural.Engine, Does.Contain("YaMZ-536-series"));
+            Assert.That(ural.Gearbox, Does.Contain("KP-1105"));
+            Assert.That(ural.ForwardGears, Is.Null, "The factory model page lists two gearbox alternatives; the installed build is not selected.");
             Assert.That(ural.EngineDisplacementLitres, Is.EqualTo(6.65f));
             Assert.That(ural.RatedPowerHp, Is.EqualTo(310f));
             Assert.That(ural.PeakTorqueNm, Is.EqualTo(1226f));
