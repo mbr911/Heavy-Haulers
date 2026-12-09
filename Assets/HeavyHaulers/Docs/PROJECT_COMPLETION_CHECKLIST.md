@@ -67,8 +67,9 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Connect selected tyres and other upgrades to rendered meshes and their actual physics/pressure behaviour.
 
 ### Contracts and company economy
-- [x] Add source foundation for configurable delivery contracts, one-active-contract lifecycle, material-aware delivery checks, trigger delivery zones and company-fund payment.
-- [ ] Persist accepted/completed contract state in the versioned company career save; add crash-safe delivery/payment transactions.
+- [x] Add configurable destination-bound delivery contracts, one-active-contract lifecycle, material-aware delivery checks and trigger delivery zones.
+- [x] Persist accepted/completed contract state in career save schema v2; migrate schema v1 and commit reward plus completion history in one save transaction.
+- [ ] Run Unity tests for migration, contract restoration, destination trigger behaviour and payment rollback.
 - [ ] Implement material sourcing, stockpiles, loading interactions, unloading, partial deliveries and category-specific loading sites.
 - [ ] Implement contract reputation, expiry, penalties and customer scheduling only after the game economy and time model are approved.
 - [ ] Implement fuel purchasing, maintenance, wear/repair, wages and operating costs.
@@ -92,7 +93,7 @@ These are source-level foundations. They are not evidence of a finished producti
 ## 6. Verification status at the time of this checklist
 - Repository branch: chatgpt-edits.
 - The repository has no production gameplay scene; Assets/HeavyHaulers/Scenes contains only a README.
-- Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts now have a configurable runtime foundation, but active contract state is not persisted. Unity tests have not been run.
+- Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts now have configurable destination-bound delivery validation and persisted acceptance/completion history in career schema v2; Unity tests have not been run. Unity tests have not been run.
 - The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
