@@ -97,6 +97,9 @@ namespace HeavyHaulers.Vehicle.Tests
         {
             TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
             TruckWorkshopPart intercooler = System.Array.Find(parts, part => part.partId == "intercooler-upgrade");
+            TruckWorkshopPart turbo = System.Array.Find(parts, part => part.partId == "turbo-upgrade");
+            Assert.That(turbo.requiresPowertrainConditionSystem, Is.True);
+            Assert.That(turbo.addsTurbocharger, Is.True);
             Assert.That(intercooler.requiresPowertrainConditionSystem, Is.True);
             Assert.That(intercooler.requiresTurbochargedEngine, Is.True);
             Assert.That(intercooler.chargeAirCoolingMultiplier, Is.GreaterThan(1f));
