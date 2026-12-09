@@ -78,7 +78,8 @@
 ## Milestone 4.5 — Context-aware vehicle controls
 - [x] Add a reusable contextual HUD controller for dump-body raise/lower and parking-brake controls.
 - [x] Share dump-body safety validation between HUD availability and the runtime command.
-- [ ] Wire the contextual HUD and layout editor into the production Canvas and validate touch behaviour in Unity.
+- [x] Add driver telemetry HUD source for speed, RPM, gear, fuel, payload, temperatures, air pressure and safety warnings.
+- [ ] Wire contextual controls, layout editor and telemetry into the production Canvas and validate touch behaviour in Unity.
 - [ ] Add further driveline/equipment controls only when both selectable hardware and runtime physics actions are confirmed.
 
 ## Milestone 5 — Android optimization and release readiness
