@@ -28,13 +28,14 @@ namespace HeavyHaulers.Vehicle
 
             bool improvement = metric.higherIsBetter ? metric.delta > 0f : metric.delta < 0f;
             bool adverse = metric.higherIsBetter ? metric.delta < 0f : metric.delta > 0f;
-            Color barColor = improvement ? beneficialColor : adverse ? adverseColor : neutralColor;
+            Color barColor = metric.isTradeoff
+                ? neutralColor
+                : improvement ? beneficialColor : adverse ? adverseColor : neutralColor;
             if (deltaBar != null)
             {
                 deltaBar.color = barColor;
-                deltaBar.fillAmount = maximumAbsoluteDelta <= Mathf.Epsilon
-                    ? 0f
-                    : Mathf.Clamp01(Mathf.Abs(metric.delta) / maximumAbsoluteDelta);
+                float relativeScale = Mathf.Max(0.001f, Mathf.Max(Mathf.Abs(metric.before), Mathf.Abs(metric.after)));
+                deltaBar.fillAmount = Mathf.Clamp01(Mathf.Abs(metric.delta) / relativeScale);
             }
         }
     }
