@@ -389,13 +389,17 @@ namespace HeavyHaulers.Vehicle
 
         public void SetControls(float throttleInput, float brakeInput)
         {
-            throttle = Mathf.Clamp01(throttleInput);
-            brake = Mathf.Clamp01(brakeInput);
+            throttle = IsFinite(throttleInput) ? Mathf.Clamp01(throttleInput) : 0f;
+            brake = IsFinite(brakeInput) ? Mathf.Clamp01(brakeInput) : 0f;
         }
 
-        public void SetSteering(float steeringInput) => steering = Mathf.Clamp(steeringInput, -1f, 1f);
+        public void SetSteering(float steeringInput) =>
+            steering = IsFinite(steeringInput) ? Mathf.Clamp(steeringInput, -1f, 1f) : 0f;
+
         public void SetHandbrake(bool enabled) => handbrake = enabled;
-        public void SetClutch(float clutchPedalInput) => clutchInput = Mathf.Clamp01(clutchPedalInput);
+
+        public void SetClutch(float clutchPedalInput) =>
+            clutchInput = IsFinite(clutchPedalInput) ? Mathf.Clamp01(clutchPedalInput) : 0f;
         public void SetTransmissionMode(bool automatic)
         {
             automaticTransmission = automatic;
@@ -660,6 +664,8 @@ namespace HeavyHaulers.Vehicle
             engineRpm = Mathf.MoveTowards(engineRpm, targetRpm, 900f * Time.fixedDeltaTime);
             engineRpm = Mathf.Clamp(engineRpm, idle, redline);
         }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         private void UpdateAutomaticTransmission()
         {
