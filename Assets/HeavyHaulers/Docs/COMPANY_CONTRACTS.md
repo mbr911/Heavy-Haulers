@@ -24,14 +24,14 @@
 - Material stockpiles and loading stations exist separately; atomic stockpile purchasing is available with explicitly configured integer-unit prices and stopped-truck supplier-zone validation. Physical loader vehicles/animations, destination stock capacity, contract expiry, reputation, penalties and customer scheduling are not implemented yet.
 - Partial deliveries can accumulate across visits and trucks as long as the material category and destination match. Excess material is not separately credited.
 - Each contract is bound to one configured destination site ID; delivery zones must use the matching ID. A different site cannot add delivery progress or complete the active contract.
-- Progress is saved periodically and on normal application pause/quit. Delivery registration requires the truck workshop to reference the exact same CompanySaveSystem as the contract board. Each discharge commits reduced per-truck cargo state and increased contract progress in one career JSON transaction; completion commits final truck state, reward and completed-contract history together. Legacy PlayerPrefs preview trucks are rejected for production delivery rather than risking non-atomic cargo loss.
+- Progress is saved periodically and on normal application pause/quit. If a flush fails during trigger exit or component disable, the board detaches the discharge callback but retains the delivery session and pending volume for retry; it removes the session only after the shared career-save transaction succeeds. This prevents a failed save from silently discarding in-memory delivery progress. Delivery registration requires the truck workshop to reference the exact same CompanySaveSystem as the contract board. Each discharge commits reduced per-truck cargo state and increased contract progress in one career JSON transaction; completion commits final truck state, reward and completed-contract history together. Legacy PlayerPrefs preview trucks are rejected for production delivery rather than risking non-atomic cargo loss.
 - A configured reward is a data value in the game's integer fund units; the game currency display and actual economy balance remain unapproved.
 - The delivery trigger registers the truck and subscribes to actual dump-body discharge events. Final collider sizing, truck stopping tolerance and body interlocks must be validated in Unity Play Mode.
 - No Unity compilation or Edit Mode tests have been run in the current environment.
 
 ## Tests
 
-`CompanyContractBoardTests` covers catalog validation, duplicate IDs, acceptance exclusivity, cancellation, saved-contract restoration and material identity. `TruckDumpBodyDischargeTests` covers physical discharge events. These do not replace Play Mode validation of trigger geometry, dump-body hydraulics, or payment rollback.
+`CompanyContractBoardTests` covers catalog validation, duplicate IDs, acceptance exclusivity, cancellation, saved-contract restoration, material identity, and deferred unregister retention/retry after a failed shared-save commit. `TruckDumpBodyDischargeTests` covers physical discharge events. These do not replace Play Mode validation of trigger geometry, dump-body hydraulics, or payment rollback.
 
 
 ## Vehicle cargo persistence boundary
