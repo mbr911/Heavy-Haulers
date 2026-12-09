@@ -88,11 +88,29 @@ namespace HeavyHaulers.Vehicle
                     this);
             }
 
+            ValidateWheelColliderCount("all", allWheels, specification.WheelColliderCount);
+            ValidateWheelColliderCount("driven", drivenWheels, specification.DrivenWheelColliderCount);
+            ValidateWheelColliderCount("steerable", steerableWheels, specification.SteerableWheelColliderCount);
+
             if (specification.BodyCapacityCubicMetres.HasValue &&
                 !Mathf.Approximately(profile.bodyCapacityCubicMetres, specification.BodyCapacityCubicMetres.Value))
             {
                 Debug.LogWarning(
                     $"[FleetSpec] {name}: configured body capacity ({profile.bodyCapacityCubicMetres:F1} m³) does not match the approved {specification.DisplayName} capacity ({specification.BodyCapacityCubicMetres.Value:F1} m³).",
+                    this);
+            }
+        }
+
+        private void ValidateWheelColliderCount(string wheelRole, WheelCollider[] wheels, int? expectedCount)
+        {
+            if (!expectedCount.HasValue)
+                return;
+
+            int actualCount = wheels == null ? 0 : wheels.Length;
+            if (actualCount != expectedCount.Value)
+            {
+                Debug.LogWarning(
+                    $"[FleetSpec] {name}: {wheelRole} WheelCollider count is {actualCount}; {profile.displayName} expects {expectedCount.Value} using one collider per wheel end.",
                     this);
             }
         }
