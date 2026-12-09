@@ -72,3 +72,19 @@ When the tracker reports an off-road state, the planner periodically searches to
 the nearest point on the destination route. The minimap displays a separate amber
 suggestion line; the existing road route and destination bearing remain available.
 The component does not issue steering commands or restrict free driving.
+
+
+## Automatic off-road replanning cadence
+
+The runtime planner does not launch a new A* search for every small truck movement.
+It replans immediately when the destination route changes, the truck has moved at
+least 12 metres from the last search start, or the resolved destination point has
+moved at least 4 metres. After a successful route, it performs a slower 12-second
+refresh so dynamic obstacles and terrain changes can still be noticed. Failed or
+budget-limited searches retry after 3 seconds. These are configurable prototype
+defaults, not vehicle capability data.
+
+The route search is synchronous on Unity's main thread. This component therefore
+does not run overlapping searches; request coalescing is handled by allowing only
+one search per Update call. Large searches can still cause a frame hitch and need
+profiling or a future incremental/background-safe implementation.
