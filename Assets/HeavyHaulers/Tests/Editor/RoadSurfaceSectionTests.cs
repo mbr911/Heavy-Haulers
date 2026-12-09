@@ -26,7 +26,7 @@ namespace HeavyHaulers.Tests
         {
             GameObject go = new GameObject("RoadDamageTest");
             RoadSurfaceSection road = go.AddComponent<RoadSurfaceSection>();
-            road.Damage = null;
+            SerializedRoadDamage.Clear(road);
             Mesh baseline = road.GenerateMesh();
             float baselineMin = float.MaxValue;
             foreach (Vector3 vertex in baseline.vertices) baselineMin = Mathf.Min(baselineMin, vertex.y);
@@ -44,6 +44,13 @@ namespace HeavyHaulers.Tests
 
     internal static class SerializedRoadDamage
     {
+        public static void Clear(RoadSurfaceSection road)
+        {
+            var serialized = new UnityEditor.SerializedObject(road);
+            serialized.FindProperty("damage").arraySize = 0;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SetPothole(RoadSurfaceSection road)
         {
             var serialized = new UnityEditor.SerializedObject(road);
