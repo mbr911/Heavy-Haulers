@@ -12,6 +12,7 @@ namespace HeavyHaulers.Vehicle
         [Header("Tank")]
         [SerializeField, Min(0f)] private float tankCapacityLitres;
         [SerializeField, Min(0f)] private float startingFuelLitres;
+        [SerializeField, Range(0f, 1f)] private float initialFillFraction = 1f;
 
         [Header("Consumption calibration")]
         [SerializeField, Min(0f)] private float specificFuelConsumptionGramsPerKwh = 220f;
@@ -30,6 +31,7 @@ namespace HeavyHaulers.Vehicle
         private void Awake()
         {
             tankCapacityLitres = IsFinite(tankCapacityLitres) ? Mathf.Max(0f, tankCapacityLitres) : 0f;
+            initialFillFraction = IsFinite(initialFillFraction) ? Mathf.Clamp01(initialFillFraction) : 1f;
             startingFuelLitres = IsFinite(startingFuelLitres)
                 ? Mathf.Clamp(startingFuelLitres, 0f, tankCapacityLitres)
                 : 0f;
@@ -58,6 +60,25 @@ namespace HeavyHaulers.Vehicle
                 Mathf.Max(0.1f, fuelDensityKgPerLitre) / 3600f;
             float consumed = (idleLitresPerSecond + loadedLitresPerSecond) * deltaTime;
             fuelLitres = Mathf.Max(0f, fuelLitres - consumed);
+        }
+
+        public bool ConfigureSourcedTankCapacity(float capacityLitres)
+        {
+            if (!IsFinite(capacityLitres) || capacityLitres <= 0f)
+                return false;
+
+            if (tankCapacityLitres > 0f)
+                return Mathf.Abs(tankCapacityLitres - capacityLitres) <=
+                       Mathf.Max(0.1f, capacityLitres * 0.01f);
+
+            tankCapacityLitres = capacityLitres;
+            float initialFraction = IsFinite(initialFillFraction)
+                ? Mathf.Clamp01(initialFillFraction)
+                : 1f;
+            startingFuelLitres = tankCapacityLitres * initialFraction;
+            if (initialized)
+                fuelLitres = startingFuelLitres;
+            return true;
         }
 
         public bool Refuel(float litres)
