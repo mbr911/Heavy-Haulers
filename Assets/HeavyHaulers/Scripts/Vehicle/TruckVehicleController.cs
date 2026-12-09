@@ -54,6 +54,8 @@ namespace HeavyHaulers.Vehicle
         private float workshopBrakeMultiplier = 1f;
         private float workshopEngineBrakeMultiplier = 1f;
         private float workshopRollingResistanceMultiplier = 1f;
+        private float workshopDifferentialBiasStrength;
+        private float workshopAntiRollBarStiffnessNPerMetre;
         private float shiftTimer;
         private bool revLimiterActive;
         private bool suspensionPhysicsReady;
@@ -594,6 +596,7 @@ namespace HeavyHaulers.Vehicle
             ApplySteering();
             ApplyBrakes();
             ApplyDriveTorque();
+            ApplyAntiRollBarForces();
             ApplyRoadLoads();
             ApplySurfaceGrip();
 
@@ -622,6 +625,8 @@ namespace HeavyHaulers.Vehicle
             workshopBrakeMultiplier = Mathf.Clamp(modifiers.serviceBrakeTorqueMultiplier, 0.5f, 2f);
             workshopEngineBrakeMultiplier = Mathf.Clamp(modifiers.engineBrakeMultiplier, 0.5f, 2f);
             workshopRollingResistanceMultiplier = Mathf.Clamp(modifiers.rollingResistanceMultiplier, 0.5f, 2f);
+            workshopDifferentialBiasStrength = Mathf.Clamp01(modifiers.differentialBiasStrength);
+            workshopAntiRollBarStiffnessNPerMetre = Mathf.Clamp(modifiers.antiRollBarStiffnessNPerMetre, 0f, 100000f);
 
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
             float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassKg;
@@ -1085,7 +1090,7 @@ namespace HeavyHaulers.Vehicle
             {
                 if (wheel == null) continue;
                 if (shifting || currentGear == 0) wheel.motorTorque = 0f;
-                else if (throttle > 0.001f) wheel.motorTorque = Mathf.Sign(ratio) * wheelTorque;
+                else if (throttle > 0.001f) wheel.motorTorque = Mathf.Sign(ratio) * wheelTorque * GetDifferentialTorqueMultiplier(wheel);
                 else
                 {
                     // Avoid Mathf.Sign(0) applying a constant reverse torque at rest.
@@ -1093,6 +1098,95 @@ namespace HeavyHaulers.Vehicle
                         ? -Mathf.Sign(wheel.rpm) * wheelTorque
                         : 0f;
                 }
+            }
+        }
+
+        private float GetDifferentialTorqueMultiplier(WheelCollider targetWheel)
+        {
+            if (workshopDifferentialBiasStrength <= 0f || axleGroups == null)
+                return 1f;
+
+            foreach (TruckAxlePhysicsGroup axle in axleGroups)
+            {
+                if (axle == null || !axle.IsDriven || axle.wheelColliders == null ||
+                    !System.Array.Exists(axle.wheelColliders, wheel => wheel == targetWheel))
+                    continue;
+
+                float leftRpm = 0f;
+                float rightRpm = 0f;
+                int leftCount = 0;
+                int rightCount = 0;
+                foreach (WheelCollider wheel in axle.wheelColliders)
+                {
+                    if (wheel == null) continue;
+                    if (transform.InverseTransformPoint(wheel.transform.position).x < 0f)
+                    {
+                        leftRpm += Mathf.Abs(wheel.rpm);
+                        leftCount++;
+                    }
+                    else
+                    {
+                        rightRpm += Mathf.Abs(wheel.rpm);
+                        rightCount++;
+                    }
+                }
+
+                if (leftCount == 0 || rightCount == 0) return 1f;
+                leftRpm /= leftCount;
+                rightRpm /= rightCount;
+                float speedDifference = Mathf.Abs(leftRpm - rightRpm) /
+                    Mathf.Max(50f, Mathf.Max(leftRpm, rightRpm));
+                float bias = Mathf.Clamp(workshopDifferentialBiasStrength * speedDifference, 0f, 0.45f);
+                bool targetIsLeft = transform.InverseTransformPoint(targetWheel.transform.position).x < 0f;
+                bool leftIsSlower = leftRpm <= rightRpm;
+                return targetIsLeft == leftIsSlower ? 1f + bias : 1f - bias;
+            }
+            return 1f;
+        }
+
+        private void ApplyAntiRollBarForces()
+        {
+            if (workshopAntiRollBarStiffnessNPerMetre <= 0f || axleGroups == null || body == null)
+                return;
+
+            foreach (TruckAxlePhysicsGroup axle in axleGroups)
+            {
+                if (axle == null || axle.wheelColliders == null) continue;
+                float leftTravel = 0f;
+                float rightTravel = 0f;
+                int leftCount = 0;
+                int rightCount = 0;
+                Vector3 leftPosition = Vector3.zero;
+                Vector3 rightPosition = Vector3.zero;
+
+                foreach (WheelCollider wheel in axle.wheelColliders)
+                {
+                    if (wheel == null) continue;
+                    wheel.GetWorldPose(out Vector3 wheelPosition, out _);
+                    float suspensionDistance = Mathf.Max(0.01f, wheel.suspensionDistance);
+                    float travel = Mathf.Clamp01(Vector3.Dot(wheel.transform.position - wheelPosition, transform.up) / suspensionDistance);
+                    if (transform.InverseTransformPoint(wheel.transform.position).x < 0f)
+                    {
+                        leftTravel += travel;
+                        leftPosition += wheelPosition;
+                        leftCount++;
+                    }
+                    else
+                    {
+                        rightTravel += travel;
+                        rightPosition += wheelPosition;
+                        rightCount++;
+                    }
+                }
+
+                if (leftCount == 0 || rightCount == 0) continue;
+                leftTravel /= leftCount;
+                rightTravel /= rightCount;
+                leftPosition /= leftCount;
+                rightPosition /= rightCount;
+                float antiRollForce = (leftTravel - rightTravel) * workshopAntiRollBarStiffnessNPerMetre;
+                body.AddForceAtPosition(transform.up * antiRollForce, leftPosition, ForceMode.Force);
+                body.AddForceAtPosition(-transform.up * antiRollForce, rightPosition, ForceMode.Force);
             }
         }
 
