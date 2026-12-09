@@ -31,7 +31,8 @@ namespace HeavyHaulers.World
         [Min(0f)] public float depthMetres = 0.12f;
     }
 
-    [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider), typeof(SurfaceGripSurface))]
+    [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
+    [RequireComponent(typeof(SurfaceGripSurface))]
     public sealed class RoadSurfaceSection : MonoBehaviour
     {
         [SerializeField] private SurfaceGrip surfaceProfile;
