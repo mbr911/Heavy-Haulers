@@ -22,6 +22,9 @@ namespace HeavyHaulers.Vehicle
         [Tooltip("Stable axle identifier, for example front, rear-front, or rear-rear.")]
         public string axleId = "axle";
         public TruckAxleRole role = TruckAxleRole.FreeRolling;
+        [Tooltip("When enabled, assigns this axle to the front pneumatic/hydraulic brake circuit.")]
+        public bool hasExplicitBrakeCircuit;
+        public bool usesFrontBrakeCircuit;
         public WheelCollider[] wheelColliders = Array.Empty<WheelCollider>();
 
         [Min(0.02f)]
