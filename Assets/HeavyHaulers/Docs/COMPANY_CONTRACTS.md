@@ -30,3 +30,8 @@
 ## Tests
 
 `CompanyContractBoardTests` covers catalog validation, duplicate IDs, acceptance exclusivity, cancellation and material identity creation. It does not replace Play Mode validation of trigger geometry, dump-body state, or payment rollback.
+
+
+## Vehicle cargo persistence boundary
+
+Truck payload volume, density, material category and centre of mass are now stored in the per-truck workshop save (version 6). Delivery saves the truck after clearing its cargo, then commits the company reward and completed-contract record. These writes are in separate storage systems (PlayerPrefs and the career JSON file), so a process crash between them can still leave a cross-system mismatch. A unified transactional save is required before release.
