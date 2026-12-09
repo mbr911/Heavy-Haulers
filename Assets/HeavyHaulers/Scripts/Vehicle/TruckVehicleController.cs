@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using HeavyHaulers.World;
 
@@ -32,13 +33,13 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float rollingResistanceForce = 120f;
         [SerializeField] private bool handbrake;
         [SerializeField] private bool logSuspensionDiagnostics = true;
+        [SerializeField, Range(0f, 1f)] private float suspensionTargetPosition = 0.5f;
         [SerializeField, Min(0f)] private float revLimiterCutRpm = 75f;
         [SerializeField, Min(0f)] private float revLimiterResumeRpm = 175f;
         private Rigidbody body;
         private float shiftTimer;
         private bool revLimiterActive;
-        private bool loggedFirstFixedUpdate;
-        private bool logPayloadAfterFixedUpdate;
+        private bool suspensionPhysicsReady;
         private PayloadMassModel currentPayload;
         private SurfaceGripSurface[] activeSurfaces;
         private WheelFrictionCurve[] defaultForwardFriction;
@@ -61,10 +62,9 @@ namespace HeavyHaulers.Vehicle
             CacheWheelFrictionDefaults();
             if (startingPayload != null)
                 SetPayload(startingPayload);
-            else
-                ConfigureSuspensionForCurrentMass();
 
-            LogSuspensionSnapshot("Awake");
+            // WheelCollider sprung masses become reliable after the first physics step.
+            StartCoroutine(InitializeSuspensionAfterPhysicsStep());
         }
 
         private void FixedUpdate()
@@ -82,17 +82,6 @@ namespace HeavyHaulers.Vehicle
             ApplyRoadLoads();
             ApplySurfaceGrip();
 
-            // Log after the controller's first physics tick has completed its setup.
-            if (!loggedFirstFixedUpdate)
-            {
-                loggedFirstFixedUpdate = true;
-                LogSuspensionSnapshot("After first FixedUpdate");
-            }
-            if (logPayloadAfterFixedUpdate)
-            {
-                logPayloadAfterFixedUpdate = false;
-                LogSuspensionSnapshot("After first FixedUpdate following payload change");
-            }
         }
 
         public void SetControls(float throttleInput, float brakeInput)
@@ -121,27 +110,65 @@ namespace HeavyHaulers.Vehicle
 
         public void SetGear(int gear) => TrySetGear(gear);
 
+        public static bool TryValidatePayload(TruckPhysicsProfile truckProfile, PayloadMassModel payload, out string reason)
+        {
+            if (truckProfile == null)
+            {
+                reason = "Truck physics profile is missing.";
+                return false;
+            }
+
+            if (payload == null || payload.MassKg <= 0f)
+            {
+                reason = string.Empty;
+                return true;
+            }
+
+            if (!payload.FitsCapacity(truckProfile.maxPayloadMassKg))
+            {
+                reason = $"Payload mass {payload.MassKg:F0} kg exceeds the {truckProfile.maxPayloadMassKg:F0} kg limit.";
+                return false;
+            }
+
+            float maximumVolume = truckProfile.bodyCapacityCubicMetres * truckProfile.bodyFillFactor;
+            if (!payload.FitsBodyVolume(truckProfile.bodyCapacityCubicMetres, truckProfile.bodyFillFactor))
+            {
+                reason = $"Payload volume {payload.volumeCubicMetres:F2} m³ exceeds the {maximumVolume:F2} m³ body limit.";
+                return false;
+            }
+
+            reason = string.Empty;
+            return true;
+        }
+
         public bool SetPayload(PayloadMassModel payload)
         {
             if (body == null || profile == null)
+            {
+                Debug.LogWarning($"[Payload] {name}: cannot apply payload because the truck Rigidbody or physics profile is missing.", this);
                 return false;
+            }
 
-            if (payload != null &&
-                (!payload.FitsCapacity(profile.maxPayloadMassKg) ||
-                 !payload.FitsBodyVolume(profile.bodyCapacityCubicMetres, profile.bodyFillFactor)))
+            if (!TryValidatePayload(profile, payload, out string rejectionReason))
+            {
+                Debug.LogWarning($"[Payload] {name}: payload rejected. {rejectionReason}", this);
                 return false;
+            }
 
-            currentPayload = payload;
-            float payloadMass = payload == null ? 0f : payload.MassKg;
+            // A zero-mass payload is an empty bed, regardless of whether its data object exists.
+            currentPayload = payload == null || payload.MassKg <= 0f ? null : payload;
+            float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
             body.mass = profile.kerbMassKg + payloadMass;
             body.centerOfMass = payload == null
                 ? new Vector3(0f, -profile.centerOfMassHeightMetres, 0f)
                 : payload.CalculateCombinedCenterOfMass(
                     profile.kerbMassKg,
                     new Vector3(0f, -profile.centerOfMassHeightMetres, 0f));
-            ConfigureSuspensionForCurrentMass();
-            LogSuspensionSnapshot(payload == null ? "Payload cleared" : "Payload applied");
-            logPayloadAfterFixedUpdate = true;
+            if (suspensionPhysicsReady)
+            {
+                ConfigureSuspensionForCurrentMass();
+                StartCoroutine(LogSuspensionAfterPhysicsStep("After payload change physics step"));
+            }
             return true;
         }
 
@@ -186,9 +213,23 @@ namespace HeavyHaulers.Vehicle
             }
         }
 
+        private IEnumerator InitializeSuspensionAfterPhysicsStep()
+        {
+            yield return new WaitForFixedUpdate();
+            suspensionPhysicsReady = true;
+            ConfigureSuspensionForCurrentMass();
+            LogSuspensionSnapshot("After first physics step");
+        }
+
+        private IEnumerator LogSuspensionAfterPhysicsStep(string phase)
+        {
+            yield return new WaitForFixedUpdate();
+            LogSuspensionSnapshot(phase);
+        }
+
         private void ConfigureSuspensionForCurrentMass()
         {
-            if (allWheels == null || allWheels.Length == 0 || body == null)
+            if (!suspensionPhysicsReady || allWheels == null || allWheels.Length == 0 || body == null)
                 return;
 
             // Reset once per vehicle. Unity then recomputes every wheel from the
@@ -207,25 +248,27 @@ namespace HeavyHaulers.Vehicle
 
             resetSource.ResetSprungMasses();
 
-            const float targetStaticDeflectionMetres = 0.12f;
-            float fallbackSpringMass = body.mass / Mathf.Max(1, validWheelCount);
+            // Do not configure springs from guessed equal-share masses. If Unity has
+            // not produced valid values yet, keep the current spring setup and report it.
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
-
-                float sprungMass = wheel.sprungMass;
-                // This fallback only sizes the spring if Unity reports an invalid
-                // value; it does not write an explicit sprung-mass distribution.
-                if (sprungMass <= 0f)
+                if (wheel.sprungMass <= 0f)
                 {
-                    sprungMass = fallbackSpringMass;
-                    Debug.LogWarning($"[Suspension] {name}/{wheel.name}: Unity returned non-positive sprungMass after ResetSprungMasses().", this);
+                    Debug.LogWarning($"[Suspension] {name}/{wheel.name}: sprungMass is still non-positive after the first physics step and ResetSprungMasses(). Spring configuration was skipped.", this);
+                    return;
                 }
+            }
 
+            const float targetStaticDeflectionMetres = 0.12f;
+            foreach (WheelCollider wheel in allWheels)
+            {
+                if (wheel == null) continue;
+                float sprungMass = wheel.sprungMass;
                 JointSpring spring = wheel.suspensionSpring;
                 spring.spring = sprungMass * Physics.gravity.magnitude / targetStaticDeflectionMetres;
                 spring.damper = 2f * Mathf.Sqrt(spring.spring * sprungMass) * 0.7f;
-                spring.targetPosition = 0.5f;
+                spring.targetPosition = suspensionTargetPosition;
                 wheel.suspensionSpring = spring;
             }
         }
@@ -239,7 +282,8 @@ namespace HeavyHaulers.Vehicle
             float rearSprungMass = 0f;
             int validWheelCount = 0;
             System.Text.StringBuilder report = new System.Text.StringBuilder();
-            report.Append($"[Suspension] {name} | {phase} | payload={(currentPayload == null ? "empty" : "loaded")} " +
+            bool hasPayload = PayloadMassKg > 0f;
+            report.Append($"[Suspension] {name} | {phase} | payload={(hasPayload ? "loaded" : "empty")} " +
                           $"({PayloadMassKg:F0} kg) | Rigidbody={body.mass:F0} kg");
 
             foreach (WheelCollider wheel in allWheels)
