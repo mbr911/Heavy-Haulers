@@ -57,9 +57,21 @@ namespace HeavyHaulers.World
         [SerializeField, Min(0.1f)] private float lowGripCostMultiplier = 2f;
         [SerializeField] private bool smoothSuggestedPath = true;
         [SerializeField, Range(0.1f, 1f)] private float smoothingSampleSpacingFactor = 0.5f;
+        [SerializeField, Min(32)] private int maximumSmoothingPhysicsSamples = 1024;
 
         private readonly Dictionary<Vector2Int, TerrainSample> samples = new Dictionary<Vector2Int, TerrainSample>();
+        private readonly Dictionary<Vector2Int, SmoothingSample> smoothingSamples =
+            new Dictionary<Vector2Int, SmoothingSample>();
         private float sampleReferenceHeight;
+        public int LastGroundRaycastCount { get; private set; }
+        public int LastClearanceCastCount { get; private set; }
+        public int LastSmoothingCacheHits { get; private set; }
+
+        private struct SmoothingSample
+        {
+            public float Height;
+            public bool Walkable;
+        }
 
         private struct TerrainSample
         {
@@ -190,6 +202,10 @@ namespace HeavyHaulers.World
             int maxZ = Mathf.Max(startCell.y, goalCell.y) + margin;
 
             samples.Clear();
+            smoothingSamples.Clear();
+            LastGroundRaycastCount = 0;
+            LastClearanceCastCount = 0;
+            LastSmoothingCacheHits = 0;
             sampleReferenceHeight = Mathf.Max(start.y, destination.y);
             TerrainSample startSample = Sample(startCell, spacing);
             TerrainSample goalSample = Sample(goalCell, spacing);
@@ -274,10 +290,12 @@ namespace HeavyHaulers.World
             Vector3 position = new Vector3(coordinate.x * spacing,
                 sampleReferenceHeight + sampleRayHeightMetres, coordinate.y * spacing);
             TerrainSample result = new TerrainSample { Walkable = false };
+            LastGroundRaycastCount++;
             if (Physics.Raycast(position, Vector3.down, out RaycastHit hit,
                 sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore))
             {
                 float slope = Vector3.Angle(hit.normal, Vector3.up);
+                LastClearanceCastCount++;
                 bool blocked = Physics.SphereCast(hit.point + Vector3.up * 0.15f,
                     0.35f, Vector3.up, out RaycastHit obstacle,
                     obstacleClearanceMetres, groundMask, QueryTriggerInteraction.Ignore);
@@ -346,6 +364,9 @@ namespace HeavyHaulers.World
                         furthest = candidate;
                         break;
                     }
+
+                    if (LastSmoothingCacheHits + smoothingSamples.Count >= maximumSmoothingPhysicsSamples)
+                        break;
                 }
                 smoothed.Add(source[furthest]);
                 anchor = furthest;
@@ -361,25 +382,58 @@ namespace HeavyHaulers.World
             for (int i = 0; i <= count; i++)
             {
                 Vector3 point = Vector3.Lerp(start, end, i / (float)count);
-                Vector3 rayOrigin = new Vector3(point.x,
-                    sampleReferenceHeight + sampleRayHeightMetres, point.z);
-                if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit,
-                    sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore) || hit.collider == null)
+                if (!TryGetSmoothingSample(point, out SmoothingSample sample) || !sample.Walkable)
                     return false;
 
-                float slope = Vector3.Angle(hit.normal, Vector3.up);
-                if (slope > maximumSlopeDegrees)
+                if (i > 0 && Mathf.Abs(sample.Height - previousHeight) > maximumStepHeightMetres)
                     return false;
-
-                if (Physics.SphereCast(hit.point + Vector3.up * 0.15f,
-                    0.35f, Vector3.up, out RaycastHit obstacle, obstacleClearanceMetres,
-                    groundMask, QueryTriggerInteraction.Ignore))
-                    return false;
-
-                if (i > 0 && Mathf.Abs(hit.point.y - previousHeight) > maximumStepHeightMetres)
-                    return false;
-                previousHeight = hit.point.y;
+                previousHeight = sample.Height;
             }
+            return true;
+        }
+
+        private bool TryGetSmoothingSample(Vector3 point, out SmoothingSample sample)
+        {
+            const float cachePrecision = 100f;
+            Vector2Int key = new Vector2Int(
+                Mathf.RoundToInt(point.x * cachePrecision),
+                Mathf.RoundToInt(point.z * cachePrecision));
+            if (smoothingSamples.TryGetValue(key, out sample))
+            {
+                LastSmoothingCacheHits++;
+                return true;
+            }
+
+            if (smoothingSamples.Count >= Mathf.Max(32, maximumSmoothingPhysicsSamples))
+            {
+                sample = default;
+                return false;
+            }
+
+            Vector3 quantizedPoint = new Vector3(key.x / cachePrecision, 0f, key.y / cachePrecision);
+            Vector3 rayOrigin = new Vector3(quantizedPoint.x,
+                sampleReferenceHeight + sampleRayHeightMetres, quantizedPoint.z);
+            LastGroundRaycastCount++;
+            sample = new SmoothingSample { Walkable = false };
+            if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit,
+                sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore) || hit.collider == null)
+            {
+                smoothingSamples.Add(key, sample);
+                return true;
+            }
+
+            if (Vector3.Angle(hit.normal, Vector3.up) > maximumSlopeDegrees)
+            {
+                smoothingSamples.Add(key, sample);
+                return true;
+            }
+
+            LastClearanceCastCount++;
+            bool blocked = Physics.SphereCast(hit.point + Vector3.up * 0.15f,
+                0.35f, Vector3.up, out RaycastHit obstacle, obstacleClearanceMetres,
+                groundMask, QueryTriggerInteraction.Ignore);
+            sample = new SmoothingSample { Height = hit.point.y, Walkable = !blocked };
+            smoothingSamples.Add(key, sample);
             return true;
         }
 
@@ -434,6 +488,7 @@ namespace HeavyHaulers.World
             maximumSlopeDegrees = Mathf.Clamp(maximumSlopeDegrees, 1f, 89f);
             automaticRefreshSeconds = Mathf.Max(0.25f, automaticRefreshSeconds);
             smoothingSampleSpacingFactor = Mathf.Clamp(smoothingSampleSpacingFactor, 0.1f, 1f);
+            maximumSmoothingPhysicsSamples = Mathf.Max(32, maximumSmoothingPhysicsSamples);
         }
     }
 }
