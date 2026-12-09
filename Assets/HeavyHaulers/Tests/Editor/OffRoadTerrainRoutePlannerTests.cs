@@ -65,6 +65,8 @@ namespace HeavyHaulers.Tests
             Assert.That(result.Points.Count, Is.GreaterThan(1));
             Assert.That(result.Points[0].x, Is.EqualTo(-8f).Within(0.01f));
             Assert.That(result.Points[result.Points.Count - 1].x, Is.EqualTo(8f).Within(0.01f));
+            Assert.That(result.EstimatedCost, Is.GreaterThan(0f));
+            Assert.That(result.ExpandedNodes, Is.GreaterThan(0));
 
             Object.DestroyImmediate(plannerObject);
             Object.DestroyImmediate(ground);
