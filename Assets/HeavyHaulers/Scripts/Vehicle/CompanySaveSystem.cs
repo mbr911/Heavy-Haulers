@@ -646,6 +646,295 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        public bool TryGetOwnedTruckVehicleStateJson(string ownershipId, out string vehicleStateJson)
+        {
+            vehicleStateJson = string.Empty;
+            int index = FindOwnedTruckIndex(ownershipId);
+            if (index < 0)
+                return false;
+
+            vehicleStateJson = data.ownedTrucks[index].vehicleStateJson ?? string.Empty;
+            return true;
+        }
+
+        public bool TrySetOwnedTruckVehicleStateJson(
+            string ownershipId, string vehicleStateJson, out string error)
+        {
+            error = string.Empty;
+            if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int index, out error))
+                return false;
+
+            OwnedTruckSaveData truck = data.ownedTrucks[index];
+            string previousJson = truck.vehicleStateJson;
+            truck.vehicleStateJson = vehicleStateJson ?? string.Empty;
+            if (Save(out error))
+                return true;
+
+            truck.vehicleStateJson = previousJson;
+            return false;
+        }
+
+        public bool TryAdjustFundsAndSetOwnedTruckVehicleState(
+            string ownershipId, long fundsDelta, string vehicleStateJson, out string error)
+        {
+            error = string.Empty;
+            if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int index, out error))
+                return false;
+
+            if (!TryCalculateAdjustedFunds(data.companyFunds, fundsDelta, out long updatedFunds))
+            {
+                error = "Company funds adjustment is invalid or would overdraw/overflow the balance.";
+                return false;
+            }
+
+            OwnedTruckSaveData truck = data.ownedTrucks[index];
+            long previousFunds = data.companyFunds;
+            string previousJson = truck.vehicleStateJson;
+            data.companyFunds = updatedFunds;
+            truck.vehicleStateJson = vehicleStateJson ?? string.Empty;
+            if (Save(out error))
+                return true;
+
+            data.companyFunds = previousFunds;
+            truck.vehicleStateJson = previousJson;
+            return false;
+        }
+
+        public bool TryAdjustMaterialStockpileAndSetOwnedTruckVehicleState(
+            string stockpileId,
+            PayloadMaterialType materialType,
+            float volumeDelta,
+            string ownershipId,
+            string vehicleStateJson,
+            out string error)
+        {
+            error = string.Empty;
+            if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int truckIndex, out error))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(stockpileId) ||
+                !Enum.IsDefined(typeof(PayloadMaterialType), materialType) ||
+                !PayloadMassModel.IsFinite(volumeDelta))
+            {
+                error = "Stockpile ID, material category or volume adjustment is invalid.";
+                return false;
+            }
+
+            stockpileId = stockpileId.Trim();
+            int stockpileIndex = -1;
+            for (int i = 0; i < data.materialStockpiles.Count; i++)
+            {
+                if (string.Equals(data.materialStockpiles[i].stockpileId, stockpileId,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    stockpileIndex = i;
+                    break;
+                }
+            }
+
+            MaterialStockpileSaveData stockpile;
+            bool createdStockpile = stockpileIndex < 0;
+            float previousVolume = 0f;
+            if (createdStockpile)
+            {
+                if (volumeDelta < 0f)
+                {
+                    error = "A stockpile must be initialized before material can be withdrawn.";
+                    return false;
+                }
+
+                stockpile = new MaterialStockpileSaveData
+                {
+                    stockpileId = stockpileId,
+                    materialType = materialType,
+                    availableVolumeCubicMetres = volumeDelta
+                };
+                data.materialStockpiles.Add(stockpile);
+                stockpileIndex = data.materialStockpiles.Count - 1;
+            }
+            else
+            {
+                stockpile = data.materialStockpiles[stockpileIndex];
+                if (stockpile.materialType != materialType)
+                {
+                    error = "The stockpile ID is already assigned to a different material.";
+                    return false;
+                }
+
+                previousVolume = stockpile.availableVolumeCubicMetres;
+                float updatedVolume = previousVolume + volumeDelta;
+                if (!PayloadMassModel.IsFinite(updatedVolume) || updatedVolume < -0.0001f)
+                {
+                    error = "The stockpile does not contain enough material for this adjustment.";
+                    return false;
+                }
+
+                stockpile.availableVolumeCubicMetres = Mathf.Max(0f, updatedVolume);
+            }
+
+            OwnedTruckSaveData truck = data.ownedTrucks[truckIndex];
+            string previousJson = truck.vehicleStateJson;
+            truck.vehicleStateJson = vehicleStateJson ?? string.Empty;
+            if (Save(out error))
+                return true;
+
+            truck.vehicleStateJson = previousJson;
+            if (createdStockpile)
+                data.materialStockpiles.RemoveAt(stockpileIndex);
+            else
+                stockpile.availableVolumeCubicMetres = previousVolume;
+            return false;
+        }
+
+        public bool TryRecordActiveContractDeliveryAndSetOwnedTruckVehicleState(
+            PayloadMaterialType materialType,
+            float deliveredVolumeCubicMetres,
+            string ownershipId,
+            string vehicleStateJson,
+            out string error)
+        {
+            error = string.Empty;
+            if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int truckIndex, out error))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(data.activeContractId) ||
+                !Enum.IsDefined(typeof(PayloadMaterialType), materialType) ||
+                !PayloadMassModel.IsFinite(deliveredVolumeCubicMetres) ||
+                deliveredVolumeCubicMetres <= 0f)
+            {
+                error = "An active contract and a valid discharged material volume are required.";
+                return false;
+            }
+
+            if (data.activeContractHasDeliveredMaterial &&
+                data.activeContractDeliveredMaterialType != materialType)
+            {
+                error = "A contract delivery cannot mix material categories.";
+                return false;
+            }
+
+            float previousVolume = data.activeContractDeliveredVolumeCubicMetres;
+            PayloadMaterialType previousMaterial = data.activeContractDeliveredMaterialType;
+            bool previousHasMaterial = data.activeContractHasDeliveredMaterial;
+            string previousJson = data.ownedTrucks[truckIndex].vehicleStateJson;
+            float updatedVolume = previousVolume + deliveredVolumeCubicMetres;
+            if (!PayloadMassModel.IsFinite(updatedVolume))
+            {
+                error = "Accumulated delivery volume is outside the supported range.";
+                return false;
+            }
+
+            data.activeContractDeliveredVolumeCubicMetres = updatedVolume;
+            data.activeContractDeliveredMaterialType = materialType;
+            data.activeContractHasDeliveredMaterial = true;
+            data.ownedTrucks[truckIndex].vehicleStateJson = vehicleStateJson ?? string.Empty;
+            if (Save(out error))
+                return true;
+
+            data.activeContractDeliveredVolumeCubicMetres = previousVolume;
+            data.activeContractDeliveredMaterialType = previousMaterial;
+            data.activeContractHasDeliveredMaterial = previousHasMaterial;
+            data.ownedTrucks[truckIndex].vehicleStateJson = previousJson;
+            return false;
+        }
+
+        public bool TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+            long rewardFunds,
+            string ownershipId,
+            string vehicleStateJson,
+            out string error)
+        {
+            error = string.Empty;
+            if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int truckIndex, out error))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(data.activeContractId))
+            {
+                error = "There is no active contract to complete.";
+                return false;
+            }
+
+            if (rewardFunds < 0L || data.companyFunds > long.MaxValue - rewardFunds)
+            {
+                error = "Contract reward is invalid or would overflow company funds.";
+                return false;
+            }
+
+            string completedId = data.activeContractId;
+            long previousFunds = data.companyFunds;
+            long previousTimestamp = data.activeContractAcceptedAtUnixSeconds;
+            float previousDeliveredVolume = data.activeContractDeliveredVolumeCubicMetres;
+            PayloadMaterialType previousDeliveredMaterial = data.activeContractDeliveredMaterialType;
+            bool previousHasDeliveredMaterial = data.activeContractHasDeliveredMaterial;
+            string previousJson = data.ownedTrucks[truckIndex].vehicleStateJson;
+
+            data.companyFunds += rewardFunds;
+            data.completedContractIds.Add(completedId);
+            data.activeContractId = string.Empty;
+            data.activeContractAcceptedAtUnixSeconds = 0L;
+            data.activeContractDeliveredVolumeCubicMetres = 0f;
+            data.activeContractDeliveredMaterialType = default;
+            data.activeContractHasDeliveredMaterial = false;
+            data.ownedTrucks[truckIndex].vehicleStateJson = vehicleStateJson ?? string.Empty;
+
+            if (Save(out error))
+                return true;
+
+            data.companyFunds = previousFunds;
+            data.completedContractIds.RemoveAt(data.completedContractIds.Count - 1);
+            data.activeContractId = completedId;
+            data.activeContractAcceptedAtUnixSeconds = previousTimestamp;
+            data.activeContractDeliveredVolumeCubicMetres = previousDeliveredVolume;
+            data.activeContractDeliveredMaterialType = previousDeliveredMaterial;
+            data.activeContractHasDeliveredMaterial = previousHasDeliveredMaterial;
+            data.ownedTrucks[truckIndex].vehicleStateJson = previousJson;
+            return false;
+        }
+
+        private bool TryValidateVehicleStateUpdate(
+            string ownershipId, string vehicleStateJson, out int truckIndex, out string error)
+        {
+            truckIndex = -1;
+            error = string.Empty;
+            if (data == null || !IsInitialized)
+            {
+                error = "Company career save is not initialized.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(vehicleStateJson) || vehicleStateJson.Length > 1000000)
+            {
+                error = "Serialized vehicle state is empty or exceeds the supported size.";
+                return false;
+            }
+
+            truckIndex = FindOwnedTruckIndex(ownershipId);
+            if (truckIndex < 0)
+            {
+                error = "The supplied ownership ID is not present in this company career.";
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool TryCalculateAdjustedFunds(long currentFunds, long delta, out long updatedFunds)
+        {
+            updatedFunds = currentFunds;
+            if (delta < 0L)
+            {
+                if (delta == long.MinValue || currentFunds < -delta)
+                    return false;
+            }
+            else if (currentFunds > long.MaxValue - delta)
+            {
+                return false;
+            }
+
+            updatedFunds = currentFunds + delta;
+            return updatedFunds >= 0L;
+        }
+
         public bool TryAcceptContract(string contractId, out string error)
         {
             error = string.Empty;
