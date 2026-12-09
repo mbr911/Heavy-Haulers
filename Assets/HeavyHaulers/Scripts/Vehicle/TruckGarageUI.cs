@@ -87,9 +87,18 @@ namespace HeavyHaulers.Vehicle
                         string price = offer.availableForPurchase
                             ? offer.purchasePrice.ToString("N0")
                             : "Price not configured";
-                        string availability = !prefabAvailable
-                            ? "Prefab unavailable"
-                            : offer.availableForPurchase ? "Purchase" : "Not for sale";
+                        string availability;
+                        if (!prefabAvailable)
+                            availability = "Prefab unavailable";
+                        else if (!offer.availableForPurchase)
+                            availability = "Price not configured";
+                        else if (offer.purchasePrice > companySave.CompanyFunds)
+                            availability = "Insufficient funds";
+                        else if (spawnService == null || spawnPoint == null)
+                            availability = "Garage spawn not configured";
+                        else
+                            availability = "Purchase";
+
                         label.text = GetTruckDisplayName(offer.truckId) + " | " +
                                      price + " | " + availability;
                     }
