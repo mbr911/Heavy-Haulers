@@ -26,8 +26,8 @@ namespace HeavyHaulers.Vehicle
         public bool isTyreFitment;
         public string tyreSize;
         public string requiredTyreSize;
-        public string wheelRimInterfaceId;
-        public string requiredWheelRimInterfaceId;
+        public string wheelRimSizeId;
+        public string requiredWheelRimSizeId;
         public int tyreLoadIndex;
         public int minimumTyreLoadIndex;
         public float tyreMaximumSpeedKph;
@@ -130,9 +130,9 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(record.wheelRimInterfaceId) ||
-                string.IsNullOrWhiteSpace(record.requiredWheelRimInterfaceId) ||
-                !string.Equals(record.wheelRimInterfaceId, record.requiredWheelRimInterfaceId, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrWhiteSpace(record.wheelRimSizeId) ||
+                string.IsNullOrWhiteSpace(record.requiredWheelRimSizeId) ||
+                !string.Equals(record.wheelRimSizeId, record.requiredWheelRimSizeId, StringComparison.OrdinalIgnoreCase))
             {
                 reason = "Tyre bead/rim interface does not match the truck's verified wheel.";
                 return false;
