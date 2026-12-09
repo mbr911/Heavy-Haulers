@@ -122,7 +122,7 @@ namespace HeavyHaulers.Vehicle
             switch (pedal)
             {
                 case TruckPedalKind.Throttle:
-                    vehicle.SetControls(value, 0f);
+                    vehicle.SetControls(value, GetCurrentBrake());
                     break;
                 case TruckPedalKind.ServiceBrake:
                     vehicle.SetControls(GetCurrentThrottle(), value);
@@ -139,14 +139,17 @@ namespace HeavyHaulers.Vehicle
             return throttle == null ? 0f : throttle.smoothedValue;
         }
 
+        private float GetCurrentBrake()
+        {
+            TruckPedalBinding brake = Find(TruckPedalKind.ServiceBrake);
+            return brake == null ? 0f : brake.smoothedValue;
+        }
+
         private static float EvaluateClutchEngagement(TruckPedalBinding binding, float pedalDown)
         {
-            float disengaged = 1f - pedalDown;
             float biteStart = Mathf.Clamp01(binding.clutchBitePoint - binding.clutchBiteWidth * 0.5f);
             float biteEnd = Mathf.Clamp01(binding.clutchBitePoint + binding.clutchBiteWidth * 0.5f);
-            return disengaged <= biteStart ? 1f :
-                disengaged >= biteEnd ? 0f :
-                1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(biteStart, biteEnd, disengaged));
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(biteStart, biteEnd, pedalDown));
         }
 
         private TruckPedalBinding Find(TruckPedalKind pedal)
