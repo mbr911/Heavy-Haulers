@@ -65,6 +65,12 @@
 - [ ] Add tyre/brake/gearbox wear, component faults, service intervals and validated subsystem repair.
 - [ ] Add employee drivers, wages and offline job simulation.
 
+## Milestone 4.5 — Context-aware vehicle controls
+- [x] Add a reusable contextual HUD controller for dump-body raise/lower and parking-brake controls.
+- [x] Share dump-body safety validation between HUD availability and the runtime command.
+- [ ] Wire the contextual HUD into the production Canvas and validate touch behaviour in Unity.
+- [ ] Add further driveline/equipment controls only when both selectable hardware and runtime physics actions are confirmed.
+
 ## Milestone 5 — Android optimization and release readiness
 - Scalable Low / Medium / High / Ultra quality presets and adaptive option.
 - Profile on target Android devices; tune thermal load, memory, draw calls, physics cost, and frame pacing.
