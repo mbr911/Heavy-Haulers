@@ -891,6 +891,69 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        [Serializable]
+        private sealed class VehicleStateSaveValidation
+        {
+            public int version;
+            public string[] partIds;
+            public bool hasVehicleState;
+            public float fuelLitres;
+            public float engineTemperatureC;
+            public float intakeAirTemperatureC;
+            public float clutchTemperatureC;
+            public float clutchWear01;
+            public float engineWear01;
+            public bool hasPayload;
+            public float payloadVolumeCubicMetres;
+            public float payloadDensityKgPerCubicMetre;
+            public int payloadMaterialType;
+            public bool payloadHasMaterialType;
+            public float payloadLongitudinalCenterMetres;
+            public float payloadVerticalCenterMetres;
+        }
+
+        private static bool IsValidVehicleStateJson(string json)
+        {
+            try
+            {
+                VehicleStateSaveValidation state = JsonUtility.FromJson<VehicleStateSaveValidation>(json);
+                if (state == null || state.partIds == null ||
+                    state.version < 0 || state.version > 6)
+                    return false;
+
+                if (!PayloadMassModel.IsFinite(state.fuelLitres) || state.fuelLitres < 0f ||
+                    !PayloadMassModel.IsFinite(state.engineTemperatureC) ||
+                    !PayloadMassModel.IsFinite(state.intakeAirTemperatureC) ||
+                    !PayloadMassModel.IsFinite(state.clutchTemperatureC) ||
+                    !PayloadMassModel.IsFinite(state.clutchWear01) ||
+                    state.clutchWear01 < 0f || state.clutchWear01 > 1f ||
+                    !PayloadMassModel.IsFinite(state.engineWear01) ||
+                    state.engineWear01 < 0f || state.engineWear01 > 1f)
+                    return false;
+
+                if (state.hasPayload &&
+                    (!PayloadMassModel.IsFinite(state.payloadVolumeCubicMetres) ||
+                     state.payloadVolumeCubicMetres <= 0f ||
+                     !PayloadMassModel.IsFinite(state.payloadDensityKgPerCubicMetre) ||
+                     state.payloadDensityKgPerCubicMetre <= 0f ||
+                     !PayloadMassModel.IsFinite(state.payloadLongitudinalCenterMetres) ||
+                     !PayloadMassModel.IsFinite(state.payloadVerticalCenterMetres) ||
+                     (state.payloadHasMaterialType &&
+                      !Enum.IsDefined(typeof(PayloadMaterialType), state.payloadMaterialType))))
+                    return false;
+
+                for (int i = 0; i < state.partIds.Length; i++)
+                    if (string.IsNullOrWhiteSpace(state.partIds[i]))
+                        return false;
+
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         private bool TryValidateVehicleStateUpdate(
             string ownershipId, string vehicleStateJson, out int truckIndex, out string error)
         {
@@ -902,9 +965,10 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(vehicleStateJson) || vehicleStateJson.Length > 1000000)
+            if (string.IsNullOrWhiteSpace(vehicleStateJson) || vehicleStateJson.Length > 1000000 ||
+                !IsValidVehicleStateJson(vehicleStateJson))
             {
-                error = "Serialized vehicle state is empty or exceeds the supported size.";
+                error = "Serialized vehicle state is empty, malformed, unsupported or exceeds the supported size.";
                 return false;
             }
 
