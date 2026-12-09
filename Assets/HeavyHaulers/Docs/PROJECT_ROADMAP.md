@@ -61,7 +61,9 @@
 - [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
 - [x] Add trigger-bound fuel purchasing with explicit integer-unit pricing, tank-capacity checks and company-fund deduction.
 - [ ] Integrate fuel purchase/refuel into production UI and crash-safe unified vehicle/career transactions.
-- [ ] Add validated wear/maintenance, employee drivers, wages and offline job simulation.
+- [x] Add configurable engine wear, clutch wear persistence and a priced powertrain maintenance station for engine/clutch service.
+- [ ] Add tyre/brake/gearbox wear, component faults, service intervals and validated subsystem repair.
+- [ ] Add employee drivers, wages and offline job simulation.
 
 ## Milestone 5 — Android optimization and release readiness
 - Scalable Low / Medium / High / Ultra quality presets and adaptive option.
