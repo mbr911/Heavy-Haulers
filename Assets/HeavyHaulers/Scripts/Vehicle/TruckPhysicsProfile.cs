@@ -4,6 +4,13 @@ using UnityEngine;
 namespace HeavyHaulers.Vehicle
 {
     [Serializable]
+    public struct EngineTorquePoint
+    {
+        [Min(0f)] public float rpm;
+        [Min(0f)] public float torqueNm;
+    }
+
+    [Serializable]
     public sealed class TruckPhysicsProfile
     {
         [Header("Identity")]
@@ -22,6 +29,8 @@ namespace HeavyHaulers.Vehicle
         [Min(0.1f)] public float reverseGearRatio = 4.0f;
         [Tooltip("Use sourced ratios for production trucks. Empty uses a clearly provisional prototype spread.")]
         public float[] forwardGearRatios = Array.Empty<float>();
+        [Tooltip("Optional measured engine torque curve, ordered by ascending RPM. Leave empty until verified data is available.")]
+        public EngineTorquePoint[] engineTorqueCurve = Array.Empty<EngineTorquePoint>();
 
         [Header("Vehicle")]
         [Min(100f)] public float kerbMassKg = 3500f;
@@ -90,8 +99,56 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
+            if (engineTorqueCurve != null && engineTorqueCurve.Length > 0)
+            {
+                float previousRpm = -1f;
+                for (int i = 0; i < engineTorqueCurve.Length; i++)
+                {
+                    EngineTorquePoint point = engineTorqueCurve[i];
+                    if (!IsFinite(point.rpm) || !IsFinite(point.torqueNm) ||
+                        point.rpm < idleRpm || point.rpm > redlineRpm ||
+                        point.torqueNm < 0f || point.rpm <= previousRpm)
+                    {
+                        reason = "Engine torque curve points must have finite, ascending RPM values within idle/redline and non-negative torque.";
+                        return false;
+                    }
+                    previousRpm = point.rpm;
+                }
+            }
+
             reason = string.Empty;
             return true;
+        }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        public float EvaluateEngineTorqueNm(float rpm)
+        {
+            if (engineTorqueCurve != null && engineTorqueCurve.Length > 0)
+            {
+                if (rpm <= engineTorqueCurve[0].rpm)
+                    return engineTorqueCurve[0].torqueNm;
+
+                for (int i = 1; i < engineTorqueCurve.Length; i++)
+                {
+                    EngineTorquePoint upper = engineTorqueCurve[i];
+                    EngineTorquePoint lower = engineTorqueCurve[i - 1];
+                    if (rpm <= upper.rpm)
+                    {
+                        float t = Mathf.InverseLerp(lower.rpm, upper.rpm, rpm);
+                        return Mathf.Lerp(lower.torqueNm, upper.torqueNm, t);
+                    }
+                }
+
+                return engineTorqueCurve[engineTorqueCurve.Length - 1].torqueNm;
+            }
+
+            // Provisional generic curve; replace with a measured engine curve for production.
+            float peakRpm = Mathf.Clamp(peakTorqueRpm, idleRpm, redlineRpm);
+            float normalized = rpm <= peakRpm
+                ? Mathf.InverseLerp(idleRpm, peakRpm, rpm)
+                : 1f - 0.35f * Mathf.InverseLerp(peakRpm, redlineRpm, rpm);
+            return peakTorqueNm * Mathf.Clamp01(normalized);
         }
 
         public float GetForwardGearRatio(int gear)
