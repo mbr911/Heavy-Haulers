@@ -225,7 +225,8 @@ namespace HeavyHaulers.Vehicle
 
         public void BeginWorkshopSession(bool vehicleIsInsideWorkshop)
         {
-            workshopSessionOpen = vehicleIsInsideWorkshop && vehicle != null && vehicle.SpeedKph < 0.1f;
+            // This flag represents trigger presence; installation checks speed at action time.
+            workshopSessionOpen = vehicleIsInsideWorkshop && vehicle != null;
         }
 
         public void EndWorkshopSession()
@@ -443,7 +444,9 @@ namespace HeavyHaulers.Vehicle
             truckInstanceId = instanceId.Trim();
             if (PlayerPrefs.HasKey(GetSaveKey()))
             {
+                // Keep the prefab build as a recovery fallback if the saved set is invalid.
                 installedPartIds.Clear();
+                installedPartIds.AddRange(prefabBuild);
                 LoadInstalledPartIds();
             }
             else
@@ -742,11 +745,11 @@ namespace HeavyHaulers.Vehicle
                 Part("heavy-duty-radiator", "Heavy-duty radiator", "radiator", TruckPartCategory.Cooling,
                     "Adds engine heat-rejection capacity for sustained heavy pulls.", 1f, 1f, 28f,
                     engineCooling: 1.3f, requiresCondition: true),
-                Part("gearbox-wide-ratio", "Wide-ratio gearbox", "gearbox", TruckPartCategory.Gearbox,
-                    "A lower overall final-drive setting trades road speed for tractive effort.", 1f, 1f, 85f,
+                Part("gearbox-wide-ratio", "Shorter final-drive ratio", "gearbox", TruckPartCategory.Gearbox,
+                    "A shorter overall final-drive ratio trades road speed for tractive effort; individual gear spacing is unchanged.", 1f, 1f, 85f,
                     finalDrive: 1.10f),
-                Part("gearbox-road-ratio", "Road-speed gearbox", "gearbox", TruckPartCategory.Gearbox,
-                    "A taller overall ratio trades launch and hill-climb force for lower cruise RPM.", 1f, 1f, 70f,
+                Part("gearbox-road-ratio", "Taller final-drive ratio", "gearbox", TruckPartCategory.Gearbox,
+                    "A taller final-drive ratio trades launch and hill-climb force for lower cruise RPM; individual gear spacing is unchanged.", 1f, 1f, 70f,
                     finalDrive: 0.90f),
                 Part("heavy-duty-clutch", "Heavy-duty clutch assembly", "clutch", TruckPartCategory.Clutch,
                     "Raises clutch torque capacity and provides more thermal reserve under slip.", 1f, 1f, 24f,
@@ -770,8 +773,7 @@ namespace HeavyHaulers.Vehicle
                     "Raises foundation-brake torque potential; fade and temperature limits are not yet modelled.", 1f, 1f, 14f,
                     brake: 1.12f),
                 Part("brake-overhaul", "Brake chamber and foundation overhaul", "service-brakes", TruckPartCategory.ServiceBrakes,
-                    "Restores brake actuator and foundation performance; exact chamber fitment must be verified per truck.", 1f, 1f, 35f,
-                    brake: 1.08f),
+                    "Restores brake condition when wear modelling is connected; no artificial brake-torque multiplier is applied.", 1f, 1f, 35f),
                 Part("all-terrain-tyres", "All-terrain tyre set", "tyres", TruckPartCategory.Tyres,
                     "Improves loose-surface grip at the cost of higher rolling resistance.", 1f, 1f, 42f,
                     grip: 1.14f, rolling: 1.06f),
@@ -783,7 +785,7 @@ namespace HeavyHaulers.Vehicle
                     trackWidth: 0.12f),
                 Part("lightweight-chassis-kit", "Chassis weight-reduction kit", "chassis", TruckPartCategory.Chassis,
                     "Removes non-structural mass; structural load ratings must remain unchanged.", 1f, 1f, -115f,
-                    com: -0.01f),
+                    com: 0.01f),
                 Part("reinforced-chassis-kit", "Reinforced chassis members", "chassis", TruckPartCategory.Chassis,
                     "Adds structural mass and stiffness reserve; does not automatically raise legal payload rating.", 1f, 1f, 165f),
                 Part("long-range-tank", "Auxiliary fuel tank", "fuel-tank", TruckPartCategory.FuelTank,
