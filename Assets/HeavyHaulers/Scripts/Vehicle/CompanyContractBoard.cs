@@ -225,6 +225,12 @@ namespace HeavyHaulers.Vehicle
                 UnregisterTruckAtDeliverySite(truck);
             }
 
+            if (deliverySessions.Count > 0)
+            {
+                error = "Only one truck may actively unload for this contract at a time.";
+                return false;
+            }
+
             DeliverySession session = new DeliverySession
             {
                 SiteId = deliverySiteId,
@@ -301,15 +307,23 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
-            {
-                error = "The truck's post-unloading state could not be saved: " + vehicleSaveError;
-                return false;
-            }
-
             DeliveryContractDefinition completed = activeContract;
-            if (!companySave.TryCompleteActiveContract(completed.RewardFunds, out error))
-                return false;
+            if (workshop.UsesCareerSaveSystem(companySave))
+            {
+                if (!workshop.TryCommitContractCompletion(completed.RewardFunds, out error))
+                    return false;
+            }
+            else
+            {
+                if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
+                {
+                    error = "The truck's post-unloading state could not be saved: " + vehicleSaveError;
+                    return false;
+                }
+
+                if (!companySave.TryCompleteActiveContract(completed.RewardFunds, out error))
+                    return false;
+            }
 
             activeContract = null;
             ClearPendingDeliveryProgress();
@@ -352,27 +366,49 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            // Save each registered truck's reduced payload before committing delivered volume.
+            if (deliverySessions.Count != 1)
+            {
+                error = "A single active delivery truck is required to commit physical discharge progress.";
+                return false;
+            }
+
             foreach (KeyValuePair<TruckVehicleController, DeliverySession> pair in deliverySessions)
             {
                 if (pair.Key == null)
-                    continue;
-
-                TruckWorkshopSystem workshop = pair.Key.GetComponent<TruckWorkshopSystem>();
-                if (workshop == null || !workshop.SaveVehicleStateNow(out error))
                 {
-                    if (string.IsNullOrEmpty(error))
-                        error = "A delivery truck has no workshop persistence component.";
+                    error = "The active delivery truck no longer exists.";
                     return false;
                 }
+
+                TruckWorkshopSystem workshop = pair.Key.GetComponent<TruckWorkshopSystem>();
+                if (workshop == null)
+                {
+                    error = "The delivery truck has no workshop persistence component.";
+                    return false;
+                }
+
+                if (workshop.UsesCareerSaveSystem(companySave))
+                {
+                    if (!workshop.TryCommitDeliveryProgress(
+                        pendingDeliveryMaterial, pendingDeliveryVolume, out error))
+                        return false;
+                }
+                else
+                {
+                    if (!workshop.SaveVehicleStateNow(out error))
+                        return false;
+
+                    if (!companySave.TryRecordActiveContractDelivery(
+                        pendingDeliveryMaterial, pendingDeliveryVolume, out error))
+                        return false;
+                }
+
+                ClearPendingDeliveryProgress();
+                return true;
             }
 
-            if (!companySave.TryRecordActiveContractDelivery(
-                pendingDeliveryMaterial, pendingDeliveryVolume, out error))
-                return false;
-
-            ClearPendingDeliveryProgress();
-            return true;
+            error = "No active delivery truck is available.";
+            return false;
         }
 
         private void ClearPendingDeliveryProgress()
