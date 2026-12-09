@@ -49,7 +49,7 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - `Assets/HeavyHaulers/Scripts/Vehicle`: vehicle data, payload mass, prototype drivetrain, wheel visuals, keyboard input.
 - `Assets/HeavyHaulers/Scripts/World`: terrain grip definitions.
 - `Assets/HeavyHaulers/Scripts/Camera`: prototype chase camera.
-- `Assets/HeavyHaulers/Editor`: editor utilities, including test-scene generation.
+- `Assets/HeavyHaulers/Editor`: editor utilities, including test-scene generation and the **Heavy Haulers → Validate Production Truck Prefabs** command.
 - `Assets/HeavyHaulers/Tests/Editor`: Edit Mode unit tests.
 - `Assets/HeavyHaulers/Docs`: approved fleet baseline, technical baseline, roadmap, [vehicle asset production specification](Assets/HeavyHaulers/Docs/VEHICLE_ASSET_PRODUCTION_SPEC.md), and [payload mass integration notes](Assets/HeavyHaulers/Docs/PAYLOAD_MASS_INTEGRATION.md).
 
