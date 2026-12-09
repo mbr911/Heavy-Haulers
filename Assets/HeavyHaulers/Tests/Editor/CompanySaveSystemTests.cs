@@ -612,11 +612,14 @@ namespace HeavyHaulers.Tests
                 StringAssert.Contains("currency range", overflowError);
                 Assert.AreEqual(long.MaxValue, system.CompanyFunds);
 
-                Assert.IsTrue(system.TryPurchaseMaterialStockpile(
-                    "supplier-sand", PayloadMaterialType.Sand, 1f, 0L,
-                    out _, out string freePurchaseError), freePurchaseError);
                 Assert.IsFalse(system.TryPurchaseMaterialStockpile(
-                    "supplier-sand", PayloadMaterialType.CrushedAggregate, 1f, 0L,
+                    "supplier-sand", PayloadMaterialType.Sand, 1f, 0L,
+                    out _, out string freePurchaseError));
+                StringAssert.Contains("non-zero", freePurchaseError);
+                Assert.IsTrue(system.TryAdjustMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.Sand, 1f, out string initializeError), initializeError);
+                Assert.IsFalse(system.TryPurchaseMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.CrushedAggregate, 1f, 100L,
                     out _, out string mismatchError));
                 StringAssert.Contains("different material", mismatchError);
                 Assert.IsTrue(system.TryGetMaterialStockpile(
