@@ -1,0 +1,543 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HeavyHaulers.Vehicle
+{
+    public enum TruckPartCategory
+    {
+        Engine,
+        Turbocharger,
+        Cooling,
+        Intake,
+        Exhaust,
+        Gearbox,
+        Clutch,
+        Differential,
+        Suspension,
+        Dampers,
+        AntiRoll,
+        ServiceBrakes,
+        BrakeLining,
+        Tyres,
+        Wheels,
+        Chassis,
+        FuelTank,
+        DumpBody
+    }
+
+    [Serializable]
+    public sealed class TruckWorkshopPart
+    {
+        public string partId;
+        public string displayName;
+        public string slotId;
+        public TruckPartCategory category;
+        [TextArea] public string description;
+        [TextArea] public string fitmentNote;
+        public string[] compatibleTruckIds = Array.Empty<string>();
+        public string[] requiredPartIds = Array.Empty<string>();
+        public string[] incompatiblePartIds = Array.Empty<string>();
+        [Min(0f)] public float purchaseCost;
+        public bool prototypeGameplayPart = true;
+
+        [Header("Physical and performance effects")]
+        public float enginePowerMultiplier = 1f;
+        public float engineTorqueMultiplier = 1f;
+        public float kerbMassDeltaKg;
+        public float centreOfMassHeightDeltaMetres;
+        public float tyreGripMultiplier = 1f;
+        public float suspensionSpringMultiplier = 1f;
+        public float suspensionDampingMultiplier = 1f;
+        public float serviceBrakeTorqueMultiplier = 1f;
+        public float finalDriveMultiplier = 1f;
+        public float engineBrakeMultiplier = 1f;
+        public float rollingResistanceMultiplier = 1f;
+        public float payloadCapacityDeltaKg;
+        public float bodyCapacityDeltaCubicMetres;
+        public float fuelCapacityDeltaLitres;
+    }
+
+    [Serializable]
+    public struct TruckWorkshopModifiers
+    {
+        public float enginePowerMultiplier;
+        public float engineTorqueMultiplier;
+        public float kerbMassDeltaKg;
+        public float centreOfMassHeightDeltaMetres;
+        public float tyreGripMultiplier;
+        public float suspensionSpringMultiplier;
+        public float suspensionDampingMultiplier;
+        public float serviceBrakeTorqueMultiplier;
+        public float finalDriveMultiplier;
+        public float engineBrakeMultiplier;
+        public float rollingResistanceMultiplier;
+        public float payloadCapacityDeltaKg;
+        public float bodyCapacityDeltaCubicMetres;
+        public float fuelCapacityDeltaLitres;
+
+        public static TruckWorkshopModifiers Identity => new TruckWorkshopModifiers
+        {
+            enginePowerMultiplier = 1f,
+            engineTorqueMultiplier = 1f,
+            tyreGripMultiplier = 1f,
+            suspensionSpringMultiplier = 1f,
+            suspensionDampingMultiplier = 1f,
+            serviceBrakeTorqueMultiplier = 1f,
+            finalDriveMultiplier = 1f,
+            engineBrakeMultiplier = 1f,
+            rollingResistanceMultiplier = 1f
+        };
+
+        public void Add(TruckWorkshopPart part)
+        {
+            if (part == null) return;
+            enginePowerMultiplier *= SafeMultiplier(part.enginePowerMultiplier);
+            engineTorqueMultiplier *= SafeMultiplier(part.engineTorqueMultiplier);
+            kerbMassDeltaKg += Safe(part.kerbMassDeltaKg);
+            centreOfMassHeightDeltaMetres += Safe(part.centreOfMassHeightDeltaMetres);
+            tyreGripMultiplier *= SafeMultiplier(part.tyreGripMultiplier);
+            suspensionSpringMultiplier *= SafeMultiplier(part.suspensionSpringMultiplier);
+            suspensionDampingMultiplier *= SafeMultiplier(part.suspensionDampingMultiplier);
+            serviceBrakeTorqueMultiplier *= SafeMultiplier(part.serviceBrakeTorqueMultiplier);
+            finalDriveMultiplier *= SafeMultiplier(part.finalDriveMultiplier);
+            engineBrakeMultiplier *= SafeMultiplier(part.engineBrakeMultiplier);
+            rollingResistanceMultiplier *= SafeMultiplier(part.rollingResistanceMultiplier);
+            payloadCapacityDeltaKg += Safe(part.payloadCapacityDeltaKg);
+            bodyCapacityDeltaCubicMetres += Safe(part.bodyCapacityDeltaCubicMetres);
+            fuelCapacityDeltaLitres += Safe(part.fuelCapacityDeltaLitres);
+        }
+
+        private static float Safe(float value) =>
+            IsFinite(value) ? value : 0f;
+
+        private static float SafeMultiplier(float value) =>
+            IsFinite(value) && value > 0f ? value : 1f;
+
+        private static bool IsFinite(float value) =>
+            !float.IsNaN(value) && !float.IsInfinity(value);
+    }
+
+    [Serializable]
+    public sealed class TruckWorkshopMetricDelta
+    {
+        public string metricId;
+        public string label;
+        public string unit;
+        public float before;
+        public float after;
+        public float delta;
+        public bool higherIsBetter;
+        public string interpretation;
+    }
+
+    public sealed class TruckWorkshopPreview
+    {
+        public bool IsValid { get; internal set; }
+        public string Error { get; internal set; }
+        public string PartId { get; internal set; }
+        public string PartName { get; internal set; }
+        public bool ReplacesInstalledPart { get; internal set; }
+        public string ReplacedPartName { get; internal set; }
+        public TruckWorkshopMetricDelta[] Metrics { get; internal set; } =
+            Array.Empty<TruckWorkshopMetricDelta>();
+        public TruckWorkshopModifiers Before { get; internal set; }
+        public TruckWorkshopModifiers After { get; internal set; }
+    }
+
+    /// <summary>
+    /// Truck-specific parts installation and before/after engineering preview.
+    /// Starter catalogue values are gameplay prototypes, not manufacturer-certified fitments.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class TruckWorkshopSystem : MonoBehaviour
+    {
+        [SerializeField] private TruckVehicleController vehicle;
+        [SerializeField] private List<TruckWorkshopPart> catalogue = new List<TruckWorkshopPart>();
+        [SerializeField] private List<string> installedPartIds = new List<string>();
+        [SerializeField] private bool useStarterPrototypeCatalogue = true;
+
+        private bool workshopSessionOpen;
+
+        public IReadOnlyList<TruckWorkshopPart> Catalogue => catalogue;
+        public IReadOnlyList<string> InstalledPartIds => installedPartIds;
+        public bool WorkshopSessionOpen => workshopSessionOpen;
+
+        private void Awake()
+        {
+            if (vehicle == null) vehicle = GetComponent<TruckVehicleController>();
+            if (catalogue == null) catalogue = new List<TruckWorkshopPart>();
+            if (installedPartIds == null) installedPartIds = new List<string>();
+            if (useStarterPrototypeCatalogue && catalogue.Count == 0)
+                catalogue.AddRange(CreateStarterPrototypeCatalogue());
+            RemoveDuplicateInstalledIds();
+        }
+
+        private void Start()
+        {
+            ApplyInstalledBuild();
+        }
+
+        public void BeginWorkshopSession(bool vehicleIsInsideWorkshop)
+        {
+            workshopSessionOpen = vehicleIsInsideWorkshop && vehicle != null && vehicle.SpeedKph < 0.1f;
+        }
+
+        public void EndWorkshopSession()
+        {
+            workshopSessionOpen = false;
+        }
+
+        public bool TryGetPart(string partId, out TruckWorkshopPart part)
+        {
+            part = null;
+            if (string.IsNullOrWhiteSpace(partId) || catalogue == null) return false;
+            foreach (TruckWorkshopPart candidate in catalogue)
+            {
+                if (candidate != null && string.Equals(candidate.partId, partId, StringComparison.OrdinalIgnoreCase))
+                {
+                    part = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public TruckWorkshopPreview GetInstallPreview(string partId)
+        {
+            TruckWorkshopPreview preview = new TruckWorkshopPreview { PartId = partId };
+            if (vehicle == null || vehicle.Profile == null)
+                return Fail(preview, "Truck physics controller/profile is missing.");
+            if (!TryGetPart(partId, out TruckWorkshopPart part))
+                return Fail(preview, "Part is not present in this truck's workshop catalogue.");
+            if (!IsCompatible(part, out string compatibilityError))
+                return Fail(preview, compatibilityError);
+
+            string replacedId = FindInstalledInSlot(part.slotId);
+            TruckWorkshopPart replaced = null;
+            if (!string.IsNullOrEmpty(replacedId))
+                TryGetPart(replacedId, out replaced);
+
+            TruckWorkshopModifiers before = BuildModifiers(null, null);
+            TruckWorkshopModifiers after = BuildModifiers(replacedId, part);
+            preview.PartName = part.displayName;
+            preview.ReplacesInstalledPart = replaced != null;
+            preview.ReplacedPartName = replaced == null ? string.Empty : replaced.displayName;
+            preview.Before = before;
+            preview.After = after;
+            preview.Metrics = BuildMetrics(vehicle.Profile, before, after);
+            preview.IsValid = true;
+            preview.Error = string.Empty;
+            return preview;
+        }
+
+        public TruckWorkshopPreview GetRemovalPreview(string partId)
+        {
+            TruckWorkshopPreview preview = new TruckWorkshopPreview { PartId = partId };
+            if (!installedPartIds.Contains(partId))
+                return Fail(preview, "This part is not installed.");
+            if (!TryGetPart(partId, out TruckWorkshopPart part))
+                return Fail(preview, "Installed part definition is missing from the catalogue.");
+
+            TruckWorkshopModifiers before = BuildModifiers(null, null);
+            TruckWorkshopModifiers after = BuildModifiers(partId, null);
+            preview.PartName = part.displayName;
+            preview.Before = before;
+            preview.After = after;
+            preview.Metrics = BuildMetrics(vehicle.Profile, before, after);
+            preview.IsValid = true;
+            preview.Error = string.Empty;
+            return preview;
+        }
+
+        public bool TryInstallPart(string partId, out string error)
+        {
+            error = string.Empty;
+            if (!workshopSessionOpen || vehicle == null || vehicle.SpeedKph >= 0.1f)
+            {
+                error = "Parts can only be installed while the truck is stopped inside an active workshop.";
+                return false;
+            }
+
+            TruckWorkshopPreview preview = GetInstallPreview(partId);
+            if (!preview.IsValid)
+            {
+                error = preview.Error;
+                return false;
+            }
+
+            TruckWorkshopPart part;
+            TryGetPart(partId, out part);
+            string replacedId = FindInstalledInSlot(part.slotId);
+            if (!string.IsNullOrEmpty(replacedId))
+                installedPartIds.Remove(replacedId);
+            installedPartIds.Add(part.partId);
+            ApplyInstalledBuild();
+            return true;
+        }
+
+        public bool TryRemovePart(string partId, out string error)
+        {
+            error = string.Empty;
+            if (!workshopSessionOpen || vehicle == null || vehicle.SpeedKph >= 0.1f)
+            {
+                error = "Parts can only be removed while the truck is stopped inside an active workshop.";
+                return false;
+            }
+            if (!installedPartIds.Remove(partId))
+            {
+                error = "The requested part is not installed.";
+                return false;
+            }
+            ApplyInstalledBuild();
+            return true;
+        }
+
+        public void ApplyInstalledBuild()
+        {
+            if (vehicle == null) return;
+            TruckWorkshopModifiers modifiers = BuildModifiers(null, null);
+            vehicle.ApplyWorkshopModifiers(modifiers);
+            TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
+            if (fuel != null)
+                fuel.ApplyWorkshopCapacityDelta(modifiers.fuelCapacityDeltaLitres);
+        }
+
+        private TruckWorkshopModifiers BuildModifiers(string excludedPartId, TruckWorkshopPart addedPart)
+        {
+            TruckWorkshopModifiers modifiers = TruckWorkshopModifiers.Identity;
+            if (installedPartIds != null)
+            {
+                foreach (string id in installedPartIds)
+                {
+                    if (string.Equals(id, excludedPartId, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (TryGetPart(id, out TruckWorkshopPart installed)) modifiers.Add(installed);
+                }
+            }
+            if (addedPart != null) modifiers.Add(addedPart);
+            return modifiers;
+        }
+
+        private bool IsCompatible(TruckWorkshopPart part, out string error)
+        {
+            error = string.Empty;
+            if (part == null || string.IsNullOrWhiteSpace(part.partId) || string.IsNullOrWhiteSpace(part.slotId))
+            {
+                error = "Part definition is incomplete.";
+                return false;
+            }
+
+            string truckId = vehicle.Profile.truckId;
+            if (part.compatibleTruckIds != null && part.compatibleTruckIds.Length > 0)
+            {
+                bool match = false;
+                foreach (string compatibleId in part.compatibleTruckIds)
+                    if (string.Equals(compatibleId, truckId, StringComparison.OrdinalIgnoreCase)) match = true;
+                if (!match)
+                {
+                    error = "This part is not listed as compatible with this truck model.";
+                    return false;
+                }
+            }
+
+            if (part.requiredPartIds != null)
+            {
+                foreach (string requiredId in part.requiredPartIds)
+                {
+                    if (!installedPartIds.Contains(requiredId))
+                    {
+                        error = $"Requires installed component: {requiredId}.";
+                        return false;
+                    }
+                }
+            }
+
+            if (part.incompatiblePartIds != null)
+            {
+                foreach (string incompatibleId in part.incompatiblePartIds)
+                {
+                    if (installedPartIds.Contains(incompatibleId))
+                    {
+                        error = $"Conflicts with installed component: {incompatibleId}.";
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        private string FindInstalledInSlot(string slotId)
+        {
+            if (string.IsNullOrWhiteSpace(slotId) || installedPartIds == null) return null;
+            foreach (string id in installedPartIds)
+            {
+                if (TryGetPart(id, out TruckWorkshopPart installed) &&
+                    string.Equals(installed.slotId, slotId, StringComparison.OrdinalIgnoreCase))
+                    return id;
+            }
+            return null;
+        }
+
+        private void RemoveDuplicateInstalledIds()
+        {
+            HashSet<string> unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = installedPartIds.Count - 1; i >= 0; i--)
+                if (string.IsNullOrWhiteSpace(installedPartIds[i]) || !unique.Add(installedPartIds[i]))
+                    installedPartIds.RemoveAt(i);
+        }
+
+        private static TruckWorkshopPreview Fail(TruckWorkshopPreview preview, string error)
+        {
+            preview.IsValid = false;
+            preview.Error = error;
+            return preview;
+        }
+
+        private static TruckWorkshopMetricDelta[] BuildMetrics(
+            TruckPhysicsProfile profile,
+            TruckWorkshopModifiers before,
+            TruckWorkshopModifiers after)
+        {
+            float beforeMass = Mathf.Max(100f, profile.kerbMassKg + before.kerbMassDeltaKg);
+            float afterMass = Mathf.Max(100f, profile.kerbMassKg + after.kerbMassDeltaKg);
+            float beforePower = profile.ratedPowerHp * before.enginePowerMultiplier;
+            float afterPower = profile.ratedPowerHp * after.enginePowerMultiplier;
+            float beforeTorque = profile.peakTorqueNm * before.engineTorqueMultiplier;
+            float afterTorque = profile.peakTorqueNm * after.engineTorqueMultiplier;
+            float beforeCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres + before.centreOfMassHeightDeltaMetres);
+            float afterCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres + after.centreOfMassHeightDeltaMetres);
+            float beforeAccel = beforePower / beforeMass;
+            float afterAccel = afterPower / afterMass;
+            float beforeStability = profile.trackWidthMetres / beforeCom;
+            float afterStability = profile.trackWidthMetres / afterCom;
+
+            return new[]
+            {
+                Metric("power", "Engine power", "hp", beforePower, afterPower, true, "More rated power can improve sustained acceleration and grade performance."),
+                Metric("torque", "Peak engine torque", "Nm", beforeTorque, afterTorque, true, "More torque can improve pulling force when gearing and traction allow it."),
+                Metric("mass", "Kerb mass", "kg", beforeMass, afterMass, false, "Added mass affects acceleration, fuel use, braking demand and axle loads."),
+                Metric("power_to_mass", "Power-to-mass index", "hp/t", beforeAccel * 1000f, afterAccel * 1000f, true, "A higher index generally improves acceleration potential; it is not a measured 0-100 time."),
+                Metric("com_height", "Centre-of-mass height", "m", beforeCom, afterCom, false, "Lower centre of mass generally reduces load transfer and rollover tendency."),
+                Metric("stability_index", "Static stability index", "ratio", beforeStability, afterStability, true, "Geometry-only indicator; it is not a certified rollover threshold."),
+                Metric("grip", "Tyre grip multiplier", "x", before.tyreGripMultiplier, after.tyreGripMultiplier, true, "Grip changes affect traction and lateral force limits; terrain and tyre model still matter."),
+                Metric("suspension", "Suspension spring-rate multiplier", "x", before.suspensionSpringMultiplier, after.suspensionSpringMultiplier, false, "Stiffer springs reduce deflection but can worsen rough-road compliance."),
+                Metric("damping", "Suspension damping multiplier", "x", before.suspensionDampingMultiplier, after.suspensionDampingMultiplier, true, "More damping can reduce oscillation until excessive damping harms wheel contact."),
+                Metric("braking", "Service brake torque multiplier", "x", before.serviceBrakeTorqueMultiplier, after.serviceBrakeTorqueMultiplier, true, "Higher brake torque can shorten stops only while tyre grip and brake temperature allow it."),
+                Metric("final_drive", "Final-drive multiplier", "x", before.finalDriveMultiplier, after.finalDriveMultiplier, true, "Shorter gearing improves wheel tractive force but reduces speed at a given engine RPM."),
+                Metric("rolling", "Rolling-resistance multiplier", "x", before.rollingResistanceMultiplier, after.rollingResistanceMultiplier, false, "Higher rolling resistance reduces efficiency and road speed."),
+                Metric("payload", "Payload mass capacity", "kg", profile.maxPayloadMassKg + before.payloadCapacityDeltaKg, profile.maxPayloadMassKg + after.payloadCapacityDeltaKg, true, "Capacity only increases if chassis, axle and legal ratings support the upgrade."),
+                Metric("body", "Dump-body volume", "m³", profile.bodyCapacityCubicMetres + before.bodyCapacityDeltaCubicMetres, profile.bodyCapacityCubicMetres + after.bodyCapacityDeltaCubicMetres, true, "A larger body is useful only if payload mass and stability remain within limits."),
+                Metric("fuel", "Fuel tank capacity change", "L", before.fuelCapacityDeltaLitres, after.fuelCapacityDeltaLitres, true, "Tank volume increases range but also adds fuel-system mass when full.")
+            };
+        }
+
+        private static TruckWorkshopMetricDelta Metric(
+            string id, string label, string unit, float before, float after,
+            bool higherIsBetter, string interpretation)
+        {
+            return new TruckWorkshopMetricDelta
+            {
+                metricId = id,
+                label = label,
+                unit = unit,
+                before = before,
+                after = after,
+                delta = after - before,
+                higherIsBetter = higherIsBetter,
+                interpretation = interpretation
+            };
+        }
+
+        public static TruckWorkshopPart[] CreateStarterPrototypeCatalogue()
+        {
+            return new[]
+            {
+                Part("engine-stage1", "Engine rebuild - Stage 1", "engine", TruckPartCategory.Engine,
+                    "A balanced rebuild package for stronger low-to-mid-range output.", 1.08f, 1.07f, 65f),
+                Part("turbo-upgrade", "Turbocharger upgrade", "forced-induction", TruckPartCategory.Turbocharger,
+                    "Higher air delivery; requires matching fuelling, cooling and engine calibration.", 1.16f, 1.20f, 48f),
+                Part("intercooler-upgrade", "Charge-air cooler upgrade", "charge-air-cooling", TruckPartCategory.Cooling,
+                    "Reduces intake-air temperature under sustained boost; cooling system capacity is not simulated yet.", 1.02f, 1.02f, 32f),
+                Part("heavy-duty-radiator", "Heavy-duty radiator", "radiator", TruckPartCategory.Cooling,
+                    "Adds cooling headroom for long pulls; requires the thermal model before a performance benefit is enabled.", 1f, 1f, 28f),
+                Part("gearbox-wide-ratio", "Wide-ratio gearbox", "gearbox", TruckPartCategory.Gearbox,
+                    "A lower overall final-drive setting trades road speed for tractive effort.", 1f, 1f, 85f,
+                    finalDrive: 1.10f),
+                Part("gearbox-road-ratio", "Road-speed gearbox", "gearbox", TruckPartCategory.Gearbox,
+                    "A taller overall ratio trades launch and hill-climb force for lower cruise RPM.", 1f, 1f, 70f,
+                    finalDrive: 0.90f),
+                Part("heavy-duty-clutch", "Heavy-duty clutch assembly", "clutch", TruckPartCategory.Clutch,
+                    "Improves torque-handling reserve; clutch temperature and wear are not yet modelled.", 1f, 1f, 24f),
+                Part("limited-slip-diff", "Limited-slip differential", "differential", TruckPartCategory.Differential,
+                    "Improves usable traction when one driven wheel has less grip; requires differential torque-bias simulation.", 1f, 1f, 38f),
+                Part("heavy-duty-springs", "Heavy-duty leaf spring pack", "suspension-springs", TruckPartCategory.Suspension,
+                    "Higher spring rate supports heavy loads but reduces compliance on rough roads.", 1f, 1f, 95f,
+                    spring: 1.22f, damping: 1.08f),
+                Part("comfort-springs", "Progressive comfort spring pack", "suspension-springs", TruckPartCategory.Suspension,
+                    "Softer initial rate improves empty-truck compliance but increases loaded deflection.", 1f, 1f, -20f,
+                    spring: 0.88f, damping: 0.96f),
+                Part("heavy-duty-dampers", "Heavy-duty dampers", "dampers", TruckPartCategory.Dampers,
+                    "Controls suspension oscillation after bumps and load changes.", 1f, 1f, 18f,
+                    damping: 1.25f),
+                Part("anti-roll-kit", "Anti-roll bar kit", "anti-roll", TruckPartCategory.AntiRoll,
+                    "Reduces body roll in cornering; requires axle-specific anti-roll linkage setup.", 1f, 1f, 26f),
+                Part("high-friction-linings", "High-friction brake lining set", "brake-linings", TruckPartCategory.BrakeLining,
+                    "Raises foundation-brake torque potential; fade and temperature limits are not yet modelled.", 1f, 1f, 14f,
+                    brake: 1.12f),
+                Part("brake-overhaul", "Brake chamber and foundation overhaul", "service-brakes", TruckPartCategory.ServiceBrakes,
+                    "Restores brake actuator and foundation performance; exact chamber fitment must be verified per truck.", 1f, 1f, 35f,
+                    brake: 1.08f),
+                Part("all-terrain-tyres", "All-terrain tyre set", "tyres", TruckPartCategory.Tyres,
+                    "Improves loose-surface grip at the cost of higher rolling resistance.", 1f, 1f, 42f,
+                    grip: 1.14f, rolling: 1.06f),
+                Part("highway-tyres", "Highway tyre set", "tyres", TruckPartCategory.Tyres,
+                    "Reduces rolling resistance on paved roads but offers less loose-surface grip.", 1f, 1f, -18f,
+                    grip: 0.94f, rolling: 0.94f),
+                Part("lightweight-chassis-kit", "Chassis weight-reduction kit", "chassis", TruckPartCategory.Chassis,
+                    "Removes non-structural mass; structural load ratings must remain unchanged.", 1f, 1f, -115f,
+                    com: -0.01f),
+                Part("reinforced-chassis-kit", "Reinforced chassis members", "chassis", TruckPartCategory.Chassis,
+                    "Adds structural mass and stiffness reserve; does not automatically raise legal payload rating.", 1f, 1f, 165f),
+                Part("long-range-tank", "Auxiliary fuel tank", "fuel-tank", TruckPartCategory.FuelTank,
+                    "Adds fuel capacity and range while increasing mass when filled.", 1f, 1f, 32f,
+                    fuel: 120f),
+                Part("reinforced-dump-body", "Reinforced dump body", "dump-body", TruckPartCategory.DumpBody,
+                    "Adds body durability and volume in this prototype configuration, with a mass penalty.", 1f, 1f, 240f,
+                    body: 1.5f),
+                Part("high-capacity-dump-body", "High-capacity dump body", "dump-body", TruckPartCategory.DumpBody,
+                    "Increases body volume; the payload mass limit remains unchanged.", 1f, 1f, 185f,
+                    body: 2f)
+            };
+        }
+
+        private static TruckWorkshopPart Part(
+            string id, string name, string slot, TruckPartCategory category, string description,
+            float power, float torque, float mass,
+            float spring = 1f, float damping = 1f, float brake = 1f, float grip = 1f,
+            float finalDrive = 1f, float rolling = 1f, float com = 0f,
+            float body = 0f, float fuel = 0f)
+        {
+            return new TruckWorkshopPart
+            {
+                partId = id,
+                displayName = name,
+                slotId = slot,
+                category = category,
+                description = description,
+                fitmentNote = "Prototype gameplay part. Verify physical fitment, manufacturer ratings and calibration for this exact truck before production use.",
+                enginePowerMultiplier = power,
+                engineTorqueMultiplier = torque,
+                kerbMassDeltaKg = mass,
+                centreOfMassHeightDeltaMetres = com,
+                suspensionSpringMultiplier = spring,
+                suspensionDampingMultiplier = damping,
+                serviceBrakeTorqueMultiplier = brake,
+                tyreGripMultiplier = grip,
+                finalDriveMultiplier = finalDrive,
+                rollingResistanceMultiplier = rolling,
+                bodyCapacityDeltaCubicMetres = body,
+                fuelCapacityDeltaLitres = fuel
+            };
+        }
+    }
+}
