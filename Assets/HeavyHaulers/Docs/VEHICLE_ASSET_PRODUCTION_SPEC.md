@@ -264,3 +264,20 @@ its configured axle count, driven axle count, or body capacity conflicts with kn
 These checks are validation only: they do not silently overwrite the inspector's runtime
 physics profile. Engine torque curves, kerb mass, payload mass limits, wheelbase, wheel radius,
 and gear ratios still require truck-specific calibration before production use.
+
+
+## 14. Powertrain profile validation and calibration
+
+At initialization, `TruckVehicleController` compares configured engine displacement, rated power, peak torque and forward-gear count against any corresponding sourced values in `TruckFleetSpecifications`. A mismatch is reported as a warning; the controller does not overwrite the prefab's configured values.
+
+Unknown catalog values remain unchecked. In particular:
+- DAF 1600 F218 engine variant is not selected, so rated power and peak torque are not validated against a single variant.
+- Toyota DA116 rated power and peak torque remain unconfirmed.
+- Shacman F3000 peak torque remains unset pending source confirmation.
+- Renault Kerax 380.34 and Hino 700 ZS 4041 use the sourced engine output values recorded in the catalog.
+
+When a truck profile has no explicit forward gear-ratio array, the existing prototype ratio spread remains active and a warning is emitted. This is a temporary development fallback, not the truck's real gearbox ratios. The catalog's gearbox name and forward-gear count do not establish individual gear ratios.
+
+Before production calibration, add verified gear ratios and torque-curve data for the exact engine/gearbox variant. Do not infer missing ratios from the gearbox model name alone. Confirm engine braking, clutch engagement, shift interruption, reverse ratio and driveline efficiency in Play Mode with the actual truck mass, tyre radius and axle layout.
+
+These initialization warnings are configuration checks only. They do not prove that the configured powertrain has been physically validated, and no Unity tests or builds are implied.
