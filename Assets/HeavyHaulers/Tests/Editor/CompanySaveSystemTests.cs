@@ -332,7 +332,7 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
-        public void VersionTwoCareerSaveMigratesContractProgressIntoSchemaFour()
+        public void VersionTwoCareerSaveMigratesContractProgressIntoSchemaFive()
         {
             Directory.CreateDirectory(directory);
             string legacyJson = "{\n" +
@@ -348,7 +348,7 @@ namespace HeavyHaulers.Tests
 
             Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error),
                 Is.True, error);
-            Assert.That(loaded.schemaVersion, Is.EqualTo(4));
+            Assert.That(loaded.schemaVersion, Is.EqualTo(5));
             Assert.That(loaded.companyFunds, Is.EqualTo(8800));
             Assert.That(loaded.activeContractId, Is.EqualTo("site-concrete-03"));
             Assert.That(loaded.activeContractAcceptedAtUnixSeconds, Is.EqualTo(1700000000));
