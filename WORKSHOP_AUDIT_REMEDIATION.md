@@ -11,14 +11,14 @@ This note records code changes made from the supplied static audit. It does not 
 - **E3 — Persistence safety:** saved JSON parsing is guarded; supported save versions are checked; invalid saved builds are rejected without overwriting the prefab fallback. The prefab build is retained while loading a saved set.
 - **E4 — Tyre grip accumulation:** both surface-change and workshop-refresh paths start from cached factory friction curves before applying surface grip and the workshop multiplier.
 - **E5 — Auxiliary tank:** capacity changes preserve absolute litres and clamp only if the new capacity is smaller. The auxiliary tank requires an enabled fuel system with a defined factory capacity, so an unknown/zero-capacity truck cannot install it.
-- **E6 — Centre of gravity:** the lightweight chassis prototype now increases the positive COM-height value, which lowers the Rigidbody COM because the controller applies it as negative local Y. The stability figure remains a geometry-only indicator, not a loaded rollover prediction.
+- **E6 — Centre of gravity:** corrected the sign convention end-to-end. Positive part deltas now raise the physical COM, runtime Rigidbody local-Y application and before/after metrics agree, and the geometry-only stability indicator moves in the corresponding direction. It is not a loaded rollover prediction.
 - **E7/E8 — Charge air:** charge-air torque availability is capped at 1.0. Charge-air heat and cooling calibration were increased to make the intercooler upgrade produce a measurable temperature/availability difference; a regression test was added.
 - **E9 — Clutch heat:** clutch heat is based on estimated transmitted torque multiplied by slip angular speed. The automatic launch path supplies a partial thermal engagement at low speed so launch slip is represented.
 - **E10 — Differential lookup:** the per-wheel Array.Exists closure was replaced with an indexed loop.
 - **E11 — Rolling resistance:** resistance now scales with Rigidbody mass, the workshop tyre multiplier, and the average rolling-resistance coefficient of contacted surface profiles.
 - **E12 — Brakes:** the workshop lining multiplier is applied before ABS modulation. Brake overhaul no longer adds a second arbitrary torque multiplier; actual wear repair remains unimplemented until brake wear exists.
 - **E13 — Part semantics:** final-drive upgrades are named as final-drive changes rather than gearbox gear-spacing changes. The redundant exhaust-brake upgrade is hidden for the Shacman F3000, whose fleet spec already lists one.
-- **E14 — Anti-roll:** suspension displacement is used in metres with the configured N/m stiffness, and the restoring force direction has been reversed based on the WheelCollider extension geometry. This still requires a Unity roll test.
+- **E14 — Anti-roll:** suspension displacement is used in metres with the configured N/m stiffness; the force direction now pushes the more-compressed side upward and the opposite side downward. This still requires a Unity roll test.
 - **R1 — Workshop zone:** trigger presence is registered on Enter/Exit rather than depending on repeated Stay callbacks. Installation/removal still checks that the truck is stopped at action time. Instantiated workshop visuals have their colliders disabled and child rigidbodies made kinematic to avoid false occupants and physics side effects.
 - **R4 — Rigidbody writes:** fuel-driven mass and COM are only written when the target changes beyond a small threshold.
 - **R5 — Brake circuit mapping:** axle groups now expose explicit front-circuit assignment fields. Production prefabs must set them; the controller retains its old Z-position fallback until they are configured.
@@ -26,7 +26,7 @@ This note records code changes made from the supplied static audit. It does not 
 ## Still requires project integration or Unity verification
 
 - **E15 — Unique truck identity and state persistence:** added `TruckInstanceIdentity`, stable-ID injection through `InitializePersistentId`, an ownership-ID generator for the future garage purchase flow, and a session-only fallback that is explicitly not treated as durable. Version 3 workshop saves now include fuel quantity, engine temperature, charge-air temperature, clutch temperature and clutch wear. The repository still has no purchase/garage ownership registry or truck spawn manager, so that future system must persist each ID and inject it before the truck's first frame.
-- **R2 — Suspension damping:** the UI now explicitly labels the value as a damping-ratio (ζ) multiplier. The physical damper coefficient also varies with spring rate; runtime response still needs measurement.
+- **R2 — Suspension damping:** the preview now reports the effective damping-ratio (ζ) multiplier after both damper and spring-rate changes, matching the runtime coefficient calculation. Runtime response still needs measurement.
 - **R3 — Static suspension deflection:** record loaded and unloaded WheelCollider compression for each spring setup in Play Mode.
 - **R5 — Axle setup:** explicit front/rear circuit fields are now required by the production validator whenever a pneumatic brake system is present. Assign them on every production axle group; the runtime Z-position fallback remains only for prototype/unconfigured prefabs.
 - **R6 — Track width:** wheel colliders move, but chassis geometry, wheel meshes, mudguards, and other colliders need coordinated prefab-level fitment.
@@ -40,3 +40,5 @@ This note records code changes made from the supplied static audit. It does not 
 - Starter catalogue fitments and values remain prototypes, not manufacturer-certified parts.
 - Production truck prefabs still need workshop/condition/identity components, stable IDs injected by the future ownership/spawn pipeline, axle circuit assignments, and visual mounts.
 - No Unity or Android build result is claimed by this remediation note.
+
+- **Per-truck HUD controls:** added a source-confirmed selectable-feature registry. Only Hino 700 ZS-4041 currently exposes confirmed inter-axle differential-lock capability; no selectable AWD/4WD control is confirmed for any launch truck. Other unknown controls must remain hidden. This metadata does not yet implement the Hino lock's runtime actuation.
