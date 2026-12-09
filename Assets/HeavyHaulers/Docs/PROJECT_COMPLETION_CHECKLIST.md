@@ -1,0 +1,96 @@
+# Heavy Haulers — Project Completion Checklist
+
+This document separates source-code foundations from a playable, content-complete and release-ready game. A checkbox is complete only when the stated evidence exists; a script or Editor utility alone is not proof of an integrated feature.
+
+## 1. Current source foundations
+
+The branch already contains code foundations for:
+
+- Vehicle physics profiles, drivetrain controls, wheel/suspension setup, payload mass and centre-of-mass calculations.
+- Service braking, optional pneumatic/hydraulic brake models, ABS foundation, fuel system and dump-body lift/discharge.
+- Truck-specific specification records and workshop part compatibility/preview/save foundations.
+- Terrain grip and soft-ground resistance.
+- Chunk catalog, chunk coordinate conversion, truck-following chunk streamer and a terrain prototype generator.
+- Curved road sections, surface damage, road network catalog, junction mesh authoring and graph route planning.
+- Road tracking, off-road A* suggestions, terrain-aware smoothing, route visualization and minimap HUD/setup tooling.
+- Editor validators and Edit Mode test source.
+
+These are source-level foundations. They are not evidence of a finished production vehicle, scene, map or Android build.
+
+## 2. Blocking integration work
+
+### Unity project and playable scene
+- [ ] Open the project in the exact Unity 6.6 editor and resolve package/import issues.
+- [ ] Generate and commit Unity-managed .meta files after import.
+- [ ] Run the existing Edit Mode test suite and fix every compile/test failure.
+- [ ] Generate the vehicle physics test scene and verify it in Play Mode.
+- [ ] Create the production gameplay scene, bootstrap sequence, spawn points and persistent gameplay Canvas.
+- [ ] Wire the player truck, camera, input, HUD, world streamer, road catalog, navigation tracker and minimap in the production scene.
+- [ ] Add scene/build settings and confirm clean Android scene startup.
+
+### Production truck assets and prefabs
+- [ ] Import the approved 3D models and reference textures/materials.
+- [ ] Build one production prefab per approved fleet truck; assign model hierarchy, pivots, wheel meshes, WheelColliders, axle groups, Rigidbody, lights, mirrors, windows and collision geometry.
+- [ ] Configure each exact truck's verified physics profile, engine curve, gearbox ratios, axle ratios, tyres, suspension, brakes, tank, body capacity and hydraulic setup. Unknown factory data must remain unavailable rather than guessed.
+- [ ] Attach and configure fuel, condition, identity, workshop, dump-body and brake components where applicable.
+- [ ] Run the production prefab validator and resolve all errors.
+- [ ] Validate empty and loaded behaviour for every truck in Play Mode.
+
+### World and navigation
+- [ ] Implement the runtime region catalog; it is not present in the current branch despite an older roadmap checkbox.
+- [ ] Run the 5×5 terrain generator in Unity; inspect seams, materials, colliders and chunk prefab origins.
+- [ ] Create the world bootstrap scene and connect the chunk streamer to the production truck.
+- [ ] Decide the final geographic coverage, selected locations and compressed travel scale.
+- [ ] Author production terrain, mixed road surfaces, damaged sections, junctions, loading areas and connected road networks.
+- [ ] Wire the production minimap and verify its framing/readability on device.
+- [ ] Validate off-road suggestions on slopes, sand, mud, cliffs, narrow passages and moving obstacles; tune limits from verified vehicle capability.
+- [ ] Profile A* main-thread search cost and minimap rendering on target Android hardware.
+
+## 3. Gameplay systems not yet complete
+
+### Vehicle interaction and HUD
+- [ ] Implement the approved Context-Aware HUD: show only controls supported by the current truck and its installed equipment.
+- [ ] Gate differential locks, transfer-case modes, dump-body controls, parking brake and recovery equipment using each truck's verified hardware, speed, gear and safety conditions.
+- [ ] Add safe transition behaviour so a control does not disappear while being operated; show why an action is unavailable.
+- [ ] Add touch-first Android controls and per-control position/size/opacity customization.
+- [ ] Add driver-facing telemetry and final HUD layout.
+
+### Garage, ownership and persistence
+- [ ] Build the garage/ownership registry and truck purchase/spawn flow.
+- [ ] Inject durable truck IDs before the first runtime frame and persist per-truck workshop build and condition state.
+- [ ] Build production workshop scenes, part mounting points and visual part prefabs.
+- [ ] Replace prototype gameplay catalogue values with verified, measured and priced production parts; obtain quotes where prices require them.
+- [ ] Connect selected tyres and other upgrades to rendered meshes and their actual physics/pressure behaviour.
+
+### Contracts and company economy
+- [ ] Implement company/customer contracts, job objectives, delivery validation and payment/reputation.
+- [ ] Implement material sourcing, loading, unloading and category-specific loading sites.
+- [ ] Implement fuel purchasing, maintenance, wear/repair, wages and operating costs.
+- [ ] Implement employees/AI drivers and offline job simulation with save-safe time progression.
+
+## 4. Physical and content validation
+- [ ] Validate engine torque, gear ratios, shift behaviour, clutch, braking, suspension, tyre grip and fuel consumption per truck.
+- [ ] Validate dump-body pivot, lift speed, interlocks, unloading and residual payload for each body/material.
+- [ ] Add missing physical subsystems only where the approved design requires them; do not add unsupported hardware as a selectable option.
+- [ ] Complete production road/terrain art, loading-site assets, workshop assets, sound, effects, UI art and localization.
+- [ ] Validate all six approved fleet identities and their model-specific configurations against the fleet closure/specification records.
+
+## 5. Android release gate
+- [ ] Build and install a development APK from the production branch.
+- [ ] Test touch input, orientation, lifecycle, save/load, audio, UI scaling and thermal behaviour on the target Android device.
+- [ ] Profile CPU/GPU frame time, physics, memory, garbage collection, draw calls, shader variants and chunk streaming.
+- [ ] Implement and validate Low/Medium/High/Ultra quality presets and adaptive settings.
+- [ ] Test long sessions, low storage, interruptions, app resume, save corruption recovery and device overheating.
+- [ ] Produce a release build, versioning/signing configuration, store assets and final release notes.
+
+## 6. Verification status at the time of this checklist
+- Repository branch: chatgpt-edits.
+- The repository has no production gameplay scene; Assets/HeavyHaulers/Scenes contains only a README.
+- The repository has no imported production truck model files or production truck prefabs.
+- The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
+- The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
+- Unity compilation, Edit Mode tests, Play Mode, Android build and target-device profiling have not been run in this environment.
+
+## Definition of project completion
+
+The project is complete only after the production scenes and six truck prefabs are integrated, the approved gameplay systems and world content are present, all Unity tests and Play Mode acceptance checks pass, and an Android release build has been profiled and tested on the target device. Source-code milestones alone do not satisfy this gate.
