@@ -376,6 +376,47 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        public bool TryAdjustFunds(long delta, out string error)
+        {
+            error = string.Empty;
+            if (data == null)
+            {
+                error = "Career save is not initialized.";
+                return false;
+            }
+
+            if (delta < 0 && (delta == long.MinValue || -delta > data.companyFunds))
+            {
+                error = "Company funds are insufficient for this transaction.";
+                return false;
+            }
+
+            if (delta > 0 && data.companyFunds > long.MaxValue - delta)
+            {
+                error = "This transaction would overflow the company balance.";
+                return false;
+            }
+
+            data.companyFunds += delta;
+            if (Save(out error))
+                return true;
+
+            data.companyFunds -= delta;
+            return false;
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && data != null && !Save(out string error))
+                Debug.LogError("[CompanySave] Could not save while pausing: " + error, this);
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (data != null && !Save(out string error))
+                Debug.LogError("[CompanySave] Could not save on application quit: " + error, this);
+        }
+
         public bool TrySetActiveTruck(string ownershipId, out string error)
         {
             error = string.Empty;
