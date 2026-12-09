@@ -761,17 +761,16 @@ namespace HeavyHaulers.Vehicle
             float afterPower = profile.ratedPowerHp * after.enginePowerMultiplier;
             float beforeTorque = profile.peakTorqueNm * before.engineTorqueMultiplier;
             float afterTorque = profile.peakTorqueNm * after.engineTorqueMultiplier;
-            // Positive part deltas raise the physical centre of mass; runtime applies the inverse to the downward local-Y coordinate.
-            float beforeCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres - before.centreOfMassHeightDeltaMetres);
-            float afterCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres - after.centreOfMassHeightDeltaMetres);
+            // This value is the downward local-Y offset from the chassis reference, not ground-referenced COM height.
+            float beforeCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres + before.centreOfMassHeightDeltaMetres);
+            float afterCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres + after.centreOfMassHeightDeltaMetres);
             float beforeDampingRatio = before.suspensionDampingMultiplier * Mathf.Sqrt(Mathf.Max(0.01f, before.suspensionSpringMultiplier));
             float afterDampingRatio = after.suspensionDampingMultiplier * Mathf.Sqrt(Mathf.Max(0.01f, after.suspensionSpringMultiplier));
             float beforeAccel = beforePower / beforeMass;
             float afterAccel = afterPower / afterMass;
             float beforeTrack = Mathf.Max(0.1f, profile.trackWidthMetres + before.trackWidthDeltaMetres);
             float afterTrack = Mathf.Max(0.1f, profile.trackWidthMetres + after.trackWidthDeltaMetres);
-            float beforeStability = beforeTrack / beforeCom;
-            float afterStability = afterTrack / afterCom;
+            // A ground-referenced static stability index is intentionally omitted until chassis origin height is measured per prefab.
 
             return new[]
             {
@@ -785,8 +784,7 @@ namespace HeavyHaulers.Vehicle
                 Metric("engine_cooling", "Engine cooling capacity multiplier", "x", before.engineCoolingMultiplier, after.engineCoolingMultiplier, true, "More radiator capacity improves heat rejection under sustained load."),
                 Metric("charge_air_cooling", "Charge-air cooling multiplier", "x", before.chargeAirCoolingMultiplier, after.chargeAirCoolingMultiplier, true, "Improved charge-air cooling can restore density on turbocharged engines."),
                 Metric("clutch_capacity", "Clutch torque capacity multiplier", "x", before.clutchCapacityMultiplier, after.clutchCapacityMultiplier, true, "Higher capacity reduces clutch slip under high transmitted torque."),
-                Metric("com_height", "Centre-of-mass height", "m", beforeCom, afterCom, false, "Lower centre of mass generally reduces load transfer and rollover tendency."),
-                Metric("stability_index", "Static stability index", "ratio", beforeStability, afterStability, true, "Geometry-only indicator; it is not a certified rollover threshold."),
+                Metric("com_offset", "COM drop below chassis reference", "m", beforeCom, afterCom, true, "A larger downward local offset lowers the centre of mass relative to the chassis reference; ground-referenced rollover margin still requires prefab geometry."),
                 Metric("grip", "Tyre grip multiplier", "x", before.tyreGripMultiplier, after.tyreGripMultiplier, true, "Grip changes affect traction and lateral force limits; terrain and tyre model still matter."),
                 Metric("suspension", "Suspension spring-rate multiplier", "x", before.suspensionSpringMultiplier, after.suspensionSpringMultiplier, false, "Stiffer springs reduce deflection but can worsen rough-road compliance.", true),
                 Metric("damping", "Effective suspension damping ratio ζ multiplier", "x", beforeDampingRatio, afterDampingRatio, true, "Shows the effective damping-ratio change after both damper and spring-rate multipliers are applied.", true),
