@@ -53,11 +53,12 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - The dump-body component drives a configurable pivot and progressively unloads aggregate payload above its discharge angle.
 - Steering, engine braking, aerodynamic drag, air-brake calibration, fuel consumption and dump-body motion remain prototype systems requiring Play Mode calibration.
 - SurfaceGrip profiles can be assigned to terrain colliders; each grounded wheel reads its current surface every physics step, and forward/sideways WheelCollider stiffness responds to that surface. Soft-ground sinkFactor increases bogging/rolling resistance and reduces available grip as wheel slip rises, while firm ground avoids the soft-ground slip penalty. Physical terrain deformation, visible tyre sink, and dedicated self-recovery/winch behaviour are not yet modelled.
+- The open-world runtime now has a data-driven chunk catalog and a truck-following streamer. It loads nearby authored chunk prefabs and unloads distant ones with a configurable per-frame operation budget and load/unload hysteresis. Chunk coordinate helpers handle negative world positions. Terrain chunk prefabs, the catalog asset, and a bootstrap scene have not yet been authored; see [open-world chunk streaming](Assets/HeavyHaulers/Docs/OPEN_WORLD_CHUNK_STREAMING.md).
 
 ## Project structure
 
 - `Assets/HeavyHaulers/Scripts/Vehicle`: vehicle data, payload mass, prototype drivetrain, wheel visuals, keyboard input.
-- `Assets/HeavyHaulers/Scripts/World`: terrain grip definitions.
+- `Assets/HeavyHaulers/Scripts/World`: terrain grip profiles, chunk catalog/coordinates, and runtime world streaming.
 - `Assets/HeavyHaulers/Scripts/Camera`: prototype chase camera.
 - `Assets/HeavyHaulers/Editor`: editor utilities, including test-scene generation and the **Heavy Haulers → Validate Production Truck Prefabs** command.
 - `Assets/HeavyHaulers/Tests/Editor`: Edit Mode unit tests.
