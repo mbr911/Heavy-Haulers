@@ -1,0 +1,47 @@
+# Company Save and Owned-Truck Records
+
+## Implemented source foundation
+
+`CompanySaveSystem` stores the career-level company balance, owned-truck records and active owned truck. The save is JSON under Unity's `Application.persistentDataPath`, with a versioned schema and a `.bak` recovery copy.
+
+The current schema deliberately stores money as integer currency units. The game's currency name, display formatting, starting balance and vehicle prices have not been approved here; callers must supply values rather than relying on invented prices.
+
+Each owned truck record contains:
+- a unique ownership ID;
+- the approved fleet truck ID;
+- acquisition cost in integer currency units;
+- acquisition timestamp in UTC Unix seconds.
+
+The service supports:
+- creating a new career with an explicitly supplied starting balance and optional starter truck;
+- purchasing only one of the six approved fleet identities when funds are sufficient;
+- selecting only a truck present in the owned fleet;
+- selling an owned truck for an explicitly supplied sale value;
+- saving and loading the active fleet;
+- rejecting duplicate ownership IDs, unknown fleet IDs, negative balances/costs and invalid active-truck references;
+- recovering from the previous backup when the primary JSON file is missing, unreadable or invalid.
+
+A new career cannot overwrite an existing primary or backup save. The game must explicitly handle the existing career before offering a new-career flow.
+
+## Spawn and workshop integration still required
+
+The service records ownership; it does not instantiate or render trucks. The future garage/spawn controller must:
+
+1. Load the career save and display only its owned-truck records.
+2. Resolve the selected record's truck ID to the matching production prefab.
+3. Instantiate the prefab and assign the record's ownership ID through `TruckInstanceIdentity.InitializePersistentId` before the first runtime frame.
+4. Set the active ownership ID only after a valid owned truck is selected/spawned.
+5. Save workshop configuration and per-truck condition using that same stable ownership ID.
+6. Restore the selected truck's fuel, powertrain condition, workshop build and other approved state without duplicating or resetting another truck's record.
+
+The existing workshop component currently maintains its own per-truck PlayerPrefs record. Consolidating that state into the career save is a future integration task; do not assume the new career file already contains installed parts, fuel, condition, payload or vehicle damage.
+
+## Transaction and failure behaviour
+
+Purchase and sale operations update the in-memory state, write the career file, and roll back the in-memory change if the save fails. The file writer first writes a temporary file and preserves the previous valid file as a backup before replacing the primary save.
+
+The save service does not yet include contract history, company reputation, employees, job progress, world position, material inventory or offline time simulation. Those belong to later gameplay systems and require their own approved data models.
+
+## Verification boundary
+
+Edit Mode tests are provided for round-trip serialization, invalid ownership records, backup recovery, purchase affordability, purchase/sale/selection and reload behaviour. They have not been run in Unity in this environment.
