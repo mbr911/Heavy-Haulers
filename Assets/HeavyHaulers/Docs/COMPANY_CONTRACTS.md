@@ -15,7 +15,8 @@
 2. Enter unique IDs, material categories, required volumes and reward units. No production prices or reward values are supplied by code.
 3. Add `CompanyContractBoard` to a career/gameplay manager and assign the initialized `CompanySaveSystem` and contract definitions.
 4. Add a collider to each delivery site, enable **Is Trigger**, add `ContractDeliveryZone`, and assign the board.
-5. Ensure truck colliders are children of the same root GameObject that owns `TruckVehicleController`.\n6. Add `CompanyContractBoardUI` to a Canvas panel, assign the board, a content root, and a button prefab containing a legacy UI `Text` child. Optionally assign active-contract/status Text fields and a cancel Button. The UI builds available/completed rows, disables new acceptance while another contract is active, and shows persisted delivery progress.
+5. Ensure truck colliders are children of the same root GameObject that owns `TruckVehicleController`.
+6. Add `CompanyContractBoardUI` to a Canvas panel, assign the board, a content root, and a button prefab containing a legacy UI `Text` child. Optionally assign active-contract/status Text fields and a cancel Button. The UI builds available/completed rows, disables new acceptance while another contract is active, and shows persisted delivery progress.
 
 ## Explicit limitations
 
