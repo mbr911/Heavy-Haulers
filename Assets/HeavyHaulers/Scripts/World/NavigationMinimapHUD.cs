@@ -65,6 +65,8 @@ namespace HeavyHaulers.World
                 warnings.Add("Assign the active RoadNetworkCatalog.");
             if (truck == null)
                 warnings.Add("Assign the active truck Transform.");
+            if (offRoadPlanner == null)
+                warnings.Add("Assign an OffRoadTerrainRoutePlanner to display terrain-aware shortcuts.");
             if (Shader.Find("HeavyHaulers/Navigation/Soft Fade Map") == null)
                 warnings.Add("The soft-fade shader is missing or not included in the build.");
             return warnings.ToArray();
