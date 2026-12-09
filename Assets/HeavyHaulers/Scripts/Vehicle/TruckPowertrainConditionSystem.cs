@@ -111,6 +111,9 @@ namespace HeavyHaulers.Vehicle
                 : safeEngineRpm;
             float estimatedTransmittedTorqueNm = power * 9550f / Mathf.Max(100f, safeEngineRpm) * engagement;
             float slipAngularSpeedRadPerSecond = Mathf.Abs(safeEngineRpm - safeInputRpm) * (Mathf.PI * 2f / 60f);
+            float slipFraction = safeEngineRpm > 1f
+                ? Mathf.Clamp01(Mathf.Abs(safeEngineRpm - safeInputRpm) / safeEngineRpm)
+                : 0f;
             float clutchSlipHeatKw = estimatedTransmittedTorqueNm * slipAngularSpeedRadPerSecond / 1000f;
             float clutchCoolingKw = clutchCoolingCapacityKw *
                 Mathf.Clamp01((clutchTemperatureC - ambient) / 90f);
