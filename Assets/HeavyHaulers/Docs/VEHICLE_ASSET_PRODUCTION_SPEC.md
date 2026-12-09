@@ -281,3 +281,18 @@ When a truck profile has no explicit forward gear-ratio array, the existing prot
 Before production calibration, add verified gear ratios and torque-curve data for the exact engine/gearbox variant. Do not infer missing ratios from the gearbox model name alone. Confirm engine braking, clutch engagement, shift interruption, reverse ratio and driveline efficiency in Play Mode with the actual truck mass, tyre radius and axle layout.
 
 These initialization warnings are configuration checks only. They do not prove that the configured powertrain has been physically validated, and no Unity tests or builds are implied.
+
+
+## 15. Pneumatic brakes and dump-body hydraulic control
+
+### Pneumatic brake foundation
+`TruckAirBrakeSystem` provides a configurable reservoir-pressure simulation with compressor charging, system leakage, service-brake air consumption, low-pressure warning, and spring-parking-brake application below a configured pressure threshold. `TruckVehicleController` uses reservoir availability to scale service-brake torque and applies the parking brake to rear wheel colliders when commanded or when the reservoir falls below the spring-brake threshold.
+
+The default pressure and flow values are gameplay tuning placeholders, not manufacturer data. Configure them per truck only after verifying the exact brake system. This is a simplified reservoir model; it does not yet simulate individual tanks, valves, circuits, ABS/EBS, brake temperature, or per-axle pneumatic delays.
+
+### Dump-body hydraulic foundation
+`TruckDumpBodyController` rotates an assigned dump-body pivot around a configurable local axis, supports raise/lower commands, and progressively reduces payload volume above the configured discharge angle. Each discharge step calls `TruckVehicleController.SetPayload`, so mass, combined centre of mass and WheelCollider sprung masses are refreshed through the existing payload path.
+
+The component requires a real dump-body pivot and per-prefab calibration of the axis, pivot, angles, movement rates, discharge rate and residual-load centre. The aggregate discharge model does not simulate individual particles, material heaps, bridging, gate geometry, or hydraulic pressure/force limits. It must not be treated as a finished physical hydraulic simulation until validated with the actual body mesh and materials.
+
+Both components are code foundations only until attached and configured on the five production truck prefabs and tested in Play Mode.
