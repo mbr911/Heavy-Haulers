@@ -241,7 +241,7 @@ namespace HeavyHaulers.Vehicle
 
             if (deliverySessions.TryGetValue(truck, out DeliverySession existing))
             {
-                if (existing.DumpBody == dumpBody &&
+                if (!existing.PendingUnregister && existing.DumpBody == dumpBody &&
                     string.Equals(existing.SiteId, deliverySiteId, StringComparison.OrdinalIgnoreCase))
                     return true;
 
