@@ -761,8 +761,11 @@ namespace HeavyHaulers.Vehicle
             float afterPower = profile.ratedPowerHp * after.enginePowerMultiplier;
             float beforeTorque = profile.peakTorqueNm * before.engineTorqueMultiplier;
             float afterTorque = profile.peakTorqueNm * after.engineTorqueMultiplier;
-            float beforeCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres + before.centreOfMassHeightDeltaMetres);
-            float afterCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres + after.centreOfMassHeightDeltaMetres);
+            // Positive part deltas raise the physical centre of mass; runtime applies the inverse to the downward local-Y coordinate.
+            float beforeCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres - before.centreOfMassHeightDeltaMetres);
+            float afterCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres - after.centreOfMassHeightDeltaMetres);
+            float beforeDampingRatio = before.suspensionDampingMultiplier * Mathf.Sqrt(Mathf.Max(0.01f, before.suspensionSpringMultiplier));
+            float afterDampingRatio = after.suspensionDampingMultiplier * Mathf.Sqrt(Mathf.Max(0.01f, after.suspensionSpringMultiplier));
             float beforeAccel = beforePower / beforeMass;
             float afterAccel = afterPower / afterMass;
             float beforeTrack = Mathf.Max(0.1f, profile.trackWidthMetres + before.trackWidthDeltaMetres);
@@ -786,7 +789,7 @@ namespace HeavyHaulers.Vehicle
                 Metric("stability_index", "Static stability index", "ratio", beforeStability, afterStability, true, "Geometry-only indicator; it is not a certified rollover threshold."),
                 Metric("grip", "Tyre grip multiplier", "x", before.tyreGripMultiplier, after.tyreGripMultiplier, true, "Grip changes affect traction and lateral force limits; terrain and tyre model still matter."),
                 Metric("suspension", "Suspension spring-rate multiplier", "x", before.suspensionSpringMultiplier, after.suspensionSpringMultiplier, false, "Stiffer springs reduce deflection but can worsen rough-road compliance.", true),
-                Metric("damping", "Suspension damping ratio ζ multiplier", "x", before.suspensionDampingMultiplier, after.suspensionDampingMultiplier, true, "This is the damping-ratio multiplier; the absolute damper coefficient also scales with the square root of spring rate.", true),
+                Metric("damping", "Effective suspension damping ratio ζ multiplier", "x", beforeDampingRatio, afterDampingRatio, true, "Shows the effective damping-ratio change after both damper and spring-rate multipliers are applied.", true),
                 Metric("braking", "Service brake torque multiplier", "x", before.serviceBrakeTorqueMultiplier, after.serviceBrakeTorqueMultiplier, true, "Higher brake torque can shorten stops only while tyre grip and brake temperature allow it."),
                 Metric("final_drive", "Wheel tractive-force multiplier", "x", before.finalDriveMultiplier, after.finalDriveMultiplier, true, "Shorter gearing improves wheel tractive force but reduces speed at a given engine RPM.", true),
                 Metric("cruise_speed_potential", "Same-RPM road-speed potential", "%", 100f / before.finalDriveMultiplier, 100f / after.finalDriveMultiplier, true, "Ratio-only estimate at the same gear and engine RPM; real top speed depends on power, drag, tyre radius and load."),
