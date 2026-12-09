@@ -591,9 +591,9 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
-        public void RaisedDumpBodyRestrictsAutomaticAndManualTransmissionsToFirstAndReverse()
+        public void RaisedDumpBodyPreservesNeutralAndAllowsOnlyLowSpeedRecoveryGears()
         {
-            var truckObject = new UnityEngine.GameObject("DumpBodyFirstGearRestrictionTest");
+            var truckObject = new UnityEngine.GameObject("DumpBodyNeutralGearTest");
             try
             {
                 truckObject.AddComponent<UnityEngine.Rigidbody>();
@@ -613,29 +613,33 @@ namespace HeavyHaulers.Vehicle.Tests
                     "dumpBodyPivot", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(dumpBody, pivotObject.transform);
 
+                MethodInfo automaticShift = typeof(TruckVehicleController).GetMethod(
+                    "UpdateAutomaticTransmission", BindingFlags.Instance | BindingFlags.NonPublic);
+
+                // Automatic transmission: the operator selects neutral before activating hydraulics.
                 typeof(TruckVehicleController).GetField(
                     "currentGear", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(truck, 3);
                 truck.SetTransmissionMode(true);
+                Assert.That(truck.TrySetGear(0), Is.True);
                 dumpBody.SetRaiseCommand(true);
 
                 Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
-                Assert.That(truck.CurrentGear, Is.EqualTo(1));
+                Assert.That(truck.CurrentGear, Is.EqualTo(0));
                 Assert.That(truck.TrySetGear(2), Is.False);
-                Assert.That(truck.TrySetGear(0), Is.False);
-                Assert.That(truck.TrySetGear(-1), Is.True);
+                Assert.That(truck.TrySetGear(0), Is.True);
+                automaticShift.Invoke(truck, null);
+                Assert.That(truck.CurrentGear, Is.EqualTo(0),
+                    "Automatic transmission must preserve neutral while the dump body is raised.");
 
-                MethodInfo automaticShift = typeof(TruckVehicleController).GetMethod(
-                    "UpdateAutomaticTransmission", BindingFlags.Instance | BindingFlags.NonPublic);
-                typeof(TruckVehicleController).GetField(
-                    "engineRpm", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .SetValue(truck, 2500f);
+                Assert.That(truck.TrySetGear(1), Is.True);
+                automaticShift.Invoke(truck, null);
+                Assert.That(truck.CurrentGear, Is.EqualTo(1),
+                    "Automatic transmission must not upshift while the dump body is raised.");
+                Assert.That(truck.TrySetGear(-1), Is.True);
                 automaticShift.Invoke(truck, null);
                 Assert.That(truck.CurrentGear, Is.EqualTo(-1),
                     "Automatic transmission must preserve reverse while the dump body is raised.");
-                Assert.That(truck.TrySetGear(1), Is.True);
-                automaticShift.Invoke(truck, null);
-                Assert.That(truck.CurrentGear, Is.EqualTo(1));
 
                 typeof(TruckDumpBodyController).GetField(
                     "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -643,6 +647,7 @@ namespace HeavyHaulers.Vehicle.Tests
                 dumpBody.SetRaiseCommand(false);
                 Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
                 Assert.That(truck.TrySetGear(2), Is.False);
+                Assert.That(truck.TrySetGear(0), Is.True);
 
                 typeof(TruckDumpBodyController).GetField(
                     "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -650,17 +655,20 @@ namespace HeavyHaulers.Vehicle.Tests
                 Assert.That(dumpBody.IsRaisedOrRaising, Is.False);
                 Assert.That(truck.TrySetGear(2), Is.True);
 
+                // Manual transmission follows the same body interlock and requires clutch input to shift.
                 truck.SetTransmissionMode(false);
                 truck.SetClutch(1f);
                 typeof(TruckVehicleController).GetField(
                     "currentGear", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(truck, 3);
+                Assert.That(truck.TrySetGear(0), Is.True);
                 dumpBody.SetRaiseCommand(true);
 
                 Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
-                Assert.That(truck.CurrentGear, Is.EqualTo(1));
+                Assert.That(truck.CurrentGear, Is.EqualTo(0));
                 Assert.That(truck.TrySetGear(2), Is.False);
-                Assert.That(truck.TrySetGear(0), Is.False);
+                Assert.That(truck.TrySetGear(0), Is.True);
+                Assert.That(truck.TrySetGear(1), Is.True);
                 Assert.That(truck.TrySetGear(-1), Is.True);
 
                 typeof(TruckDumpBodyController).GetField(
