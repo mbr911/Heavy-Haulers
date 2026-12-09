@@ -13,8 +13,17 @@ namespace HeavyHaulers.Vehicle
 
         private DeliveryContractDefinition activeContract;
 
-        public DeliveryContractDefinition ActiveContract => activeContract;
-        public bool HasActiveContract => activeContract != null;
+        public DeliveryContractDefinition ActiveContract
+        {
+            get
+            {
+                TryRestoreActiveContract(out _);
+                return activeContract;
+            }
+        }
+        public bool HasActiveContract => activeContract != null ||
+            (companySave != null && companySave.IsInitialized &&
+             !string.IsNullOrWhiteSpace(companySave.ActiveContractId));
         public event Action<DeliveryContractDefinition> ContractAccepted;
         public event Action<DeliveryContractDefinition> ContractCompleted;
 
@@ -66,9 +75,18 @@ namespace HeavyHaulers.Vehicle
         public bool TryAccept(string contractId, out string error)
         {
             error = string.Empty;
+            if (!TryRestoreActiveContract(out error))
+                return false;
+
             if (activeContract != null)
             {
                 error = "Complete or cancel the active contract before accepting another.";
+                return false;
+            }
+
+            if (companySave == null || !companySave.IsInitialized)
+            {
+                error = "The company career save must be initialized before accepting a contract.";
                 return false;
             }
 
@@ -86,6 +104,9 @@ namespace HeavyHaulers.Vehicle
                 if (!string.Equals(definition.ContractId, contractId, StringComparison.OrdinalIgnoreCase))
                     continue;
 
+                if (!companySave.TryAcceptContract(definition.ContractId, out error))
+                    return false;
+
                 activeContract = definition;
                 ContractAccepted?.Invoke(activeContract);
                 return true;
@@ -98,11 +119,17 @@ namespace HeavyHaulers.Vehicle
         public bool CancelActiveContract(out string error)
         {
             error = string.Empty;
-            if (activeContract == null)
+            if (!TryRestoreActiveContract(out error))
+                return false;
+
+            if (activeContract == null || companySave == null)
             {
                 error = "There is no active contract to cancel.";
                 return false;
             }
+
+            if (!companySave.TryCancelActiveContract(out error))
+                return false;
 
             activeContract = null;
             return true;
@@ -111,6 +138,9 @@ namespace HeavyHaulers.Vehicle
         public bool TryCompleteDelivery(TruckVehicleController truck, out string error)
         {
             error = string.Empty;
+            if (!TryRestoreActiveContract(out error))
+                return false;
+
             if (activeContract == null)
             {
                 error = "There is no active delivery contract.";
@@ -168,17 +198,45 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (!companySave.TryAdjustFunds(completed.RewardFunds, out string paymentError))
+            if (!companySave.TryCompleteActiveContract(completed.RewardFunds, out string paymentError))
             {
                 if (!dumpBody.SetLoad(payload))
                     paymentError += " Payload restoration also failed; inspect the truck before continuing.";
-                error = "Contract payment failed: " + paymentError;
+                error = "Contract completion could not be saved: " + paymentError;
                 return false;
             }
 
             activeContract = null;
             ContractCompleted?.Invoke(completed);
             return true;
+        }
+
+        private bool TryRestoreActiveContract(out string error)
+        {
+            error = string.Empty;
+            if (activeContract != null)
+                return true;
+
+            if (companySave == null || !companySave.IsInitialized ||
+                string.IsNullOrWhiteSpace(companySave.ActiveContractId))
+                return true;
+
+            if (!ValidateCatalog(out error))
+                return false;
+
+            foreach (DeliveryContractDefinition definition in availableContracts)
+            {
+                if (string.Equals(definition.ContractId, companySave.ActiveContractId,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    activeContract = definition;
+                    return true;
+                }
+            }
+
+            error = "The saved active contract is missing from the configured contract catalog: " +
+                    companySave.ActiveContractId;
+            return false;
         }
     }
 }
