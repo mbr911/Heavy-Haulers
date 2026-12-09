@@ -1,4 +1,5 @@
 using HeavyHaulers.World;
+using UnityEditor;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -34,6 +35,31 @@ namespace HeavyHaulers.Tests
         {
             Assert.That(OffRoadTerrainRoutePlanner.CanSmoothSegment(
                 new[] { true, true, true }, new[] { 0f, 0.2f, 0.4f }, 1f), Is.True);
+        }
+
+        [Test]
+        public void SmoothingPhysicsSamplesRespectConfiguredBudget()
+        {
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.localScale = new Vector3(10f, 1f, 10f);
+            GameObject plannerObject = new GameObject("OffRoadPlanner");
+            OffRoadTerrainRoutePlanner planner = plannerObject.AddComponent<OffRoadTerrainRoutePlanner>();
+
+            SerializedObject serializedPlanner = new SerializedObject(planner);
+            serializedPlanner.FindProperty("smoothingSampleSpacingFactor").floatValue = 0.1f;
+            serializedPlanner.FindProperty("maximumSmoothingPhysicsSamples").intValue = 32;
+            serializedPlanner.ApplyModifiedPropertiesWithoutUndo();
+
+            OffRoadRouteResult result = planner.FindRoute(new Vector3(-40f, 0f, 0f),
+                new Vector3(40f, 0f, 0f));
+
+            Assert.That(result.IsSuccessful, Is.True);
+            Assert.That(planner.LastSmoothingPhysicsSampleCount, Is.LessThanOrEqualTo(32));
+            Assert.That(result.Points[0].x, Is.EqualTo(-40f).Within(0.01f));
+            Assert.That(result.Points[result.Points.Count - 1].x, Is.EqualTo(40f).Within(0.01f));
+
+            Object.DestroyImmediate(plannerObject);
+            Object.DestroyImmediate(ground);
         }
 
         [Test]
