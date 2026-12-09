@@ -193,6 +193,58 @@ namespace HeavyHaulers.Tests
             }
         }
 
+        [Test]
+        public void UnregisterRetainsPendingDeliveryUntilSharedCareerSaveCanCommit()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateDeliveryTruck("DeferredUnregisterTruck");
+            GameObject otherSaveObject = new GameObject("TemporaryOtherCareerSave");
+            string otherDirectory = Path.Combine(saveDirectory, "temporary-other");
+            try
+            {
+                CompanySaveSystem sharedSave = saveObject.GetComponent<CompanySaveSystem>();
+                CompanySaveSystem otherSave = otherSaveObject.AddComponent<CompanySaveSystem>();
+                SetPrivateField(otherSave, "saveDirectoryOverride", otherDirectory);
+                Assert.IsTrue(otherSave.CreateNewCareer(0L, string.Empty, out string otherError), otherError);
+
+                TruckVehicleController truck = truckObject.GetComponent<TruckVehicleController>();
+                TruckWorkshopSystem workshop = truckObject.GetComponent<TruckWorkshopSystem>();
+                workshop.ConfigureCareerSaveSystem(sharedSave);
+                Assert.IsTrue(board.RegisterTruckAtDeliverySite(truck, first.DeliverySiteId, out string registerError), registerError);
+
+                MethodInfo recordMethod = typeof(CompanyContractBoard).GetMethod(
+                    "RecordMaterialDischarged", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(recordMethod);
+                recordMethod.Invoke(board, new object[] { first.DeliverySiteId, PayloadMaterialType.Sand, 1f });
+
+                workshop.ConfigureCareerSaveSystem(otherSave);
+                board.UnregisterTruckAtDeliverySite(truck);
+
+                var sessions = (System.Collections.IDictionary)typeof(CompanyContractBoard).GetField(
+                    "deliverySessions", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board);
+                Assert.AreEqual(1, sessions.Count, "The session must remain available while its progress is unsaved.");
+                Assert.AreEqual(1f, (float)typeof(CompanyContractBoard).GetField(
+                    "pendingDeliveryVolume", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board));
+                Assert.IsNull(((object)sessions[truck]).GetType().GetField(
+                    "DischargeHandler", BindingFlags.Instance | BindingFlags.Public).GetValue(sessions[truck]),
+                    "A deferred session must stop accepting additional discharge events.");
+
+                workshop.ConfigureCareerSaveSystem(sharedSave);
+                MethodInfo flushMethod = typeof(CompanyContractBoard).GetMethod(
+                    "FlushPendingDeliveryProgress", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsTrue((bool)flushMethod.Invoke(board, new object[] { null }), "Pending progress should commit after the shared save is restored.");
+                typeof(CompanyContractBoard).GetMethod(
+                    "FinalizePendingUnregisters", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(board, null);
+                Assert.AreEqual(0, sessions.Count);
+                Assert.AreEqual(1f, sharedSave.ActiveContractDeliveredVolumeCubicMetres);
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+                Object.DestroyImmediate(otherSaveObject);
+            }
+        }
+
         private static GameObject CreateDeliveryTruck(string objectName)
         {
             GameObject truckObject = new GameObject(objectName);
