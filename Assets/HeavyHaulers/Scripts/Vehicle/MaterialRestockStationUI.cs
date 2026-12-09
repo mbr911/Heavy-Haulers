@@ -116,9 +116,10 @@ namespace HeavyHaulers.Vehicle
             volume = PayloadMassModel.IsFinite(volume) ? Mathf.Max(0f, volume) : 0f;
             SetText(requestedVolumeText, "Requested: " + volume.ToString("0.00") + " m3");
 
+            long estimate = 0L;
             bool validEstimate = loadingStation != null &&
                 TryCalculateEstimatedCost(volume,
-                    loadingStation.RestockPricePerCubicMetreFundUnits, out long estimate);
+                    loadingStation.RestockPricePerCubicMetreFundUnits, out estimate);
             if (validEstimate)
             {
                 SetText(estimatedCostText, "Estimated cost: " + estimate.ToString("N0") + " fund units");
