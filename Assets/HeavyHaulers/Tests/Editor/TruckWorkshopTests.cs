@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using System.Text.RegularExpressions;
+using UnityEngine.TestTools;
 
 namespace HeavyHaulers.Vehicle.Tests
 {
@@ -60,6 +62,18 @@ namespace HeavyHaulers.Vehicle.Tests
                 "SaveInstalledPartIds", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(saveMethod, Is.Not.Null);
             Assert.That(saveMethod.ReturnType, Is.EqualTo(typeof(bool)));
+
+            var gameObject = new UnityEngine.GameObject("WorkshopSaveFailureContractTest");
+            try
+            {
+                TruckWorkshopSystem workshop = gameObject.AddComponent<TruckWorkshopSystem>();
+                LogAssert.Expect(UnityEngine.LogType.Error, new Regex("vehicle state save failed"));
+                Assert.That(saveMethod.Invoke(workshop, null), Is.EqualTo(false));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
         }
 
         [Test]
