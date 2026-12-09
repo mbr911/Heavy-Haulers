@@ -14,7 +14,8 @@ namespace HeavyHaulers.Tests
             TruckPrefabCatalog catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
             GameObject validPrefab = new GameObject("ValidTruckPrefab");
             GameObject missingIdentityPrefab = new GameObject("MissingIdentityPrefab");
-            validPrefab.AddComponent<TruckInstanceIdentity>();
+            AddTruckPersistenceComponents(validPrefab, true);
+            AddTruckPersistenceComponents(missingIdentityPrefab, false);
 
             SetPrivateField(catalog, "entries", new[]
             {
@@ -66,7 +67,7 @@ namespace HeavyHaulers.Tests
             CompanySaveSystem save = managerObject.AddComponent<CompanySaveSystem>();
             TruckGarageSpawnService service = managerObject.AddComponent<TruckGarageSpawnService>();
             TruckPrefabCatalog catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
-            prefab.AddComponent<TruckInstanceIdentity>();
+            AddTruckPersistenceComponents(prefab, true);
             SetPrivateField(catalog, "entries", new[]
             {
                 new TruckPrefabEntry { truckId = "daf-1600-f218", prefab = prefab }
@@ -109,8 +110,8 @@ namespace HeavyHaulers.Tests
             CompanySaveSystem save = managerObject.AddComponent<CompanySaveSystem>();
             TruckGarageSpawnService service = managerObject.AddComponent<TruckGarageSpawnService>();
             TruckPrefabCatalog catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
-            firstPrefab.AddComponent<TruckInstanceIdentity>();
-            secondPrefab.AddComponent<TruckInstanceIdentity>();
+            AddTruckPersistenceComponents(firstPrefab, true);
+            AddTruckPersistenceComponents(secondPrefab, true);
             SetPrivateField(catalog, "entries", new[]
             {
                 new TruckPrefabEntry { truckId = "daf-1600-f218", prefab = firstPrefab },
@@ -153,6 +154,15 @@ namespace HeavyHaulers.Tests
                 if (System.IO.Directory.Exists(saveDirectory))
                     System.IO.Directory.Delete(saveDirectory, true);
             }
+        }
+
+        private static void AddTruckPersistenceComponents(GameObject prefab, bool addIdentity)
+        {
+            prefab.AddComponent<Rigidbody>();
+            prefab.AddComponent<TruckVehicleController>();
+            prefab.AddComponent<TruckWorkshopSystem>();
+            if (addIdentity)
+                prefab.AddComponent<TruckInstanceIdentity>();
         }
 
         private static void SetPrivateField(object target, string fieldName, object value)
