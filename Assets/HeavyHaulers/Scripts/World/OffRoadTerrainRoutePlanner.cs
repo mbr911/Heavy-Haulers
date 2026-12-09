@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HeavyHaulers.World
+{
+    public enum OffRoadPlanStatus
+    {
+        Success,
+        InvalidRequest,
+        NoTraversablePath,
+        SearchLimitReached
+    }
+
+    [Serializable]
+    public sealed class OffRoadRouteResult
+    {
+        public OffRoadPlanStatus Status { get; }
+        public IReadOnlyList<Vector3> Points { get; }
+        public float EstimatedCost { get; }
+        public int ExpandedNodes { get; }
+
+        public bool IsSuccessful => Status == OffRoadPlanStatus.Success;
+
+        public OffRoadRouteResult(OffRoadPlanStatus status, List<Vector3> points, float cost, int expanded)
+        {
+            Status = status;
+            Points = points ?? new List<Vector3>();
+            EstimatedCost = cost;
+            ExpandedNodes = expanded;
+        }
+    }
+
+    /// <summary>
+    /// Terrain-aware A* planner. It samples real colliders and never constrains vehicle movement.
+    /// Surface tuning values are gameplay defaults, not factory vehicle capability data.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class OffRoadTerrainRoutePlanner : MonoBehaviour
+    {
+        [SerializeField] private LayerMask groundMask = -1;
+        [SerializeField, Min(1f)] private float gridSpacingMetres = 8f;
+        [SerializeField, Min(1f)] private float sampleRayHeightMetres = 120f;
+        [SerializeField, Min(1f)] private float sampleRayDepthMetres = 260f;
+        [SerializeField, Min(1f)] private float searchMarginMetres = 48f;
+        [SerializeField, Min(100)] private int maximumExpandedNodes = 6000;
+        [SerializeField, Range(1f, 89f)] private float maximumSlopeDegrees = 28f;
+        [SerializeField, Min(0f)] private float maximumStepHeightMetres = 1.1f;
+        [SerializeField, Min(0f)] private float obstacleClearanceMetres = 1.8f;
+        [SerializeField, Min(0.1f)] private float slopeCostMultiplier = 2.5f;
+        [SerializeField, Min(0.1f)] private float softGroundCostMultiplier = 3f;
+        [SerializeField, Min(0.1f)] private float lowGripCostMultiplier = 2f;
+
+        private readonly Dictionary<Vector2Int, TerrainSample> samples = new Dictionary<Vector2Int, TerrainSample>();
+
+        private struct TerrainSample
+        {
+            public Vector3 Position;
+            public Vector3 Normal;
+            public float Cost;
+            public bool Walkable;
+        }
+
+        private sealed class Node
+        {
+            public Vector2Int Coordinate;
+            public float G;
+            public float F;
+            public Node Parent;
+        }
+
+        public OffRoadRouteResult FindRoute(Vector3 start, Vector3 destination)
+        {
+            if (!IsFinite(start) || !IsFinite(destination))
+                return new OffRoadRouteResult(OffRoadPlanStatus.InvalidRequest, null, 0f, 0);
+
+            float spacing = Mathf.Max(1f, gridSpacingMetres);
+            Vector2Int startCell = ToCell(start, spacing);
+            Vector2Int goalCell = ToCell(destination, spacing);
+            int margin = Mathf.CeilToInt(Mathf.Max(1f, searchMarginMetres) / spacing);
+            int minX = Mathf.Min(startCell.x, goalCell.x) - margin;
+            int maxX = Mathf.Max(startCell.x, goalCell.x) + margin;
+            int minZ = Mathf.Min(startCell.y, goalCell.y) - margin;
+            int maxZ = Mathf.Max(startCell.y, goalCell.y) + margin;
+
+            samples.Clear();
+            TerrainSample startSample = Sample(startCell, start, spacing);
+            TerrainSample goalSample = Sample(goalCell, destination, spacing);
+            if (!startSample.Walkable || !goalSample.Walkable)
+                return new OffRoadRouteResult(OffRoadPlanStatus.NoTraversablePath, null, 0f, 0);
+
+            var open = new List<Node>();
+            var nodes = new Dictionary<Vector2Int, Node>();
+            var closed = new HashSet<Vector2Int>();
+            Node first = new Node { Coordinate = startCell, G = 0f, F = Heuristic(startCell, goalCell) };
+            open.Add(first);
+            nodes.Add(startCell, first);
+
+            int expanded = 0;
+            while (open.Count > 0 && expanded < Mathf.Max(100, maximumExpandedNodes))
+            {
+                int bestIndex = 0;
+                for (int i = 1; i < open.Count; i++)
+                    if (open[i].F < open[bestIndex].F)
+                        bestIndex = i;
+
+                Node current = open[bestIndex];
+                open.RemoveAt(bestIndex);
+                if (current.Coordinate == goalCell)
+                    return BuildResult(current, start, destination, spacing, expanded);
+
+                closed.Add(current.Coordinate);
+                expanded++;
+
+                for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    if (dx == 0 && dz == 0) continue;
+                    Vector2Int nextCoordinate = current.Coordinate + new Vector2Int(dx, dz);
+                    if (nextCoordinate.x < minX || nextCoordinate.x > maxX ||
+                        nextCoordinate.y < minZ || nextCoordinate.y > maxZ ||
+                        closed.Contains(nextCoordinate))
+                        continue;
+
+                    TerrainSample nextSample = Sample(nextCoordinate, destination, spacing);
+                    if (!nextSample.Walkable)
+                        continue;
+
+                    TerrainSample currentSample = Sample(current.Coordinate, start, spacing);
+                    float horizontal = spacing * (dx != 0 && dz != 0 ? 1.41421356f : 1f);
+                    float elevation = Mathf.Abs(nextSample.Position.y - currentSample.Position.y);
+                    if (elevation > maximumStepHeightMetres)
+                        continue;
+
+                    float edgeCost = horizontal * (1f + nextSample.Cost) +
+                        elevation * slopeCostMultiplier;
+                    float tentativeG = current.G + edgeCost;
+                    if (!nodes.TryGetValue(nextCoordinate, out Node next))
+                    {
+                        next = new Node { Coordinate = nextCoordinate, G = float.PositiveInfinity };
+                        nodes.Add(nextCoordinate, next);
+                        open.Add(next);
+                    }
+                    if (tentativeG >= next.G)
+                        continue;
+
+                    next.Parent = current;
+                    next.G = tentativeG;
+                    next.F = tentativeG + Heuristic(nextCoordinate, goalCell);
+                }
+            }
+
+            OffRoadPlanStatus status = expanded >= maximumExpandedNodes
+                ? OffRoadPlanStatus.SearchLimitReached
+                : OffRoadPlanStatus.NoTraversablePath;
+            return new OffRoadRouteResult(status, null, 0f, expanded);
+        }
+
+        private TerrainSample Sample(Vector2Int coordinate, Vector3 fallbackHeight, float spacing)
+        {
+            if (samples.TryGetValue(coordinate, out TerrainSample cached))
+                return cached;
+
+            Vector3 position = new Vector3(coordinate.x * spacing,
+                fallbackHeight.y + sampleRayHeightMetres, coordinate.y * spacing);
+            TerrainSample result = new TerrainSample { Walkable = false };
+            if (Physics.Raycast(position, Vector3.down, out RaycastHit hit,
+                sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore))
+            {
+                float slope = Vector3.Angle(hit.normal, Vector3.up);
+                bool blocked = Physics.SphereCast(hit.point + Vector3.up * 0.15f,
+                    0.35f, Vector3.up, out RaycastHit obstacle,
+                    obstacleClearanceMetres, groundMask, QueryTriggerInteraction.Ignore);
+                if (hit.collider != null && !blocked && slope <= maximumSlopeDegrees)
+                {
+                    SurfaceGripSurface surface = hit.collider.GetComponentInParent<SurfaceGripSurface>();
+                    SurfaceGrip profile = surface != null ? surface.Profile : null;
+                    float grip = profile != null ? Mathf.Clamp(profile.forwardGrip, 0.05f, 2f) : 0.65f;
+                    float resistance = profile != null ? Mathf.Clamp01(profile.rollingResistance) : 0.08f;
+                    float sink = profile != null ? Mathf.Clamp01(profile.sinkFactor) : 0.1f;
+                    float gripPenalty = (1f / grip) * lowGripCostMultiplier;
+                    float softPenalty = (resistance + sink) * softGroundCostMultiplier;
+                    float slopePenalty = Mathf.Pow(slope / Mathf.Max(1f, maximumSlopeDegrees), 2f) *
+                        slopeCostMultiplier;
+                    result = new TerrainSample
+                    {
+                        Position = hit.point,
+                        Normal = hit.normal,
+                        Cost = gripPenalty + softPenalty + slopePenalty,
+                        Walkable = true
+                    };
+                }
+            }
+
+            samples[coordinate] = result;
+            return result;
+        }
+
+        private OffRoadRouteResult BuildResult(Node goal, Vector3 start, Vector3 destination,
+            float spacing, int expanded)
+        {
+            var reversed = new List<Vector3>();
+            Node cursor = goal;
+            while (cursor != null)
+            {
+                TerrainSample sample = Sample(cursor.Coordinate, start, spacing);
+                reversed.Add(sample.Position);
+                cursor = cursor.Parent;
+            }
+            reversed.Reverse();
+            if (reversed.Count > 0)
+            {
+                reversed[0] = start;
+                reversed[reversed.Count - 1] = destination;
+            }
+            return new OffRoadRouteResult(OffRoadPlanStatus.Success, reversed, goal.G, expanded);
+        }
+
+        private static Vector2Int ToCell(Vector3 point, float spacing)
+        {
+            return new Vector2Int(Mathf.RoundToInt(point.x / spacing), Mathf.RoundToInt(point.z / spacing));
+        }
+
+        private static float Heuristic(Vector2Int a, Vector2Int b)
+        {
+            return Vector2.Distance(a, b);
+        }
+
+        private static bool IsFinite(Vector3 value)
+        {
+            return !(float.IsNaN(value.x) || float.IsNaN(value.y) || float.IsNaN(value.z) ||
+                float.IsInfinity(value.x) || float.IsInfinity(value.y) || float.IsInfinity(value.z));
+        }
+
+        private void OnValidate()
+        {
+            gridSpacingMetres = Mathf.Max(1f, gridSpacingMetres);
+            sampleRayHeightMetres = Mathf.Max(1f, sampleRayHeightMetres);
+            sampleRayDepthMetres = Mathf.Max(sampleRayHeightMetres, sampleRayDepthMetres);
+            searchMarginMetres = Mathf.Max(1f, searchMarginMetres);
+            maximumExpandedNodes = Mathf.Max(100, maximumExpandedNodes);
+            maximumSlopeDegrees = Mathf.Clamp(maximumSlopeDegrees, 1f, 89f);
+        }
+    }
+}
