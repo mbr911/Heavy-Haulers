@@ -58,8 +58,9 @@ These are source-level foundations. They are not evidence of a finished producti
 
 ### Garage, ownership and persistence
 - [x] Add a versioned company career save, owned-truck registry, funds balance, active-truck selection, purchase/sale transactions and backup recovery at source level.
+- [x] Add a validated six-truck prefab catalog and ownership-aware runtime spawn service that injects stable IDs before the first runtime frame.
+- [ ] Import/build the six production prefabs and populate the catalog asset.
 - [ ] Build the garage UI and connect purchase/spawn flow to owned-truck records.
-- [ ] Inject each durable truck ownership ID into the spawned truck before its first runtime frame.
 - [ ] Connect workshop build, fuel and condition persistence to the company ownership lifecycle and test multi-truck save/restore.
 - [ ] Build production workshop scenes, part mounting points and visual part prefabs.
 - [ ] Replace prototype gameplay catalogue values with verified, measured and priced production parts; obtain quotes where prices require them.
@@ -89,7 +90,7 @@ These are source-level foundations. They are not evidence of a finished producti
 ## 6. Verification status at the time of this checklist
 - Repository branch: chatgpt-edits.
 - The repository has no production gameplay scene; Assets/HeavyHaulers/Scenes contains only a README.
-- Company career/ownership persistence now exists as source code with version validation and backup recovery, but it is not yet connected to a garage scene or tested in Unity.
+- Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present, and Unity tests have not been run.
 - The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
