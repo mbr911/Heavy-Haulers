@@ -83,6 +83,14 @@ namespace HeavyHaulers.Vehicle
                 return true;
             }
 
+            if (payload.volumeCubicMetres <= 0.0001f)
+            {
+                if (!truck.SetPayload(null))
+                    return false;
+                activePayload = null;
+                return true;
+            }
+
             PayloadMassModel copy = CopyPayload(payload);
             if (!truck.SetPayload(copy))
                 return false;
@@ -101,7 +109,6 @@ namespace HeavyHaulers.Vehicle
             if (activePayload == null || activePayload.volumeCubicMetres <= 0f)
                 return;
 
-            float angleRange = Mathf.Max(0.01f, maximumDumpAngleDegrees - dischargeStartAngleDegrees);
             float dischargeFactor = Mathf.InverseLerp(
                 dischargeStartAngleDegrees, maximumDumpAngleDegrees, currentAngleDegrees);
             float dischargedVolume = dischargeRateCubicMetresPerSecond *
