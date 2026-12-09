@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using HeavyHaulers.Vehicle;
 using NUnit.Framework;
 using UnityEngine;
@@ -10,6 +11,14 @@ namespace HeavyHaulers.Tests
     {
         private string directory;
         private string savePath;
+
+        private void SetSaveDirectory(CompanySaveSystem system)
+        {
+            FieldInfo field = typeof(CompanySaveSystem).GetField(
+                "saveDirectoryOverride", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null);
+            field.SetValue(system, directory);
+        }
 
         [SetUp]
         public void SetUp()
@@ -109,6 +118,7 @@ namespace HeavyHaulers.Tests
             try
             {
                 CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
                 Assert.That(system.CreateNewCareer(250000, "daf-1600-f218", out string error), Is.True, error);
                 Assert.That(system.CompanyFunds, Is.EqualTo(250000));
                 Assert.That(system.OwnedTrucks.Count, Is.EqualTo(1));
@@ -117,10 +127,6 @@ namespace HeavyHaulers.Tests
             finally
             {
                 UnityEngine.Object.DestroyImmediate(gameObject);
-                if (File.Exists(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json")))
-                    File.Delete(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json"));
-                if (File.Exists(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json.bak")))
-                    File.Delete(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json.bak"));
             }
         }
 
@@ -131,6 +137,7 @@ namespace HeavyHaulers.Tests
             try
             {
                 CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
                 Assert.That(system.CreateNewCareer(100, string.Empty, out string createError), Is.True, createError);
                 Assert.That(system.TryPurchaseTruck("shacman-f3000", 101, out _, out string error), Is.False);
                 Assert.That(error, Does.Contain("insufficient"));
