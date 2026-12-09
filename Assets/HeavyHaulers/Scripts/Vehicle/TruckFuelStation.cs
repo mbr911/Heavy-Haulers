@@ -133,29 +133,47 @@ namespace HeavyHaulers.Vehicle
 
             long cost = (long)calculatedCost;
             float previousFuelLitres = fuelSystem.FuelLitres;
-            if (!companySave.TryAdjustFunds(-cost, out error))
-                return false;
 
-            if (!fuelSystem.Refuel(litres))
+            if (workshop.UsesCareerSaveSystem(companySave))
             {
-                if (!companySave.TryAdjustFunds(cost, out string refundError))
-                    error = "Fuel could not be dispensed and the payment refund failed: " + refundError;
-                else
-                    error = "Fuel could not be dispensed; the company payment was refunded.";
-                return false;
+                if (!fuelSystem.Refuel(litres))
+                {
+                    error = "Fuel could not be dispensed.";
+                    return false;
+                }
+
+                if (!workshop.TryCommitFundsDelta(-cost, out error))
+                {
+                    fuelSystem.SetFuelLevel(previousFuelLitres);
+                    return false;
+                }
             }
-
-            if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
+            else
             {
-                fuelSystem.SetFuelLevel(previousFuelLitres);
-                bool fuelRollbackSaved = workshop.SaveVehicleStateNow(out string rollbackError);
-                bool paymentRefunded = companySave.TryAdjustFunds(cost, out string refundError);
-                error = "Fuel state could not be saved: " + vehicleSaveError;
-                if (!fuelRollbackSaved)
-                    error += " Previous fuel level could not be saved: " + rollbackError;
-                if (!paymentRefunded)
-                    error += " Company payment refund failed: " + refundError;
-                return false;
+                if (!companySave.TryAdjustFunds(-cost, out error))
+                    return false;
+
+                if (!fuelSystem.Refuel(litres))
+                {
+                    if (!companySave.TryAdjustFunds(cost, out string refundError))
+                        error = "Fuel could not be dispensed and the payment refund failed: " + refundError;
+                    else
+                        error = "Fuel could not be dispensed; the company payment was refunded.";
+                    return false;
+                }
+
+                if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
+                {
+                    fuelSystem.SetFuelLevel(previousFuelLitres);
+                    bool fuelRollbackSaved = workshop.SaveVehicleStateNow(out string rollbackError);
+                    bool paymentRefunded = companySave.TryAdjustFunds(cost, out string refundError);
+                    error = "Fuel state could not be saved: " + vehicleSaveError;
+                    if (!fuelRollbackSaved)
+                        error += " Previous fuel level could not be saved: " + rollbackError;
+                    if (!paymentRefunded)
+                        error += " Company payment refund failed: " + refundError;
+                    return false;
+                }
             }
 
             refuelledLitres = litres;
