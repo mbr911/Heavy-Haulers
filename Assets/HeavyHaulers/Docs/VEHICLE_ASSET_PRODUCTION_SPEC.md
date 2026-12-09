@@ -401,7 +401,7 @@ The intended player workflow is a physical truck workshop, not global gameplay s
 
 The starter catalogue includes prototype entries for engine rebuild/turbo, charge-air cooling/radiator, gearbox ratios, clutch, differential, suspension springs/dampers/anti-roll, brake linings/foundation brakes, tyres, chassis, auxiliary fuel tank and dump body.
 
-Not every catalogue entry is installable yet. Cooling upgrades require a thermal model; clutch upgrades require clutch temperature/wear/capacity; limited-slip differentials require torque-bias physics; anti-roll bars require axle-paired anti-roll forces. These are explicitly gated instead of displaying fake benefits. The active starter upgrades are marked as gameplay prototypes, not exact manufacturer-approved parts.
+Cooling and clutch upgrades require `TruckPowertrainConditionSystem` on the truck prefab; intercoolers additionally require its turbocharged-engine flag. Limited-slip differential and anti-roll bar foundations are now connected to wheel/axle physics. The active starter upgrades are still gameplay prototypes, not exact manufacturer-approved parts or confirmed fitments.
 
 ### Design and accuracy rules
 
@@ -415,7 +415,7 @@ Not every catalogue entry is installable yet. Cooling upgrades require a thermal
 
 ### Remaining workshop integration gates
 
-The runtime data/API and physics application exist, but a finished visual garage UI, 2D before/after graph, persistence/save migration, economy purchase transaction, actual 3D part mesh swapping, fitment validation by exact VIN/chassis, thermal model, differential torque-bias model, clutch wear/capacity model and anti-roll force model are not yet complete. Do not describe these as implemented until they are built and tested.
+The runtime data/API, local per-truck build persistence, metric comparison panel presenter, directional gain/loss bars, thermal/clutch condition model, limited-slip torque-bias foundation and anti-roll force foundation exist. The actual garage scene/prefab is not wired yet: assign the comparison panel, row prefab (with its bar Image set to Filled), vertical layout, labels and buttons, then call `BeginWorkshopSession(true)` only from the real workshop trigger. Economy charging/refunds, visual 3D part mesh swapping, exact VIN/chassis fitment, save-system migration, and vehicle-specific calibration remain incomplete. Do not describe the prototype catalogue as manufacturer-approved or the scene UI as integrated until those steps are completed and tested.
 
 
 ### Workshop physics expansion
