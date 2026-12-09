@@ -178,6 +178,7 @@ namespace HeavyHaulers.Vehicle
             {
                 MaterialStockpileSaveData stockpile = data.materialStockpiles[i];
                 if (stockpile == null || string.IsNullOrWhiteSpace(stockpile.stockpileId) ||
+                    stockpile.stockpileId != stockpile.stockpileId.Trim() ||
                     !stockpileIds.Add(stockpile.stockpileId) ||
                     !Enum.IsDefined(typeof(PayloadMaterialType), stockpile.materialType) ||
                     !PayloadMassModel.IsFinite(stockpile.availableVolumeCubicMetres) ||
@@ -504,6 +505,7 @@ namespace HeavyHaulers.Vehicle
                 data.materialStockpiles == null)
                 return false;
 
+            stockpileId = stockpileId.Trim();
             for (int i = 0; i < data.materialStockpiles.Count; i++)
             {
                 if (string.Equals(data.materialStockpiles[i].stockpileId, stockpileId,
@@ -541,6 +543,7 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            stockpileId = stockpileId.Trim();
             int index = -1;
             for (int i = 0; i < data.materialStockpiles.Count; i++)
             {
