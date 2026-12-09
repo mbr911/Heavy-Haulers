@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 
 namespace HeavyHaulers.Vehicle.Tests
@@ -518,6 +519,39 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
         }
 
+
+        [Test]
+        public void PrototypeGameplayUpgradesCannotBeInstalledWithoutMeasuredFitment()
+        {
+            var gameObject = new UnityEngine.GameObject("PrototypeFitmentGateTest");
+            try
+            {
+                var vehicle = gameObject.AddComponent<TruckVehicleController>();
+                FieldInfo profileField = typeof(TruckVehicleController).GetField(
+                    "profile", BindingFlags.Instance | BindingFlags.NonPublic);
+                profileField.SetValue(vehicle, new TruckPhysicsProfile
+                {
+                    truckId = "ural-next-55571-5121-74",
+                    displayName = "Ural NEXT test profile"
+                });
+
+                var workshop = gameObject.AddComponent<TruckWorkshopSystem>();
+                TruckWorkshopPart prototype = System.Array.Find(
+                    TruckWorkshopSystem.CreateStarterPrototypeCatalogue(),
+                    part => part.partId == "engine-stage1");
+                MethodInfo compatibilityMethod = typeof(TruckWorkshopSystem).GetMethod(
+                    "IsCompatible", BindingFlags.Instance | BindingFlags.NonPublic);
+                object[] arguments = { prototype, null };
+
+                bool canInstall = (bool)compatibilityMethod.Invoke(workshop, arguments);
+                Assert.That(canInstall, Is.False);
+                Assert.That((string)arguments[1], Does.Contain("prototype gameplay upgrade"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
 
         [Test]
         public void StarterCatalogueContainsOnlyVerifiedUralTyreFitmentsAsProductionParts()
