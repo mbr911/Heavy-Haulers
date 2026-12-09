@@ -62,7 +62,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [x] Add a versioned company career save, owned-truck registry, funds balance, active-truck selection, purchase/sale transactions and backup recovery at source level.
 - [x] Add a validated six-truck prefab catalog and ownership-aware runtime spawn service that injects stable IDs before the first runtime frame.
 - [ ] Import/build the six production prefabs and populate the catalog asset.
-- [ ] Build the garage UI and connect purchase/spawn flow to owned-truck records.
+- [x] Add source-level garage offer catalog validation and owned-truck garage UI for selecting, purchasing and spawning trucks; production Canvas, approved prices and prefab assets remain pending.
 - [ ] Wire the contract board UI into the production Canvas with authored button prefabs and validate touch layout.
 - [ ] Connect workshop build, fuel and condition persistence to the company ownership lifecycle and test multi-truck save/restore.
 - [ ] Build production workshop scenes, part mounting points and visual part prefabs.
