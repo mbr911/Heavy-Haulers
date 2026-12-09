@@ -10,6 +10,7 @@ namespace HeavyHaulers.Vehicle
     public sealed class TruckWorkshopComparisonPanel : MonoBehaviour
     {
         [SerializeField] private TruckWorkshopSystem workshop;
+        [SerializeField] private TruckWorkshopPartListUI partList;
         [SerializeField] private Transform rowsRoot;
         [SerializeField] private TruckWorkshopMetricRowUI metricRowPrefab;
         [SerializeField] private Text partTitle;
@@ -110,6 +111,7 @@ namespace HeavyHaulers.Vehicle
             {
                 pendingPartId = null;
                 SetButtons(false, false);
+                if (partList != null) partList.Refresh();
             }
         }
 
