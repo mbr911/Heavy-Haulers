@@ -40,9 +40,15 @@ namespace HeavyHaulers.World
     {
         [SerializeField] private LayerMask groundMask = -1;
         [SerializeField] private RoadNavigationTracker navigationTracker;
-        [SerializeField, Min(0.25f)] private float automaticRefreshSeconds = 1.5f;
+        [SerializeField, Min(1f)] private float automaticRefreshSeconds = 12f;
+        [SerializeField, Min(1f)] private float minimumTruckMovementForRefreshMetres = 12f;
+        [SerializeField, Min(0.5f)] private float minimumDestinationMovementForRefreshMetres = 4f;
+        [SerializeField, Min(0.5f)] private float failedRouteRetrySeconds = 3f;
         private float refreshTimer;
         private string lastDestinationRouteId;
+        private Vector3 lastRouteStart;
+        private Vector3 lastRouteDestination;
+        private bool hasRouteRequest;
         public OffRoadRouteResult CurrentRoute { get; private set; }
         [SerializeField, Min(1f)] private float gridSpacingMetres = 8f;
         [SerializeField, Min(1f)] private float sampleRayHeightMetres = 120f;
@@ -176,20 +182,41 @@ namespace HeavyHaulers.World
             {
                 CurrentRoute = null;
                 lastDestinationRouteId = null;
+                hasRouteRequest = false;
+                refreshTimer = 0f;
                 return;
             }
 
             refreshTimer -= Time.deltaTime;
             string destinationId = navigationTracker.DestinationRouteId;
-            if (refreshTimer > 0f && destinationId == lastDestinationRouteId && CurrentRoute != null)
+            if (!navigationTracker.TryGetDestinationPoint(out Vector3 destinationPoint))
+            {
+                CurrentRoute = null;
+                hasRouteRequest = false;
+                return;
+            }
+
+            Vector3 truckPosition = navigationTracker.Truck.position;
+            bool destinationChanged = !hasRouteRequest ||
+                !string.Equals(destinationId, lastDestinationRouteId, StringComparison.Ordinal);
+            bool truckMoved = hasRouteRequest && HasMeaningfulRouteMovement(
+                lastRouteStart, truckPosition, minimumTruckMovementForRefreshMetres);
+            bool destinationMoved = hasRouteRequest && HasMeaningfulRouteMovement(
+                lastRouteDestination, destinationPoint, minimumDestinationMovementForRefreshMetres);
+
+            // Replan immediately for meaningful movement or a new destination.
+            // Otherwise, keep a slower safety refresh for dynamic terrain and obstacles.
+            if (!destinationChanged && !truckMoved && !destinationMoved && refreshTimer > 0f)
                 return;
 
-            refreshTimer = Mathf.Max(0.25f, automaticRefreshSeconds);
             lastDestinationRouteId = destinationId;
-            if (navigationTracker.TryGetDestinationPoint(out Vector3 destinationPoint))
-                CurrentRoute = FindRoute(navigationTracker.Truck.position, destinationPoint);
-            else
-                CurrentRoute = null;
+            lastRouteStart = truckPosition;
+            lastRouteDestination = destinationPoint;
+            hasRouteRequest = true;
+            CurrentRoute = FindRoute(truckPosition, destinationPoint);
+            refreshTimer = CurrentRoute != null && CurrentRoute.IsSuccessful
+                ? Mathf.Max(1f, automaticRefreshSeconds)
+                : Mathf.Max(0.5f, failedRouteRetrySeconds);
         }
 
         public OffRoadRouteResult FindRoute(Vector3 start, Vector3 destination)
@@ -506,6 +533,14 @@ namespace HeavyHaulers.World
                 float.IsInfinity(value.x) || float.IsInfinity(value.y) || float.IsInfinity(value.z));
         }
 
+        public static bool HasMeaningfulRouteMovement(Vector3 previousPosition,
+            Vector3 currentPosition, float thresholdMetres)
+        {
+            if (!IsFinite(previousPosition) || !IsFinite(currentPosition))
+                return true;
+            return Vector3.Distance(previousPosition, currentPosition) >= Mathf.Max(0.1f, thresholdMetres);
+        }
+
         private void OnValidate()
         {
             gridSpacingMetres = Mathf.Max(1f, gridSpacingMetres);
@@ -515,7 +550,11 @@ namespace HeavyHaulers.World
             maximumExpandedNodes = Mathf.Max(100, maximumExpandedNodes);
             maximumTerrainPhysicsSamples = Mathf.Max(128, maximumTerrainPhysicsSamples);
             maximumSlopeDegrees = Mathf.Clamp(maximumSlopeDegrees, 1f, 89f);
-            automaticRefreshSeconds = Mathf.Max(0.25f, automaticRefreshSeconds);
+            automaticRefreshSeconds = Mathf.Max(1f, automaticRefreshSeconds);
+            minimumTruckMovementForRefreshMetres = Mathf.Max(1f, minimumTruckMovementForRefreshMetres);
+            minimumDestinationMovementForRefreshMetres =
+                Mathf.Max(0.5f, minimumDestinationMovementForRefreshMetres);
+            failedRouteRetrySeconds = Mathf.Max(0.5f, failedRouteRetrySeconds);
             smoothingSampleSpacingFactor = Mathf.Clamp(smoothingSampleSpacingFactor, 0.1f, 1f);
             maximumSmoothingPhysicsSamples = Mathf.Max(32, maximumSmoothingPhysicsSamples);
         }
