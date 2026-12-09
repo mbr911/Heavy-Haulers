@@ -137,6 +137,10 @@ namespace HeavyHaulers.Tests
                 Assert.That(save.ActiveTruckOwnershipId, Is.EqualTo(secondOwnershipId));
                 Assert.That(secondSpawn.GetComponent<TruckInstanceIdentity>().PersistentId,
                     Is.EqualTo(secondOwnershipId));
+                Assert.That(save.TryGetOwnedTruckVehicleStateJson(
+                    firstSpawn.GetComponent<TruckInstanceIdentity>().PersistentId, out string firstTruckState), Is.True);
+                Assert.That(firstTruckState, Is.Not.Empty,
+                    "The outgoing truck state must be saved before its instance is destroyed.");
 
                 Assert.That(service.TrySpawnOwnedTruck(secondOwnershipId, spawnPointObject.transform,
                     out GameObject reusedSpawn, out string reuseError), Is.True, reuseError);
