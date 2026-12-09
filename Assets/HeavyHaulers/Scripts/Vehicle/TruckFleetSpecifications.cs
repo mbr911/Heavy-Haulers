@@ -29,6 +29,7 @@ namespace HeavyHaulers.Vehicle
         public int? ClutchDiameterMm { get; }
         public float? FuelTankLitres { get; }
         public string Brakes { get; }
+        public bool BrakeArchitectureConfirmed { get; }
         public string Suspension { get; }
         public string Notes { get; }
 
@@ -39,7 +40,7 @@ namespace HeavyHaulers.Vehicle
             float? engineDisplacementLitres, float? ratedPowerHp, float? peakTorqueNm,
             int? forwardGears, string gearbox, float? differentialRatio, string rearAxle,
             int? clutchDiameterMm, float? fuelTankLitres, string brakes,
-            string suspension, string notes)
+            bool brakeArchitectureConfirmed, string suspension, string notes)
         {
             TruckId = truckId;
             DisplayName = displayName;
@@ -61,6 +62,7 @@ namespace HeavyHaulers.Vehicle
             ClutchDiameterMm = clutchDiameterMm;
             FuelTankLitres = fuelTankLitres;
             Brakes = brakes;
+            BrakeArchitectureConfirmed = brakeArchitectureConfirmed;
             Suspension = suspension;
             Notes = notes;
         }
@@ -81,7 +83,7 @@ namespace HeavyHaulers.Vehicle
                         "daf-1600-f218", "DAF 1600 F218", 2, null, 4, null, null, "Not confirmed",
                         6f, "DAF 615: DF615 naturally aspirated or DT615 turbo; variant not selected",
                         6.17f, null, null, 5, "S5-35/2 or AK5-35/2; exact gearbox not selected",
-                        null, "DAF 1635", 330, 120f, null, "Leaf springs",
+                        null, "DAF 1635", 330, 120f, null, false, "Leaf springs",
                         "DAF F1600 DF/DTD May 1971 manual lists three brake options: vacuum-assisted single-circuit hydraulic; air-assisted dual-circuit hydraulic; or dual-circuit air-operated mechanical with rear spring brake cylinders. Exact F218 chassis option is not identified; do not select one without the vehicle build sheet.")
                 },
                 {
@@ -90,7 +92,7 @@ namespace HeavyHaulers.Vehicle
                         "toyota-da116-1976", "Toyota DA116 (1976)", null, null, null, null, null, "Not confirmed",
                         6f, "Toyota 2D six-cylinder diesel", 6.494f, null, null, 5,
                         "5F or 5FO; exact gearbox not confirmed", null, null, null, null,
-                        "Toyota parts catalog lists an AIR BRAKE SYSTEM for DA115/116 variants with 5FD/5FO; exact 1976 chassis code and brake variant remain unconfirmed", null,
+                        "Toyota parts catalog lists an AIR BRAKE SYSTEM for DA115/116 variants with 5FD/5FO; exact 1976 chassis code and brake variant remain unconfirmed", false, null,
                         "130 PS is associated with the DA115C family and is not confirmed for this exact DA116 model year. A parts catalogue shows air-brake assemblies for some DA115/116 variants, but the exact 1976 chassis/transmission code is needed before selecting the system.")
                 },
                 {
@@ -99,7 +101,7 @@ namespace HeavyHaulers.Vehicle
                         "shacman-f3000", "Shacman F3000", 3, 2, 6, 4, 2, "6x4",
                         16f, "Weichai WP10.380E22", 9.726f, 380f, null, 12,
                         "FAST 12JSD200T-B", 5.262f, "HANDE/MAN; 9.5 t front and 16 t rear axle ratings",
-                        430, 400f, "Dual-circuit air brakes, spring parking brake, exhaust brake",
+                        430, 400f, "Dual-circuit air brakes, spring parking brake, exhaust brake", true,
                         "Leaf springs",
                         "A separate source reports 1600 Nm, but torque is left unset pending confirmation. The 5.262 ratio is the reported rear axle ratio.")
                 },
@@ -110,7 +112,7 @@ namespace HeavyHaulers.Vehicle
                         16f, "Renault DXi11", 10.8f, 374f, 1800f, 16,
                         "ZF 16S1830 (16 forward + 2 reverse)", null,
                         "PMR3361 tandem rear axle, 32 t; hub ratio 3.46 / rear axle ratio 1.35",
-                        430, null, "Electropneumatic service braking, two independent circuits managed by EBS; drum brakes; spring parking cylinders; APM-controlled air production",
+                        430, null, "Electropneumatic service braking, two independent circuits managed by EBS; drum brakes; spring parking cylinders; APM-controlled air production", true,
                         "Published Kerax 380.34 specification sheet also lists a twin-cylinder 636 cm³ compressor, 660 L/min at 2000 rpm, and park brake on three axles. Confirm exact market/build and brake ECU/component variant before setting calibration. Published chassis kerb mass reference: 9152 kg. Do not treat this as the completed dump truck mass. Wheelbase reference: 3850 mm.")
                 },
                 {
@@ -120,7 +122,7 @@ namespace HeavyHaulers.Vehicle
                         18f, "Hino E13C-YR", 12.913f, 404f, 1618f, 16,
                         "ZF 16S1830 (16 forward + 2 reverse)", 5.410f,
                         "Tandem double-drive rear axles with inter-axle diff lock and hub reduction",
-                        430, 330f, "Full-air dual-circuit S-cam drum service brakes; rear spring parking/emergency brakes; ABS and air dryer",
+                        430, 330f, "Full-air dual-circuit S-cam drum service brakes; rear spring parking/emergency brakes; ABS and air dryer", true,
                         null,
                         "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant. The ZS-4041 brake leaflet reviewed lists E13C-TL rather than the project E13C-YR; use it for the chassis brake architecture only until an engine/build-matched Hino sheet is available.")
                 }
