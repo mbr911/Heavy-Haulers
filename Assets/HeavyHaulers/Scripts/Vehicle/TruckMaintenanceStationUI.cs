@@ -48,6 +48,12 @@ namespace HeavyHaulers.Vehicle
             Refresh();
         }
 
+        public void ConfigureTruck(TruckVehicleController truck)
+        {
+            activeTruck = truck;
+            Refresh();
+        }
+
         public void Refresh()
         {
             TruckPowertrainConditionSystem condition = activeTruck == null
