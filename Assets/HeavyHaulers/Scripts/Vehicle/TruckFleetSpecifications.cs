@@ -153,10 +153,10 @@ namespace HeavyHaulers.Vehicle
                     "daf-1600-f218",
                     new TruckFleetSpecification(
                         "daf-1600-f218", "DAF 1600 F218", 2, null, 4, null, null, "Not confirmed",
-                        6f, "DAF 615: DF615 naturally aspirated or DT615 turbo; variant not selected",
-                        6.17f, null, null, 5, "S5-35/2 or AK5-35/2; exact gearbox not selected",
-                        null, "DAF 1635", 330, 120f, null, null, null, false, false, "Leaf springs",
-                        "DAF F1600 DF/DTD May 1971 manual lists three brake options: vacuum-assisted single-circuit hydraulic; air-assisted dual-circuit hydraulic; or dual-circuit air-operated mechanical with rear spring brake cylinders. Exact F218 chassis option is not identified; do not select one without the vehicle build sheet.")
+                        6f, "DAF F1600 DF naturally aspirated or DTD turbocharged; exact engine variant not selected",
+                        6.17f, null, null, 5, "S5-35/2 or AK5-35/2; fifth direct or overdrive; exact box not selected",
+                        null, "DAF 1635", null, null, null, null, null, false, false, "Leaf springs",
+                        "DAF F1600 DF/DTD factory instruction book (May 1971) specifies 126 DIN hp / 39 mkg for DF and 136 DIN hp / 46 mkg for DTD; these variant-specific values are not assigned until the engine is selected. The manual lists 310 mm DF or 350 mm DTD clutch, 120 or 200 L fuel tank, 1635 rear axle with 5.14/5.72/6.33 ratios, and 6.5x20 or 7.5x20 rims with 9.00x20 or 10.00x20 14-ply tyres. Three distinct brake architectures are listed (vacuum hydraulic single circuit; air-assisted hydraulic dual circuit; air-operated mechanical dual circuit with rear spring brakes). Exact F218 chassis/build variant remains unidentified; do not turn any of these alternatives into a selected fitment without build evidence.")
                 },
                 {
                     "toyota-da116-1976",
