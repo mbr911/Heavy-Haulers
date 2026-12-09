@@ -70,7 +70,9 @@ These are source-level foundations. They are not evidence of a finished producti
 - [x] Add configurable destination-bound delivery contracts, one-active-contract lifecycle, material-aware delivery checks and trigger delivery zones.
 - [x] Persist accepted/completed contract state in career save schema v2; migrate schema v1 and commit reward plus completion history in one save transaction.
 - [ ] Run Unity tests for migration, contract restoration, destination trigger behaviour and payment rollback.
-- [ ] Implement material sourcing, stockpiles, loading interactions, unloading, partial deliveries and category-specific loading sites.
+- [x] Add persistent material stockpiles in career schema v3 and trigger-bound loading stations with payload mass/volume validation and partial loading.
+- [ ] Implement material purchasing/sourcing, physical loader equipment, visual loading/unloading and partial-delivery accounting.
+- [ ] Integrate truck payload persistence with stockpile transactions so both sides recover atomically after interruption.
 - [ ] Implement contract reputation, expiry, penalties and customer scheduling only after the game economy and time model are approved.
 - [ ] Implement fuel purchasing, maintenance, wear/repair, wages and operating costs.
 - [ ] Implement employees/AI drivers and offline job simulation with save-safe time progression.
