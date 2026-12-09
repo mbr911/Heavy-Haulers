@@ -98,4 +98,26 @@ namespace HeavyHaulers.Editor
             return canvas;
         }
     }
+
+    [CustomEditor(typeof(NavigationMinimapHUD))]
+    public sealed class NavigationMinimapHUDEditor : UnityEditor.Editor
+    {
+        public override void OnInspectorGUI()
+        {
+            DrawDefaultInspector();
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Setup Diagnostics", EditorStyles.boldLabel);
+
+            NavigationMinimapHUD hud = (NavigationMinimapHUD)target;
+            string[] warnings = hud.GetSetupWarnings();
+            if (warnings.Length == 0)
+                EditorGUILayout.HelpBox("All required minimap references are assigned.", MessageType.Info);
+            else
+                for (int i = 0; i < warnings.Length; i++)
+                    EditorGUILayout.HelpBox(warnings[i], MessageType.Warning);
+
+            if (GUILayout.Button("Open Minimap Setup Wizard"))
+                GetWindow<NavigationMinimapSetupWindow>("Minimap Setup");
+        }
+    }
 }
