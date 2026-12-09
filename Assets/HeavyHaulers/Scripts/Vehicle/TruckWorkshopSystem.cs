@@ -193,6 +193,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private List<string> installedPartIds = new List<string>();
         [SerializeField] private bool useStarterPrototypeCatalogue = true;
         [SerializeField] private Transform installedVisualsRoot;
+        [SerializeField] private string selectedDumpBodyConfigurationId;
 
         private readonly List<GameObject> spawnedPartVisuals = new List<GameObject>();
         private bool workshopSessionOpen;
@@ -203,6 +204,8 @@ namespace HeavyHaulers.Vehicle
         public IReadOnlyList<TruckWorkshopPart> Catalogue => catalogue;
         public IReadOnlyList<string> InstalledPartIds => installedPartIds;
         public bool WorkshopSessionOpen => workshopSessionOpen;
+        public string SelectedDumpBodyConfigurationId => selectedDumpBodyConfigurationId;
+        public IReadOnlyList<TruckDumpBodyOption> AvailableDumpBodyOptions => GetDumpBodyOptions();
 
         private void Awake()
         {
@@ -217,6 +220,7 @@ namespace HeavyHaulers.Vehicle
                         catalogue.Add(starterPart);
             }
             RemoveDuplicateInstalledIds();
+            EnsureDefaultDumpBodyConfiguration();
         }
 
         private void Start()
@@ -272,6 +276,95 @@ namespace HeavyHaulers.Vehicle
         public void EndWorkshopSession()
         {
             workshopSessionOpen = false;
+        }
+
+        public IReadOnlyList<TruckDumpBodyOption> GetDumpBodyOptions()
+        {
+            if (vehicle == null || vehicle.Profile == null ||
+                !TruckFleetSpecifications.TryGet(vehicle.Profile.truckId, out TruckFleetSpecification specification))
+                return Array.Empty<TruckDumpBodyOption>();
+            return specification.DumpBodyOptions;
+        }
+
+        public bool TrySelectDumpBodyConfiguration(string configurationId, out string error)
+        {
+            error = string.Empty;
+            if (!workshopSessionOpen || vehicle == null || vehicle.SpeedKph >= 0.1f)
+            {
+                error = "Dump bodies can only be changed while the truck is stopped inside an active workshop.";
+                return false;
+            }
+            if (vehicle.CurrentPayload != null && vehicle.CurrentPayload.volumeCubicMetres > 0.0001f)
+            {
+                error = "Unload the truck before changing its dump body.";
+                return false;
+            }
+
+            TruckDumpBodyController dumpBody = GetComponent<TruckDumpBodyController>();
+            if (dumpBody != null && !dumpBody.IsLowered)
+            {
+                error = "Lower the dump body completely before changing its configuration.";
+                return false;
+            }
+
+            TruckDumpBodyOption option = FindDumpBodyOption(configurationId);
+            if (option == null)
+            {
+                error = "This dump-body configuration is not verified for the selected truck and gearbox.";
+                return false;
+            }
+            if (!vehicle.TryApplyWorkshopDumpBodyCapacity(option.CapacityCubicMetres, out error))
+                return false;
+
+            selectedDumpBodyConfigurationId = option.ConfigurationId;
+            ApplySelectedDumpBodyConfiguration();
+            SaveInstalledPartIds();
+            return true;
+        }
+
+        private TruckDumpBodyOption FindDumpBodyOption(string configurationId)
+        {
+            if (string.IsNullOrWhiteSpace(configurationId)) return null;
+            IReadOnlyList<TruckDumpBodyOption> options = GetDumpBodyOptions();
+            for (int i = 0; i < options.Count; i++)
+                if (string.Equals(options[i].ConfigurationId, configurationId, StringComparison.OrdinalIgnoreCase))
+                    return options[i];
+            return null;
+        }
+
+        private void EnsureDefaultDumpBodyConfiguration()
+        {
+            if (!string.IsNullOrWhiteSpace(selectedDumpBodyConfigurationId) &&
+                FindDumpBodyOption(selectedDumpBodyConfigurationId) != null)
+                return;
+
+            IReadOnlyList<TruckDumpBodyOption> options = GetDumpBodyOptions();
+            for (int i = 0; i < options.Count; i++)
+            {
+                if (Mathf.Approximately(options[i].CapacityCubicMetres, 10f) &&
+                    options[i].BodyType == TruckDumpBodyType.Bucket)
+                {
+                    selectedDumpBodyConfigurationId = options[i].ConfigurationId;
+                    return;
+                }
+            }
+            selectedDumpBodyConfigurationId = options.Count > 0 ? options[0].ConfigurationId : string.Empty;
+        }
+
+        private void ApplySelectedDumpBodyConfiguration()
+        {
+            EnsureDefaultDumpBodyConfiguration();
+            TruckDumpBodyOption option = FindDumpBodyOption(selectedDumpBodyConfigurationId);
+            if (option == null || vehicle == null) return;
+            if (!vehicle.TryApplyWorkshopDumpBodyCapacity(option.CapacityCubicMetres, out string error))
+            {
+                Debug.LogError($"[Workshop] {name}: saved dump-body configuration could not be applied: {error}", this);
+                return;
+            }
+
+            TruckDumpBodyController dumpBody = GetComponent<TruckDumpBodyController>();
+            if (dumpBody != null && option.MaximumTippingAngleDegrees.HasValue)
+                dumpBody.ConfigureMaximumDumpAngle(option.MaximumTippingAngleDegrees.Value);
         }
 
         public bool TryGetPart(string partId, out TruckWorkshopPart part)
@@ -450,6 +543,7 @@ namespace HeavyHaulers.Vehicle
             if (vehicle == null) return;
             TruckWorkshopModifiers modifiers = BuildModifiers(null, null);
             vehicle.ApplyWorkshopModifiers(modifiers);
+            ApplySelectedDumpBodyConfiguration();
             TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
             if (fuel != null)
                 fuel.ApplyWorkshopCapacityDelta(modifiers.fuelCapacityDeltaLitres);
@@ -550,8 +644,9 @@ namespace HeavyHaulers.Vehicle
             TruckPowertrainConditionSystem condition = GetComponent<TruckPowertrainConditionSystem>();
             string json = JsonUtility.ToJson(new WorkshopBuildSave
             {
-                version = 3,
+                version = 4,
                 partIds = installedPartIds.ToArray(),
+                selectedDumpBodyConfigurationId = selectedDumpBodyConfigurationId,
                 hasVehicleState = true,
                 fuelLitres = fuel == null ? 0f : fuel.FuelLitres,
                 engineTemperatureC = condition == null ? 85f : condition.EngineTemperatureC,
@@ -571,7 +666,7 @@ namespace HeavyHaulers.Vehicle
             try { save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key)); }
             catch (Exception exception) { Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this); return; }
             if (save == null || save.partIds == null ||
-                (save.version != 0 && save.version != 1 && save.version != 2 && save.version != 3))
+                (save.version != 0 && save.version != 1 && save.version != 2 && save.version != 3 && save.version != 4))
             {
                 Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this);
                 return;
@@ -585,6 +680,9 @@ namespace HeavyHaulers.Vehicle
             }
             installedPartIds.Clear();
             installedPartIds.AddRange(candidate);
+            if (save.version >= 4 && !string.IsNullOrWhiteSpace(save.selectedDumpBodyConfigurationId) &&
+                FindDumpBodyOption(save.selectedDumpBodyConfigurationId) != null)
+                selectedDumpBodyConfigurationId = save.selectedDumpBodyConfigurationId;
             if (save.version >= 3 && save.hasVehicleState)
             {
                 pendingSave = save;
@@ -595,8 +693,9 @@ namespace HeavyHaulers.Vehicle
         [Serializable]
         private sealed class WorkshopBuildSave
         {
-            public int version = 3;
+            public int version = 4;
             public string[] partIds;
+            public string selectedDumpBodyConfigurationId;
             public bool hasVehicleState;
             public float fuelLitres;
             public float engineTemperatureC;
