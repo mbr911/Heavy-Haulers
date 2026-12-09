@@ -1,3 +1,4 @@
+using System.Reflection;
 using HeavyHaulers.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -38,6 +39,93 @@ namespace HeavyHaulers.World.Tests
                 new Vector3(2.1f, 0f, -2.1f), Vector3.zero, 0f);
 
             Assert.That(coordinate, Is.EqualTo(new Vector2Int(2, -3)));
+        }
+
+        [Test]
+        public void RouteCorridorRequestsAreBoundedAndWaitForChunkLoads()
+        {
+            WorldChunkCatalog catalog = ScriptableObject.CreateInstance<WorldChunkCatalog>();
+            GameObject firstPrefab = new GameObject("FirstRouteChunk");
+            GameObject middlePrefab = new GameObject("MiddleRouteChunk");
+            GameObject lastPrefab = new GameObject("LastRouteChunk");
+            GameObject focusObject = new GameObject("RouteFocus");
+            GameObject streamerObject = new GameObject("RouteStreamer");
+            WorldChunkStreamer streamer = streamerObject.AddComponent<WorldChunkStreamer>();
+            catalog.chunks = new[]
+            {
+                new WorldChunkEntry { coordinate = new Vector2Int(0, 0), prefab = firstPrefab },
+                new WorldChunkEntry { coordinate = new Vector2Int(1, 0), prefab = middlePrefab },
+                new WorldChunkEntry { coordinate = new Vector2Int(2, 0), prefab = lastPrefab }
+            };
+            SetPrivateField(streamer, "catalog", catalog);
+            SetPrivateField(streamer, "focus", focusObject.transform);
+            SetPrivateField(streamer, "maximumRouteCorridorChunks", 2);
+            typeof(WorldChunkStreamer).GetMethod("BuildCatalogLookup",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(streamer, null);
+
+            try
+            {
+                Assert.That(streamer.RequestRouteCorridor(
+                    new Vector3(1f, 0f, 1f), new Vector3(513f, 0f, 1f)), Is.False);
+
+                SetPrivateField(streamer, "maximumRouteCorridorChunks", 3);
+                Assert.That(streamer.RequestRouteCorridor(
+                    new Vector3(1f, 0f, 1f), new Vector3(513f, 0f, 1f)), Is.True);
+                Assert.That(streamer.IsRouteCorridorLoaded, Is.False,
+                    "The planner must wait until the requested chunks are instantiated.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(streamerObject);
+                Object.DestroyImmediate(focusObject);
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(firstPrefab);
+                Object.DestroyImmediate(middlePrefab);
+                Object.DestroyImmediate(lastPrefab);
+            }
+        }
+
+        [Test]
+        public void RouteCorridorRejectsMissingCenterlineChunks()
+        {
+            WorldChunkCatalog catalog = ScriptableObject.CreateInstance<WorldChunkCatalog>();
+            GameObject firstPrefab = new GameObject("FirstRouteChunk");
+            GameObject lastPrefab = new GameObject("LastRouteChunk");
+            GameObject focusObject = new GameObject("RouteFocus");
+            GameObject streamerObject = new GameObject("RouteStreamer");
+            WorldChunkStreamer streamer = streamerObject.AddComponent<WorldChunkStreamer>();
+            catalog.chunks = new[]
+            {
+                new WorldChunkEntry { coordinate = new Vector2Int(0, 0), prefab = firstPrefab },
+                new WorldChunkEntry { coordinate = new Vector2Int(2, 0), prefab = lastPrefab }
+            };
+            SetPrivateField(streamer, "catalog", catalog);
+            SetPrivateField(streamer, "focus", focusObject.transform);
+            typeof(WorldChunkStreamer).GetMethod("BuildCatalogLookup",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(streamer, null);
+
+            try
+            {
+                Assert.That(streamer.RequestRouteCorridor(
+                    new Vector3(1f, 0f, 1f), new Vector3(513f, 0f, 1f)), Is.False);
+                Assert.That(streamer.IsRouteCorridorLoaded, Is.False);
+            }
+            finally
+            {
+                Object.DestroyImmediate(streamerObject);
+                Object.DestroyImmediate(focusObject);
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(firstPrefab);
+                Object.DestroyImmediate(lastPrefab);
+            }
+        }
+
+        private static void SetPrivateField(object target, string fieldName, object value)
+        {
+            FieldInfo field = target.GetType().GetField(fieldName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, "Missing field " + fieldName);
+            field.SetValue(target, value);
         }
 
         [Test]
