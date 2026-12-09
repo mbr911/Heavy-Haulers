@@ -47,6 +47,7 @@ namespace HeavyHaulers.Vehicle
         public float engineTorqueMultiplier = 1f;
         public float kerbMassDeltaKg;
         public float centreOfMassHeightDeltaMetres;
+        public float trackWidthDeltaMetres;
         public float tyreGripMultiplier = 1f;
         public float suspensionSpringMultiplier = 1f;
         public float suspensionDampingMultiplier = 1f;
@@ -66,6 +67,7 @@ namespace HeavyHaulers.Vehicle
         public float engineTorqueMultiplier;
         public float kerbMassDeltaKg;
         public float centreOfMassHeightDeltaMetres;
+        public float trackWidthDeltaMetres;
         public float tyreGripMultiplier;
         public float suspensionSpringMultiplier;
         public float suspensionDampingMultiplier;
@@ -97,6 +99,7 @@ namespace HeavyHaulers.Vehicle
             engineTorqueMultiplier *= SafeMultiplier(part.engineTorqueMultiplier);
             kerbMassDeltaKg += Safe(part.kerbMassDeltaKg);
             centreOfMassHeightDeltaMetres += Safe(part.centreOfMassHeightDeltaMetres);
+            trackWidthDeltaMetres += Safe(part.trackWidthDeltaMetres);
             tyreGripMultiplier *= SafeMultiplier(part.tyreGripMultiplier);
             suspensionSpringMultiplier *= SafeMultiplier(part.suspensionSpringMultiplier);
             suspensionDampingMultiplier *= SafeMultiplier(part.suspensionDampingMultiplier);
@@ -414,8 +417,10 @@ namespace HeavyHaulers.Vehicle
             float afterCom = Mathf.Max(0.05f, profile.centerOfMassHeightMetres + after.centreOfMassHeightDeltaMetres);
             float beforeAccel = beforePower / beforeMass;
             float afterAccel = afterPower / afterMass;
-            float beforeStability = profile.trackWidthMetres / beforeCom;
-            float afterStability = profile.trackWidthMetres / afterCom;
+            float beforeTrack = Mathf.Max(0.1f, profile.trackWidthMetres + before.trackWidthDeltaMetres);
+            float afterTrack = Mathf.Max(0.1f, profile.trackWidthMetres + after.trackWidthDeltaMetres);
+            float beforeStability = beforeTrack / beforeCom;
+            float afterStability = afterTrack / afterCom;
 
             return new[]
             {
@@ -423,6 +428,7 @@ namespace HeavyHaulers.Vehicle
                 Metric("torque", "Peak engine torque", "Nm", beforeTorque, afterTorque, true, "More torque can improve pulling force when gearing and traction allow it."),
                 Metric("mass", "Kerb mass", "kg", beforeMass, afterMass, false, "Added mass affects acceleration, fuel use, braking demand and axle loads."),
                 Metric("power_to_mass", "Power-to-mass index", "hp/t", beforeAccel * 1000f, afterAccel * 1000f, true, "A higher index generally improves acceleration potential; it is not a measured 0-100 time."),
+                Metric("track_width", "Wheel track width", "m", beforeTrack, afterTrack, true, "Wider track can improve static lateral stability but changes steering scrub and wheel-bearing loads."),
                 Metric("com_height", "Centre-of-mass height", "m", beforeCom, afterCom, false, "Lower centre of mass generally reduces load transfer and rollover tendency."),
                 Metric("stability_index", "Static stability index", "ratio", beforeStability, afterStability, true, "Geometry-only indicator; it is not a certified rollover threshold."),
                 Metric("grip", "Tyre grip multiplier", "x", before.tyreGripMultiplier, after.tyreGripMultiplier, true, "Grip changes affect traction and lateral force limits; terrain and tyre model still matter."),
@@ -499,6 +505,9 @@ namespace HeavyHaulers.Vehicle
                 Part("highway-tyres", "Highway tyre set", "tyres", TruckPartCategory.Tyres,
                     "Reduces rolling resistance on paved roads but offers less loose-surface grip.", 1f, 1f, -18f,
                     grip: 0.94f, rolling: 0.94f),
+                Part("wheel-spacer-kit", "Heavy-duty wheel spacer kit", "wheel-offset", TruckPartCategory.Wheels,
+                    "Widens the wheel track for a broader stance; increases scrub radius and bearing leverage.", 1f, 1f, 12f,
+                    trackWidth: 0.12f),
                 Part("lightweight-chassis-kit", "Chassis weight-reduction kit", "chassis", TruckPartCategory.Chassis,
                     "Removes non-structural mass; structural load ratings must remain unchanged.", 1f, 1f, -115f,
                     com: -0.01f),
@@ -521,7 +530,7 @@ namespace HeavyHaulers.Vehicle
             float power, float torque, float mass,
             float spring = 1f, float damping = 1f, float brake = 1f, float grip = 1f,
             float finalDrive = 1f, float rolling = 1f, float com = 0f,
-            float body = 0f, float fuel = 0f, bool futureSystem = false)
+            float body = 0f, float fuel = 0f, bool futureSystem = false, float trackWidth = 0f)
         {
             return new TruckWorkshopPart
             {
@@ -535,6 +544,7 @@ namespace HeavyHaulers.Vehicle
                 engineTorqueMultiplier = torque,
                 kerbMassDeltaKg = mass,
                 centreOfMassHeightDeltaMetres = com,
+                trackWidthDeltaMetres = trackWidth,
                 suspensionSpringMultiplier = spring,
                 suspensionDampingMultiplier = damping,
                 serviceBrakeTorqueMultiplier = brake,
