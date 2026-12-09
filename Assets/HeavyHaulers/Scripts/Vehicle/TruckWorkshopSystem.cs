@@ -40,6 +40,7 @@ namespace HeavyHaulers.Vehicle
         public string[] incompatiblePartIds = Array.Empty<string>();
         [Min(0f)] public float purchaseCost;
         public bool prototypeGameplayPart = true;
+        public bool requiresFuturePhysicsSystem;
 
         [Header("Physical and performance effects")]
         public float enginePowerMultiplier = 1f;
@@ -212,6 +213,8 @@ namespace HeavyHaulers.Vehicle
                 return Fail(preview, "Part is not present in this truck's workshop catalogue.");
             if (!IsCompatible(part, out string compatibilityError))
                 return Fail(preview, compatibilityError);
+            if (part.requiresFuturePhysicsSystem)
+                return Fail(preview, "This upgrade is listed for the full workshop catalogue, but its dedicated physics subsystem is not connected yet. It cannot be installed in this build.");
 
             string replacedId = FindInstalledInSlot(part.slotId);
             TruckWorkshopPart replaced = null;
@@ -457,9 +460,9 @@ namespace HeavyHaulers.Vehicle
                 Part("turbo-upgrade", "Turbocharger upgrade", "forced-induction", TruckPartCategory.Turbocharger,
                     "Higher air delivery; requires matching fuelling, cooling and engine calibration.", 1.16f, 1.20f, 48f),
                 Part("intercooler-upgrade", "Charge-air cooler upgrade", "charge-air-cooling", TruckPartCategory.Cooling,
-                    "Reduces intake-air temperature under sustained boost; cooling system capacity is not simulated yet.", 1.02f, 1.02f, 32f),
+                    "Reduces intake-air temperature under sustained boost; cooling system capacity is not simulated yet.", 1f, 1f, 32f, futureSystem: true),
                 Part("heavy-duty-radiator", "Heavy-duty radiator", "radiator", TruckPartCategory.Cooling,
-                    "Adds cooling headroom for long pulls; requires the thermal model before a performance benefit is enabled.", 1f, 1f, 28f),
+                    "Adds cooling headroom for long pulls; requires the thermal model before a performance benefit is enabled.", 1f, 1f, 28f, futureSystem: true),
                 Part("gearbox-wide-ratio", "Wide-ratio gearbox", "gearbox", TruckPartCategory.Gearbox,
                     "A lower overall final-drive setting trades road speed for tractive effort.", 1f, 1f, 85f,
                     finalDrive: 1.10f),
@@ -467,9 +470,9 @@ namespace HeavyHaulers.Vehicle
                     "A taller overall ratio trades launch and hill-climb force for lower cruise RPM.", 1f, 1f, 70f,
                     finalDrive: 0.90f),
                 Part("heavy-duty-clutch", "Heavy-duty clutch assembly", "clutch", TruckPartCategory.Clutch,
-                    "Improves torque-handling reserve; clutch temperature and wear are not yet modelled.", 1f, 1f, 24f),
+                    "Improves torque-handling reserve; clutch temperature and wear are not yet modelled.", 1f, 1f, 24f, futureSystem: true),
                 Part("limited-slip-diff", "Limited-slip differential", "differential", TruckPartCategory.Differential,
-                    "Improves usable traction when one driven wheel has less grip; requires differential torque-bias simulation.", 1f, 1f, 38f),
+                    "Improves usable traction when one driven wheel has less grip; requires differential torque-bias simulation.", 1f, 1f, 38f, futureSystem: true),
                 Part("heavy-duty-springs", "Heavy-duty leaf spring pack", "suspension-springs", TruckPartCategory.Suspension,
                     "Higher spring rate supports heavy loads but reduces compliance on rough roads.", 1f, 1f, 95f,
                     spring: 1.22f, damping: 1.08f),
@@ -480,7 +483,7 @@ namespace HeavyHaulers.Vehicle
                     "Controls suspension oscillation after bumps and load changes.", 1f, 1f, 18f,
                     damping: 1.25f),
                 Part("anti-roll-kit", "Anti-roll bar kit", "anti-roll", TruckPartCategory.AntiRoll,
-                    "Reduces body roll in cornering; requires axle-specific anti-roll linkage setup.", 1f, 1f, 26f),
+                    "Reduces body roll in cornering; requires axle-specific anti-roll linkage setup.", 1f, 1f, 26f, futureSystem: true),
                 Part("high-friction-linings", "High-friction brake lining set", "brake-linings", TruckPartCategory.BrakeLining,
                     "Raises foundation-brake torque potential; fade and temperature limits are not yet modelled.", 1f, 1f, 14f,
                     brake: 1.12f),
@@ -515,7 +518,7 @@ namespace HeavyHaulers.Vehicle
             float power, float torque, float mass,
             float spring = 1f, float damping = 1f, float brake = 1f, float grip = 1f,
             float finalDrive = 1f, float rolling = 1f, float com = 0f,
-            float body = 0f, float fuel = 0f)
+            float body = 0f, float fuel = 0f, bool futureSystem = false)
         {
             return new TruckWorkshopPart
             {
