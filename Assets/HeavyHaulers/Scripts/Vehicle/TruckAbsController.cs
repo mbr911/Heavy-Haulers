@@ -27,6 +27,16 @@ namespace HeavyHaulers.Vehicle
         private readonly Dictionary<WheelCollider, WheelState> wheelStates =
             new Dictionary<WheelCollider, WheelState>();
 
+        private void Awake()
+        {
+            minimumControlSpeedMps = IsFinite(minimumControlSpeedMps) ? Mathf.Max(0f, minimumControlSpeedMps) : 3f;
+            activationSlip = Mathf.Clamp(IsFinite(activationSlip) ? activationSlip : 0.22f, 0.05f, 0.6f);
+            releaseSlip = Mathf.Clamp(IsFinite(releaseSlip) ? releaseSlip : 0.12f, 0.01f, activationSlip);
+            pressureDumpRatePerSecond = IsFinite(pressureDumpRatePerSecond) ? Mathf.Max(0.1f, pressureDumpRatePerSecond) : 8f;
+            pressureBuildRatePerSecond = IsFinite(pressureBuildRatePerSecond) ? Mathf.Max(0.1f, pressureBuildRatePerSecond) : 2.5f;
+            minimumModulationFactor = Mathf.Clamp01(IsFinite(minimumModulationFactor) ? minimumModulationFactor : 0.08f);
+        }
+
         public bool SystemEnabled { get => systemEnabled; set => systemEnabled = value; }
         public bool IsModulating(WheelCollider wheel) =>
             wheel != null && wheelStates.TryGetValue(wheel, out WheelState state) && state.active;
