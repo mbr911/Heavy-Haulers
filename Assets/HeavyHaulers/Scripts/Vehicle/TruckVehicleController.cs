@@ -424,6 +424,8 @@ namespace HeavyHaulers.Vehicle
 
             if (GetComponent<TruckWorkshopSystem>() == null)
                 issues.Add("Missing TruckWorkshopSystem component for per-truck part customization.");
+            if (GetComponent<TruckInstanceIdentity>() == null)
+                issues.Add("Missing TruckInstanceIdentity; the garage/spawn system must inject a stable owned-truck ID before activation.");
             if (GetComponent<TruckPowertrainConditionSystem>() == null)
                 issues.Add("Missing TruckPowertrainConditionSystem component for engine, charge-air and clutch thermal behaviour.");
 
@@ -451,6 +453,9 @@ namespace HeavyHaulers.Vehicle
                         issues.Add("An axle group or its wheel list is missing.");
                         continue;
                     }
+
+                    if (GetComponent<TruckAirBrakeSystem>() != null && !axle.hasExplicitBrakeCircuit)
+                        issues.Add($"Axle {axle.axleId} has no explicit front/rear pneumatic brake-circuit assignment.");
 
                     foreach (WheelCollider wheel in axle.wheelColliders)
                     {
