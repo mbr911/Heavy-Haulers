@@ -441,6 +441,10 @@ namespace HeavyHaulers.Vehicle.Tests
                 tyreMaximumSpeedKph = 90f,
                 minimumTyreSpeedKph = 85f,
                 tyreStaticLoadedRadiusMetres = 0.585f,
+                tyreOverallDiameterMetres = 1.260f,
+                maximumTyreOverallDiameterMetres = 1.279f,
+                tyreSectionWidthMetres = 0.425f,
+                maximumTyreSectionWidthMetres = 0.430f,
                 tyreNominalPressureKpa = 560f
             };
 
@@ -465,6 +469,10 @@ namespace HeavyHaulers.Vehicle.Tests
                 tyreMaximumSpeedKph = 100f,
                 minimumTyreSpeedKph = 85f,
                 tyreStaticLoadedRadiusMetres = 0.580f,
+                tyreOverallDiameterMetres = 1.260f,
+                maximumTyreOverallDiameterMetres = 1.279f,
+                tyreSectionWidthMetres = 0.430f,
+                maximumTyreSectionWidthMetres = 0.430f,
                 tyreNominalPressureKpa = 490f
             };
 
@@ -480,6 +488,9 @@ namespace HeavyHaulers.Vehicle.Tests
             tyre.tyreLoadIndex = 156;
             tyre.tyreMaximumSpeedKph = 80f;
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
+            tyre.tyreMaximumSpeedKph = 100f;
+            tyre.tyreSectionWidthMetres = 0.450f;
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
         }
 
 
@@ -489,21 +500,29 @@ namespace HeavyHaulers.Vehicle.Tests
             TruckWorkshopPart[] catalogue = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
             TruckWorkshopPart kama = null;
             TruckWorkshopPart o184 = null;
+            TruckWorkshopPart hilo = null;
             foreach (TruckWorkshopPart part in catalogue)
             {
                 if (part == null) continue;
                 if (part.partId == "ural-kama-1260-2-156g") kama = part;
                 if (part.partId == "ural-o184-156j") o184 = part;
+                if (part.partId == "ural-hilo-kt666-156") hilo = part;
             }
 
             Assert.That(kama, Is.Not.Null);
             Assert.That(o184, Is.Not.Null);
+            Assert.That(hilo, Is.Not.Null);
             Assert.That(kama.prototypeGameplayPart, Is.False);
             Assert.That(o184.prototypeGameplayPart, Is.False);
+            Assert.That(hilo.prototypeGameplayPart, Is.False);
             Assert.That(kama.fitmentRecords.Length, Is.EqualTo(1));
             Assert.That(o184.fitmentRecords.Length, Is.EqualTo(1));
+            Assert.That(hilo.fitmentRecords.Length, Is.EqualTo(1));
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(kama.fitmentRecords[0], out _), Is.True);
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(o184.fitmentRecords[0], out _), Is.True);
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(hilo.fitmentRecords[0], out _), Is.True);
+            Assert.That(hilo.fitmentRecords[0].tyreStaticLoadedRadiusMetres, Is.EqualTo(0f),
+                "Do not invent an unpublished static loaded radius.");
         }
 
     }
