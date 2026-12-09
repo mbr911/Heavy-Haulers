@@ -131,6 +131,60 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void PurchaseSelectionSaleAndReloadPreserveCompanyState()
+        {
+            GameObject gameObject = new GameObject("CompanySaveTransactionTest");
+            GameObject reloadObject = new GameObject("CompanySaveReloadTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(1000, string.Empty, out string createError), Is.True, createError);
+
+                Assert.That(system.TryPurchaseTruck("daf-1600-f218", 400,
+                    out string firstId, out string purchaseError), Is.True, purchaseError);
+                Assert.That(system.TryPurchaseTruck("ural-next-55571-5121-74", 300,
+                    out string secondId, out purchaseError), Is.True, purchaseError);
+                Assert.That(system.CompanyFunds, Is.EqualTo(300));
+                Assert.That(system.TrySetActiveTruck(secondId, out string selectError), Is.True, selectError);
+                Assert.That(system.TrySellTruck(secondId, 200, out string sellError), Is.True, sellError);
+                Assert.That(system.ActiveTruckOwnershipId, Is.EqualTo(firstId));
+                Assert.That(system.CompanyFunds, Is.EqualTo(500));
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.That(reloaded.OwnedTrucks.Count, Is.EqualTo(1));
+                Assert.That(reloaded.ActiveTruckOwnershipId, Is.EqualTo(firstId));
+                Assert.That(reloaded.CompanyFunds, Is.EqualTo(500));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+            }
+        }
+
+        [Test]
+        public void CreatingNewCareerCannotOverwriteExistingSave()
+        {
+            GameObject gameObject = new GameObject("CompanySaveOverwriteTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(500, string.Empty, out string firstError), Is.True, firstError);
+                Assert.That(system.CreateNewCareer(900, string.Empty, out string secondError), Is.False);
+                Assert.That(secondError, Does.Contain("already exists"));
+                Assert.That(system.CompanyFunds, Is.EqualTo(500));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
         public void PurchaseRejectsInsufficientFundsAndPreservesBalance()
         {
             GameObject gameObject = new GameObject("CompanySavePurchaseTest");
