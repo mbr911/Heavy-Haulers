@@ -107,7 +107,7 @@ These are source-level foundations. They are not evidence of a finished producti
 ## 6. Verification status at the time of this checklist
 - Repository branch: chatgpt-edits.
 - The repository has no production gameplay scene; Assets/HeavyHaulers/Scenes contains only a README.
-- Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts now have destination-bound physical unloading and persisted progress in career schema v4; material stockpiles persist in schema v3; workshop save v6 persists fuel, powertrain wear and payload identity. Unity tests have not been run.
+- Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts have destination-bound physical unloading and persisted progress in career schema v5; material stockpiles persist in schema v3; workshop state v6 persists fuel, powertrain wear and payload identity. Unity tests have not been run.
 - Atomic material restock purchasing now updates company funds and stockpile inventory in one save transaction; supplier pricing remains explicit configuration and has no invented default.
 - A reusable HUD layout customization/persistence controller and editor UI controller now exist at source level; production Canvas event wiring and Android validation are still pending.
 - A garage offer catalog, owned-truck garage UI, contract-board UI and driver telemetry HUD source controllers now exist; their production Canvas/prefab wiring remains pending.
