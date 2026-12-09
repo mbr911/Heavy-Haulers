@@ -632,7 +632,16 @@ namespace HeavyHaulers.Vehicle.Tests
                 automaticShift.Invoke(truck, null);
                 Assert.That(truck.CurrentGear, Is.EqualTo(1));
 
+                typeof(TruckDumpBodyController).GetField(
+                    "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(dumpBody, 10f);
                 dumpBody.SetRaiseCommand(false);
+                Assert.That(dumpBody.IsRaisedOrRaising, Is.True);
+                Assert.That(truck.TrySetGear(2), Is.False);
+
+                typeof(TruckDumpBodyController).GetField(
+                    "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(dumpBody, 0f);
                 Assert.That(dumpBody.IsRaisedOrRaising, Is.False);
                 Assert.That(truck.TrySetGear(2), Is.True);
 
@@ -647,7 +656,16 @@ namespace HeavyHaulers.Vehicle.Tests
                 Assert.That(truck.CurrentGear, Is.EqualTo(1));
                 Assert.That(truck.TrySetGear(2), Is.False);
 
+                typeof(TruckDumpBodyController).GetField(
+                    "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(dumpBody, 10f);
                 dumpBody.SetRaiseCommand(false);
+                Assert.That(truck.IsDumpBodyGearLocked, Is.True);
+                Assert.That(truck.TrySetGear(2), Is.False);
+
+                typeof(TruckDumpBodyController).GetField(
+                    "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(dumpBody, 0f);
                 Assert.That(truck.IsDumpBodyGearLocked, Is.False);
                 Assert.That(truck.TrySetGear(2), Is.True);
             }

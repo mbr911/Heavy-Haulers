@@ -19,6 +19,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float lowerDegreesPerSecond = 12f;
         [SerializeField, Range(1f, 85f)] private float maximumDumpAngleDegrees = 48f;
         [SerializeField, Range(0f, 85f)] private float dischargeStartAngleDegrees = 22f;
+        [Tooltip("Maximum speed for beginning a lift. Once lifting starts, the drivetrain enforces first gear until the body is fully lowered.")]
         [SerializeField, Min(0f)] private float maximumDumpOperatingSpeedKph = 2f;
 
         [Header("Material discharge")]
