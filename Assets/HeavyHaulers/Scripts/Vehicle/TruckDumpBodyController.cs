@@ -83,6 +83,9 @@ namespace HeavyHaulers.Vehicle
                 return true;
             }
 
+            if (!TruckVehicleController.TryValidatePayload(truck.Profile, payload, out _))
+                return false;
+
             if (payload.volumeCubicMetres <= 0.0001f)
             {
                 if (!truck.SetPayload(null))
