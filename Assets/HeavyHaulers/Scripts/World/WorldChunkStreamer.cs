@@ -43,6 +43,15 @@ namespace HeavyHaulers.World
         }
         public string CurrentRegionId { get; private set; }
 
+        public bool IsWorldPositionLoaded(Vector3 worldPosition)
+        {
+            if (catalog == null || !IsFinite(worldPosition))
+                return false;
+            Vector2Int coordinate = WorldChunkCoordinates.FromWorldPosition(
+                worldPosition, worldOrigin, catalog.chunkSizeMetres);
+            return loadedChunks.TryGetValue(coordinate, out GameObject instance) && instance != null;
+        }
+
         public bool RequestRouteCorridor(Vector3 start, Vector3 destination)
         {
             routeCorridorChunks.Clear();
