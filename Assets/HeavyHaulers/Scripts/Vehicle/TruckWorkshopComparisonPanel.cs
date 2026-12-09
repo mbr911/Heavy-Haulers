@@ -79,7 +79,7 @@ namespace HeavyHaulers.Vehicle
                     ? "Price on request (supplier quote required)"
                     : $"Estimated part cost: {preview.PurchaseCost:0} currency units (economy transaction not connected)";
                 string effectLabel = preview.IsConfigurationOnly
-                    ? "Configuration saved only; tyre visuals and vehicle physics are not changed yet."
+                    ? "Configuration saved only; tyre visuals, WheelCollider radius, CTIS pressure profile and vehicle physics are not changed yet."
                     : "Vehicle physics modifiers are applied by the workshop system.";
                 partDetails.text = $"{preview.Description}\n{prototypeLabel}: {preview.FitmentNote}\n{priceLabel}\n{effectLabel}";
             }
@@ -114,7 +114,7 @@ namespace HeavyHaulers.Vehicle
             if (statusText != null)
                 statusText.text = success
                     ? (pendingConfigurationOnly
-                        ? (pendingRemoval ? "Configuration removed. Tyre visuals and physics remain unchanged." : "Tyre configuration saved. Tyre visuals and physics remain unchanged.")
+                        ? (pendingRemoval ? "Configuration removed. Tyre visuals, CTIS pressure profile and physics remain unchanged." : "Tyre configuration saved. Tyre visuals, CTIS pressure profile and physics remain unchanged.")
                         : (pendingRemoval ? "Part removed. Truck physics updated." : "Part installed. Truck physics updated."))
                     : error;
 
