@@ -421,5 +421,104 @@ namespace HeavyHaulers.Tests
                 UnityEngine.Object.DestroyImmediate(reloadObject);
             }
         }
+
+        [Test]
+        public void VersionFourCareerSaveMigratesOwnedTruckStateField()
+        {
+            Directory.CreateDirectory(directory);
+            string legacyJson = "{\n" +
+                "  \"schemaVersion\": 4,\n" +
+                "  \"companyFunds\": 5000,\n" +
+                "  \"activeTruckOwnershipId\": \"legacy-truck-001\",\n" +
+                "  \"ownedTrucks\": [{\"ownershipId\":\"legacy-truck-001\",\"truckId\":\"daf-1600-f218\",\"acquisitionCost\":0,\"acquiredAtUnixSeconds\":1700000000}],\n" +
+                "  \"completedContractIds\": [],\n" +
+                "  \"materialStockpiles\": []\n" +
+                "}";
+            File.WriteAllText(savePath, legacyJson);
+
+            Assert.IsTrue(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error), error);
+            Assert.AreEqual(5, loaded.schemaVersion);
+            Assert.AreEqual(string.Empty, loaded.ownedTrucks[0].vehicleStateJson);
+            Assert.AreEqual("legacy-truck-001", loaded.activeTruckOwnershipId);
+        }
+
+        [Test]
+        public void OwnedTruckStateFundsStockpileAndContractTransactionsShareOneCareerSave()
+        {
+            GameObject systemObject = new GameObject("CentralVehicleSaveTest");
+            GameObject reloadObject = new GameObject("CentralVehicleSaveReloadTest");
+            try
+            {
+                CompanySaveSystem system = systemObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.IsTrue(system.CreateNewCareer(1000L, "daf-1600-f218", out string createError), createError);
+                string ownershipId = system.ActiveTruckOwnershipId;
+
+                const string firstState = "{\"version\":6,\"partIds\":[\"part-a\"]}";
+                const string fuelState = "{\"version\":6,\"partIds\":[\"part-a\"],\"fuelLitres\":80}";
+                const string loadingState = "{\"version\":6,\"partIds\":[\"part-a\"],\"payloadVolumeCubicMetres\":2}";
+                const string deliveryState = "{\"version\":6,\"partIds\":[\"part-a\"],\"payloadVolumeCubicMetres\":0}";
+                const string completedState = "{\"version\":6,\"partIds\":[\"part-a\"],\"payloadVolumeCubicMetres\":0}";
+
+                Assert.IsTrue(system.TrySetOwnedTruckVehicleStateJson(ownershipId, firstState, out string stateError), stateError);
+                Assert.IsTrue(system.TryAdjustFundsAndSetOwnedTruckVehicleState(
+                    ownershipId, -200L, fuelState, out string fuelError), fuelError);
+                Assert.AreEqual(800L, system.CompanyFunds);
+
+                Assert.IsTrue(system.TryAdjustMaterialStockpile(
+                    "quarry-yard", PayloadMaterialType.Sand, 10f, out string stockInitError), stockInitError);
+                Assert.IsTrue(system.TryAdjustMaterialStockpileAndSetOwnedTruckVehicleState(
+                    "quarry-yard", PayloadMaterialType.Sand, -4f, ownershipId, loadingState, out string loadError), loadError);
+
+                Assert.IsTrue(system.TryAcceptContract("contract-yard-sand", out string acceptError), acceptError);
+                Assert.IsTrue(system.TryRecordActiveContractDeliveryAndSetOwnedTruckVehicleState(
+                    PayloadMaterialType.Sand, 2.5f, ownershipId, deliveryState, out string progressError), progressError);
+                Assert.IsTrue(system.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+                    500L, ownershipId, completedState, out string completeError), completeError);
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.IsTrue(reloaded.Load(out string loadError), loadError);
+                Assert.AreEqual(1300L, reloaded.CompanyFunds);
+                Assert.IsTrue(reloaded.TryGetMaterialStockpile("quarry-yard", out MaterialStockpileSaveData stockpile));
+                Assert.AreEqual(6f, stockpile.availableVolumeCubicMetres, 0.0001f);
+                Assert.IsTrue(reloaded.TryGetOwnedTruckVehicleStateJson(ownershipId, out string savedState));
+                Assert.AreEqual(completedState, savedState);
+                Assert.AreEqual(string.Empty, reloaded.ActiveContractId);
+                CollectionAssert.Contains(reloaded.CompletedContractIds, "contract-yard-sand");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(systemObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+            }
+        }
+
+        [Test]
+        public void AtomicFundsAndVehicleStateTransactionRollsBackOnInsufficientFunds()
+        {
+            GameObject gameObject = new GameObject("AtomicFundsRollbackTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.IsTrue(system.CreateNewCareer(100L, "daf-1600-f218", out string createError), createError);
+                string ownershipId = system.ActiveTruckOwnershipId;
+                const string originalState = "{\"version\":6,\"fuelLitres\":20}";
+                const string rejectedState = "{\"version\":6,\"fuelLitres\":90}";
+                Assert.IsTrue(system.TrySetOwnedTruckVehicleStateJson(ownershipId, originalState, out string stateError), stateError);
+
+                Assert.IsFalse(system.TryAdjustFundsAndSetOwnedTruckVehicleState(
+                    ownershipId, -200L, rejectedState, out string error));
+                StringAssert.Contains("overdraw", error);
+                Assert.AreEqual(100L, system.CompanyFunds);
+                Assert.IsTrue(system.TryGetOwnedTruckVehicleStateJson(ownershipId, out string savedState));
+                Assert.AreEqual(originalState, savedState);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
     }
 }
