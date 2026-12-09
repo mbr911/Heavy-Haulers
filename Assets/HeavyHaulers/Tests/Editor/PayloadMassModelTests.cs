@@ -213,6 +213,49 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void FuelSystemUsesSourcedTankCapacityAndConsumesFuel()
+        {
+            var gameObject = new GameObject("FuelSystemTest");
+            try
+            {
+                var fuel = gameObject.AddComponent<TruckFuelSystem>();
+                Assert.That(fuel.ConfigureSourcedTankCapacity(120f), Is.True);
+                Assert.That(fuel.TankCapacityLitres, Is.EqualTo(120f));
+                Assert.That(fuel.FuelLitres, Is.EqualTo(120f));
+
+                fuel.Simulate(100f, 60f);
+
+                Assert.That(fuel.FuelLitres, Is.LessThan(120f));
+                Assert.That(fuel.FuelLitres, Is.GreaterThan(0f));
+                Assert.That(fuel.CanRunEngine, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
+        public void FuelSystemStopsEngineWhenTankIsEmpty()
+        {
+            var gameObject = new GameObject("EmptyFuelSystemTest");
+            try
+            {
+                var fuel = gameObject.AddComponent<TruckFuelSystem>();
+                Assert.That(fuel.ConfigureSourcedTankCapacity(120f), Is.True);
+                Assert.That(fuel.SetFuelLevel(0f), Is.True);
+                Assert.That(fuel.CanRunEngine, Is.False);
+                Assert.That(fuel.Refuel(25f), Is.True);
+                Assert.That(fuel.CanRunEngine, Is.True);
+                Assert.That(fuel.FuelLitres, Is.EqualTo(25f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
         public void AirBrakeReservoirPressureFallsUnderSustainedBraking()
         {
             var gameObject = new GameObject("AirBrakeTest");
