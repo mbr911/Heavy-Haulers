@@ -5,7 +5,7 @@
 `TruckFuelStationUI` provides a slider-driven interaction for the existing `TruckFuelStation.TryRefuel` transaction.
 
 - Shows current fuel and tank capacity.
-- Displays the explicitly configured price per litre in company fund units.
+- Displays the explicitly configured price per litre and estimated total charge before confirmation.
 - Limits the requested volume to the truck's remaining tank capacity.
 - Disables refuelling when the truck has no configured fuel system, the tank is full, the price is not configured, or no positive volume is selected.
 - Calls the station's existing checks for trigger presence, stopped vehicle, tank capacity, company funds and persistent vehicle state.
