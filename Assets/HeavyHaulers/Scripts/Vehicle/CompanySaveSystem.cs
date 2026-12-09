@@ -677,6 +677,9 @@ namespace HeavyHaulers.Vehicle
 
             string previousId = data.activeContractId;
             long previousTimestamp = data.activeContractAcceptedAtUnixSeconds;
+            float previousDeliveredVolume = data.activeContractDeliveredVolumeCubicMetres;
+            PayloadMaterialType previousDeliveredMaterial = data.activeContractDeliveredMaterialType;
+            bool previousHasDeliveredMaterial = data.activeContractHasDeliveredMaterial;
             data.activeContractId = string.Empty;
             data.activeContractAcceptedAtUnixSeconds = 0L;
             data.activeContractDeliveredVolumeCubicMetres = 0f;
@@ -687,6 +690,9 @@ namespace HeavyHaulers.Vehicle
 
             data.activeContractId = previousId;
             data.activeContractAcceptedAtUnixSeconds = previousTimestamp;
+            data.activeContractDeliveredVolumeCubicMetres = previousDeliveredVolume;
+            data.activeContractDeliveredMaterialType = previousDeliveredMaterial;
+            data.activeContractHasDeliveredMaterial = previousHasDeliveredMaterial;
             return false;
         }
 
