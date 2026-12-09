@@ -30,7 +30,7 @@
 - [x] Add a graph route planner that finds the fewest-connection path and respects one-way/bidirectional connections.
 - [x] Add runtime truck-to-road proximity tracking, off-road movement trend hints, and automatic graph replanning when the truck rejoins a known route.
 - [x] Add curved Catmull-Rom road-centerline sampling for navigation route visualization, persistent last-known graph route rendering and a short off-road destination-bearing cue.
-- [x] Add a reusable borderless minimap HUD with a truck-following top-down camera, softly faded map edges, route overlay, off-road bearing cue and destination marker.\n- [ ] Wire the minimap HUD into the production gameplay Canvas/scene and validate camera framing, map readability and performance on target Android devices.
+- [x] Add a reusable borderless minimap HUD with a truck-following top-down camera, softly faded map edges, route overlay, off-road bearing cue and destination marker.\n- [x] Add a Unity Editor setup wizard and Inspector diagnostics for creating the minimap under a gameplay Canvas and assigning navigation references.\n- [ ] Wire the minimap HUD into the production gameplay Canvas/scene and validate camera framing, map readability and performance on target Android devices.
 - [ ] Add terrain-aware off-road shortcut evaluation; never treat straight-line distance as proof that terrain is traversable.
 - [ ] Add calm route recalculation while the truck remains off-road, using validated terrain traversal rather than straight-line assumptions.
 - [ ] Add route cost inputs based on authored distance, surface condition, slope, obstacles and truck capability after those systems provide validated data.
