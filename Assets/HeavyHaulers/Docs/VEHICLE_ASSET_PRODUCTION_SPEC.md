@@ -199,3 +199,23 @@ Before producing production prefabs:
 5. Build and validate one production prefab at a time, beginning with the truck whose approved model files are available.
 
 No Unity compile, Edit Mode test, Play Mode test, Android build or device profiling is implied by this document or by committing it.
+
+## 12. Truck-specific technical specification catalog
+
+The source-backed launch-fleet reference data is maintained in
+`Assets/HeavyHaulers/Scripts/Vehicle/TruckFleetSpecifications.cs`.
+
+- Each approved truck has its own stable ID and independent specification record.
+- Confirmed and sourced values are stored separately from runtime physics tuning.
+- Unknown values remain unset (`null`); do not fill them with guessed values.
+- The DAF engine variant remains undecided (DF615 naturally aspirated or DT615 turbo).
+- Toyota DA116 power and axle layout remain unconfirmed; do not copy DA115C power data onto it.
+- Shacman peak torque remains unset pending source confirmation.
+- Renault's 9152 kg figure is a chassis reference, not the completed dump truck kerb mass.
+- The Hino record is specifically E13C-YR for the 4041 variant.
+
+`TruckVehicleController` checks a matching fleet record during initialization and warns when
+its configured axle count, driven axle count, or body capacity conflicts with known fleet data.
+These checks are validation only: they do not silently overwrite the inspector's runtime
+physics profile. Engine torque curves, kerb mass, payload mass limits, wheelbase, wheel radius,
+and gear ratios still require truck-specific calibration before production use.
