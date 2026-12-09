@@ -44,7 +44,9 @@ namespace HeavyHaulers.Vehicle
             idleFuelLitresPerHour = IsFinite(idleFuelLitresPerHour)
                 ? Mathf.Max(0f, idleFuelLitresPerHour)
                 : 0f;
-            fuelLitres = startingFuelLitres;
+            if (startingFuelLitres <= 0f && tankCapacityLitres > 0f)
+                startingFuelLitres = tankCapacityLitres * initialFillFraction;
+            fuelLitres = Mathf.Clamp(startingFuelLitres, 0f, tankCapacityLitres);
             initialized = true;
         }
 
