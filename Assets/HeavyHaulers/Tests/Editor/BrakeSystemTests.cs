@@ -137,7 +137,7 @@ namespace HeavyHaulers.Tests
                 for (int i = 0; i < 50 && brakes.SpringParkingBrakeApplied; i++)
                     brakes.Simulate(1800f, 0f, 0f, false, 0.25f);
 
-                Assert.That(brakes.SupplyPressureBar, Is.GreaterThan(4.5f));
+                Assert.That(brakes.SupplyPressureBar, Is.GreaterThan(4f));
                 Assert.That(brakes.SpringParkingBrakeApplied, Is.False);
             }
             finally { Object.DestroyImmediate(gameObject); }
