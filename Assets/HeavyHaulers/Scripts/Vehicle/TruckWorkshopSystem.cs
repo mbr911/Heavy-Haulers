@@ -228,7 +228,7 @@ namespace HeavyHaulers.Vehicle
             preview.ReplacedPartName = replaced == null ? string.Empty : replaced.displayName;
             preview.Before = before;
             preview.After = after;
-            preview.Metrics = BuildMetrics(vehicle.Profile, before, after, GetComponent<TruckFuelSystem>() == null ? 0f : GetComponent<TruckFuelSystem>().FactoryTankCapacityLitres);
+            preview.Metrics = BuildMetrics(vehicle.FactoryProfile, before, after, GetComponent<TruckFuelSystem>() == null ? 0f : GetComponent<TruckFuelSystem>().FactoryTankCapacityLitres);
             preview.IsValid = true;
             preview.Error = string.Empty;
             return preview;
@@ -480,7 +480,7 @@ namespace HeavyHaulers.Vehicle
                     "Higher spring rate supports heavy loads but reduces compliance on rough roads.", 1f, 1f, 95f,
                     spring: 1.22f, damping: 1.08f),
                 Part("comfort-springs", "Progressive comfort spring pack", "suspension-springs", TruckPartCategory.Suspension,
-                    "Softer initial rate improves empty-truck compliance but increases loaded deflection.", 1f, 1f, -20f,
+                    "Softer initial rate improves empty-truck compliance but increases loaded deflection.", 1f, 1f, 0f,
                     spring: 0.88f, damping: 0.96f),
                 Part("heavy-duty-dampers", "Heavy-duty dampers", "dampers", TruckPartCategory.Dampers,
                     "Controls suspension oscillation after bumps and load changes.", 1f, 1f, 18f,
@@ -542,7 +542,8 @@ namespace HeavyHaulers.Vehicle
                 finalDriveMultiplier = finalDrive,
                 rollingResistanceMultiplier = rolling,
                 bodyCapacityDeltaCubicMetres = body,
-                fuelCapacityDeltaLitres = fuel
+                fuelCapacityDeltaLitres = fuel,
+                requiresFuturePhysicsSystem = futureSystem
             };
         }
     }
