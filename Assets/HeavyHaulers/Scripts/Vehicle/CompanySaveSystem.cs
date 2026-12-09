@@ -646,6 +646,104 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        public bool TryPurchaseMaterialStockpile(
+            string stockpileId,
+            PayloadMaterialType materialType,
+            float volumeCubicMetres,
+            long pricePerCubicMetre,
+            out long totalCost,
+            out string error)
+        {
+            totalCost = 0L;
+            error = string.Empty;
+            if (data == null || data.materialStockpiles == null)
+            {
+                error = "Career save or material stockpile collection is not initialized.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(stockpileId) ||
+                !Enum.IsDefined(typeof(PayloadMaterialType), materialType) ||
+                !PayloadMassModel.IsFinite(volumeCubicMetres) || volumeCubicMetres <= 0f ||
+                pricePerCubicMetre < 0L)
+            {
+                error = "Stockpile ID, material, purchase volume or configured unit price is invalid.";
+                return false;
+            }
+
+            double calculatedCost = Math.Ceiling((double)volumeCubicMetres * pricePerCubicMetre);
+            if (double.IsNaN(calculatedCost) || double.IsInfinity(calculatedCost) ||
+                calculatedCost > long.MaxValue)
+            {
+                error = "Material purchase cost exceeds the supported company currency range.";
+                return false;
+            }
+
+            long cost = (long)calculatedCost;
+            if (cost > data.companyFunds)
+            {
+                error = "Company funds are insufficient for this material purchase.";
+                return false;
+            }
+
+            string normalizedId = stockpileId.Trim();
+            int index = -1;
+            for (int i = 0; i < data.materialStockpiles.Count; i++)
+            {
+                if (string.Equals(data.materialStockpiles[i].stockpileId, normalizedId,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            MaterialStockpileSaveData existing = index >= 0 ? data.materialStockpiles[index] : null;
+            if (existing != null && existing.materialType != materialType)
+            {
+                error = "The stockpile ID is already assigned to a different material.";
+                return false;
+            }
+
+            float previousVolume = existing == null ? 0f : existing.availableVolumeCubicMetres;
+            float updatedVolume = previousVolume + volumeCubicMetres;
+            if (!PayloadMassModel.IsFinite(updatedVolume))
+            {
+                error = "The purchased stock volume exceeds the supported inventory range.";
+                return false;
+            }
+
+            long previousFunds = data.companyFunds;
+            if (existing == null)
+            {
+                existing = new MaterialStockpileSaveData
+                {
+                    stockpileId = normalizedId,
+                    materialType = materialType,
+                    availableVolumeCubicMetres = updatedVolume
+                };
+                data.materialStockpiles.Add(existing);
+            }
+            else
+            {
+                existing.availableVolumeCubicMetres = updatedVolume;
+            }
+
+            data.companyFunds -= cost;
+            if (Save(out error))
+            {
+                totalCost = cost;
+                return true;
+            }
+
+            data.companyFunds = previousFunds;
+            if (index < 0)
+                data.materialStockpiles.Remove(existing);
+            else
+                existing.availableVolumeCubicMetres = previousVolume;
+            return false;
+        }
+
         public bool TryGetOwnedTruckVehicleStateJson(string ownershipId, out string vehicleStateJson)
         {
             vehicleStateJson = string.Empty;
