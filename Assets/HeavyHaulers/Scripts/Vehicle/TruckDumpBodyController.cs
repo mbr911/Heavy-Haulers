@@ -19,6 +19,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float lowerDegreesPerSecond = 12f;
         [SerializeField, Range(1f, 85f)] private float maximumDumpAngleDegrees = 48f;
         [SerializeField, Range(0f, 85f)] private float dischargeStartAngleDegrees = 22f;
+        [SerializeField, Min(0f)] private float maximumDumpOperatingSpeedKph = 2f;
 
         [Header("Material discharge")]
         [SerializeField, Min(0f)] private float dischargeRateCubicMetresPerSecond = 0.35f;
@@ -50,6 +51,9 @@ namespace HeavyHaulers.Vehicle
             dischargeRateCubicMetresPerSecond = IsFinite(dischargeRateCubicMetresPerSecond)
                 ? Mathf.Max(0f, dischargeRateCubicMetresPerSecond)
                 : 0f;
+            maximumDumpOperatingSpeedKph = IsFinite(maximumDumpOperatingSpeedKph)
+                ? Mathf.Max(0f, maximumDumpOperatingSpeedKph)
+                : 0f;
             if (dumpBodyPivot != null)
                 loweredLocalRotation = dumpBodyPivot.localRotation;
             if (truck != null && truck.CurrentPayload != null)
@@ -60,6 +64,9 @@ namespace HeavyHaulers.Vehicle
         {
             if (dumpBodyPivot == null || truck == null)
                 return;
+
+            if (truck.SpeedKph > maximumDumpOperatingSpeedKph)
+                raiseCommand = false;
 
             float movementRate = raiseCommand ? raiseDegreesPerSecond : lowerDegreesPerSecond;
             float targetAngle = raiseCommand ? maximumDumpAngleDegrees : 0f;
@@ -78,6 +85,9 @@ namespace HeavyHaulers.Vehicle
 
         public void SetRaiseCommand(bool raise)
         {
+            if (raise && truck != null && truck.SpeedKph > maximumDumpOperatingSpeedKph)
+                return;
+
             raiseCommand = raise;
         }
 
