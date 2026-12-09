@@ -141,6 +141,10 @@ namespace HeavyHaulers.Vehicle
         public string Error { get; internal set; }
         public string PartId { get; internal set; }
         public string PartName { get; internal set; }
+        public string Description { get; internal set; }
+        public string FitmentNote { get; internal set; }
+        public float PurchaseCost { get; internal set; }
+        public bool IsPrototypePart { get; internal set; }
         public bool ReplacesInstalledPart { get; internal set; }
         public string ReplacedPartName { get; internal set; }
         public TruckWorkshopMetricDelta[] Metrics { get; internal set; } =
@@ -229,6 +233,10 @@ namespace HeavyHaulers.Vehicle
             TruckWorkshopModifiers before = BuildModifiers(null, null);
             TruckWorkshopModifiers after = BuildModifiers(replacedId, part);
             preview.PartName = part.displayName;
+            preview.Description = part.description;
+            preview.FitmentNote = part.fitmentNote;
+            preview.PurchaseCost = part.purchaseCost;
+            preview.IsPrototypePart = part.prototypeGameplayPart;
             preview.ReplacesInstalledPart = replaced != null;
             preview.ReplacedPartName = replaced == null ? string.Empty : replaced.displayName;
             preview.Before = before;
@@ -252,6 +260,10 @@ namespace HeavyHaulers.Vehicle
             TruckWorkshopModifiers before = BuildModifiers(null, null);
             TruckWorkshopModifiers after = BuildModifiers(partId, null);
             preview.PartName = part.displayName;
+            preview.Description = part.description;
+            preview.FitmentNote = part.fitmentNote;
+            preview.PurchaseCost = part.purchaseCost;
+            preview.IsPrototypePart = part.prototypeGameplayPart;
             preview.Before = before;
             preview.After = after;
             preview.Metrics = BuildMetrics(vehicle.Profile, before, after, GetComponent<TruckFuelSystem>() == null ? 0f : GetComponent<TruckFuelSystem>().FactoryTankCapacityLitres);
