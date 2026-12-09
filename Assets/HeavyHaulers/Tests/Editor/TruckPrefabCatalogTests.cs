@@ -65,6 +65,7 @@ namespace HeavyHaulers.Tests
             Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("daf-1600-f218"), Is.True);
             Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("hino-700-zs-4041"), Is.True);
             Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("ural-next-55571-5121-74"), Is.False);
+            Assert.That(TruckFleetSpecifications.TryGet("ural-next-55571-5121-74", out _), Is.False);
             Assert.That(TruckFleetSpecifications.TryGetResearchSpecification(
                 "ural-next-55571-5121-74", out TruckFleetSpecification ural), Is.True);
             Assert.That(ural.DisplayName, Does.Contain("Ural NEXT"));
