@@ -78,9 +78,46 @@ namespace HeavyHaulers.Vehicle.Tests
             TruckWorkshopPart diff = System.Array.Find(parts, part => part.partId == "limited-slip-diff");
             TruckWorkshopPart antiRoll = System.Array.Find(parts, part => part.partId == "anti-roll-kit");
 
-            Assert.That(clutch.requiresFuturePhysicsSystem, Is.True);
-            Assert.That(diff.requiresFuturePhysicsSystem, Is.True);
-            Assert.That(antiRoll.requiresFuturePhysicsSystem, Is.True);
+            Assert.That(clutch.requiresPowertrainConditionSystem, Is.True);
+            Assert.That(diff.requiresFuturePhysicsSystem, Is.False);
+            Assert.That(antiRoll.requiresFuturePhysicsSystem, Is.False);
+        }
+
+        [Test]
+        public void WorkshopIdentityKeepsThermalAndClutchSystemsUnmodified()
+        {
+            TruckWorkshopModifiers modifiers = TruckWorkshopModifiers.Identity;
+            Assert.That(modifiers.engineCoolingMultiplier, Is.EqualTo(1f));
+            Assert.That(modifiers.chargeAirCoolingMultiplier, Is.EqualTo(1f));
+            Assert.That(modifiers.clutchCapacityMultiplier, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void PowertrainConditionDeratesEngineWhenOverheated()
+        {
+            var gameObject = new UnityEngine.GameObject("PowertrainConditionTest");
+            try
+            {
+                var condition = gameObject.AddComponent<TruckPowertrainConditionSystem>();
+                condition.SetConditionForTesting(115f, 45f, 0f);
+                Assert.That(condition.EngineTorqueAvailability, Is.LessThan(1f));
+                Assert.That(condition.EngineOverheatWarning, Is.True);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(gameObject); }
+        }
+
+        [Test]
+        public void ClutchWearReducesAvailableTorqueCapacity()
+        {
+            var gameObject = new UnityEngine.GameObject("ClutchCapacityTest");
+            try
+            {
+                var condition = gameObject.AddComponent<TruckPowertrainConditionSystem>();
+                float newClutchCapacity = condition.ClutchTorqueCapacityNm;
+                condition.SetConditionForTesting(85f, 170f, 0.6f);
+                Assert.That(condition.ClutchTorqueCapacityNm, Is.LessThan(newClutchCapacity));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(gameObject); }
         }
     }
 }
