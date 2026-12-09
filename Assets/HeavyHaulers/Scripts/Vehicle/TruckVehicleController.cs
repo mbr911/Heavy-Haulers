@@ -52,7 +52,6 @@ namespace HeavyHaulers.Vehicle
         private float workshopSpringMultiplier = 1f;
         private float workshopDampingMultiplier = 1f;
         private float workshopBrakeMultiplier = 1f;
-        private float workshopFinalDriveMultiplier = 1f;
         private float workshopEngineBrakeMultiplier = 1f;
         private float workshopRollingResistanceMultiplier = 1f;
         private float shiftTimer;
@@ -615,7 +614,6 @@ namespace HeavyHaulers.Vehicle
             workshopSpringMultiplier = Mathf.Clamp(modifiers.suspensionSpringMultiplier, 0.5f, 2f);
             workshopDampingMultiplier = Mathf.Clamp(modifiers.suspensionDampingMultiplier, 0.5f, 2f);
             workshopBrakeMultiplier = Mathf.Clamp(modifiers.serviceBrakeTorqueMultiplier, 0.5f, 2f);
-            workshopFinalDriveMultiplier = Mathf.Clamp(modifiers.finalDriveMultiplier, 0.5f, 2f);
             workshopEngineBrakeMultiplier = Mathf.Clamp(modifiers.engineBrakeMultiplier, 0.5f, 2f);
             workshopRollingResistanceMultiplier = Mathf.Clamp(modifiers.rollingResistanceMultiplier, 0.5f, 2f);
 
@@ -1039,7 +1037,7 @@ namespace HeavyHaulers.Vehicle
                 ? (revLimiterActive ? 0f : EvaluateEngineTorque())
                 : Mathf.Min(engineBrakingTorqueNm * workshopEngineBrakeMultiplier, engineRpm * 0.08f);
             float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
-            float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio * workshopFinalDriveMultiplier *
+            float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio *
                                 drivetrainEfficiency * clutchEngagement / drivenWheels.Length;
             bool shifting = shiftTimer > 0f;
             foreach (WheelCollider wheel in drivenWheels)
