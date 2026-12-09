@@ -26,12 +26,6 @@ namespace HeavyHaulers.Vehicle
             if (workshop == null) return;
             occupants.TryGetValue(workshop, out int count);
             occupants[workshop] = count + 1;
-        }
-
-        private void OnTriggerStay(Collider other)
-        {
-            TruckWorkshopSystem workshop = other.GetComponentInParent<TruckWorkshopSystem>();
-            if (workshop == null || !occupants.ContainsKey(workshop)) return;
             workshop.BeginWorkshopSession(true);
         }
 
