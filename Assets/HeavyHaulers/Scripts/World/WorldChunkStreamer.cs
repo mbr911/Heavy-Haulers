@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,6 +8,7 @@ namespace HeavyHaulers.World
     public sealed class WorldChunkStreamer : MonoBehaviour
     {
         [SerializeField] private WorldChunkCatalog catalog;
+        [SerializeField] private WorldRegionCatalog regionCatalog;
         [SerializeField] private Transform focus;
         [SerializeField] private Transform chunkParent;
         [SerializeField] private Vector3 worldOrigin;
@@ -23,6 +25,9 @@ namespace HeavyHaulers.World
         private float refreshTimer;
         private Vector2Int lastFocusCoordinate;
         private bool hasFocusCoordinate;
+        private WorldRegionEntry currentRegion;
+        public WorldRegionEntry CurrentRegion => currentRegion;
+        public event Action<WorldRegionEntry> RegionChanged;
 
         public int LoadedChunkCount => loadedChunks.Count;
 
@@ -31,6 +36,7 @@ namespace HeavyHaulers.World
             BuildCatalogLookup();
             refreshTimer = 0f;
             hasFocusCoordinate = false;
+            currentRegion = null;
         }
 
         private void BuildCatalogLookup()
@@ -65,6 +71,7 @@ namespace HeavyHaulers.World
             refreshTimer -= Time.deltaTime;
             Vector2Int focusCoordinate = GetFocusCoordinate();
             bool movedToAnotherChunk = !hasFocusCoordinate || focusCoordinate != lastFocusCoordinate;
+            UpdateCurrentRegion(focusCoordinate);
             if (!movedToAnotherChunk && refreshTimer > 0f)
                 return;
 
@@ -145,6 +152,15 @@ namespace HeavyHaulers.World
             }
 
             refreshRoutine = null;
+        }
+
+        private void UpdateCurrentRegion(Vector2Int focusCoordinate)
+        {
+            WorldRegionEntry nextRegion = null;
+            if (regionCatalog != null) regionCatalog.TryGetRegionAtChunk(focusCoordinate, out nextRegion);
+            if (ReferenceEquals(currentRegion, nextRegion)) return;
+            currentRegion = nextRegion;
+            RegionChanged?.Invoke(currentRegion);
         }
 
         private Vector2Int GetFocusCoordinate()

@@ -36,6 +36,10 @@ The streamer loads only catalog entries that exist. Missing coordinates remain u
 
 Run **Heavy Haulers → World → Generate Prototype Terrain (5x5)** to create 25 Terrain chunk prefabs, matching TerrainData assets, five provisional SurfaceGrip profiles and a WorldChunkCatalog under `Assets/HeavyHaulers/GeneratedWorld`. See [procedural prototype terrain](PROCEDURAL_PROTOTYPE_TERRAIN.md). The command must be run in Unity; generated assets are not part of this source-only change.
 
+## Region metadata
+
+WorldRegionCatalog groups explicit chunk coordinates into named wilderness, rural, urban, industrial, route-corridor or loading-area regions. Assign it optionally to WorldChunkStreamer to receive RegionChanged events as the truck enters or leaves a defined region. This metadata does not create or constrain terrain. See [world regions and geographic scale](WORLD_REGIONS_AND_SCALE.md).
+
 ## Current limitations
 
 This is the runtime streaming framework, not a completed playable world. The repository still has no authored terrain chunk prefabs, catalog asset, world bootstrap scene, roads, bridges, loading yards or settlement assets. Those must be authored and connected in Unity before the truck can drive through a populated open world. There is no terrain deformation, procedural world generation, saveable world edits, or Addressables/AssetBundle remote content pipeline yet.

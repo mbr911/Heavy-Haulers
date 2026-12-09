@@ -53,12 +53,12 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - The dump-body component drives a configurable pivot and progressively unloads aggregate payload above its discharge angle.
 - Steering, engine braking, aerodynamic drag, air-brake calibration, fuel consumption and dump-body motion remain prototype systems requiring Play Mode calibration.
 - SurfaceGrip profiles can be assigned to terrain colliders; each grounded wheel reads its current surface every physics step, and forward/sideways WheelCollider stiffness responds to that surface. Soft-ground sinkFactor increases bogging/rolling resistance and reduces available grip as wheel slip rises, while firm ground avoids the soft-ground slip penalty. Physical terrain deformation, visible tyre sink, and dedicated self-recovery/winch behaviour are not yet modelled.
-- The open-world runtime has a data-driven chunk catalog and truck-following streamer. A Unity Editor command generates a deterministic 5×5 terrain prototype, chunk prefabs, five provisional surface profiles and a catalog; run **Heavy Haulers → World → Generate Prototype Terrain (5x5)** after opening Unity. The generator source is committed, but generated assets and the bootstrap scene are not. See [procedural prototype terrain](Assets/HeavyHaulers/Docs/PROCEDURAL_PROTOTYPE_TERRAIN.md) and [open-world chunk streaming](Assets/HeavyHaulers/Docs/OPEN_WORLD_CHUNK_STREAMING.md).
+- The open-world runtime has a data-driven chunk catalog and truck-following streamer. A Unity Editor command generates a deterministic 5×5 terrain prototype, chunk prefabs, five provisional surface profiles and a catalog; run **Heavy Haulers → World → Generate Prototype Terrain (5x5)** after opening Unity. A separate region catalog groups explicit chunk coordinates and reports region transitions without imposing map boundaries. Geographic scale and final city coverage remain undecided; see [world regions and geographic scale](Assets/HeavyHaulers/Docs/WORLD_REGIONS_AND_SCALE.md). The generator source is committed, but generated assets and the bootstrap scene are not. See [procedural prototype terrain](Assets/HeavyHaulers/Docs/PROCEDURAL_PROTOTYPE_TERRAIN.md) and [open-world chunk streaming](Assets/HeavyHaulers/Docs/OPEN_WORLD_CHUNK_STREAMING.md).
 
 ## Project structure
 
 - `Assets/HeavyHaulers/Scripts/Vehicle`: vehicle data, payload mass, prototype drivetrain, wheel visuals, keyboard input.
-- `Assets/HeavyHaulers/Scripts/World`: terrain grip profiles, chunk catalog/coordinates, and runtime world streaming.
+- `Assets/HeavyHaulers/Scripts/World`: terrain grip profiles, chunk catalog/coordinates, region catalog, and runtime world streaming.
 - `Assets/HeavyHaulers/Scripts/Camera`: prototype chase camera.
 - `Assets/HeavyHaulers/Editor`: editor utilities, including test-scene generation and the **Heavy Haulers → Validate Production Truck Prefabs** command.
 - `Assets/HeavyHaulers/Tests/Editor`: Edit Mode unit tests.
