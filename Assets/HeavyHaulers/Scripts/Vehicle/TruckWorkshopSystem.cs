@@ -562,7 +562,8 @@ namespace HeavyHaulers.Vehicle
                         pendingSave.engineTemperatureC,
                         pendingSave.intakeAirTemperatureC,
                         pendingSave.clutchTemperatureC,
-                        pendingSave.clutchWear01);
+                        pendingSave.clutchWear01,
+                        pendingSave.engineWear01);
                 pendingStateRestore = false;
                 pendingSave = null;
             }
@@ -636,6 +637,33 @@ namespace HeavyHaulers.Vehicle
             return "HeavyHaulers.WorkshopBuild." + truckInstanceId;
         }
 
+        public bool SaveVehicleStateNow(out string error)
+        {
+            error = string.Empty;
+            if (string.IsNullOrEmpty(GetSaveKey()))
+            {
+                error = "A stable owned-truck ID is required to save vehicle condition.";
+                return false;
+            }
+
+            try
+            {
+                SaveInstalledPartIds();
+                if (!PlayerPrefs.HasKey(GetSaveKey()))
+                {
+                    error = "Vehicle condition could not be confirmed in local storage.";
+                    return false;
+                }
+
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = "Could not save vehicle condition: " + exception.Message;
+                return false;
+            }
+        }
+
         private void SaveInstalledPartIds()
         {
             string key = GetSaveKey();
@@ -648,7 +676,7 @@ namespace HeavyHaulers.Vehicle
             TruckPowertrainConditionSystem condition = GetComponent<TruckPowertrainConditionSystem>();
             string json = JsonUtility.ToJson(new WorkshopBuildSave
             {
-                version = 4,
+                version = 5,
                 partIds = installedPartIds.ToArray(),
                 selectedDumpBodyConfigurationId = selectedDumpBodyConfigurationId,
                 hasVehicleState = true,
@@ -656,7 +684,8 @@ namespace HeavyHaulers.Vehicle
                 engineTemperatureC = condition == null ? 85f : condition.EngineTemperatureC,
                 intakeAirTemperatureC = condition == null ? 30f : condition.IntakeAirTemperatureC,
                 clutchTemperatureC = condition == null ? 45f : condition.ClutchTemperatureC,
-                clutchWear01 = condition == null ? 0f : condition.ClutchWear01
+                clutchWear01 = condition == null ? 0f : condition.ClutchWear01,
+                engineWear01 = condition == null ? 0f : condition.EngineWear01
             });
             PlayerPrefs.SetString(key, json);
             PlayerPrefs.Save();
@@ -670,7 +699,7 @@ namespace HeavyHaulers.Vehicle
             try { save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key)); }
             catch (Exception exception) { Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this); return; }
             if (save == null || save.partIds == null ||
-                (save.version != 0 && save.version != 1 && save.version != 2 && save.version != 3 && save.version != 4))
+                (save.version != 0 && save.version != 1 && save.version != 2 && save.version != 3 && save.version != 4 && save.version != 5))
             {
                 Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this);
                 return;
@@ -697,7 +726,7 @@ namespace HeavyHaulers.Vehicle
         [Serializable]
         private sealed class WorkshopBuildSave
         {
-            public int version = 4;
+            public int version = 5;
             public string[] partIds;
             public string selectedDumpBodyConfigurationId;
             public bool hasVehicleState;
@@ -706,6 +735,7 @@ namespace HeavyHaulers.Vehicle
             public float intakeAirTemperatureC;
             public float clutchTemperatureC;
             public float clutchWear01;
+            public float engineWear01;
         }
 
         private TruckWorkshopModifiers BuildModifiers(string excludedPartId, TruckWorkshopPart addedPart)
