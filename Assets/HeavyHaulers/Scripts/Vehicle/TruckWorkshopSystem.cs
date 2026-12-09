@@ -672,8 +672,7 @@ namespace HeavyHaulers.Vehicle
             pendingStateRestore = false;
             installedPartIds.Clear();
             installedPartIds.AddRange(prefabBuild);
-            if (PlayerPrefs.HasKey(GetSaveKey()))
-                LoadInstalledPartIds();
+            LoadInstalledPartIds();
             ApplyInstalledBuild();
         }
 
@@ -684,9 +683,71 @@ namespace HeavyHaulers.Vehicle
             return "HeavyHaulers.WorkshopBuild." + truckInstanceId;
         }
 
+        public bool UsesCareerSave => careerSaveSystem != null && careerSaveSystem.IsInitialized;
+
+        public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
+        {
+            careerSaveSystem = saveSystem;
+            if (careerSaveSystem != null && careerSaveSystem.IsInitialized &&
+                !string.IsNullOrWhiteSpace(truckInstanceId))
+            {
+                LoadInstalledPartIds();
+                ApplyInstalledBuild();
+            }
+        }
+
+        public bool TryCommitFundsDelta(long fundsDelta, out string error)
+        {
+            if (!UsesCareerSave)
+            {
+                error = "Central career save is not configured for this truck.";
+                return false;
+            }
+
+            return careerSaveSystem.TryAdjustFundsAndSetOwnedTruckVehicleState(
+                truckInstanceId, fundsDelta, BuildVehicleStateJson(), out error);
+        }
+
+        public bool TryCommitStockpileDelta(
+            string stockpileId, PayloadMaterialType materialType, float volumeDelta, out string error)
+        {
+            if (!UsesCareerSave)
+            {
+                error = "Central career save is not configured for this truck.";
+                return false;
+            }
+
+            return careerSaveSystem.TryAdjustMaterialStockpileAndSetOwnedTruckVehicleState(
+                stockpileId, materialType, volumeDelta, truckInstanceId, BuildVehicleStateJson(), out error);
+        }
+
+        public bool TryCommitDeliveryProgress(
+            PayloadMaterialType materialType, float deliveredVolumeCubicMetres, out string error)
+        {
+            if (!UsesCareerSave)
+            {
+                error = "Central career save is not configured for this truck.";
+                return false;
+            }
+
+            return careerSaveSystem.TryRecordActiveContractDeliveryAndSetOwnedTruckVehicleState(
+                materialType, deliveredVolumeCubicMetres, truckInstanceId, BuildVehicleStateJson(), out error);
+        }
+
+        public bool TryCommitContractCompletion(long rewardFunds, out string error)
+        {
+            if (!UsesCareerSave)
+            {
+                error = "Central career save is not configured for this truck.";
+                return false;
+            }
+
+            return careerSaveSystem.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+                rewardFunds, truckInstanceId, BuildVehicleStateJson(), out error);
+        }
+
         public bool SaveVehicleStateNow(out string error)
         {
-            error = string.Empty;
             if (string.IsNullOrEmpty(GetSaveKey()))
             {
                 error = "A stable owned-truck ID is required to save vehicle condition.";
@@ -695,14 +756,7 @@ namespace HeavyHaulers.Vehicle
 
             try
             {
-                SaveInstalledPartIds();
-                if (!PlayerPrefs.HasKey(GetSaveKey()))
-                {
-                    error = "Vehicle condition could not be confirmed in local storage.";
-                    return false;
-                }
-
-                return true;
+                return TrySaveVehicleStateJson(BuildVehicleStateJson(), out error);
             }
             catch (Exception exception)
             {
@@ -711,17 +765,12 @@ namespace HeavyHaulers.Vehicle
             }
         }
 
-        private void SaveInstalledPartIds()
+        private string BuildVehicleStateJson()
         {
-            string key = GetSaveKey();
-            if (string.IsNullOrEmpty(key))
-            {
-                Debug.LogWarning($"[Workshop] {name}: no unique truck instance ID; this build cannot be saved. Assign one from the spawn system.", this);
-                return;
-            }
             TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
             TruckPowertrainConditionSystem condition = GetComponent<TruckPowertrainConditionSystem>();
-            string json = JsonUtility.ToJson(new WorkshopBuildSave
+            PayloadMassModel payload = vehicle == null ? null : vehicle.CurrentPayload;
+            return JsonUtility.ToJson(new WorkshopBuildSave
             {
                 version = 6,
                 partIds = installedPartIds.ToArray(),
@@ -733,38 +782,102 @@ namespace HeavyHaulers.Vehicle
                 clutchTemperatureC = condition == null ? 45f : condition.ClutchTemperatureC,
                 clutchWear01 = condition == null ? 0f : condition.ClutchWear01,
                 engineWear01 = condition == null ? 0f : condition.EngineWear01,
-                hasPayload = vehicle != null && vehicle.CurrentPayload != null,
-                payloadVolumeCubicMetres = vehicle == null || vehicle.CurrentPayload == null ? 0f : vehicle.CurrentPayload.volumeCubicMetres,
-                payloadDensityKgPerCubicMetre = vehicle == null || vehicle.CurrentPayload == null ? 0f : vehicle.CurrentPayload.densityKgPerCubicMetre,
-                payloadMaterialType = vehicle == null || vehicle.CurrentPayload == null ? 0 : (int)vehicle.CurrentPayload.materialType,
-                payloadHasMaterialType = vehicle != null && vehicle.CurrentPayload != null && vehicle.CurrentPayload.hasMaterialType,
-                payloadLongitudinalCenterMetres = vehicle == null || vehicle.CurrentPayload == null ? 0f : vehicle.CurrentPayload.longitudinalCenterMetres,
-                payloadVerticalCenterMetres = vehicle == null || vehicle.CurrentPayload == null ? 0f : vehicle.CurrentPayload.verticalCenterMetres
+                hasPayload = payload != null,
+                payloadVolumeCubicMetres = payload == null ? 0f : payload.volumeCubicMetres,
+                payloadDensityKgPerCubicMetre = payload == null ? 0f : payload.densityKgPerCubicMetre,
+                payloadMaterialType = payload == null ? 0 : (int)payload.materialType,
+                payloadHasMaterialType = payload != null && payload.hasMaterialType,
+                payloadLongitudinalCenterMetres = payload == null ? 0f : payload.longitudinalCenterMetres,
+                payloadVerticalCenterMetres = payload == null ? 0f : payload.verticalCenterMetres
             });
+        }
+
+        private bool TrySaveVehicleStateJson(string json, out string error)
+        {
+            error = string.Empty;
+            if (UsesCareerSave)
+                return careerSaveSystem.TrySetOwnedTruckVehicleStateJson(truckInstanceId, json, out error);
+
+            string key = GetSaveKey();
+            if (string.IsNullOrEmpty(key))
+            {
+                error = "A unique truck instance ID is required for fallback vehicle persistence.";
+                return false;
+            }
+
             PlayerPrefs.SetString(key, json);
             PlayerPrefs.Save();
+            if (!PlayerPrefs.HasKey(key))
+            {
+                error = "Vehicle state could not be confirmed in local PlayerPrefs storage.";
+                return false;
+            }
+
+            return true;
+        }
+
+        private void SaveInstalledPartIds()
+        {
+            if (!TrySaveVehicleStateJson(BuildVehicleStateJson(), out string error))
+                Debug.LogError($"[Workshop] {name}: vehicle state save failed. {error}", this);
         }
 
         private void LoadInstalledPartIds()
         {
             string key = GetSaveKey();
-            if (string.IsNullOrEmpty(key) || !PlayerPrefs.HasKey(key)) return;
+            if (string.IsNullOrEmpty(key))
+                return;
+
+            string json = null;
+            bool loadedFromLegacyPlayerPrefs = false;
+            if (careerSaveSystem != null && careerSaveSystem.IsInitialized &&
+                careerSaveSystem.TryGetOwnedTruckVehicleStateJson(truckInstanceId, out string careerJson) &&
+                !string.IsNullOrWhiteSpace(careerJson))
+            {
+                json = careerJson;
+            }
+            else if (PlayerPrefs.HasKey(key))
+            {
+                json = PlayerPrefs.GetString(key);
+                loadedFromLegacyPlayerPrefs = !string.IsNullOrWhiteSpace(json);
+            }
+
+            if (string.IsNullOrWhiteSpace(json))
+                return;
+
             WorkshopBuildSave save;
-            try { save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key)); }
-            catch (Exception exception) { Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this); return; }
+            try
+            {
+                save = JsonUtility.FromJson<WorkshopBuildSave>(json);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this);
+                return;
+            }
+
             if (save == null || save.partIds == null ||
-                (save.version != 0 && save.version != 1 && save.version != 2 && save.version != 3 && save.version != 4 && save.version != 5 && save.version != 6))
+                (save.version != 0 && save.version != 1 && save.version != 2 &&
+                 save.version != 3 && save.version != 4 && save.version != 5 && save.version != 6))
             {
                 Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this);
                 return;
             }
+
             List<string> candidate = new List<string>();
-            foreach (string id in save.partIds) if (!string.IsNullOrWhiteSpace(id) && !candidate.Exists(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase))) candidate.Add(id);
+            foreach (string id in save.partIds)
+            {
+                if (!string.IsNullOrWhiteSpace(id) &&
+                    !candidate.Exists(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase)))
+                    candidate.Add(id);
+            }
+
             if (!ValidateBuild(candidate, out string error))
             {
                 Debug.LogError($"[Workshop] {name}: saved build rejected without overwriting it: {error}", this);
                 return;
             }
+
             installedPartIds.Clear();
             installedPartIds.AddRange(candidate);
             if (save.version >= 4 && !string.IsNullOrWhiteSpace(save.selectedDumpBodyConfigurationId) &&
@@ -775,6 +888,9 @@ namespace HeavyHaulers.Vehicle
                 pendingSave = save;
                 pendingStateRestore = true;
             }
+
+            if (loadedFromLegacyPlayerPrefs && careerSaveSystem != null && careerSaveSystem.IsInitialized)
+                careerSaveSystem.TrySetOwnedTruckVehicleStateJson(truckInstanceId, json, out _);
         }
 
         [Serializable]
