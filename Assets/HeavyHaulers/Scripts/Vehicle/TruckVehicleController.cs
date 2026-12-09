@@ -98,7 +98,7 @@ namespace HeavyHaulers.Vehicle
             ConfigureFuelTankFromFleetSpecification();
             ConfigureBrakeSystemFromFleetSpecification();
             ValidateAxleGroups();
-            body.mass = Mathf.Max(100f, profile.kerbMassKg);
+            body.mass = Mathf.Max(100f, profile.kerbMassKg + (fuelSystem == null ? 0f : fuelSystem.FuelMassKg));
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             engineRpm = profile.idleRpm;
             CacheWheelFrictionDefaults();
@@ -581,7 +581,10 @@ namespace HeavyHaulers.Vehicle
             UpdateEngineModel();
             UpdateAutomaticTransmission();
             if (fuelSystem != null)
+            {
                 fuelSystem.Simulate(GetRequestedEnginePowerKw(), Time.fixedDeltaTime);
+                UpdateVehicleMassFromFuel();
+            }
             if (airBrakeSystem != null)
                 airBrakeSystem.Simulate(engineRpm, throttle, brake, handbrake, Time.fixedDeltaTime);
             else if (hydraulicBrakeSystem != null)
@@ -618,11 +621,13 @@ namespace HeavyHaulers.Vehicle
             workshopRollingResistanceMultiplier = Mathf.Clamp(modifiers.rollingResistanceMultiplier, 0.5f, 2f);
 
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
-            body.mass = Mathf.Max(100f, profile.kerbMassKg + payloadMass);
+            float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassKg;
+            float baseMassWithFuel = profile.kerbMassKg + fuelMass;
+            body.mass = Mathf.Max(100f, baseMassWithFuel + payloadMass);
             Vector3 baseCom = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             body.centerOfMass = currentPayload == null
                 ? baseCom
-                : currentPayload.CalculateCombinedCenterOfMass(profile.kerbMassKg, baseCom);
+                : currentPayload.CalculateCombinedCenterOfMass(baseMassWithFuel, baseCom);
 
             if (activeSurfaces != null)
                 for (int i = 0; i < activeSurfaces.Length; i++) activeSurfaces[i] = null;
@@ -762,7 +767,8 @@ namespace HeavyHaulers.Vehicle
                 ? null
                 : payload;
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
-            float baseTruckMass = Mathf.Max(100f, profile.kerbMassKg);
+            float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassKg;
+            float baseTruckMass = Mathf.Max(100f, profile.kerbMassKg + fuelMass);
             Vector3 baseTruckCenterOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
 
             // Keep Rigidbody mass and the weighted centre of mass based on the same kerb-mass baseline.
@@ -776,6 +782,18 @@ namespace HeavyHaulers.Vehicle
                 StartCoroutine(LogSuspensionAfterPhysicsStep("After payload change physics step"));
             }
             return true;
+        }
+
+        private void UpdateVehicleMassFromFuel()
+        {
+            if (body == null || profile == null || fuelSystem == null) return;
+            float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
+            float baseMass = Mathf.Max(100f, profile.kerbMassKg + fuelSystem.FuelMassKg);
+            body.mass = baseMass + payloadMass;
+            Vector3 baseCom = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
+            body.centerOfMass = currentPayload == null
+                ? baseCom
+                : currentPayload.CalculateCombinedCenterOfMass(baseMass, baseCom);
         }
 
         private void CacheWheelFrictionDefaults()
