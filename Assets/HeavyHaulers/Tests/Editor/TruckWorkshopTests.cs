@@ -590,5 +590,46 @@ namespace HeavyHaulers.Vehicle.Tests
                 "Do not invent an unpublished static loaded radius.");
         }
 
+        [Test]
+        public void DumpBodyHoldsItsCurrentAngleUntilTruckStopsWhenSpeedInterlockActivates()
+        {
+            var truckObject = new UnityEngine.GameObject("DumpBodySpeedInterlockTest");
+            try
+            {
+                var rigidbody = truckObject.AddComponent<UnityEngine.Rigidbody>();
+                truckObject.AddComponent<TruckVehicleController>();
+                var pivotObject = new UnityEngine.GameObject("DumpBodyPivot");
+                pivotObject.transform.SetParent(truckObject.transform, false);
+                var dumpBody = truckObject.AddComponent<TruckDumpBodyController>();
+
+                typeof(TruckDumpBodyController).GetField(
+                    "dumpBodyPivot", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(dumpBody, pivotObject.transform);
+                typeof(TruckDumpBodyController).GetField(
+                    "currentAngleDegrees", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(dumpBody, 30f);
+
+                rigidbody.linearVelocity = UnityEngine.Vector3.forward;
+                MethodInfo fixedUpdate = typeof(TruckDumpBodyController).GetMethod(
+                    "FixedUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
+
+                fixedUpdate.Invoke(dumpBody, null);
+
+                Assert.That(dumpBody.IsSpeedInterlocked, Is.True);
+                Assert.That(dumpBody.CurrentDumpAngleDegrees, Is.EqualTo(30f).Within(0.001f));
+                Assert.That(dumpBody.IsRaising, Is.False);
+
+                rigidbody.linearVelocity = UnityEngine.Vector3.zero;
+                fixedUpdate.Invoke(dumpBody, null);
+
+                Assert.That(dumpBody.IsSpeedInterlocked, Is.False);
+                Assert.That(dumpBody.CurrentDumpAngleDegrees, Is.LessThan(30f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(truckObject);
+            }
+        }
+
     }
 }

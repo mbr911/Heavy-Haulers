@@ -35,6 +35,7 @@ namespace HeavyHaulers.Vehicle
         public bool IsRaising => raiseCommand && currentAngleDegrees < maximumDumpAngleDegrees;
         public bool IsLowered => currentAngleDegrees <= 0.01f;
         public bool HasConfiguredPivot => dumpBodyPivot != null;
+        public bool IsSpeedInterlocked => truck != null && truck.SpeedKph > maximumDumpOperatingSpeedKph;
         public float MaximumDumpAngleDegrees => maximumDumpAngleDegrees;
         public float RemainingPayloadVolumeCubicMetres => activePayload == null ? 0f : activePayload.volumeCubicMetres;
 
@@ -68,7 +69,11 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             if (truck.SpeedKph > maximumDumpOperatingSpeedKph)
+            {
+                // Hold the body angle while moving; lowering a raised body at speed is unsafe.
                 raiseCommand = false;
+                return;
+            }
 
             float movementRate = raiseCommand ? raiseDegreesPerSecond : lowerDegreesPerSecond;
             float targetAngle = raiseCommand ? maximumDumpAngleDegrees : 0f;
