@@ -56,6 +56,15 @@ namespace HeavyHaulers.World
         private RoadNavigationSnapshot snapshot;
 
         public RoadNavigationSnapshot Snapshot => snapshot;
+        public Transform Truck => truck;
+        public string DestinationRouteId => destinationRouteId;
+
+        public bool TryGetDestinationPoint(out Vector3 point)
+        {
+            point = Vector3.zero;
+            RoadRouteDefinition destination = catalog != null ? catalog.FindRoute(destinationRouteId) : null;
+            return destination != null && TryFindNearestPoint(destination, truck != null ? truck.position : Vector3.zero, out point);
+        }
         public event Action<RoadNavigationSnapshot> NavigationUpdated;
 
         public void SetDestination(string routeId)
