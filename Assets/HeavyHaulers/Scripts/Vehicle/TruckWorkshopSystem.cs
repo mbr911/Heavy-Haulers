@@ -784,6 +784,12 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            if (part.prototypeGameplayPart)
+            {
+                error = "This is a prototype gameplay upgrade, not a verified real-world truck configuration. It cannot be installed until exact fitment and component data are documented.";
+                return false;
+            }
+
             string truckId = vehicle.Profile.truckId;
             if (string.Equals(part.partId, "exhaust-brake-upgrade", StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(truckId, "shacman-f3000", StringComparison.OrdinalIgnoreCase))
