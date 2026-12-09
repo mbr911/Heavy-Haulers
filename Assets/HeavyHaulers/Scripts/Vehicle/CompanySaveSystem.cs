@@ -25,7 +25,7 @@ namespace HeavyHaulers.Vehicle
     [Serializable]
     public sealed class CompanyCareerSaveData
     {
-        public int schemaVersion = 3;
+        public int schemaVersion = 4;
         public long companyFunds;
         public string activeTruckOwnershipId;
         public List<OwnedTruckSaveData> ownedTrucks = new List<OwnedTruckSaveData>();
@@ -33,11 +33,14 @@ namespace HeavyHaulers.Vehicle
         public long activeContractAcceptedAtUnixSeconds;
         public List<string> completedContractIds = new List<string>();
         public List<MaterialStockpileSaveData> materialStockpiles = new List<MaterialStockpileSaveData>();
+        public float activeContractDeliveredVolumeCubicMetres;
+        public PayloadMaterialType activeContractDeliveredMaterialType;
+        public bool activeContractHasDeliveredMaterial;
     }
 
     public static class CompanySaveFile
     {
-        public const int CurrentSchemaVersion = 3;
+        public const int CurrentSchemaVersion = 4;
         private const string BackupSuffix = ".bak";
 
         public static bool TrySave(string path, CompanyCareerSaveData data, out string error)
@@ -208,6 +211,18 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            if (!PayloadMassModel.IsFinite(data.activeContractDeliveredVolumeCubicMetres) ||
+                data.activeContractDeliveredVolumeCubicMetres < 0f ||
+                (data.activeContractHasDeliveredMaterial &&
+                 !Enum.IsDefined(typeof(PayloadMaterialType), data.activeContractDeliveredMaterialType)) ||
+                (data.activeContractDeliveredVolumeCubicMetres > 0f && !data.activeContractHasDeliveredMaterial) ||
+                (!hasActiveContract && (data.activeContractDeliveredVolumeCubicMetres > 0f ||
+                                        data.activeContractHasDeliveredMaterial)))
+            {
+                error = "Active-contract delivery progress is invalid.";
+                return false;
+            }
+
             if (hasActiveContract && completedIds.Contains(data.activeContractId))
             {
                 error = "An active contract cannot already be marked completed.";
@@ -285,8 +300,17 @@ namespace HeavyHaulers.Vehicle
                 if (data != null && data.schemaVersion == 2)
                 {
                     // Version 2 saves had no persistent material stockpiles.
-                    data.schemaVersion = CurrentSchemaVersion;
+                    data.schemaVersion = 3;
                     data.materialStockpiles = new List<MaterialStockpileSaveData>();
+                }
+
+                if (data != null && data.schemaVersion == 3)
+                {
+                    // Version 3 saves had no active-contract delivery progress.
+                    data.schemaVersion = CurrentSchemaVersion;
+                    data.activeContractDeliveredVolumeCubicMetres = 0f;
+                    data.activeContractDeliveredMaterialType = default;
+                    data.activeContractHasDeliveredMaterial = false;
                 }
 
                 if (!Validate(data, out error))
@@ -324,6 +348,12 @@ namespace HeavyHaulers.Vehicle
             data == null ? Array.Empty<string>() : data.completedContractIds;
         public IReadOnlyList<MaterialStockpileSaveData> MaterialStockpiles =>
             data == null ? Array.Empty<MaterialStockpileSaveData>() : data.materialStockpiles;
+        public float ActiveContractDeliveredVolumeCubicMetres =>
+            data == null ? 0f : data.activeContractDeliveredVolumeCubicMetres;
+        public PayloadMaterialType ActiveContractDeliveredMaterialType =>
+            data == null ? default : data.activeContractDeliveredMaterialType;
+        public bool ActiveContractHasDeliveredMaterial =>
+            data != null && data.activeContractHasDeliveredMaterial;
         public IReadOnlyList<OwnedTruckSaveData> OwnedTrucks =>
             data == null ? Array.Empty<OwnedTruckSaveData>() : data.ownedTrucks;
 
@@ -625,6 +655,9 @@ namespace HeavyHaulers.Vehicle
 
             data.activeContractId = contractId.Trim();
             data.activeContractAcceptedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            data.activeContractDeliveredVolumeCubicMetres = 0f;
+            data.activeContractDeliveredMaterialType = default;
+            data.activeContractHasDeliveredMaterial = false;
             if (Save(out error))
                 return true;
 
@@ -646,11 +679,61 @@ namespace HeavyHaulers.Vehicle
             long previousTimestamp = data.activeContractAcceptedAtUnixSeconds;
             data.activeContractId = string.Empty;
             data.activeContractAcceptedAtUnixSeconds = 0L;
+            data.activeContractDeliveredVolumeCubicMetres = 0f;
+            data.activeContractDeliveredMaterialType = default;
+            data.activeContractHasDeliveredMaterial = false;
             if (Save(out error))
                 return true;
 
             data.activeContractId = previousId;
             data.activeContractAcceptedAtUnixSeconds = previousTimestamp;
+            return false;
+        }
+
+        public bool TryRecordActiveContractDelivery(
+            PayloadMaterialType materialType, float deliveredVolumeCubicMetres, out string error)
+        {
+            error = string.Empty;
+            if (data == null || string.IsNullOrWhiteSpace(data.activeContractId))
+            {
+                error = "There is no active contract to record a delivery against.";
+                return false;
+            }
+
+            if (!Enum.IsDefined(typeof(PayloadMaterialType), materialType) ||
+                !PayloadMassModel.IsFinite(deliveredVolumeCubicMetres) ||
+                deliveredVolumeCubicMetres <= 0f)
+            {
+                error = "Delivered material category or volume is invalid.";
+                return false;
+            }
+
+            if (data.activeContractHasDeliveredMaterial &&
+                data.activeContractDeliveredMaterialType != materialType)
+            {
+                error = "A contract delivery cannot mix material categories.";
+                return false;
+            }
+
+            float previousVolume = data.activeContractDeliveredVolumeCubicMetres;
+            PayloadMaterialType previousMaterial = data.activeContractDeliveredMaterialType;
+            bool previousHasMaterial = data.activeContractHasDeliveredMaterial;
+            float updatedVolume = previousVolume + deliveredVolumeCubicMetres;
+            if (!PayloadMassModel.IsFinite(updatedVolume))
+            {
+                error = "Accumulated delivery volume is outside the supported range.";
+                return false;
+            }
+
+            data.activeContractDeliveredVolumeCubicMetres = updatedVolume;
+            data.activeContractDeliveredMaterialType = materialType;
+            data.activeContractHasDeliveredMaterial = true;
+            if (Save(out error))
+                return true;
+
+            data.activeContractDeliveredVolumeCubicMetres = previousVolume;
+            data.activeContractDeliveredMaterialType = previousMaterial;
+            data.activeContractHasDeliveredMaterial = previousHasMaterial;
             return false;
         }
 
@@ -678,10 +761,16 @@ namespace HeavyHaulers.Vehicle
             string completedId = data.activeContractId;
             long previousFunds = data.companyFunds;
             long previousTimestamp = data.activeContractAcceptedAtUnixSeconds;
+            float previousDeliveredVolume = data.activeContractDeliveredVolumeCubicMetres;
+            PayloadMaterialType previousDeliveredMaterial = data.activeContractDeliveredMaterialType;
+            bool previousHasDeliveredMaterial = data.activeContractHasDeliveredMaterial;
             data.companyFunds += rewardFunds;
             data.completedContractIds.Add(completedId);
             data.activeContractId = string.Empty;
             data.activeContractAcceptedAtUnixSeconds = 0L;
+            data.activeContractDeliveredVolumeCubicMetres = 0f;
+            data.activeContractDeliveredMaterialType = default;
+            data.activeContractHasDeliveredMaterial = false;
 
             if (Save(out error))
                 return true;
@@ -690,6 +779,9 @@ namespace HeavyHaulers.Vehicle
             data.completedContractIds.RemoveAt(data.completedContractIds.Count - 1);
             data.activeContractId = completedId;
             data.activeContractAcceptedAtUnixSeconds = previousTimestamp;
+            data.activeContractDeliveredVolumeCubicMetres = previousDeliveredVolume;
+            data.activeContractDeliveredMaterialType = previousDeliveredMaterial;
+            data.activeContractHasDeliveredMaterial = previousHasDeliveredMaterial;
             return false;
         }
 
