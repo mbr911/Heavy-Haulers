@@ -54,6 +54,54 @@ References: https://hino.grupomavesa.com.ec/hubfs/FICHA%20TECNICA/HINO/FT%2BH700
 
 Regional distributor sheet ZS1EPVD-4141 lists E13C-YR Euro 3, 12.913 L, 404 hp at 1,800 rpm, 165 kgf.m at 1,700 rpm, ZF 16S1830 16-speed plus 2 reverse, 5.410 differential ratio, 430 mm clutch, 330 L tank and 12.00/R24 tyres. The ZS-4041 leaflet confirms 6x4, 39,500 kg GVM, full-air brakes, ABS, engine retarder, inter-axle lock and hub reduction, but identifies E13C-TL at 410 PS. Do not merge the E13C-TL engine data into the E13C-YR build. Exact suffix/market, axle, brake, tyre, body and gearbox details still need matching to the project truck.
 
+
+## Additional primary-source findings (December 2026)
+
+### DAF F1600 DF/DTD factory instruction book, May 1971
+
+Primary source: DAF B.V. F1600 DF/DTD instruction book, May 1971 (archived scan): https://www.oudedaftechniek.nl/wp-content/uploads/2021/05/Daf-F-1600-DF-DTD-Instructieboekje.pdf
+
+- Both engine versions are 6-cylinder, 6.17 L direct-injection diesels. DF is naturally aspirated; DTD is turbocharged.
+- Factory book rates DF at 126 DIN hp / 39 mkg (about 382 Nm) at 1,400 rpm; DTD at 136 DIN hp / 46 mkg (about 451 Nm) at 1,500 rpm. SAE figures differ and must not be mixed with DIN.
+- Minimum/maximum unloaded engine speeds differ by engine: DF 400–450 / 2,600 rpm; DTD 450–500 / 2,800 rpm.
+- Clutch diameter differs: 310 mm DF and 350 mm DTD.
+- Gearbox is listed as S5-35/2 or AK5-35/2, five-speed, with fifth direct or overdrive. The manual gives ratios 7.65 / 4.03 / 2.26 / 1.42 / 1.00 and reverse 6.86 for the listed gearbox data; exact box designation must be matched to the truck build.
+- Rear axle 1635 or 1635 shift axle; ratios 5.14, 5.72 or 6.33. The correct axle ratio is configuration-dependent, not one universal F1600 value.
+- Brake options in the manual are: vacuum-assisted single-circuit hydraulic; air-assisted dual-circuit hydraulic; or air-operated dual-circuit mechanical. Rear spring brake cylinders apply to the air-operated mechanical system. Do not choose a brake architecture without the exact chassis record.
+- Wheel/rim sizes 6.5x20 or 7.5x20; tyre sizes 9.00x20 14-ply or 10.00x20 14-ply. Fuel tank is 120 or 200 L in the technical table. Exact option still depends on chassis/build.
+- The manual explicitly locates chassis and engine serial identifiers; a real build can be resolved from its plate/serial if ever available, but no such reference is required from the user to continue the research.
+
+### Toyota DA116-H catalogue boundary
+
+Toyota OEM-catalogue mirror: https://www.megazip.net/zapchasti-dlya-avtomobilej/toyota/heavy-duty-truck-38581/da116-56991/da116-h-933186
+
+- The DA116-H catalogue range begins 04.1974 and runs to 12.2001; it is not a 1976-only specification. It identifies 2D engine, 5F shift type, 5FD transmission and 2SR rear axle for this catalogue selection.
+- The catalogue body code is BTR (cab-behind-engine truck, excluding dump truck). This is important: it does not prove the project's 6 m3 tipper body was a Toyota factory body. Treat the tipper body as a body-builder installation unless an exact Toyota-approved completed-vehicle document is found.
+- Separate DA116-Q and DA116L variants exist. Do not mix their market/steering/frame-specific parts or assumptions with DA116-H.
+- Engine output/torque, ratios, brakes, axle ratio, suspension, tyres, tank and the exact 1976 chassis suffix remain unverified for the project's exact vehicle.
+
+### Hino 700 ZS-4041 market/version split
+
+Hino ZS-4041 leaflet: https://hino.com.sa/wp-content/uploads/2020/12/ZS-leaflet.pdf
+
+- The leaflet's exact product code is ZS1EPVA-VRP / HINO 74041, application "For Dump". It specifies E13C-TL, 410 PS (302 kW) at 1,800 rpm, 1,618 Nm at 1,100 rpm, ZF 16S1830 (16 forward / 2 reverse), rear axle ratio 5.857, 39,500 kg GVM, 8,000 kg front and 32,000 kg rear ratings, full-air dual-circuit S-cam drum brakes, ABS without ASR, rear spring parking brake, Hino engine retarder, 300 L tank, 325/95R24 tyres, wheelbase 4,145+1,500 mm, 2-seat cab, and a driver differential-lock switch.
+- This leaflet does **not** certify the project's E13C-YR 404 hp engine. It is a different engine code/version. Keep the E13C-YR project selection separate until its matching Hino build document is found.
+- The ZS1EPVD-4141 distributor sheet and ZS1EPVA-VRP factory-market leaflet are not interchangeable build records. Use each only for the exact code printed on it.
+
+### Shacman F3000 source boundary
+
+SHACMAN 2024 F3000 brochure: https://www.shacmantruks.com/wp-content/uploads/2025/06/Shacman-F3000-product-manual.pdf
+
+- The brochure describes F3000 Super Edition features such as reinforced bumper, independent lamp guards, oil-pan protection, protected fuel tank, reinforced brake drums, and steel-plate spring/balanced suspension. These are Super Edition features, not automatic standard equipment on every F3000.
+- The brochure's configuration matrix shows engine, axle, ratio, wheelbase and tyre options vary by configuration. Do not transfer a ratio or accessory from a different row/model.
+- For the SX3255DT404 export configuration, the model-specific published page currently lists WP10.380E22, 12JSD200T-B + QH50, 9.5 t front axle, 16 t rear axle at 5.262, 400 L, 12.00R20 and the 5,800 x 2,300 x 1,500 mm body. This remains a model-specific export listing rather than a serial-number build sheet. Exact torque and payload should not be inferred from another F3000/SX3255 suffix.
+
+### Renault Kerax 380.34 build boundary
+
+A 2010 Kerax 380.34 6x4 HD dump-truck test/spec article gives 34,000 kg GVW, 9,400 kg kerb mass, 24,600 kg payload, DXi11 379 hp / 1,800 Nm at 1,000–1,400 rpm, ZF 16-speed, electro-pneumatic dual-circuit brakes, leaf springs, 415 L tank and 385/65 R22.5 tyres: https://www.gruzovikpress.ru/article/9845-samosval-renault-kerax-380-34-6x4-hd-2010-goda-assimilirovanniy-frantsuz/
+
+This is a road-test publication, not the matching factory build sheet. It is useful as a coherent same-model-year configuration candidate, but its payload/body mass and components must not be merged with another Kerax sheet. The project still needs an exact market/chassis/body configuration before these values become authoritative game defaults.
+
 ## Implementation gate
 
 For every selectable option, identify the exact model, chassis/build code, production year and market; obtain the matching factory manual/spec/build sheet; record the complete compatible package; and only then expose it in the workshop and connect physical effects. If compatibility is not proven, keep the option unavailable rather than guessing. This is a living audit, not a claim that all trucks are fully verified. No Unity compile, Edit Mode, Play Mode or Android build is claimed.
