@@ -29,3 +29,6 @@ When switching trucks, the touch steering input is reset, and pedal raw/smoothed
 The binder does not create the Canvas, assign visual controls, configure pedal bindings or spawn trucks by itself. The production scene must still assign all UI references and instantiate a valid production prefab. Fuel-station and garage menu panels remain bound by their own interaction/bootstrap flow.
 
 No Unity Play Mode or Android truck-switch test has been run in this environment.
+
+
+The optional `MaterialRestockStationUI` reference can also be assigned to `TruckGameplayHUDBinder`. The binder then updates its active truck reference whenever the garage spawns or switches the player's truck.

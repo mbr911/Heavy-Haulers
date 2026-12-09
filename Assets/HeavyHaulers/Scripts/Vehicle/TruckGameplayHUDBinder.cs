@@ -16,6 +16,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private TruckFuelStationUI fuelStationUI;
         [SerializeField] private TruckMaintenanceStationUI maintenanceStationUI;
         [SerializeField] private MaterialLoadingStationUI materialLoadingStationUI;
+        [SerializeField] private MaterialRestockStationUI materialRestockStationUI;
 
         private TruckVehicleController boundVehicle;
         private bool hasBoundVehicle;
@@ -79,6 +80,8 @@ namespace HeavyHaulers.Vehicle
                 maintenanceStationUI.ConfigureTruck(vehicle);
             if (materialLoadingStationUI != null)
                 materialLoadingStationUI.ConfigureTruck(vehicle);
+            if (materialRestockStationUI != null)
+                materialRestockStationUI.ConfigureTruck(vehicle);
         }
     }
 }
