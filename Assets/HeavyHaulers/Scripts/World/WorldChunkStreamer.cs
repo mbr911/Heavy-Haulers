@@ -15,6 +15,8 @@ namespace HeavyHaulers.World
         [SerializeField, Min(0.05f)] private float refreshIntervalSeconds = 0.25f;
         [SerializeField, Min(1)] private int maximumChunkOperationsPerFrame = 1;
 
+        private readonly Dictionary<Vector2Int, GameObject> chunkPrefabs =
+            new Dictionary<Vector2Int, GameObject>();
         private readonly Dictionary<Vector2Int, GameObject> loadedChunks =
             new Dictionary<Vector2Int, GameObject>();
         private Coroutine refreshRoutine;
@@ -26,8 +28,33 @@ namespace HeavyHaulers.World
 
         private void OnEnable()
         {
+            BuildCatalogLookup();
             refreshTimer = 0f;
             hasFocusCoordinate = false;
+        }
+
+        private void BuildCatalogLookup()
+        {
+            chunkPrefabs.Clear();
+            if (catalog == null || catalog.chunks == null)
+                return;
+
+            for (int i = 0; i < catalog.chunks.Length; i++)
+            {
+                WorldChunkEntry entry = catalog.chunks[i];
+                if (entry == null || entry.prefab == null)
+                    continue;
+
+                if (chunkPrefabs.ContainsKey(entry.coordinate))
+                {
+                    Debug.LogWarning(
+                        $"[WorldStreaming] Duplicate chunk coordinate {entry.coordinate} in {catalog.name}; later entry ignored.",
+                        this);
+                    continue;
+                }
+
+                chunkPrefabs.Add(entry.coordinate, entry.prefab);
+            }
         }
 
         private void Update()
@@ -74,29 +101,46 @@ namespace HeavyHaulers.World
                 }
             }
 
-            WorldChunkEntry[] entries = catalog.chunks;
-            if (entries != null)
+            int loadRadius = Mathf.Max(0, loadRadiusChunks);
+            int loadRadiusSquared = loadRadius * loadRadius;
+            List<Vector2Int> loadCoordinates = new List<Vector2Int>();
+
+            for (int x = -loadRadius; x <= loadRadius; x++)
             {
-                for (int i = 0; i < entries.Length; i++)
+                for (int z = -loadRadius; z <= loadRadius; z++)
                 {
-                    WorldChunkEntry entry = entries[i];
-                    if (entry == null || entry.prefab == null ||
-                        !WorldChunkCoordinates.IsWithinRadius(entry.coordinate, focusCoordinate, loadRadiusChunks) ||
-                        loadedChunks.ContainsKey(entry.coordinate))
+                    if (x * x + z * z > loadRadiusSquared)
                         continue;
 
-                    Vector3 position = WorldChunkCoordinates.GetWorldOrigin(
-                        entry.coordinate, worldOrigin, catalog.chunkSizeMetres);
-                    GameObject instance = Instantiate(entry.prefab, position, Quaternion.identity, chunkParent);
-                    instance.name = entry.prefab.name + " [" + entry.coordinate.x + "," + entry.coordinate.y + "]";
-                    loadedChunks.Add(entry.coordinate, instance);
+                    loadCoordinates.Add(focusCoordinate + new Vector2Int(x, z));
+                }
+            }
 
-                    operations++;
-                    if (operations >= Mathf.Max(1, maximumChunkOperationsPerFrame))
-                    {
-                        operations = 0;
-                        yield return null;
-                    }
+            loadCoordinates.Sort((a, b) =>
+            {
+                int distanceA = (a - focusCoordinate).sqrMagnitude;
+                int distanceB = (b - focusCoordinate).sqrMagnitude;
+                return distanceA.CompareTo(distanceB);
+            });
+
+            for (int i = 0; i < loadCoordinates.Count; i++)
+            {
+                Vector2Int coordinate = loadCoordinates[i];
+                if (!chunkPrefabs.TryGetValue(coordinate, out GameObject prefab) ||
+                    loadedChunks.ContainsKey(coordinate))
+                    continue;
+
+                Vector3 position = WorldChunkCoordinates.GetWorldOrigin(
+                    coordinate, worldOrigin, catalog.chunkSizeMetres);
+                GameObject instance = Instantiate(prefab, position, Quaternion.identity, chunkParent);
+                instance.name = prefab.name + " [" + coordinate.x + "," + coordinate.y + "]";
+                loadedChunks.Add(coordinate, instance);
+
+                operations++;
+                if (operations >= Mathf.Max(1, maximumChunkOperationsPerFrame))
+                {
+                    operations = 0;
+                    yield return null;
                 }
             }
 
