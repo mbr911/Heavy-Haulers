@@ -99,15 +99,20 @@ namespace HeavyHaulers.Vehicle
                 binding.sensitivity = Mathf.Clamp(sensitivity, 0.1f, 3f);
         }
 
-        public void SetSliderLayout(TruckPedalKind pedal, Vector2 anchoredPosition, Vector2 size)
+        public void SetPedalLayout(TruckPedalKind pedal, Vector2 anchoredPosition, Vector2 size)
         {
             TruckPedalBinding binding = Find(pedal);
-            if (binding == null || binding.slider == null) return;
-            RectTransform rect = binding.slider.GetComponent<RectTransform>();
+            if (binding == null) return;
+            RectTransform rect = binding.mode == TruckPedalInputMode.Slider && binding.slider != null
+                ? binding.slider.GetComponent<RectTransform>()
+                : binding.button != null ? binding.button.GetComponent<RectTransform>() : null;
             if (rect == null) return;
             rect.anchoredPosition = anchoredPosition;
             rect.sizeDelta = new Vector2(Mathf.Max(24f, size.x), Mathf.Max(80f, size.y));
         }
+
+        public void SetSliderLayout(TruckPedalKind pedal, Vector2 anchoredPosition, Vector2 size) =>
+            SetPedalLayout(pedal, anchoredPosition, size);
 
         internal void SetButtonValue(TruckPedalBinding binding, bool pressed)
         {
