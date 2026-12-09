@@ -59,7 +59,8 @@
 - [x] Add a versioned company career save, owned-truck registry, company funds, active-truck selection and purchase/sale transaction foundation.
 - [x] Add an ownership-aware prefab catalog and spawn service that injects persistent IDs before the first runtime frame.
 - [ ] Populate the catalog with six production prefabs and connect spawned truck state to per-truck workshop persistence.
-- [ ] Build the garage UI and approve starting funds, currency presentation and truck price data.
+- [x] Add a garage UI controller and validated offer catalog for owned-truck selection/purchase/spawn; no default price or currency values are invented.
+- [ ] Wire the garage controller into the production Canvas, approve starting funds/currency presentation/prices, and populate the catalog after production prefabs exist.
 - [ ] Wire the contract board controller into the production Canvas and validate its touch layout.
 - [x] Add configurable destination-bound delivery contracts, single-active-contract acceptance/cancellation, physical dump-body discharge tracking, persisted partial-delivery progress (career schema v5) and atomic reward/completion-history payment.
 - [x] Add a runtime contract-board UI controller for available/completed contract rows, accept/cancel actions and persisted delivery progress; production Canvas wiring remains pending.
