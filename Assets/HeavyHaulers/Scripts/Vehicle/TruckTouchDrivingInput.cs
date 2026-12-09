@@ -44,7 +44,7 @@ namespace HeavyHaulers.Vehicle
             if (gearDownButton != null) gearDownButton.onClick.AddListener(HandleShiftDown);
             if (reverseButton != null) reverseButton.onClick.AddListener(HandleSelectReverse);
             if (neutralButton != null) neutralButton.onClick.AddListener(HandleSelectNeutral);
-            if (transmissionModeButton != null) transmissionModeButton.onClick.AddListener(ToggleTransmissionMode);
+            if (transmissionModeButton != null) transmissionModeButton.onClick.AddListener(HandleToggleTransmissionMode);
 
             RefreshFeedback();
         }
@@ -56,7 +56,7 @@ namespace HeavyHaulers.Vehicle
             if (gearDownButton != null) gearDownButton.onClick.RemoveListener(HandleShiftDown);
             if (reverseButton != null) reverseButton.onClick.RemoveListener(HandleSelectReverse);
             if (neutralButton != null) neutralButton.onClick.RemoveListener(HandleSelectNeutral);
-            if (transmissionModeButton != null) transmissionModeButton.onClick.RemoveListener(ToggleTransmissionMode);
+            if (transmissionModeButton != null) transmissionModeButton.onClick.RemoveListener(HandleToggleTransmissionMode);
         }
 
         private void Update()
@@ -78,6 +78,7 @@ namespace HeavyHaulers.Vehicle
                 vehicle.SetSteering(value);
         }
 
+        private void HandleToggleTransmissionMode() => ToggleTransmissionMode();
         private void HandleShiftUp() => ShiftUp();
         private void HandleShiftDown() => ShiftDown();
         private void HandleSelectReverse() => SelectReverse();
