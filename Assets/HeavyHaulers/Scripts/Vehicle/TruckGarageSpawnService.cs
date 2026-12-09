@@ -28,7 +28,11 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            return TrySpawnRecord(record, spawnPoint, false, out spawnedTruck, out error);
+            if (!TrySpawnRecord(record, spawnPoint, out spawnedTruck, out error))
+                return false;
+
+            ReplaceActiveTruck(spawnedTruck);
+            return true;
         }
 
         public bool TrySpawnOwnedTruck(
@@ -48,7 +52,22 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (!TrySpawnRecord(record, spawnPoint, true, out spawnedTruck, out error))
+            if (activeTruckInstance != null)
+            {
+                TruckInstanceIdentity currentIdentity = activeTruckInstance.GetComponent<TruckInstanceIdentity>();
+                if (currentIdentity != null && string.Equals(
+                    currentIdentity.PersistentId, record.ownershipId,
+                    System.StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!companySave.TrySetActiveTruck(record.ownershipId, out error))
+                        return false;
+
+                    spawnedTruck = activeTruckInstance;
+                    return true;
+                }
+            }
+
+            if (!TrySpawnRecord(record, spawnPoint, out spawnedTruck, out error))
                 return false;
 
             if (!companySave.TrySetActiveTruck(record.ownershipId, out error))
@@ -65,7 +84,6 @@ namespace HeavyHaulers.Vehicle
         private bool TrySpawnRecord(
             OwnedTruckSaveData record,
             Transform spawnPoint,
-            bool replaceExisting,
             out GameObject spawnedTruck,
             out string error)
         {
@@ -110,8 +128,6 @@ namespace HeavyHaulers.Vehicle
                 instance.SetActive(true);
 
             spawnedTruck = instance;
-            if (!replaceExisting)
-                ReplaceActiveTruck(instance);
             return true;
         }
 
