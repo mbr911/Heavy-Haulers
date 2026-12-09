@@ -20,6 +20,9 @@ namespace HeavyHaulers.Vehicle
 
         public string StockpileId => stockpileId;
         public PayloadMaterialDefinition Material => material;
+        public float MaximumLoadingSpeedKph => maximumLoadingSpeedKph;
+        public bool IsTruckInsideZone(TruckVehicleController truck) =>
+            truck != null && trucksInZone.ContainsKey(truck);
         public bool IsInitialized { get; private set; }
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
