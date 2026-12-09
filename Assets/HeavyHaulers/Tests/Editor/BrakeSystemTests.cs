@@ -122,6 +122,21 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void AbsControllerRejectsNonFiniteRequestedBrakeTorque()
+        {
+            var gameObject = new GameObject("AbsInvalidTorqueTest");
+            try
+            {
+                var wheel = gameObject.AddComponent<WheelCollider>();
+                var abs = gameObject.AddComponent<TruckAbsController>();
+
+                Assert.That(abs.ModulateBrakeTorque(wheel, float.NaN, 10f, 0.1f), Is.EqualTo(0f));
+                Assert.That(abs.ModulateBrakeTorque(wheel, float.PositiveInfinity, 10f, 0.1f), Is.EqualTo(0f));
+            }
+            finally { Object.DestroyImmediate(gameObject); }
+        }
+
+        [Test]
         public void SpringBrakeRemainsLatchedUntilReleasePressureIsRecovered()
         {
             var gameObject = new GameObject("SpringBrakeRecoveryTest");
