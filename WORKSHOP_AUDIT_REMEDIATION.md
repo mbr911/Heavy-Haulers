@@ -25,17 +25,18 @@ This note records code changes made from the supplied static audit. It does not 
 
 ## Still requires project integration or Unity verification
 
-- **E15 — Unique truck identity:** no spawn/purchase caller currently invokes ConfigureTruckInstanceId. The system now logs when an empty ID is supplied, but the spawn/purchase pipeline must assign a stable, unique ID per truck instance. Clutch wear, thermal state, and fuel quantity are not yet part of workshop persistence.
+- **E15 — Unique truck identity and state persistence:** added `TruckInstanceIdentity`, stable-ID injection through `InitializePersistentId`, an ownership-ID generator for the future garage purchase flow, and a session-only fallback that is explicitly not treated as durable. Version 3 workshop saves now include fuel quantity, engine temperature, charge-air temperature, clutch temperature and clutch wear. The repository still has no purchase/garage ownership registry or truck spawn manager, so that future system must persist each ID and inject it before the truck's first frame.
 - **R2 — Suspension damping:** the UI now explicitly labels the value as a damping-ratio (ζ) multiplier. The physical damper coefficient also varies with spring rate; runtime response still needs measurement.
 - **R3 — Static suspension deflection:** record loaded and unloaded WheelCollider compression for each spring setup in Play Mode.
-- **R5 — Axle setup:** explicitly mark front/rear brake circuits on every production axle group; the fallback remains for unconfigured prefabs.
+- **R5 — Axle setup:** explicit front/rear circuit fields are now required by the production validator whenever a pneumatic brake system is present. Assign them on every production axle group; the runtime Z-position fallback remains only for prototype/unconfigured prefabs.
 - **R6 — Track width:** wheel colliders move, but chassis geometry, wheel meshes, mudguards, and other colliders need coordinated prefab-level fitment.
 - **R7 — Power units:** fleet rated-power data still needs an explicit hp/PS unit convention and verified source values.
 - **R8 — UI allocations:** part-list refresh still builds full previews for each catalogue item; a lightweight availability query should replace that when UI profiling is performed.
+- **Part compatibility:** the starter catalogue now declares explicit compatibility lists. Turbo/intercooler and driven-axle/brake-specific parts are restricted to the matching launch configurations; remaining general gameplay parts stay marked provisional until physical dimensions and manufacturer fitments are confirmed.
 - **Unity validation:** compile the project, run all Edit Mode tests, inspect the anti-roll direction with a controlled body-roll test, and profile Android GC/physics after prefab wiring.
 
 ## Important production constraints
 
 - Starter catalogue fitments and values remain prototypes, not manufacturer-certified parts.
-- Production truck prefabs still need workshop/condition components, unique spawn IDs, axle circuit assignments, and visual mounts.
+- Production truck prefabs still need workshop/condition/identity components, stable IDs injected by the future ownership/spawn pipeline, axle circuit assignments, and visual mounts.
 - No Unity or Android build result is claimed by this remediation note.
