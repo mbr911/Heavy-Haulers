@@ -141,7 +141,6 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             layoutCustomizer.ResetLayout();
-            layoutCustomizer.LoadLayout();
             SelectControl(controlSelector == null ? 0 : controlSelector.value);
             SetText(feedbackLabel, "Saved HUD layout cleared. Default scene positions restored.");
         }
