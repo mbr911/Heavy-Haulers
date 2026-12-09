@@ -20,6 +20,8 @@ The following Ural reference data is retained for future research and does not a
 
 ## Ural NEXT factory body configurations
 
+Research reference only: Ural's current factory model page states 10,000 kg payload and 21,300 kg GVW. The 2016 factory supplement lists higher payload/GVW approvals for reinforced or specially approved builds; those are not default selectable ratings.
+
 The Ural factory supplement DE 137-1 (2016) explicitly illustrates the following body-type/capacity pairings for the 55571-0005121-72/74 family. The bucket body is rated to 55° ±1° unloaded; the box body is rated to 50° ±1° unloaded. Both are rear-discharge, exhaust-gas-heated steel bodies with the stated tailgate arrangement.
 
 | Configuration ID | Body type | Capacity | Tailgate | Maximum unloaded lift angle |
@@ -37,7 +39,6 @@ The 2016 supplement also shows a bucket 8 m³ version without a tailgate. It is 
 - The Shacman remains 16 m³; do not expose 18 m³ as a user-selectable variant.
 - Renault and Hino share the approved body design family, while retaining their respective 16 m³ and 18 m³ capacities.
 - DAF and Toyota remain 6 m³ small-class tippers. Toyota's tipper body is a body-builder installation unless an exact factory-completed vehicle record is found.
-- Ural's current factory model page states 10,000 kg payload and 21,300 kg GVW. The 2016 factory supplement lists higher payload/GVW approvals for reinforced or specially approved builds; those are not default selectable ratings.
 - Factory equipment and aftermarket parts are selectable only when the exact mounting interfaces, clearances, dimensions, load/speed ratings and required fabrication are evidenced.
 - Do not invent torque curves, gear ratios, tyre physics, part masses, prices or body tare weights to fill missing data.
 - A specification being recorded in the audit does not mean the corresponding 3D model, prefab, scene or physics behaviour is complete.
