@@ -289,6 +289,15 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(ural.DrivenAxles, Is.EqualTo(3));
             Assert.That(ural.DriveLayout, Is.EqualTo("6x6"));
             Assert.That(ural.BodyCapacityCubicMetres, Is.EqualTo(10f));
+            Assert.That(ural.RatedPayloadMassKg, Is.EqualTo(10500f));
+            Assert.That(ural.ReinforcedSuspensionPayloadMassKg, Is.EqualTo(11200f));
+            Assert.That(ural.DifferentialRatio, Is.Null, "7.49 is the drive axle ratio, not a differential ratio.");
+            Assert.That(ural.DumpBodyOptions.Count, Is.EqualTo(12));
+            Assert.That(ural.DumpBodyOptions.Exists(option => option.BodyType == TruckDumpBodyType.Bucket && option.CapacityCubicMetres == 10f && option.HasTailgate && option.MaximumTippingAngleDegrees == 55f), Is.True);
+            Assert.That(ural.DumpBodyOptions.Exists(option => option.BodyType == TruckDumpBodyType.Box && option.CapacityCubicMetres == 10f && option.HasTailgate && option.MaximumTippingAngleDegrees == 50f), Is.True);
+            Assert.That(ural.DumpBodyOptions.Exists(option => option.BodyType == TruckDumpBodyType.Bucket && option.CapacityCubicMetres == 8.5f), Is.True);
+            Assert.That(ural.Engine, Does.Contain("YaMZ-53602-10"));
+            Assert.That(ural.Gearbox, Does.Contain("ZF 9S1310TO"));
             Assert.That(ural.EngineDisplacementLitres, Is.EqualTo(6.65f));
             Assert.That(ural.RatedPowerHp, Is.EqualTo(310f));
             Assert.That(ural.PeakTorqueNm, Is.EqualTo(1226f));
