@@ -79,9 +79,6 @@ namespace HeavyHaulers.Vehicle
                 requestedLitresSlider.interactable = remaining > 0.0001f;
             }
 
-            if (refuelButton != null)
-                refuelButton.interactable = remaining > 0.0001f &&
-                    fuelStation.PricePerLitreFundUnits > 0L;
             UpdateRequestedLabel(requestedLitresSlider == null ? 0f : requestedLitresSlider.value);
         }
 
@@ -108,6 +105,10 @@ namespace HeavyHaulers.Vehicle
         private void UpdateRequestedLabel(float litres)
         {
             SetText(requestedLitresText, "Requested: " + Mathf.Max(0f, litres).ToString("0.0") + " L");
+            if (refuelButton != null)
+                refuelButton.interactable = fuelStation != null && activeTruck != null &&
+                    requestedLitresSlider != null && litres > 0.0001f &&
+                    fuelStation.PricePerLitreFundUnits > 0L;
         }
 
         private static void SetText(Text target, string value)
