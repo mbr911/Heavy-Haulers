@@ -59,3 +59,8 @@ Contract acceptance and cancellation are saved with rollback on write failure. C
 ## Material inventory (schema version 3)
 
 Career schema version 3 adds persistent material stockpiles keyed by stable stockpile ID, material category and available cubic metres. Schema-v1 saves migrate through v2 and then v3; schema-v2 saves migrate directly to v3. Existing contract history is preserved during migration. Stockpile adjustments validate IDs, categories, finite volumes and non-negative inventory, and roll back in-memory changes if the save fails.
+
+
+## Physical contract delivery progress (schema version 4)
+
+Career schema version 4 stores the active contract's delivered material category and accumulated discharged volume. Version 1–3 files migrate through the required schema steps while preserving funds, owned trucks, contract history and material stockpiles. Contract delivery progress is saved as physical discharge is flushed by the contract board, and completion clears the progress while adding the reward and completed ID in one career-save transaction.
