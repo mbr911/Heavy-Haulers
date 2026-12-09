@@ -146,7 +146,7 @@ namespace HeavyHaulers.Tests
 
                 Assert.That(system.TryPurchaseTruck("daf-1600-f218", 400,
                     out string firstId, out string purchaseError), Is.True, purchaseError);
-                Assert.That(system.TryPurchaseTruck("ural-next-55571-5121-74", 300,
+                Assert.That(system.TryPurchaseTruck("toyota-da116-1976", 300,
                     out string secondId, out purchaseError), Is.True, purchaseError);
                 Assert.That(system.CompanyFunds, Is.EqualTo(300));
                 Assert.That(system.TrySetActiveTruck(secondId, out string selectError), Is.True, selectError);
