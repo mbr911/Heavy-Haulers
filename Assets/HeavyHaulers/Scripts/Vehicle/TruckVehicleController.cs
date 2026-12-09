@@ -56,6 +56,8 @@ namespace HeavyHaulers.Vehicle
             body = GetComponent<Rigidbody>();
             if (profile == null)
                 return;
+
+            ValidateFleetSpecification();
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             engineRpm = profile.idleRpm;
@@ -65,6 +67,34 @@ namespace HeavyHaulers.Vehicle
 
             // WheelCollider sprung masses become reliable after the first physics step.
             StartCoroutine(InitializeSuspensionAfterPhysicsStep());
+        }
+
+        private void ValidateFleetSpecification()
+        {
+            if (!TruckFleetSpecifications.TryGet(profile.truckId, out TruckFleetSpecification specification))
+                return;
+
+            if (specification.TotalAxles.HasValue && profile.totalAxles != specification.TotalAxles.Value)
+            {
+                Debug.LogWarning(
+                    $"[FleetSpec] {name}: configured axle count ({profile.totalAxles}) does not match the approved {specification.DisplayName} specification ({specification.TotalAxles.Value}).",
+                    this);
+            }
+
+            if (specification.DrivenAxles.HasValue && profile.drivenAxles != specification.DrivenAxles.Value)
+            {
+                Debug.LogWarning(
+                    $"[FleetSpec] {name}: configured driven axle count ({profile.drivenAxles}) does not match the sourced {specification.DisplayName} specification ({specification.DrivenAxles.Value}).",
+                    this);
+            }
+
+            if (specification.BodyCapacityCubicMetres.HasValue &&
+                !Mathf.Approximately(profile.bodyCapacityCubicMetres, specification.BodyCapacityCubicMetres.Value))
+            {
+                Debug.LogWarning(
+                    $"[FleetSpec] {name}: configured body capacity ({profile.bodyCapacityCubicMetres:F1} m³) does not match the approved {specification.DisplayName} capacity ({specification.BodyCapacityCubicMetres.Value:F1} m³).",
+                    this);
+            }
         }
 
         private void FixedUpdate()
