@@ -185,6 +185,36 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void FinancialAdjustmentsRejectOverspendingAndPersistValidChanges()
+        {
+            GameObject gameObject = new GameObject("CompanySaveFinanceTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(500, string.Empty, out string createError), Is.True, createError);
+
+                Assert.That(system.TryAdjustFunds(-600, out string overspendError), Is.False);
+                Assert.That(overspendError, Does.Contain("insufficient"));
+                Assert.That(system.CompanyFunds, Is.EqualTo(500));
+
+                Assert.That(system.TryAdjustFunds(-200, out string expenseError), Is.True, expenseError);
+                Assert.That(system.TryAdjustFunds(350, out string incomeError), Is.True, incomeError);
+                Assert.That(system.CompanyFunds, Is.EqualTo(650));
+
+                CompanySaveSystem reloaded = new GameObject("CompanySaveFinanceReload").AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.That(reloaded.CompanyFunds, Is.EqualTo(650));
+                UnityEngine.Object.DestroyImmediate(reloaded.gameObject);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
         public void PurchaseRejectsInsufficientFundsAndPreservesBalance()
         {
             GameObject gameObject = new GameObject("CompanySavePurchaseTest");
@@ -201,10 +231,6 @@ namespace HeavyHaulers.Tests
             finally
             {
                 UnityEngine.Object.DestroyImmediate(gameObject);
-                if (File.Exists(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json")))
-                    File.Delete(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json"));
-                if (File.Exists(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json.bak")))
-                    File.Delete(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json.bak"));
             }
         }
     }
