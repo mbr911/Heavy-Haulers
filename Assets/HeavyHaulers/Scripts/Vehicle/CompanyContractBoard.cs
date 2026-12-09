@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HeavyHaulers.Vehicle
@@ -6,12 +7,26 @@ namespace HeavyHaulers.Vehicle
     [DisallowMultipleComponent]
     public sealed class CompanyContractBoard : MonoBehaviour
     {
+        private sealed class DeliverySession
+        {
+            public string SiteId;
+            public TruckDumpBodyController DumpBody;
+            public Action<PayloadMaterialType, float> DischargeHandler;
+        }
+
         [SerializeField] private CompanySaveSystem companySave;
         [SerializeField] private DeliveryContractDefinition[] availableContracts =
             Array.Empty<DeliveryContractDefinition>();
         [SerializeField, Min(0f)] private float maximumDeliverySpeedKph = 0.5f;
+        [SerializeField, Min(0.1f)] private float deliveryProgressSaveIntervalSeconds = 1f;
 
         private DeliveryContractDefinition activeContract;
+        private readonly Dictionary<TruckVehicleController, DeliverySession> deliverySessions =
+            new Dictionary<TruckVehicleController, DeliverySession>();
+        private float deliveryProgressSaveTimer;
+        private float pendingDeliveryVolume;
+        private PayloadMaterialType pendingDeliveryMaterial;
+        private bool hasPendingDeliveryMaterial;
 
         public DeliveryContractDefinition ActiveContract
         {
@@ -21,9 +36,11 @@ namespace HeavyHaulers.Vehicle
                 return activeContract;
             }
         }
+
         public bool HasActiveContract => activeContract != null ||
             (companySave != null && companySave.IsInitialized &&
              !string.IsNullOrWhiteSpace(companySave.ActiveContractId));
+
         public event Action<DeliveryContractDefinition> ContractAccepted;
         public event Action<DeliveryContractDefinition> ContractCompleted;
 
@@ -32,6 +49,39 @@ namespace HeavyHaulers.Vehicle
             maximumDeliverySpeedKph = PayloadMassModel.IsFinite(maximumDeliverySpeedKph)
                 ? Mathf.Max(0f, maximumDeliverySpeedKph)
                 : 0.5f;
+            deliveryProgressSaveIntervalSeconds = PayloadMassModel.IsFinite(deliveryProgressSaveIntervalSeconds)
+                ? Mathf.Max(0.1f, deliveryProgressSaveIntervalSeconds)
+                : 1f;
+        }
+
+        private void Update()
+        {
+            if (pendingDeliveryVolume <= 0f)
+                return;
+
+            deliveryProgressSaveTimer += Time.unscaledDeltaTime;
+            if (deliveryProgressSaveTimer < deliveryProgressSaveIntervalSeconds)
+                return;
+
+            deliveryProgressSaveTimer = 0f;
+            FlushPendingDeliveryProgress(out _);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && !FlushPendingDeliveryProgress(out string error) && !string.IsNullOrEmpty(error))
+                Debug.LogError("[Contracts] Could not persist delivery progress while pausing: " + error, this);
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (!FlushPendingDeliveryProgress(out string error) && !string.IsNullOrEmpty(error))
+                Debug.LogError("[Contracts] Could not persist delivery progress on quit: " + error, this);
+        }
+
+        private void OnDisable()
+        {
+            UnregisterAllDeliverySessions();
         }
 
         public bool ValidateCatalog(out string error)
@@ -108,6 +158,7 @@ namespace HeavyHaulers.Vehicle
                     return false;
 
                 activeContract = definition;
+                ClearPendingDeliveryProgress();
                 ContractAccepted?.Invoke(activeContract);
                 return true;
             }
@@ -132,10 +183,13 @@ namespace HeavyHaulers.Vehicle
                 return false;
 
             activeContract = null;
+            ClearPendingDeliveryProgress();
+            UnregisterAllDeliverySessions();
             return true;
         }
 
-        public bool TryCompleteDelivery(TruckVehicleController truck, string deliverySiteId, out string error)
+        public bool RegisterTruckAtDeliverySite(
+            TruckVehicleController truck, string deliverySiteId, out string error)
         {
             error = string.Empty;
             if (!TryRestoreActiveContract(out error))
@@ -147,88 +201,173 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (companySave == null || !companySave.IsInitialized)
-            {
-                error = "The company career save is not connected or initialized.";
-                return false;
-            }
-
-            if (truck == null)
-            {
-                error = "A valid truck is required for delivery.";
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(deliverySiteId) ||
+            if (truck == null || string.IsNullOrWhiteSpace(deliverySiteId) ||
                 !string.Equals(activeContract.DeliverySiteId, deliverySiteId, StringComparison.OrdinalIgnoreCase))
             {
-                error = "This is not the destination site assigned to the active contract.";
+                error = "This is not the active contract destination or the truck is invalid.";
+                return false;
+            }
+
+            TruckDumpBodyController dumpBody = truck.GetComponent<TruckDumpBodyController>();
+            if (dumpBody == null)
+            {
+                error = "The truck has no dump-body controller for physical material delivery.";
+                return false;
+            }
+
+            if (deliverySessions.TryGetValue(truck, out DeliverySession existing))
+            {
+                if (existing.DumpBody == dumpBody &&
+                    string.Equals(existing.SiteId, deliverySiteId, StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                UnregisterTruckAtDeliverySite(truck);
+            }
+
+            DeliverySession session = new DeliverySession
+            {
+                SiteId = deliverySiteId,
+                DumpBody = dumpBody
+            };
+            session.DischargeHandler = (materialType, volume) =>
+                RecordMaterialDischarged(truck, deliverySiteId, materialType, volume);
+
+            dumpBody.MaterialDischarged += session.DischargeHandler;
+            deliverySessions.Add(truck, session);
+            return true;
+        }
+
+        public void UnregisterTruckAtDeliverySite(TruckVehicleController truck)
+        {
+            if (truck == null || !deliverySessions.TryGetValue(truck, out DeliverySession session))
+                return;
+
+            if (session.DumpBody != null && session.DischargeHandler != null)
+                session.DumpBody.MaterialDischarged -= session.DischargeHandler;
+
+            deliverySessions.Remove(truck);
+        }
+
+        public bool TryCompleteDelivery(TruckVehicleController truck, string deliverySiteId, out string error)
+        {
+            error = string.Empty;
+            if (!TryRestoreActiveContract(out error))
+                return false;
+
+            if (activeContract == null || companySave == null || !companySave.IsInitialized)
+            {
+                error = "There is no initialized active delivery contract.";
+                return false;
+            }
+
+            if (truck == null || !deliverySessions.TryGetValue(truck, out DeliverySession session) ||
+                !string.Equals(session.SiteId, deliverySiteId, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(activeContract.DeliverySiteId, deliverySiteId, StringComparison.OrdinalIgnoreCase))
+            {
+                error = "The truck is not registered inside the active contract destination.";
                 return false;
             }
 
             if (truck.SpeedKph > maximumDeliverySpeedKph)
             {
-                error = "Stop the truck completely before unloading at the delivery site.";
+                error = "Stop the truck completely before finalizing delivery.";
                 return false;
             }
 
-            TruckDumpBodyController dumpBody = truck.GetComponent<TruckDumpBodyController>();
+            TruckDumpBodyController dumpBody = session.DumpBody;
             TruckWorkshopSystem workshop = truck.GetComponent<TruckWorkshopSystem>();
             if (dumpBody == null || !dumpBody.IsLowered || workshop == null)
             {
-                error = "The dump body must be lowered and workshop vehicle persistence must be configured.";
+                error = "Lower the dump body and ensure vehicle persistence is configured before finalizing.";
                 return false;
             }
 
-            PayloadMassModel payload = truck.CurrentPayload;
-            if (payload == null || !payload.HasValidPhysicalValues || !payload.hasMaterialType)
-            {
-                error = "The truck must carry a recognized material payload.";
+            if (!FlushPendingDeliveryProgress(out error))
                 return false;
-            }
 
-            if (payload.materialType != activeContract.RequiredMaterial)
+            if (!companySave.ActiveContractHasDeliveredMaterial ||
+                companySave.ActiveContractDeliveredMaterialType != activeContract.RequiredMaterial ||
+                companySave.ActiveContractDeliveredVolumeCubicMetres + 0.0001f <
+                    activeContract.RequiredVolumeCubicMetres)
             {
-                error = "The loaded material does not match the active contract.";
-                return false;
-            }
-
-            if (payload.volumeCubicMetres + 0.0001f < activeContract.RequiredVolumeCubicMetres)
-            {
-                error = "The delivered volume is below the contract requirement.";
-                return false;
-            }
-
-            DeliveryContractDefinition completed = activeContract;
-            if (!dumpBody.SetLoad(null))
-            {
-                error = "The payload could not be handed over safely.";
+                float delivered = companySave.ActiveContractDeliveredVolumeCubicMetres;
+                float remaining = Mathf.Max(0f, activeContract.RequiredVolumeCubicMetres - delivered);
+                error = "Physical unloading is incomplete. Remaining required volume: " +
+                        remaining.ToString("0.00") + " m3.";
                 return false;
             }
 
             if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
             {
-                if (!dumpBody.SetLoad(payload))
-                    vehicleSaveError += " Payload restoration also failed; inspect the truck before continuing.";
-                else
-                    workshop.SaveVehicleStateNow(out _);
-                error = "Truck payload removal could not be saved: " + vehicleSaveError;
+                error = "The truck's post-unloading state could not be saved: " + vehicleSaveError;
                 return false;
             }
 
-            if (!companySave.TryCompleteActiveContract(completed.RewardFunds, out string paymentError))
-            {
-                if (!dumpBody.SetLoad(payload))
-                    paymentError += " Payload restoration also failed; inspect the truck before continuing.";
-                else if (!workshop.SaveVehicleStateNow(out string restoreSaveError))
-                    paymentError += " Restored payload could not be persisted: " + restoreSaveError;
-                error = "Contract completion could not be saved: " + paymentError;
+            DeliveryContractDefinition completed = activeContract;
+            if (!companySave.TryCompleteActiveContract(completed.RewardFunds, out error))
                 return false;
-            }
 
             activeContract = null;
+            ClearPendingDeliveryProgress();
+            UnregisterAllDeliverySessions();
             ContractCompleted?.Invoke(completed);
             return true;
+        }
+
+        private void RecordMaterialDischarged(
+            TruckVehicleController truck,
+            string deliverySiteId,
+            PayloadMaterialType materialType,
+            float volumeCubicMetres)
+        {
+            if (activeContract == null ||
+                !string.Equals(activeContract.DeliverySiteId, deliverySiteId, StringComparison.OrdinalIgnoreCase) ||
+                activeContract.RequiredMaterial != materialType ||
+                !PayloadMassModel.IsFinite(volumeCubicMetres) ||
+                volumeCubicMetres <= 0f)
+                return;
+
+            if (hasPendingDeliveryMaterial && pendingDeliveryMaterial != materialType)
+                return;
+
+            pendingDeliveryMaterial = materialType;
+            hasPendingDeliveryMaterial = true;
+            pendingDeliveryVolume += volumeCubicMetres;
+            if (!PayloadMassModel.IsFinite(pendingDeliveryVolume))
+                pendingDeliveryVolume = 0f;
+        }
+
+        private bool FlushPendingDeliveryProgress(out string error)
+        {
+            error = string.Empty;
+            if (pendingDeliveryVolume <= 0f)
+                return true;
+
+            if (companySave == null || !companySave.IsInitialized ||
+                !companySave.TryRecordActiveContractDelivery(
+                    pendingDeliveryMaterial, pendingDeliveryVolume, out error))
+                return false;
+
+            ClearPendingDeliveryProgress();
+            return true;
+        }
+
+        private void ClearPendingDeliveryProgress()
+        {
+            pendingDeliveryVolume = 0f;
+            pendingDeliveryMaterial = default;
+            hasPendingDeliveryMaterial = false;
+            deliveryProgressSaveTimer = 0f;
+        }
+
+        private void UnregisterAllDeliverySessions()
+        {
+            if (deliverySessions.Count == 0)
+                return;
+
+            var trucks = new List<TruckVehicleController>(deliverySessions.Keys);
+            foreach (TruckVehicleController truck in trucks)
+                UnregisterTruckAtDeliverySite(truck);
         }
 
         private bool TryRestoreActiveContract(out string error)
