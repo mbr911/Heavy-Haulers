@@ -31,7 +31,7 @@ This note records code changes made from the supplied static audit. It does not 
 - **R5 — Axle setup:** explicit front/rear circuit fields are now required by the production validator whenever a pneumatic brake system is present. Assign them on every production axle group; the runtime Z-position fallback remains only for prototype/unconfigured prefabs.
 - **R6 — Track width:** wheel colliders move, but chassis geometry, wheel meshes, mudguards, and other colliders need coordinated prefab-level fitment.
 - **R7 — Power units:** fleet rated-power data still needs an explicit hp/PS unit convention and verified source values.
-- **R8 — UI allocations:** part-list refresh still builds full previews for each catalogue item; a lightweight availability query should replace that when UI profiling is performed.
+- **R8 — UI allocations:** part-list refresh now requests lightweight availability previews without constructing the full before/after metric arrays. Profile the remaining allocations on Android after the garage UI is wired.
 - **Part compatibility:** the starter catalogue now declares explicit compatibility lists. Turbo/intercooler and driven-axle/brake-specific parts are restricted to the matching launch configurations; remaining general gameplay parts stay marked provisional until physical dimensions and manufacturer fitments are confirmed.
 - **Unity validation:** compile the project, run all Edit Mode tests, inspect the anti-roll direction with a controlled body-roll test, and profile Android GC/physics after prefab wiring.
 
