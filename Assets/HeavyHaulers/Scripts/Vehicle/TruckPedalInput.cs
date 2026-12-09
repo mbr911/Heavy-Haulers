@@ -17,8 +17,8 @@ namespace HeavyHaulers.Vehicle
         public Slider slider;
         public TruckPedalButton button;
         [Range(0.1f, 3f)] public float sensitivity = 1f;
-        [Range(0.01f, 1f)] public float riseRate = 4f;
-        [Range(0.01f, 2f)] public float releaseRate = 8f;
+        [Min(0.01f)] public float riseRate = 4f;
+        [Min(0.01f)] public float releaseRate = 8f;
         [Range(0f, 1f)] public float clutchBitePoint = 0.45f;
         [Range(0.01f, 0.5f)] public float clutchBiteWidth = 0.12f;
         [NonSerialized] internal float rawValue;
