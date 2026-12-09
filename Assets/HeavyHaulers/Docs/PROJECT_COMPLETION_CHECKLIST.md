@@ -79,6 +79,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [x] Add persistent material stockpiles in career schema v3 and trigger-bound loading stations with payload mass/volume validation and partial loading.
 - [x] Add a material loading station UI for stock visibility, safe load-volume limits and partial loading; production Canvas wiring remains pending.
 - [x] Add atomic material stockpile purchasing with configured integer-unit pricing, funds deduction and inventory update in one career-save transaction; expose supplier-zone purchase only while a truck is stopped.
+- [x] Add a material supplier restock UI with stock/funds display, configurable volume selection, rounded-up cost preview and affordability/supplier-zone gates; production Canvas wiring remains pending.
 - [ ] Add physical loader equipment, visual loading/unloading and production supplier/sourcing rules.
 - [ ] Integrate truck payload persistence with stockpile transactions so both sides recover atomically after interruption.
 - [ ] Implement contract reputation, expiry, penalties and customer scheduling only after the game economy and time model are approved.
@@ -111,7 +112,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts have destination-bound physical unloading and persisted progress in career schema v5; material stockpiles persist in schema v3; workshop state v6 persists fuel, powertrain wear and payload identity. Unity tests have not been run.
 - Atomic material restock purchasing now updates company funds and stockpile inventory in one save transaction; supplier pricing remains explicit configuration and has no invented default.
 - A reusable HUD layout customization/persistence controller and editor UI controller now exist at source level; production Canvas event wiring and Android validation are still pending.
-- A garage offer catalog, owned-truck garage UI, contract-board UI and driver telemetry HUD source controllers now exist; their production Canvas/prefab wiring remains pending.
+- A garage offer catalog, owned-truck garage UI, contract-board UI, driver telemetry HUD and material supplier restock UI source controllers now exist; their production Canvas/prefab wiring remains pending.
 - The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.

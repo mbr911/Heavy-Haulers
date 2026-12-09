@@ -12,6 +12,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private PayloadMaterialDefinition material;
         [SerializeField] private string stockpileId;
         [SerializeField, Min(0f)] private float startingStockVolumeCubicMetres;
+        [SerializeField, Min(0)] private long restockPricePerCubicMetreFundUnits;
 
         [Header("Loading constraints")]
         [SerializeField, Min(0f)] private float maximumLoadingSpeedKph = 0.5f;
@@ -21,6 +22,8 @@ namespace HeavyHaulers.Vehicle
         public string StockpileId => stockpileId;
         public PayloadMaterialDefinition Material => material;
         public float MaximumLoadingSpeedKph => maximumLoadingSpeedKph;
+        public long RestockPricePerCubicMetreFundUnits => restockPricePerCubicMetreFundUnits;
+        public long AvailableCompanyFunds => companySave == null ? 0L : companySave.CompanyFunds;
         public bool IsTruckInsideZone(TruckVehicleController truck) =>
             truck != null && trucksInZone.ContainsKey(truck);
         public bool IsInitialized { get; private set; }
@@ -117,6 +120,17 @@ namespace HeavyHaulers.Vehicle
 
             IsInitialized = true;
             return true;
+        }
+
+        public bool TryPurchaseRestock(
+            TruckVehicleController truck,
+            float volumeCubicMetres,
+            out long totalCost,
+            out string error)
+        {
+            return TryPurchaseRestock(
+                truck, volumeCubicMetres, restockPricePerCubicMetreFundUnits,
+                out totalCost, out error);
         }
 
         public bool TryPurchaseRestock(

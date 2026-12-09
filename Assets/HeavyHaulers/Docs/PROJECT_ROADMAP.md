@@ -69,6 +69,7 @@
 - [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.
 - [x] Add a material loading station UI for stock display, remaining payload/body capacity and safe partial-load requests.
 - [x] Add atomic material restock purchases: configured integer-unit pricing, rounded-up total cost, funds/inventory saved together, and stopped-truck supplier-zone validation.
+- [x] Add a supplier restock UI for stock/funds display, volume selection, cost preview and affordability gating; production Canvas wiring and approved supplier prices remain pending.
 - [ ] Configure production supplier prices and sourcing rules; add physical loader equipment and visual loading/unloading interactions.
 - [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
 - [x] Add trigger-bound fuel purchasing with explicit integer-unit pricing, tank-capacity checks and company-fund deduction.

@@ -24,3 +24,18 @@
 ## Limits
 
 This is a volume-request interaction, not an animated loader/conveyor/excavator. It does not simulate loading time, bucket geometry, pile deformation, material spill or loader operator behaviour. Production Canvas wiring and Play Mode validation remain pending.
+
+
+## Supplier restock purchase UI
+
+`MaterialRestockStationUI` adds the supplier-side purchase interaction without changing the existing truck loading flow.
+
+- Displays the persisted stockpile volume, company funds and the configured price per cubic metre.
+- Lets the player choose a partial restock volume with a Slider; configure the Slider maximum in the Inspector for each supplier.
+- Previews the rounded-up total cost in whole company-fund units and disables purchase when the estimate is invalid or unaffordable.
+- Enables purchasing only after the station stockpile is initialized, the active truck is inside the supplier trigger, the truck is stopped within the station speed limit, and a positive unit price is configured.
+- Calls `MaterialLoadingStation.TryPurchaseRestock`, which delegates to the existing atomic company-save transaction. Funds and stockpile inventory are committed together or rolled back together on save failure.
+- Configure `Restock Price Per Cubic Metre Fund Units` on the `MaterialLoadingStation`; zero intentionally disables purchases until a real economy price is approved.
+- Assign the station, active truck, Slider, purchase Button and optional Text fields in the Inspector. Use `Configure` / `ConfigureTruck` when rebinding the active truck.
+
+The purchase UI is source-complete; production Canvas wiring and Unity Play Mode validation remain pending. Supplier prices are deliberately not assigned default values.
