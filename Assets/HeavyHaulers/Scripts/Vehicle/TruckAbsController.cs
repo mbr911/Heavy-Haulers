@@ -47,8 +47,14 @@ namespace HeavyHaulers.Vehicle
             float vehicleLongitudinalSpeedMps,
             float deltaTime)
         {
-            if (!systemEnabled || wheel == null || !IsFinite(requestedTorque) ||
-                requestedTorque <= 0f || !IsFinite(vehicleLongitudinalSpeedMps) ||
+            if (!IsFinite(requestedTorque))
+            {
+                ResetWheel(wheel, deltaTime);
+                return 0f;
+            }
+
+            if (!systemEnabled || wheel == null || requestedTorque <= 0f ||
+                !IsFinite(vehicleLongitudinalSpeedMps) ||
                 Mathf.Abs(vehicleLongitudinalSpeedMps) < minimumControlSpeedMps ||
                 !IsFinite(deltaTime) || deltaTime <= 0f)
             {
