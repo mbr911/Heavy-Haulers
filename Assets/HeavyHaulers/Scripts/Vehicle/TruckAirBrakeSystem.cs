@@ -34,21 +34,41 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
-            maximumPressureBar = Mathf.Max(0.1f, maximumPressureBar);
-            initialPressureBar = Mathf.Clamp(initialPressureBar, 0f, maximumPressureBar);
-            minimumServicePressureBar = Mathf.Clamp(minimumServicePressureBar, 0f, maximumPressureBar);
-            lowPressureWarningBar = Mathf.Clamp(lowPressureWarningBar, minimumServicePressureBar, maximumPressureBar);
-            springBrakeApplyPressureBar = Mathf.Clamp(springBrakeApplyPressureBar, 0f, minimumServicePressureBar);
+            maximumPressureBar = IsFinite(maximumPressureBar) ? Mathf.Max(0.1f, maximumPressureBar) : 10f;
+            initialPressureBar = IsFinite(initialPressureBar)
+                ? Mathf.Clamp(initialPressureBar, 0f, maximumPressureBar)
+                : maximumPressureBar;
+            minimumServicePressureBar = IsFinite(minimumServicePressureBar)
+                ? Mathf.Clamp(minimumServicePressureBar, 0f, maximumPressureBar - 0.01f)
+                : maximumPressureBar * 0.45f;
+            lowPressureWarningBar = IsFinite(lowPressureWarningBar)
+                ? Mathf.Clamp(lowPressureWarningBar, minimumServicePressureBar, maximumPressureBar)
+                : minimumServicePressureBar;
+            springBrakeApplyPressureBar = IsFinite(springBrakeApplyPressureBar)
+                ? Mathf.Clamp(springBrakeApplyPressureBar, 0f, minimumServicePressureBar)
+                : 0f;
+            compressorChargeBarPerSecond = IsFinite(compressorChargeBarPerSecond)
+                ? Mathf.Max(0f, compressorChargeBarPerSecond)
+                : 0f;
+            systemLeakBarPerSecond = IsFinite(systemLeakBarPerSecond)
+                ? Mathf.Max(0f, systemLeakBarPerSecond)
+                : 0f;
+            serviceBrakeConsumptionBarPerSecond = IsFinite(serviceBrakeConsumptionBarPerSecond)
+                ? Mathf.Max(0f, serviceBrakeConsumptionBarPerSecond)
+                : 0f;
+            parkingBrakeConsumptionFactor = IsFinite(parkingBrakeConsumptionFactor)
+                ? Mathf.Clamp01(parkingBrakeConsumptionFactor)
+                : 0f;
             pressureBar = initialPressureBar;
             initialized = true;
         }
 
         public void Simulate(float serviceBrakeDemand, bool parkingBrakeCommand, float deltaTime)
         {
-            if (!initialized || deltaTime <= 0f)
+            if (!initialized || !IsFinite(deltaTime) || deltaTime <= 0f)
                 return;
 
-            float serviceDemand = Mathf.Clamp01(serviceBrakeDemand);
+            float serviceDemand = IsFinite(serviceBrakeDemand) ? Mathf.Clamp01(serviceBrakeDemand) : 0f;
             float parkingDemand = parkingBrakeCommand ? parkingBrakeConsumptionFactor : 0f;
             float consumption = (serviceDemand + parkingDemand) * serviceBrakeConsumptionBarPerSecond;
             float charging = pressureBar < maximumPressureBar ? compressorChargeBarPerSecond : 0f;
@@ -62,7 +82,9 @@ namespace HeavyHaulers.Vehicle
         {
             if (!initialized)
                 return;
-            pressureBar = Mathf.Clamp(pressure, 0f, maximumPressureBar);
+            pressureBar = IsFinite(pressure) ? Mathf.Clamp(pressure, 0f, maximumPressureBar) : 0f;
         }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
