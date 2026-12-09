@@ -293,7 +293,7 @@ The default pressure and flow values are gameplay tuning placeholders, not manuf
 ### Dump-body hydraulic foundation
 `TruckDumpBodyController` rotates an assigned dump-body pivot around a configurable local axis, supports raise/lower commands, and progressively reduces payload volume above the configured discharge angle. Each discharge step calls `TruckVehicleController.SetPayload`, so mass, combined centre of mass and WheelCollider sprung masses are refreshed through the existing payload path.
 
-The component requires a real dump-body pivot and per-prefab calibration of the axis, pivot, angles, movement rates, discharge rate and residual-load centre. The aggregate discharge model does not simulate individual particles, material heaps, bridging, gate geometry, or hydraulic pressure/force limits. It must not be treated as a finished physical hydraulic simulation until validated with the actual body mesh and materials.
+The component requires a real dump-body pivot and per-prefab calibration of the axis, pivot, angles, movement rates, discharge rate and residual-load centre. A configurable low-speed interlock blocks raising while the truck is moving and commands lowering if the truck exceeds the allowed operating speed. The aggregate discharge model does not simulate individual particles, material heaps, bridging, gate geometry, or hydraulic pressure/force limits. It must not be treated as a finished physical hydraulic simulation until validated with the actual body mesh and materials.
 
 Both components are code foundations only until attached and configured on the five production truck prefabs and tested in Play Mode.
 
