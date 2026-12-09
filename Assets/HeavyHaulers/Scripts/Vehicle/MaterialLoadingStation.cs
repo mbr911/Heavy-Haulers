@@ -158,9 +158,10 @@ namespace HeavyHaulers.Vehicle
             }
 
             TruckPhysicsProfile profile = truck.Profile;
-            if (profile == null)
+            TruckWorkshopSystem workshop = truck.GetComponent<TruckWorkshopSystem>();
+            if (profile == null || workshop == null)
             {
-                error = "Truck physics profile is unavailable.";
+                error = "Truck physics profile and workshop persistence component are required.";
                 return false;
             }
 
@@ -235,6 +236,21 @@ namespace HeavyHaulers.Vehicle
                     error += " Stockpile rollback failed: " + restoreError;
                 else
                     error = "The truck rejected the load; stockpile inventory was restored.";
+                return false;
+            }
+
+            if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
+            {
+                bool payloadRestored = dumpBody.SetLoad(current);
+                bool inventoryRestored = companySave.TryAdjustMaterialStockpile(
+                    stockpileId, material.MaterialType, loadVolume, out string inventoryError);
+                error = "Truck payload persistence failed: " + vehicleSaveError;
+                if (!payloadRestored)
+                    error += " Previous truck payload could not be restored.";
+                if (!inventoryRestored)
+                    error += " Stockpile rollback failed: " + inventoryError;
+                else if (payloadRestored)
+                    workshop.SaveVehicleStateNow(out _);
                 return false;
             }
 
