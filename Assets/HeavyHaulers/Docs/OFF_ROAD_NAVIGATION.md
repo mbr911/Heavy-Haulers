@@ -7,7 +7,10 @@ The planner samples the active Physics collider world on an XZ grid and runs A*.
 
 Each sampled cell is rejected when its ground slope exceeds the configured truck
 limit, an overhead/forward clearance probe finds an obstruction, or the elevation
-step between adjacent cells exceeds the configured step limit. Traversal cost rises
+step between adjacent cells exceeds the configured step limit. Diagonal grid moves
+are allowed only when both adjacent cardinal cells are traversable, preventing the
+planner from cutting diagonally through the corner of a blocked cell. The A* heuristic
+uses an octile-distance lower bound scaled to the configured grid spacing. Traversal cost rises
 for low forward grip, rolling resistance, sink factor and slope. Missing surface
 profiles use conservative fallback penalties.
 
@@ -26,6 +29,8 @@ profiles use conservative fallback penalties.
 - A failed result means no path was found within the sampled corridor/search budget;
   it does not prove that the entire world is impassable.
 - The physics world must contain loaded terrain colliders along the search corridor.
+- Terrain sampling uses one consistent ray origin height per search so cached cells
+  do not depend on which endpoint first requested them.
 - Dynamic obstacles are only sampled at planning time. Re-plan periodically while
   off-road and when the destination or truck capability changes.
 - This is a grid prototype, not a production navigation mesh or a guarantee of

@@ -6,6 +6,15 @@ namespace HeavyHaulers.Tests
 {
     public sealed class OffRoadTerrainRoutePlannerTests
     {
+        [TestCase(true, true, true)]
+        [TestCase(true, false, false)]
+        [TestCase(false, true, false)]
+        [TestCase(false, false, false)]
+        public void DiagonalMoveRequiresBothAdjacentCardinalCells(bool xSide, bool zSide, bool expected)
+        {
+            Assert.That(OffRoadTerrainRoutePlanner.CanTraverseDiagonal(xSide, zSide), Is.EqualTo(expected));
+        }
+
         [Test]
         public void RejectsRouteWhenDestinationHasNoGroundCollider()
         {

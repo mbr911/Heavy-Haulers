@@ -34,6 +34,7 @@
 - [x] Add a Unity Editor setup wizard and Inspector diagnostics for creating the minimap under a gameplay Canvas and assigning navigation references.
 - [ ] Wire the minimap HUD into the production gameplay Canvas/scene and validate camera framing, map readability and performance on target Android devices.
 - [x] Add a bounded A* off-road terrain planner that samples loaded colliders, slope, step height, clearance and SurfaceGrip penalties.
+- [x] Prevent diagonal corner-cutting through blocked terrain cells and use a grid-spacing-aware octile A* heuristic.
 - [x] Recalculate off-road suggestions periodically and expose the resulting path to the minimap as a separate highlighted line.
 - [ ] Validate route quality around steep slopes, soft ground, cliffs and dynamic obstacles in Unity; tune truck capability limits from verified vehicle data.
 - [x] Add robust per-segment minimap clipping for road and off-road paths; keep disconnected road sections as separate line segments to prevent false joins.

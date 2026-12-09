@@ -57,6 +57,7 @@ namespace HeavyHaulers.World
         [SerializeField, Min(0.1f)] private float lowGripCostMultiplier = 2f;
 
         private readonly Dictionary<Vector2Int, TerrainSample> samples = new Dictionary<Vector2Int, TerrainSample>();
+        private float sampleReferenceHeight;
 
         private struct TerrainSample
         {
@@ -117,6 +118,7 @@ namespace HeavyHaulers.World
             int maxZ = Mathf.Max(startCell.y, goalCell.y) + margin;
 
             samples.Clear();
+            sampleReferenceHeight = Mathf.Max(start.y, destination.y);
             TerrainSample startSample = Sample(startCell, start, spacing);
             TerrainSample goalSample = Sample(goalCell, destination, spacing);
             if (!startSample.Walkable || !goalSample.Walkable)
@@ -125,7 +127,7 @@ namespace HeavyHaulers.World
             var open = new List<Node>();
             var nodes = new Dictionary<Vector2Int, Node>();
             var closed = new HashSet<Vector2Int>();
-            Node first = new Node { Coordinate = startCell, G = 0f, F = Heuristic(startCell, goalCell) };
+            Node first = new Node { Coordinate = startCell, G = 0f, F = Heuristic(startCell, goalCell, spacing) };
             open.Add(first);
             nodes.Add(startCell, first);
 
@@ -159,6 +161,15 @@ namespace HeavyHaulers.World
                     if (!nextSample.Walkable)
                         continue;
 
+                    if (dx != 0 && dz != 0)
+                    {
+                        Vector2Int sideX = current.Coordinate + new Vector2Int(dx, 0);
+                        Vector2Int sideZ = current.Coordinate + new Vector2Int(0, dz);
+                        if (!CanTraverseDiagonal(Sample(sideX, destination, spacing).Walkable,
+                            Sample(sideZ, destination, spacing).Walkable))
+                            continue;
+                    }
+
                     TerrainSample currentSample = Sample(current.Coordinate, start, spacing);
                     float horizontal = spacing * (dx != 0 && dz != 0 ? 1.41421356f : 1f);
                     float elevation = Mathf.Abs(nextSample.Position.y - currentSample.Position.y);
@@ -179,7 +190,7 @@ namespace HeavyHaulers.World
 
                     next.Parent = current;
                     next.G = tentativeG;
-                    next.F = tentativeG + Heuristic(nextCoordinate, goalCell);
+                    next.F = tentativeG + Heuristic(nextCoordinate, goalCell, spacing);
                 }
             }
 
@@ -195,7 +206,7 @@ namespace HeavyHaulers.World
                 return cached;
 
             Vector3 position = new Vector3(coordinate.x * spacing,
-                fallbackHeight.y + sampleRayHeightMetres, coordinate.y * spacing);
+                sampleReferenceHeight + sampleRayHeightMetres, coordinate.y * spacing);
             TerrainSample result = new TerrainSample { Walkable = false };
             if (Physics.Raycast(position, Vector3.down, out RaycastHit hit,
                 sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore))
@@ -254,9 +265,18 @@ namespace HeavyHaulers.World
             return new Vector2Int(Mathf.RoundToInt(point.x / spacing), Mathf.RoundToInt(point.z / spacing));
         }
 
-        private static float Heuristic(Vector2Int a, Vector2Int b)
+        public static bool CanTraverseDiagonal(bool xSideWalkable, bool zSideWalkable)
         {
-            return Vector2.Distance(a, b);
+            return xSideWalkable && zSideWalkable;
+        }
+
+        private static float Heuristic(Vector2Int a, Vector2Int b, float spacing)
+        {
+            int dx = Mathf.Abs(a.x - b.x);
+            int dz = Mathf.Abs(a.y - b.y);
+            int diagonal = Mathf.Min(dx, dz);
+            int straight = Mathf.Max(dx, dz) - diagonal;
+            return spacing * (diagonal * 1.41421356f + straight);
         }
 
         private static bool IsFinite(Vector3 value)
