@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace HeavyHaulers.Vehicle
@@ -39,6 +40,7 @@ namespace HeavyHaulers.Vehicle
         public bool HasConfiguredPivot => dumpBodyPivot != null;
         public float MaximumDumpAngleDegrees => maximumDumpAngleDegrees;
         public float RemainingPayloadVolumeCubicMetres => activePayload == null ? 0f : activePayload.volumeCubicMetres;
+        public event Action<PayloadMaterialType, float> MaterialDischarged;
 
         private void Awake()
         {
@@ -159,10 +161,23 @@ namespace HeavyHaulers.Vehicle
                                      Mathf.Clamp01(dischargeFactor) * deltaTime;
             float remainingVolume = Mathf.Max(0f, activePayload.volumeCubicMetres - dischargedVolume);
 
+            PayloadMaterialType dischargedMaterial = activePayload.materialType;
+            bool hasMaterialIdentity = activePayload.hasMaterialType;
+            float actualDischargedVolume = Mathf.Min(
+                activePayload.volumeCubicMetres, dischargedVolume);
+
             if (remainingVolume <= 0.0001f)
             {
-                truck.SetPayload(null);
-                activePayload = null;
+                if (truck.SetPayload(null))
+                {
+                    activePayload = null;
+                    if (hasMaterialIdentity && actualDischargedVolume > 0f)
+                        MaterialDischarged?.Invoke(dischargedMaterial, actualDischargedVolume);
+                }
+                else
+                {
+                    raiseCommand = false;
+                }
                 return;
             }
 
@@ -185,9 +200,15 @@ namespace HeavyHaulers.Vehicle
             };
 
             if (truck.SetPayload(remaining))
+            {
                 activePayload = remaining;
+                if (hasMaterialIdentity && actualDischargedVolume > 0f)
+                    MaterialDischarged?.Invoke(dischargedMaterial, actualDischargedVolume);
+            }
             else
+            {
                 raiseCommand = false;
+            }
         }
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
