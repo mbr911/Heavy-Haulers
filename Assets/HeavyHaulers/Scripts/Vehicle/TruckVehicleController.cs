@@ -1256,9 +1256,9 @@ namespace HeavyHaulers.Vehicle
                 leftPosition /= leftCount;
                 rightPosition /= rightCount;
                 float antiRollForce = (leftTravel - rightTravel) * workshopAntiRollBarStiffnessNPerMetre;
-                // The more-compressed side is pushed upward; the opposite side is pushed downward.
-                body.AddForceAtPosition(transform.up * antiRollForce, leftPosition, ForceMode.Force);
-                body.AddForceAtPosition(-transform.up * antiRollForce, rightPosition, ForceMode.Force);
+                // A more-extended side is pushed down; the more-compressed side is pushed up.
+                body.AddForceAtPosition(-transform.up * antiRollForce, leftPosition, ForceMode.Force);
+                body.AddForceAtPosition(transform.up * antiRollForce, rightPosition, ForceMode.Force);
             }
         }
 
