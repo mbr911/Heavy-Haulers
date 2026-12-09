@@ -370,6 +370,14 @@ namespace HeavyHaulers.Vehicle
                         GetComponent<TruckAirBrakeSystem>() == null)
                         issues.Add("This truck has a confirmed pneumatic brake architecture but no TruckAirBrakeSystem component.");
 
+                    if ((specification.TruckId == "renault-kerax-380-34" || specification.TruckId == "hino-700-zs-4041") &&
+                        GetComponent<TruckAbsController>() == null)
+                        issues.Add("This truck's sourced brake specification includes ABS/EBS, but no TruckAbsController foundation is assigned.");
+
+                    if (GetComponent<TruckAirBrakeSystem>() != null &&
+                        GetComponent<TruckHydraulicBrakeSystem>() != null)
+                        issues.Add("Both pneumatic and hydraulic brake systems are assigned; select only the verified vehicle architecture.");
+
                     if (specification.FuelTankLitres.HasValue && configuredFuelSystem != null &&
                         configuredFuelSystem.TankCapacityLitres > 0f &&
                         Mathf.Abs(configuredFuelSystem.TankCapacityLitres - specification.FuelTankLitres.Value) >
