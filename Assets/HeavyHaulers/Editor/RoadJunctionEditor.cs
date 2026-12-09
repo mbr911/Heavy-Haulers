@@ -36,8 +36,22 @@ namespace HeavyHaulers.Editor
                     AssetDatabase.CreateFolder("Assets/HeavyHaulers", "GeneratedRoads");
             }
 
-            string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{junction.name}_Junction.asset");
-            AssetDatabase.CreateAsset(mesh, path);
+            Mesh currentMesh = junction.GetComponent<MeshFilter>().sharedMesh;
+            string currentPath = currentMesh != null ? AssetDatabase.GetAssetPath(currentMesh) : string.Empty;
+            if (!string.IsNullOrEmpty(currentPath) && currentPath.StartsWith(folder + "/", System.StringComparison.Ordinal))
+            {
+                Mesh existingAsset = currentMesh;
+                EditorUtility.CopySerialized(mesh, existingAsset);
+                Object.DestroyImmediate(mesh);
+                mesh = existingAsset;
+                EditorUtility.SetDirty(mesh);
+            }
+            else
+            {
+                string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{junction.name}_Junction.asset");
+                AssetDatabase.CreateAsset(mesh, path);
+            }
+
             junction.AssignGeneratedMesh(mesh);
             EditorUtility.SetDirty(junction);
             AssetDatabase.SaveAssets();
