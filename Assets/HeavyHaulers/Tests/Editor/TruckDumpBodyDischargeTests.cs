@@ -34,6 +34,21 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void DumpBodyRaiseRequiresConfiguredPivotAndNeutralGear()
+        {
+            Transform pivot = new GameObject("DumpPivot").transform;
+            pivot.SetParent(truckObject.transform, false);
+            SetPrivateField(dumpBody, "dumpBodyPivot", pivot);
+
+            Assert.IsFalse(dumpBody.CanBeginRaise(out string missingNeutralReason));
+            Assert.That(missingNeutralReason, Does.Contain("neutral"));
+
+            TruckVehicleController truck = truckObject.GetComponent<TruckVehicleController>();
+            Assert.IsTrue(truck.TrySetGear(0));
+            Assert.IsTrue(dumpBody.CanBeginRaise(out string readyReason), readyReason);
+        }
+
+        [Test]
         public void PhysicalDischargeEmitsActualMaterialAndVolume()
         {
             Assert.IsTrue(dumpBody.SetLoad(new PayloadMassModel
