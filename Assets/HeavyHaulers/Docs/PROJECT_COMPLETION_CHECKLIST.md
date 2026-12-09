@@ -116,7 +116,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - A reusable HUD layout customization/persistence controller and editor UI controller now exist at source level; production Canvas event wiring and Android validation are still pending.
 - A garage offer catalog, owned-truck garage UI, contract-board UI, driver telemetry HUD and material supplier restock UI source controllers now exist; their production Canvas/prefab wiring remains pending.
 - The repository has no imported production truck model files or production truck prefabs.
-- The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
+- The DAF 1600 F218 now has a verified mobile geometry kit outside the Unity Assets tree: 24 separate parts in each of three LODs (92,071 / 55,349 / 24,796 triangles), 72 OBJ parts, GLB previews, a per-part geometry report and visual part-review sheets. The Unity Editor setup wizard is in the repository and requires a measured overall length; the model is not yet imported or built as a production prefab, and physical scale remains unverified.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
 - Unity compilation, Edit Mode tests, Play Mode, Android build and target-device profiling have not been run in this environment.
 
