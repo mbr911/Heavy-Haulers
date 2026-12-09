@@ -11,6 +11,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text metricLabel;
         [SerializeField] private Text beforeAfterLabel;
         [SerializeField] private Text deltaLabel;
+        [SerializeField] private Text interpretationText;
         [SerializeField] private Image deltaBar;
         [SerializeField] private Color beneficialColor = new Color(0.18f, 0.68f, 0.36f, 1f);
         [SerializeField] private Color adverseColor = new Color(0.82f, 0.25f, 0.20f, 1f);
@@ -25,6 +26,8 @@ namespace HeavyHaulers.Vehicle
                 beforeAfterLabel.text = $"{metric.before:0.##} → {metric.after:0.##} {metric.unit}";
             if (deltaLabel != null)
                 deltaLabel.text = $"{(metric.delta > 0f ? "+" : string.Empty)}{metric.delta:0.##} {metric.unit}";
+            if (interpretationText != null)
+                interpretationText.text = metric.interpretation;
 
             bool improvement = metric.higherIsBetter ? metric.delta > 0f : metric.delta < 0f;
             bool adverse = metric.higherIsBetter ? metric.delta < 0f : metric.delta > 0f;
