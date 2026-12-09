@@ -130,6 +130,9 @@ namespace HeavyHaulers.Vehicle.Tests
             {
                 var stock = stockObject.AddComponent<TruckPowertrainConditionSystem>();
                 var upgraded = upgradedObject.AddComponent<TruckPowertrainConditionSystem>();
+                var stockSettings = new UnityEditor.SerializedObject(stock);
+                stockSettings.FindProperty("turbochargedEngine").boolValue = true;
+                stockSettings.ApplyModifiedPropertiesWithoutUndo();
                 upgraded.ApplyWorkshopUpgrades(1f, 1.25f, 1f, true);
                 for (int i = 0; i < 3000; i++)
                 {
