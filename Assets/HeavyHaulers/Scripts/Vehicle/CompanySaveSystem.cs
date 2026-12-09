@@ -509,7 +509,13 @@ namespace HeavyHaulers.Vehicle
                 if (string.Equals(data.materialStockpiles[i].stockpileId, stockpileId,
                     StringComparison.OrdinalIgnoreCase))
                 {
-                    stockpile = data.materialStockpiles[i];
+                    MaterialStockpileSaveData stored = data.materialStockpiles[i];
+                    stockpile = new MaterialStockpileSaveData
+                    {
+                        stockpileId = stored.stockpileId,
+                        materialType = stored.materialType,
+                        availableVolumeCubicMetres = stored.availableVolumeCubicMetres
+                    };
                     return true;
                 }
             }
