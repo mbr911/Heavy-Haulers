@@ -179,7 +179,9 @@ namespace HeavyHaulers.Vehicle
                 verticalCenterMetres = Mathf.Lerp(
                     dischargeCenterVerticalMetres,
                     activePayload.verticalCenterMetres,
-                    remainingFraction)
+                    remainingFraction),
+                materialType = activePayload.materialType,
+                hasMaterialType = activePayload.hasMaterialType
             };
 
             if (truck.SetPayload(remaining))
@@ -197,7 +199,9 @@ namespace HeavyHaulers.Vehicle
                 volumeCubicMetres = source.volumeCubicMetres,
                 densityKgPerCubicMetre = source.densityKgPerCubicMetre,
                 longitudinalCenterMetres = source.longitudinalCenterMetres,
-                verticalCenterMetres = source.verticalCenterMetres
+                verticalCenterMetres = source.verticalCenterMetres,
+                materialType = source.materialType,
+                hasMaterialType = source.hasMaterialType
             };
         }
     }
