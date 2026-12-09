@@ -39,6 +39,17 @@ namespace HeavyHaulers.Vehicle
         {
             if (truck == null)
                 truck = GetComponent<TruckVehicleController>();
+            raiseDegreesPerSecond = IsFinite(raiseDegreesPerSecond) ? Mathf.Max(0f, raiseDegreesPerSecond) : 0f;
+            lowerDegreesPerSecond = IsFinite(lowerDegreesPerSecond) ? Mathf.Max(0f, lowerDegreesPerSecond) : 0f;
+            maximumDumpAngleDegrees = IsFinite(maximumDumpAngleDegrees)
+                ? Mathf.Clamp(maximumDumpAngleDegrees, 1f, 85f)
+                : 48f;
+            dischargeStartAngleDegrees = IsFinite(dischargeStartAngleDegrees)
+                ? Mathf.Clamp(dischargeStartAngleDegrees, 0f, maximumDumpAngleDegrees - 0.1f)
+                : maximumDumpAngleDegrees * 0.5f;
+            dischargeRateCubicMetresPerSecond = IsFinite(dischargeRateCubicMetresPerSecond)
+                ? Mathf.Max(0f, dischargeRateCubicMetresPerSecond)
+                : 0f;
             if (dumpBodyPivot != null)
                 loweredLocalRotation = dumpBodyPivot.localRotation;
             if (truck != null && truck.CurrentPayload != null)
@@ -146,6 +157,8 @@ namespace HeavyHaulers.Vehicle
             else
                 raiseCommand = false;
         }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         private static PayloadMassModel CopyPayload(PayloadMassModel source)
         {
