@@ -665,9 +665,9 @@ namespace HeavyHaulers.Vehicle
             if (string.IsNullOrWhiteSpace(stockpileId) ||
                 !Enum.IsDefined(typeof(PayloadMaterialType), materialType) ||
                 !PayloadMassModel.IsFinite(volumeCubicMetres) || volumeCubicMetres <= 0f ||
-                pricePerCubicMetre < 0L)
+                pricePerCubicMetre <= 0L)
             {
-                error = "Stockpile ID, material, purchase volume or configured unit price is invalid.";
+                error = "Stockpile ID, material, purchase volume or configured non-zero unit price is invalid.";
                 return false;
             }
 
