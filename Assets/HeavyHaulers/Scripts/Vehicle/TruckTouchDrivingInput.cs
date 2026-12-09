@@ -40,10 +40,10 @@ namespace HeavyHaulers.Vehicle
                 steeringSlider.onValueChanged.AddListener(ApplySteering);
             }
 
-            if (gearUpButton != null) gearUpButton.onClick.AddListener(ShiftUp);
-            if (gearDownButton != null) gearDownButton.onClick.AddListener(ShiftDown);
-            if (reverseButton != null) reverseButton.onClick.AddListener(SelectReverse);
-            if (neutralButton != null) neutralButton.onClick.AddListener(SelectNeutral);
+            if (gearUpButton != null) gearUpButton.onClick.AddListener(HandleShiftUp);
+            if (gearDownButton != null) gearDownButton.onClick.AddListener(HandleShiftDown);
+            if (reverseButton != null) reverseButton.onClick.AddListener(HandleSelectReverse);
+            if (neutralButton != null) neutralButton.onClick.AddListener(HandleSelectNeutral);
             if (transmissionModeButton != null) transmissionModeButton.onClick.AddListener(ToggleTransmissionMode);
 
             RefreshFeedback();
@@ -52,10 +52,10 @@ namespace HeavyHaulers.Vehicle
         private void OnDestroy()
         {
             if (steeringSlider != null) steeringSlider.onValueChanged.RemoveListener(ApplySteering);
-            if (gearUpButton != null) gearUpButton.onClick.RemoveListener(ShiftUp);
-            if (gearDownButton != null) gearDownButton.onClick.RemoveListener(ShiftDown);
-            if (reverseButton != null) reverseButton.onClick.RemoveListener(SelectReverse);
-            if (neutralButton != null) neutralButton.onClick.RemoveListener(SelectNeutral);
+            if (gearUpButton != null) gearUpButton.onClick.RemoveListener(HandleShiftUp);
+            if (gearDownButton != null) gearDownButton.onClick.RemoveListener(HandleShiftDown);
+            if (reverseButton != null) reverseButton.onClick.RemoveListener(HandleSelectReverse);
+            if (neutralButton != null) neutralButton.onClick.RemoveListener(HandleSelectNeutral);
             if (transmissionModeButton != null) transmissionModeButton.onClick.RemoveListener(ToggleTransmissionMode);
         }
 
@@ -77,6 +77,11 @@ namespace HeavyHaulers.Vehicle
             if (vehicle != null)
                 vehicle.SetSteering(value);
         }
+
+        private void HandleShiftUp() => ShiftUp();
+        private void HandleShiftDown() => ShiftDown();
+        private void HandleSelectReverse() => SelectReverse();
+        private void HandleSelectNeutral() => SelectNeutral();
 
         public bool ShiftUp()
         {
