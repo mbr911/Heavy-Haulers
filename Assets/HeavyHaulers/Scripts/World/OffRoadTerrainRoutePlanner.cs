@@ -366,7 +366,7 @@ namespace HeavyHaulers.World
                         break;
                     }
 
-                    if (LastSmoothingCacheHits + smoothingSamples.Count >= maximumSmoothingPhysicsSamples)
+                    if (smoothingSamples.Count >= Mathf.Max(32, maximumSmoothingPhysicsSamples))
                         break;
                 }
                 smoothed.Add(source[furthest]);
