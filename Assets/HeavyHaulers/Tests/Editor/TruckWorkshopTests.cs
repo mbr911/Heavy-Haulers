@@ -37,7 +37,7 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
-        public void WorkshopCatalogueUsesUniquePartIdsAndSlots()
+        public void WorkshopCatalogueUsesUniquePartIdsAndValidSlots()
         {
             TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
             var ids = new HashSet<string>();
@@ -77,7 +77,7 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
-        public void UnsupportedWorkshopSubsystemPartsAreExplicitlyGated()
+        public void ThermalAndFitmentDependentPartsAreExplicitlyGated()
         {
             TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
             TruckWorkshopPart clutch = System.Array.Find(parts, part => part.partId == "heavy-duty-clutch");
@@ -89,6 +89,17 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(radiator.requiresPowertrainConditionSystem, Is.True);
             Assert.That(diff.requiresFuturePhysicsSystem, Is.False);
             Assert.That(antiRoll.requiresFuturePhysicsSystem, Is.False);
+        }
+
+
+        [Test]
+        public void IntercoolerRequiresTurbochargedEngineAndConditionSystem()
+        {
+            TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
+            TruckWorkshopPart intercooler = System.Array.Find(parts, part => part.partId == "intercooler-upgrade");
+            Assert.That(intercooler.requiresPowertrainConditionSystem, Is.True);
+            Assert.That(intercooler.requiresTurbochargedEngine, Is.True);
+            Assert.That(intercooler.chargeAirCoolingMultiplier, Is.GreaterThan(1f));
         }
 
         [Test]
