@@ -35,6 +35,8 @@ namespace HeavyHaulers.Vehicle
         public TruckPartCategory category;
         [TextArea] public string description;
         [TextArea] public string fitmentNote;
+        public GameObject visualPrefab;
+        public string visualMountPath;
         public string[] compatibleTruckIds = Array.Empty<string>();
         public string[] requiredPartIds = Array.Empty<string>();
         public string[] incompatiblePartIds = Array.Empty<string>();
@@ -189,7 +191,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private List<TruckWorkshopPart> catalogue = new List<TruckWorkshopPart>();
         [SerializeField] private List<string> installedPartIds = new List<string>();
         [SerializeField] private bool useStarterPrototypeCatalogue = true;
+        [SerializeField] private Transform installedVisualsRoot;
 
+        private readonly List<GameObject> spawnedPartVisuals = new List<GameObject>();
         private bool workshopSessionOpen;
 
         public IReadOnlyList<TruckWorkshopPart> Catalogue => catalogue;
@@ -383,6 +387,36 @@ namespace HeavyHaulers.Vehicle
             TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
             if (fuel != null)
                 fuel.ApplyWorkshopCapacityDelta(modifiers.fuelCapacityDeltaLitres);
+            RefreshInstalledPartVisuals();
+        }
+
+        private void RefreshInstalledPartVisuals()
+        {
+            foreach (GameObject visual in spawnedPartVisuals)
+                if (visual != null) Destroy(visual);
+            spawnedPartVisuals.Clear();
+
+            Transform defaultRoot = installedVisualsRoot != null
+                ? installedVisualsRoot
+                : transform;
+
+            foreach (string partId in installedPartIds)
+            {
+                if (!TryGetPart(partId, out TruckWorkshopPart part) || part.visualPrefab == null)
+                    continue;
+
+                Transform mount = defaultRoot;
+                if (!string.IsNullOrWhiteSpace(part.visualMountPath))
+                {
+                    Transform configuredMount = transform.Find(part.visualMountPath);
+                    if (configuredMount != null) mount = configuredMount;
+                    else Debug.LogWarning($"[Workshop] {name}: visual mount '{part.visualMountPath}' for {part.displayName} was not found.", this);
+                }
+
+                GameObject visual = Instantiate(part.visualPrefab, mount, false);
+                visual.name = $"WorkshopPart_{part.partId}";
+                spawnedPartVisuals.Add(visual);
+            }
         }
 
         public void ConfigureTruckInstanceId(string instanceId)
