@@ -31,7 +31,7 @@ namespace HeavyHaulers.Tests
 
             var issues = catalog.Validate();
             Assert.That(issues.Exists(issue => issue.Contains("Duplicate route ID")), Is.True);
-            Assert.That(issues.Exists(issue => issue.Contains("no road sections")), Is.True);
+            Assert.That(issues.Exists(issue => issue.Contains("missing section")), Is.True);
 
             Object.DestroyImmediate(catalog);
             Object.DestroyImmediate(section.gameObject);
