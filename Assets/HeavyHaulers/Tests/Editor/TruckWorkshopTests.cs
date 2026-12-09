@@ -14,20 +14,26 @@ namespace HeavyHaulers.Vehicle.Tests
                 enginePowerMultiplier = 1.1f,
                 engineTorqueMultiplier = 1.2f,
                 kerbMassDeltaKg = 50f,
-                tyreGripMultiplier = 1.15f
+                tyreGripMultiplier = 1.15f,
+                differentialBiasStrength = 0.4f,
+                antiRollBarStiffnessNPerMetre = 12000f
             });
             modifiers.Add(new TruckWorkshopPart
             {
                 enginePowerMultiplier = 1.05f,
                 engineTorqueMultiplier = 1f,
                 kerbMassDeltaKg = -20f,
-                tyreGripMultiplier = 0.95f
+                tyreGripMultiplier = 0.95f,
+                differentialBiasStrength = 0.2f,
+                antiRollBarStiffnessNPerMetre = 6000f
             });
 
             Assert.That(modifiers.enginePowerMultiplier, Is.EqualTo(1.155f).Within(0.0001f));
             Assert.That(modifiers.engineTorqueMultiplier, Is.EqualTo(1.2f).Within(0.0001f));
             Assert.That(modifiers.kerbMassDeltaKg, Is.EqualTo(30f).Within(0.001f));
             Assert.That(modifiers.tyreGripMultiplier, Is.EqualTo(1.0925f).Within(0.0001f));
+            Assert.That(modifiers.differentialBiasStrength, Is.EqualTo(0.4f).Within(0.0001f));
+            Assert.That(modifiers.antiRollBarStiffnessNPerMetre, Is.EqualTo(18000f).Within(0.001f));
         }
 
         [Test]
@@ -77,8 +83,10 @@ namespace HeavyHaulers.Vehicle.Tests
             TruckWorkshopPart clutch = System.Array.Find(parts, part => part.partId == "heavy-duty-clutch");
             TruckWorkshopPart diff = System.Array.Find(parts, part => part.partId == "limited-slip-diff");
             TruckWorkshopPart antiRoll = System.Array.Find(parts, part => part.partId == "anti-roll-kit");
+            TruckWorkshopPart radiator = System.Array.Find(parts, part => part.partId == "heavy-duty-radiator");
 
             Assert.That(clutch.requiresPowertrainConditionSystem, Is.True);
+            Assert.That(radiator.requiresPowertrainConditionSystem, Is.True);
             Assert.That(diff.requiresFuturePhysicsSystem, Is.False);
             Assert.That(antiRoll.requiresFuturePhysicsSystem, Is.False);
         }
@@ -90,6 +98,8 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(modifiers.engineCoolingMultiplier, Is.EqualTo(1f));
             Assert.That(modifiers.chargeAirCoolingMultiplier, Is.EqualTo(1f));
             Assert.That(modifiers.clutchCapacityMultiplier, Is.EqualTo(1f));
+            Assert.That(modifiers.differentialBiasStrength, Is.EqualTo(0f));
+            Assert.That(modifiers.antiRollBarStiffnessNPerMetre, Is.EqualTo(0f));
         }
 
         [Test]
