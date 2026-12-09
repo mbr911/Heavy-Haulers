@@ -73,7 +73,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [x] Persist contract acceptance, physical discharge progress and completion in career save schema v4; migrate schema v1–3 and commit reward plus completion history in one save transaction.
 - [ ] Run Unity tests for schema-v1–3 migration, physical dump-body discharge events, destination triggers and payment rollback.
 - [x] Add persistent material stockpiles in career schema v3 and trigger-bound loading stations with payload mass/volume validation and partial loading.
-- [ ] Implement material purchasing/sourcing, physical loader equipment, visual loading/unloading and partial-delivery accounting.
+- [x] Add atomic material stockpile purchasing with configured integer-unit pricing, funds deduction and inventory update in one career-save transaction; expose supplier-zone purchase only while a truck is stopped.\n- [ ] Add physical loader equipment, visual loading/unloading and production supplier/sourcing rules.
 - [ ] Integrate truck payload persistence with stockpile transactions so both sides recover atomically after interruption.
 - [ ] Implement contract reputation, expiry, penalties and customer scheduling only after the game economy and time model are approved.
 - [x] Add a trigger-bound fuel station with explicit configured pricing, tank-capacity validation and company-fund deduction.
@@ -102,7 +102,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - Repository branch: chatgpt-edits.
 - The repository has no production gameplay scene; Assets/HeavyHaulers/Scenes contains only a README.
 - Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts now have destination-bound physical unloading and persisted progress in career schema v4; material stockpiles persist in schema v3; workshop save v6 persists fuel, powertrain wear and payload identity. Unity tests have not been run.
-- A reusable HUD layout customization/persistence controller now exists at source level; the production layout-editor screen and Canvas event wiring are still pending.\n- The repository has no imported production truck model files or production truck prefabs.
+- Atomic material restock purchasing now updates company funds and stockpile inventory in one save transaction; supplier pricing remains explicit configuration and has no invented default.\n- A reusable HUD layout customization/persistence controller now exists at source level; the production layout-editor screen and Canvas event wiring are still pending.\n- The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
 - Unity compilation, Edit Mode tests, Play Mode, Android build and target-device profiling have not been run in this environment.
