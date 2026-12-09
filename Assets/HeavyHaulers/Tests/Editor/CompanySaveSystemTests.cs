@@ -572,13 +572,22 @@ namespace HeavyHaulers.Tests
                 Assert.AreEqual(187L, system.CompanyFunds);
                 Assert.AreEqual(2.5f, stockpile.availableVolumeCubicMetres, 0.0001f);
 
+                Assert.IsTrue(system.TryPurchaseMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.Sand, 1f, 100L,
+                    out long restockCost, out string restockError), restockError);
+                Assert.AreEqual(100L, restockCost);
+                Assert.AreEqual(87L, system.CompanyFunds);
+                Assert.IsTrue(system.TryGetMaterialStockpile(
+                    "supplier-sand", out stockpile));
+                Assert.AreEqual(3.5f, stockpile.availableVolumeCubicMetres, 0.0001f);
+
                 CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
                 SetSaveDirectory(reloaded);
                 Assert.IsTrue(reloaded.Load(out string loadError), loadError);
-                Assert.AreEqual(187L, reloaded.CompanyFunds);
+                Assert.AreEqual(87L, reloaded.CompanyFunds);
                 Assert.IsTrue(reloaded.TryGetMaterialStockpile(
                     "supplier-sand", out MaterialStockpileSaveData persisted));
-                Assert.AreEqual(2.5f, persisted.availableVolumeCubicMetres, 0.0001f);
+                Assert.AreEqual(3.5f, persisted.availableVolumeCubicMetres, 0.0001f);
                 Assert.AreEqual(PayloadMaterialType.Sand, persisted.materialType);
             }
             finally
@@ -614,6 +623,37 @@ namespace HeavyHaulers.Tests
                     "supplier-sand", out MaterialStockpileSaveData stockpile));
                 Assert.AreEqual(PayloadMaterialType.Sand, stockpile.materialType);
                 Assert.AreEqual(1f, stockpile.availableVolumeCubicMetres, 0.0001f);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
+        public void MaterialStockpilePurchaseRollsBackFundsAndInventoryWhenSaveFails()
+        {
+            GameObject gameObject = new GameObject("MaterialPurchaseSaveFailureTest");
+            string blockedPath = Path.Combine(directory, "not-a-directory");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.IsTrue(system.CreateNewCareer(900L, string.Empty, out string createError), createError);
+
+                File.WriteAllText(blockedPath, "block directory creation");
+                FieldInfo field = typeof(CompanySaveSystem).GetField(
+                    "saveDirectoryOverride", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(field);
+                field.SetValue(system, blockedPath);
+
+                Assert.IsFalse(system.TryPurchaseMaterialStockpile(
+                    "supplier-sand", PayloadMaterialType.Sand, 2f, 100L,
+                    out long totalCost, out string saveError));
+                Assert.AreEqual(0L, totalCost);
+                StringAssert.Contains("Could not write career save", saveError);
+                Assert.AreEqual(900L, system.CompanyFunds);
+                Assert.IsFalse(system.TryGetMaterialStockpile("supplier-sand", out _));
             }
             finally
             {
