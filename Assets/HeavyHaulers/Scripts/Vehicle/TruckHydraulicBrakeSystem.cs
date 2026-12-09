@@ -42,6 +42,16 @@ namespace HeavyHaulers.Vehicle
         private void Awake()
         {
             maximumLinePressureBar = IsFinite(maximumLinePressureBar) ? Mathf.Max(0.1f, maximumLinePressureBar) : 120f;
+            masterCylinderBoreMetres = IsFinite(masterCylinderBoreMetres) ? Mathf.Max(0.005f, masterCylinderBoreMetres) : 0.0254f;
+            brakePedalRatio = IsFinite(brakePedalRatio) ? Mathf.Max(1f, brakePedalRatio) : 4f;
+            maximumPedalForceNewtons = IsFinite(maximumPedalForceNewtons) ? Mathf.Max(1f, maximumPedalForceNewtons) : 500f;
+            frontWheelCylinderPistonAreaSquareMetres = IsFinite(frontWheelCylinderPistonAreaSquareMetres) ? Mathf.Max(0.00001f, frontWheelCylinderPistonAreaSquareMetres) : 0.00025f;
+            rearWheelCylinderPistonAreaSquareMetres = IsFinite(rearWheelCylinderPistonAreaSquareMetres) ? Mathf.Max(0.00001f, rearWheelCylinderPistonAreaSquareMetres) : 0.00025f;
+            frontShoeMechanicalRatio = IsFinite(frontShoeMechanicalRatio) ? Mathf.Max(0.1f, frontShoeMechanicalRatio) : 8f;
+            rearShoeMechanicalRatio = IsFinite(rearShoeMechanicalRatio) ? Mathf.Max(0.1f, rearShoeMechanicalRatio) : 8f;
+            liningFrictionCoefficient = Mathf.Clamp(IsFinite(liningFrictionCoefficient) ? liningFrictionCoefficient : 0.35f, 0.05f, 0.8f);
+            frontDrumEffectiveRadiusMetres = IsFinite(frontDrumEffectiveRadiusMetres) ? Mathf.Max(0.05f, frontDrumEffectiveRadiusMetres) : 0.18f;
+            rearDrumEffectiveRadiusMetres = IsFinite(rearDrumEffectiveRadiusMetres) ? Mathf.Max(0.05f, rearDrumEffectiveRadiusMetres) : 0.18f;
             pressureBuildTimeSeconds = IsFinite(pressureBuildTimeSeconds) ? Mathf.Max(0.01f, pressureBuildTimeSeconds) : 0.08f;
             pressureReleaseTimeSeconds = IsFinite(pressureReleaseTimeSeconds) ? Mathf.Max(0.01f, pressureReleaseTimeSeconds) : 0.12f;
             boosterAssist = IsFinite(boosterAssist) ? Mathf.Max(0f, boosterAssist) : 1f;
