@@ -90,7 +90,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (statusText != null)
-                statusText.text = "Green = improvement   Red = trade-off   Grey = unchanged";
+                statusText.text = "Green = improvement   Red = downside   Grey = balanced trade-off or unchanged";
         }
 
         private void ConfirmPendingChange()
