@@ -125,7 +125,7 @@ namespace HeavyHaulers.Vehicle
         {
             totalCost = 0L;
             error = string.Empty;
-            if (!IsInitialized || companySave == null || !companySave.IsInitialized)
+            if (!IsInitialized || companySave == null || !companySave.IsInitialized || material == null)
             {
                 error = "Initialize the loading site after loading the company career.";
                 return false;
