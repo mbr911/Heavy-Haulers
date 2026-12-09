@@ -8,7 +8,7 @@ The road network is authored as data and does not define the size or final geogr
 2. Create a catalog through **Assets → Create → Heavy Haulers → World → Road Network Catalog**.
 3. Add route definitions. Give each route a stable unique ID, optionally identify its start/end region IDs, choose whether it is two-way, and assign its road sections in driving order.
 4. Add route connections to describe junctions between route IDs. Each connection has a unique ID and a junction ID so later routing and map authoring can refer to the same junction.
-5. Run `RoadNetworkCatalog.Validate()` from an editor validation workflow before using the catalog.
+5. Select the catalog asset and press **Validate Road Network** in its Inspector before using the catalog.
 
 ## Validation
 
