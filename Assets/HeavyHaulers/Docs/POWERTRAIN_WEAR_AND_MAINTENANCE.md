@@ -6,7 +6,7 @@
 - Engine wear can be configured per truck prefab using a high-load wear rate, load threshold and temperature threshold. The default wear rate is zero until a truck-specific calibration is approved.
 - Engine wear reduces available engine torque progressively, down to a maximum 35% wear-related reduction at full wear. Thermal torque limiting remains separate and multiplies with wear availability.
 - Existing clutch slip/temperature logic continues to accumulate clutch wear.
-- `TruckWorkshopSystem` local per-truck save format is now version 5 and persists engine wear alongside fuel, temperatures and clutch wear. Versions 0–4 remain accepted; older saves default engine wear to zero.
+- `TruckWorkshopSystem` local per-truck save format is now version 6 and persists engine wear, fuel, temperatures, clutch wear and payload/material identity. Versions 0–5 remain accepted; older saves default engine wear to zero and do not contain payload state.
 - `TruckMaintenanceStation` provides a trigger-bound service bay. It requires the truck stopped inside the bay, explicit configured engine/clutch service prices and a stable workshop save identity.
 - Service costs are calculated from current wear and configured full-wear repair prices. Funds are deducted, wear is repaired and vehicle state is saved. If vehicle-state saving fails, the station restores the previous condition and attempts to refund the payment.
 
