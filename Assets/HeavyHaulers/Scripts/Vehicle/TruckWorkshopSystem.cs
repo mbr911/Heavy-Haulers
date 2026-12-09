@@ -237,6 +237,8 @@ namespace HeavyHaulers.Vehicle
         public TruckWorkshopPreview GetRemovalPreview(string partId)
         {
             TruckWorkshopPreview preview = new TruckWorkshopPreview { PartId = partId };
+            if (vehicle == null || vehicle.Profile == null)
+                return Fail(preview, "Truck physics controller/profile is missing.");
             if (!installedPartIds.Contains(partId))
                 return Fail(preview, "This part is not installed.");
             if (!TryGetPart(partId, out TruckWorkshopPart part))
@@ -247,7 +249,7 @@ namespace HeavyHaulers.Vehicle
             preview.PartName = part.displayName;
             preview.Before = before;
             preview.After = after;
-            preview.Metrics = BuildMetrics(vehicle.Profile, before, after);
+            preview.Metrics = BuildMetrics(vehicle.Profile, before, after, GetComponent<TruckFuelSystem>() == null ? 0f : GetComponent<TruckFuelSystem>().FactoryTankCapacityLitres);
             preview.IsValid = true;
             preview.Error = string.Empty;
             return preview;
