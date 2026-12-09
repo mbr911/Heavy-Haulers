@@ -9,6 +9,7 @@
 - Purchase rows are enabled only when the offer is explicitly available, its price is non-negative, the company can afford it, and a production prefab is registered.
 - Purchasing adds the ownership record and deducts funds through the career save. The UI then attempts to spawn the new truck. If spawning fails, the purchase remains owned and the UI reports the reason; it does not silently refund or destroy the ownership record.
 - The UI shows active/owned status and the current company fund balance. It does not offer selling because no approved resale-value model exists.
+- `TruckGarageSpawnService` publishes active-truck changes so the persistent HUD can rebind telemetry, contextual controls and touch input without moving those UI objects onto the truck prefab.
 
 ## Unity setup
 
