@@ -39,6 +39,7 @@
 - [ ] Validate route quality around steep slopes, soft ground, cliffs and dynamic obstacles in Unity; tune truck capability limits from verified vehicle data.
 - [x] Add robust per-segment minimap clipping for road and off-road paths; keep disconnected road sections as separate line segments to prevent false joins.
 - [x] Add conservative off-road waypoint smoothing that rechecks terrain walkability and height-step limits.
+- [x] Optimize off-road A* open-set operations with a decrease-key binary min-heap and remove temporary allocations from smoothing checks.
 - [ ] Validate smoothed route readability and terrain clearance in Unity, including narrow passages and minimap edges.
 - [ ] Add route cost inputs based on authored distance, surface condition, slope, obstacles and truck capability after those systems provide validated data.
 - [ ] Author production road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
