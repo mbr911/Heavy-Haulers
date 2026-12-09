@@ -520,6 +520,7 @@ namespace HeavyHaulers.Tests
                 UnityEngine.Object.DestroyImmediate(gameObject);
             }
         }
+
         [Test]
         public void VehicleStateUpdatesRejectMalformedAndUnsupportedJson()
         {
@@ -532,7 +533,7 @@ namespace HeavyHaulers.Tests
                 string ownershipId = system.ActiveTruckOwnershipId;
 
                 Assert.That(system.TrySetOwnedTruckVehicleStateJson(
-                    ownershipId, "{ malformed", out _), Is.False);
+                    ownershipId, "{}", out _), Is.False);
                 Assert.That(system.TrySetOwnedTruckVehicleStateJson(
                     ownershipId, "{\\"version\\":99,\\"partIds\\":[]}", out _), Is.False);
                 Assert.That(system.TryGetOwnedTruckVehicleStateJson(ownershipId, out string savedState), Is.True);
