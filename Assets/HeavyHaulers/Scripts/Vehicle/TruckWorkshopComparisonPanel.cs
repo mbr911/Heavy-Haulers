@@ -71,7 +71,7 @@ namespace HeavyHaulers.Vehicle
             if (partDetails != null)
             {
                 string prototypeLabel = preview.IsPrototypePart ? "PROTOTYPE FITMENT - verify exact truck compatibility" : "Verified fitment";
-                partDetails.text = $"{preview.Description}\\n{prototypeLabel}: {preview.FitmentNote}\\nPart cost: {preview.PurchaseCost:0} currency units";
+                partDetails.text = $"{preview.Description}\\n{prototypeLabel}: {preview.FitmentNote}\\nEstimated part cost: {preview.PurchaseCost:0} currency units (economy transaction not connected)";
             }
 
             if (rowsRoot != null)
