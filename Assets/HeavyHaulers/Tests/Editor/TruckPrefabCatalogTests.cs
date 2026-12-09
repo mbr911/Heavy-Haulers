@@ -59,6 +59,41 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void LaunchFleetContainsFiveApprovedTrucksAndKeepsUralResearchSeparate()
+        {
+            Assert.That(TruckFleetSpecifications.All.Count, Is.EqualTo(5));
+            Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("daf-1600-f218"), Is.True);
+            Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("hino-700-zs-4041"), Is.True);
+            Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("ural-next-55571-5121-74"), Is.False);
+            Assert.That(TruckFleetSpecifications.TryGetResearchSpecification(
+                "ural-next-55571-5121-74", out TruckFleetSpecification ural), Is.True);
+            Assert.That(ural.DisplayName, Does.Contain("Ural NEXT"));
+        }
+
+        [Test]
+        public void LaunchCatalogRejectsResearchOnlyUralEntry()
+        {
+            TruckPrefabCatalog catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
+            GameObject prefab = new GameObject("ResearchOnlyUralPrefab");
+            AddTruckPersistenceComponents(prefab, true);
+            SetPrivateField(catalog, "entries", new[]
+            {
+                new TruckPrefabEntry { truckId = "ural-next-55571-5121-74", prefab = prefab }
+            });
+
+            try
+            {
+                Assert.That(catalog.Validate(false, out List<string> errors), Is.False);
+                Assert.That(errors.Exists(error => error.Contains("research-only")), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(prefab);
+            }
+        }
+
+        [Test]
         public void SpawnInjectsOwnedTruckIdentityBeforeFirstFrame()
         {
             GameObject managerObject = new GameObject("GarageSpawnServiceTest");
