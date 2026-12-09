@@ -446,6 +446,14 @@ namespace HeavyHaulers.Vehicle
 
                 GameObject visual = Instantiate(part.visualPrefab, mount, false);
                 visual.name = $"WorkshopPart_{part.partId}";
+                // Workshop visuals must never become physical occupants or add Rigidbody mass.
+                foreach (Collider visualCollider in visual.GetComponentsInChildren<Collider>(true))
+                    visualCollider.enabled = false;
+                foreach (Rigidbody visualBody in visual.GetComponentsInChildren<Rigidbody>(true))
+                {
+                    visualBody.isKinematic = true;
+                    visualBody.detectCollisions = false;
+                }
                 spawnedPartVisuals.Add(visual);
             }
         }
