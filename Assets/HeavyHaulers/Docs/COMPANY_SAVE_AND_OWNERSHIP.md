@@ -2,76 +2,68 @@
 
 ## Implemented source foundation
 
-`CompanySaveSystem` stores the career-level company balance, owned-truck records and active owned truck. The save is JSON under Unity's `Application.persistentDataPath`, with a versioned schema and a `.bak` recovery copy.
+`CompanySaveSystem` stores the career-level company balance, owned-truck records, active truck, contract history/progress, material stockpiles and per-truck serialized state. The save is JSON under Unity's `Application.persistentDataPath`, with a versioned schema and a `.bak` recovery copy.
 
-The current schema deliberately stores money as integer currency units. The game's currency name, display formatting, starting balance and vehicle prices have not been approved here; callers must supply values rather than relying on invented prices.
+The current schema is **v5**. Money is stored as integer currency units. The game's currency name, display formatting, starting balance and vehicle prices have not been approved; callers must supply values rather than relying on invented prices.
 
 Each owned truck record contains:
 - a unique ownership ID;
 - the approved fleet truck ID;
 - acquisition cost in integer currency units;
-- acquisition timestamp in UTC Unix seconds.
+- acquisition timestamp in UTC Unix seconds;
+- a serialized vehicle-state JSON field.
 
 The service supports:
 - creating a new career with an explicitly supplied starting balance and optional starter truck;
-- purchasing only one of the six approved fleet identities when funds are sufficient;
-- selecting only a truck present in the owned fleet;
-- selling an owned truck for an explicitly supplied sale value;
-- applying persisted income and expenses through a checked funds transaction API;
+- purchasing only an approved fleet identity when funds are sufficient;
+- selecting and selling only trucks present in the owned fleet;
+- checked income and expense transactions;
 - saving on application pause and quit in addition to immediate transaction saves;
-- saving and loading the active fleet;
-- rejecting duplicate ownership IDs, unknown fleet IDs, negative balances/costs and invalid active-truck references;
-- recovering from the previous backup when the primary JSON file is missing, unreadable or invalid.
+- contract acceptance, cancellation, delivery progress and completion history;
+- persistent material stockpiles with material-category and volume validation;
+- recovery from the previous backup when the primary JSON file is missing, unreadable or invalid;
+- migration from career schemas v1 through v4 to v5 without discarding the existing company, fleet, contract or stockpile data.
 
 A new career cannot overwrite an existing primary or backup save. The game must explicitly handle the existing career before offering a new-career flow.
 
-## Spawn and workshop integration still required
+## Vehicle identity, garage spawning and workshop persistence
 
-The service records ownership; it does not instantiate or render trucks. The future garage/spawn controller must:
+The source integration is implemented through:
+- `TruckInstanceIdentity` for a stable owned-truck ID;
+- `TruckPrefabCatalog` for mapping approved truck IDs to prefab references and validating required root components;
+- `TruckGarageSpawnService` for spawning the active or another owned truck;
+- `TruckWorkshopSystem` for loading and saving per-truck workshop and vehicle state through the injected company save.
 
-1. Load the career save and display only its owned-truck records.
-2. Resolve the selected record's truck ID to the matching production prefab.
-3. Instantiate the prefab and assign the record's ownership ID through `TruckInstanceIdentity.InitializePersistentId` before the first runtime frame.
-4. Set the active ownership ID only after a valid owned truck is selected/spawned.
-5. Save workshop configuration and per-truck condition using that same stable ownership ID.
-6. Restore the selected truck's fuel, powertrain condition, workshop build and other approved state without duplicating or resetting another truck's record.
+The spawn service assigns the ownership ID before injecting the career save into the workshop. This ensures that the workshop loads the state belonging to the selected owned-truck record rather than a temporary runtime identity. When switching vehicles, it saves the outgoing truck first; if that save fails, it refuses to destroy the current truck or complete the switch.
 
-The existing workshop component currently maintains its own per-truck PlayerPrefs record. Consolidating that state into the career save is a future integration task; do not assume the new career file already contains installed parts, fuel, condition, payload or vehicle damage.
+The saved vehicle state currently includes workshop part IDs, selected dump-body configuration, fuel, powertrain temperatures and wear, and payload volume/density/centre of mass/material identity. Vehicle-state JSON is limited to 1 MB and is checked for a supported version, required part-ID collection and finite physical values before it can be committed with a career transaction. A legacy per-truck PlayerPrefs record can be migrated into the career save on first load. PlayerPrefs remains a fallback for isolated preview/test objects that are not connected to a company save.
 
-## Transaction and failure behaviour
+**Unity asset integration is not complete:** no production truck prefab catalog asset or production gameplay scene is present in the repository yet. The source services and validation rules do not mean that truck prefabs have been created, assigned, or tested in Unity.
 
-Purchase and sale operations update the in-memory state, write the career file, and roll back the in-memory change if the save fails. The file writer first writes a temporary file and preserves the previous valid file as a backup before replacing the primary save.
+## Atomic transactions and failure behaviour
 
-The career save now includes contract acceptance/completion and physical delivery progress (schema v4), plus persistent material stockpiles (schema v3). Company reputation, employees, general job progress beyond delivery contracts, world position, and offline time simulation remain outstanding.
+The company save exposes transactions that update vehicle state together with:
+- company funds (fuel purchases and maintenance);
+- material stockpile volume (loading);
+- physical contract delivery progress;
+- contract reward and completion history.
+
+Production garage-spawned trucks use these transactions when their workshop is connected to the same initialized company save. This avoids the ordinary two-file crash window for those operations. If a transaction fails, its in-memory career values are rolled back; station callers also restore the affected in-memory fuel, payload or wear state where applicable.
+
+The file writer validates the career data, writes a temporary file, preserves the previous valid file as a backup, and attempts backup recovery if replacing the primary file fails.
+
+## Schema history
+
+- **v1:** company funds and owned-truck records.
+- **v2:** active contract ID, acceptance timestamp and completed contract IDs.
+- **v3:** persistent material stockpiles keyed by stable ID and material category.
+- **v4:** active contract delivered material category and accumulated physical discharge volume.
+- **v5:** per-owned-truck `vehicleStateJson`.
+
+The loader migrates v1 through v4 sequentially. In particular, v4 records receive an empty central vehicle-state value, after which the workshop may migrate a legacy PlayerPrefs record for that owned truck.
 
 ## Verification boundary
 
-Edit Mode tests are provided for round-trip serialization, invalid ownership records, backup recovery, purchase affordability, purchase/sale/selection and reload behaviour. They have not been run in Unity in this environment.
+Edit Mode tests cover career serialization/migration, ownership validation, backup recovery, funds and stockpile transactions, contract progress/completion, vehicle-state validation, prefab-catalog validation and garage spawning/switching. They have **not** been run in Unity in this environment. C# delimiter checks were performed on the modified source files, but they are not a substitute for Unity compilation or Edit Mode tests.
 
-
-## Contract identity and completion history (introduced in schema version 2)
-
-Career schema version 2 adds the active contract ID, its acceptance timestamp and a unique list of completed contract IDs. Existing schema version 1 saves migrate with an empty contract history while retaining the company balance and owned-truck records. The current loader continues that migration through schemas 3 and 4 before validation.
-
-Contract acceptance and cancellation are saved with rollback on write failure. Contract completion updates the reward balance, completed-contract history and active-contract fields in one save transaction. This prevents a successful reward payment from being persisted without its corresponding completion record.
-
-
-## Material inventory (schema version 3)
-
-Career schema version 3 introduced persistent material stockpiles keyed by stable stockpile ID, material category and available cubic metres. The current loader migrates schema-v1, v2 and v3 files to schema v4 while preserving existing funds, trucks and contract history. Stockpile adjustments validate IDs, categories, finite volumes and non-negative inventory, and roll back in-memory changes if the save fails.
-
-
-## Physical contract delivery progress (schema version 4)
-
-Career schema version 4 stores the active contract's delivered material category and accumulated discharged volume. Version 1–3 files migrate through the required schema steps while preserving funds, owned trucks, contract history and material stockpiles. Contract delivery progress is saved as physical discharge is flushed by the contract board, and completion clears the progress while adding the reward and completed ID in one career-save transaction.
-
-
-## Owned-truck vehicle state (schema version 5)
-
-Career schema version 5 adds a serialized `vehicleStateJson` field to each owned-truck record. `TruckWorkshopSystem` uses the company career JSON as the primary vehicle-state store when the garage injects the initialized `CompanySaveSystem`. The state includes workshop part IDs, selected dump-body configuration, fuel, powertrain temperatures and wear, payload volume/density/centre of mass and material identity.
-
-Schema-v4 owned-truck records migrate with an empty central vehicle state. On first spawn, the workshop can migrate a legacy per-truck PlayerPrefs record into the career save. PlayerPrefs remains a fallback for isolated test objects or trucks that have not been connected to a company save.
-
-The company save now exposes atomic transactions that update vehicle state together with company funds, material stockpile volume, physical contract delivery progress, or contract reward/completion. Production garage-spawned trucks use these transactions for refuelling, material loading, maintenance and contract delivery. This removes the ordinary two-file crash window for those operations when the central career save is correctly injected.
-
-Vehicle-state JSON is limited to 1 MB per owned truck. A failed transaction restores the in-memory career data and does not commit the associated fund/inventory/progress change.
+The repository still needs real production prefab assets, a prefab catalog asset, scene wiring and Unity/Android validation. Do not treat these source foundations as a built or playable APK.
