@@ -34,3 +34,25 @@ No Ural-specific aftermarket part is declared compatible yet. The Ural fitment r
 ## Physical-effects requirement
 
 Fitment approval is separate from physics approval. A fitted component that changes mass, centre of gravity, track, power, torque, braking, suspension, cooling, or payload must also have evidence-backed physical values before those effects are applied to the vehicle.
+
+
+## Ural NEXT 55571-5121-74 — verified tyre fitments
+
+The truck's documented tyre size is **425/85R21**. The Ural NEXT wheel specification uses disc wheel **533-310 (310-533), 12.00-21**, with 100 mm wheel offset. Tyre-to-rim compatibility uses the 310-533 rim size; the 100 mm offset belongs to the wheel-to-hub interface and must not be treated as part of the tyre bead specification.
+
+Two tyre configurations have been added to the Ural workshop catalogue:
+
+- **KAMA-1260-2 425/85R21 156G** — factory replacement. Ural's change notice replaces KAMA-1260 with KAMA-1260-2 while retaining the same size. The tyre catalogue specifies load index 156 (4,000 kg), speed category G (90 km/h), static loaded radius 585 mm and 560 kPa nominal pressure.
+- **O-184 425/85R21 156J** — cross-country tyre listed in Ural NEXT family tyre documentation. Its manufacturer data specifies recommended rim 310-533, load index 156 (4,000 kg), speed J (100 km/h), static loaded radius 580 mm and 490 kPa tyre pressure.
+
+Both meet the truck's 425/85R21 size, 310-533 rim, 156 load-index and 85 km/h vehicle top-speed requirements. The O-184 has a different loaded radius and tyre pressure, so the truck's central tyre-inflation pressure must follow the tyre and vehicle load tables; do not reuse the KAMA pressure blindly.
+
+**Physics boundary:** these selections currently change the saved workshop configuration and verified fitment metadata only. They do not yet swap a 3D tyre mesh, change WheelCollider radius, or apply a different friction/rolling-resistance curve. Those effects remain neutral until the tyre-specific physics and visual assets are implemented and measured.
+
+### Sources
+
+- Ural factory change notice replacing KAMA-1260 with KAMA-1260-2: https://shop.uralaz.ru/upload/iblock/061/10yhgu7vtflamua2v9ojgg8rltipveyp.pdf
+- KAMA 2024 technical catalogue (425/85R21 KAMA-1260-2, load/speed/radius/pressure/rim): https://www.td-kama.com/upload/kama_catalog_2024_web.pdf
+- Ural NEXT technical manual wheel/rim specification: https://shop.uralaz.ru/upload/iblock/c55/4tyhl8axu43yr63xwl12d2jhbabhw8yu.pdf
+- Ural NEXT family manual tyre alternatives for 55571 series: https://ural-tsvostok.ru/servis-zapchasti/servisnoe-obslujivanie/tech-dokumentaciya/rukovodstva/docs/re_21.02.20.pdf
+- O-184 manufacturer technical data: https://www.truck-sc.ru/katalogi-proizvoditeley/Tyrex.pdf
