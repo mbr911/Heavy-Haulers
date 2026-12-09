@@ -102,7 +102,13 @@ namespace HeavyHaulers.World
             FindNearestRoute(truck.position, out string nearestRouteId,
                 out Vector3 nearestRoadPoint, out float roadDistance);
 
-            Vector3 destinationPoint = FindNearestPoint(destination, truck.position);
+            if (!TryFindNearestPoint(destination, truck.position, out Vector3 destinationPoint))
+            {
+                wasOffRoad = false;
+                return Publish(new RoadNavigationSnapshot(RoadNavigationState.DestinationRouteUnavailable,
+                    null, float.PositiveInfinity, float.PositiveInfinity, Vector3.zero, Vector3.zero, null));
+            }
+
             Vector3 destinationOffset = destinationPoint - truck.position;
             float destinationDistance = destinationOffset.magnitude;
             Vector3 destinationDirection = destinationDistance > 0.001f
@@ -161,7 +167,9 @@ namespace HeavyHaulers.World
                 if (route == null)
                     continue;
 
-                Vector3 point = FindNearestPoint(route, position);
+                if (!TryFindNearestPoint(route, position, out Vector3 point))
+                    continue;
+
                 float distance = Vector3.Distance(position, point);
                 if (distance >= nearestDistance)
                     continue;
@@ -172,9 +180,10 @@ namespace HeavyHaulers.World
             }
         }
 
-        private static Vector3 FindNearestPoint(RoadRouteDefinition route, Vector3 position)
+        private static bool TryFindNearestPoint(RoadRouteDefinition route, Vector3 position,
+            out Vector3 nearest)
         {
-            Vector3 nearest = Vector3.zero;
+            nearest = Vector3.zero;
             float nearestSqrDistance = float.PositiveInfinity;
             for (int sectionIndex = 0; sectionIndex < route.Sections.Count; sectionIndex++)
             {
@@ -199,7 +208,7 @@ namespace HeavyHaulers.World
                     nearest = candidate;
                 }
             }
-            return nearest;
+            return !float.IsPositiveInfinity(nearestSqrDistance);
         }
 
         private static Vector3 ClosestPointOnSegment(Vector3 point, Vector3 start, Vector3 end)
