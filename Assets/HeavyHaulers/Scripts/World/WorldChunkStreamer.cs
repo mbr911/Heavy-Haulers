@@ -16,7 +16,7 @@ namespace HeavyHaulers.World
         [SerializeField, Min(1)] private int unloadRadiusChunks = 3;
         [SerializeField, Min(0.05f)] private float refreshIntervalSeconds = 0.25f;
         [SerializeField, Min(1)] private int maximumChunkOperationsPerFrame = 1;
-        [SerializeField, Min(1)] private int maximumRouteCorridorChunks = 64;
+        [SerializeField, Min(1)] private int maximumRouteCorridorChunks = 128;
 
         private readonly HashSet<Vector2Int> routeCorridorChunks = new HashSet<Vector2Int>();
         private readonly Dictionary<Vector2Int, GameObject> chunkPrefabs =
