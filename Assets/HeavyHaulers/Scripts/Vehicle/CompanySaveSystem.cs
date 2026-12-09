@@ -229,6 +229,7 @@ namespace HeavyHaulers.Vehicle
     public sealed class CompanySaveSystem : MonoBehaviour
     {
         [SerializeField] private string saveFileName = "heavy-haulers-career.json";
+        [SerializeField, HideInInspector] private string saveDirectoryOverride;
 
         private CompanyCareerSaveData data;
 
@@ -238,7 +239,9 @@ namespace HeavyHaulers.Vehicle
         public IReadOnlyList<OwnedTruckSaveData> OwnedTrucks =>
             data == null ? Array.Empty<OwnedTruckSaveData>() : data.ownedTrucks;
 
-        public string SavePath => Path.Combine(Application.persistentDataPath, SanitizeFileName(saveFileName));
+        public string SavePath => Path.Combine(
+            string.IsNullOrWhiteSpace(saveDirectoryOverride) ? Application.persistentDataPath : saveDirectoryOverride,
+            SanitizeFileName(saveFileName));
 
         public bool Load(out string error)
         {
@@ -253,6 +256,12 @@ namespace HeavyHaulers.Vehicle
         public bool CreateNewCareer(long startingFunds, string starterTruckId, out string error)
         {
             error = string.Empty;
+            if (File.Exists(SavePath) || File.Exists(SavePath + ".bak"))
+            {
+                error = "A career save already exists. Load it or explicitly remove it before creating a new career.";
+                return false;
+            }
+
             if (startingFunds < 0)
             {
                 error = "Starting funds cannot be negative.";
@@ -335,9 +344,9 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (saleValue < 0)
+            if (saleValue < 0 || data.companyFunds > long.MaxValue - saleValue)
             {
-                error = "Sale value cannot be negative.";
+                error = "Sale value is invalid or would overflow the company balance.";
                 return false;
             }
 
@@ -351,9 +360,7 @@ namespace HeavyHaulers.Vehicle
             OwnedTruckSaveData removed = data.ownedTrucks[index];
             string previousActiveId = data.activeTruckOwnershipId;
             data.ownedTrucks.RemoveAt(index);
-            data.companyFunds = data.companyFunds > long.MaxValue - saleValue
-                ? long.MaxValue
-                : data.companyFunds + saleValue;
+            data.companyFunds += saleValue;
 
             if (string.Equals(previousActiveId, ownershipId, StringComparison.OrdinalIgnoreCase))
                 data.activeTruckOwnershipId = data.ownedTrucks.Count > 0
