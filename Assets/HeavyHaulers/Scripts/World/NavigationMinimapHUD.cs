@@ -1,0 +1,380 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.World
+{
+    /// <summary>
+    /// Creates a borderless, softly faded navigation minimap under an existing screen-space Canvas.
+    /// Assign a navigation tracker, road catalog and active truck before enabling this component.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class NavigationMinimapHUD : MonoBehaviour
+    {
+        [SerializeField] private RoadNavigationTracker tracker;
+        [SerializeField] private RoadNetworkCatalog catalog;
+        [SerializeField] private Transform truck;
+        [SerializeField] private float mapRangeMetres = 180f;
+        [SerializeField] private float mapCameraHeightMetres = 260f;
+        [SerializeField] private float mapCameraFieldOfView = 60f;
+        [SerializeField] private int mapResolution = 512;
+        [SerializeField] private LayerMask mapCullingMask = -1;
+        [SerializeField] private Vector2 mapSize = new Vector2(270f, 270f);
+        [SerializeField] private Vector2 screenOffset = new Vector2(24f, 24f);
+        [SerializeField] private Color routeColor = new Color(0.08f, 0.62f, 1f, 0.96f);
+        [SerializeField] private Color destinationColor = new Color(1f, 0.78f, 0.12f, 1f);
+
+        private Camera mapCamera;
+        private RenderTexture mapTexture;
+        private RawImage mapImage;
+        private NavigationMinimapLineGraphic routeGraphic;
+        private NavigationMinimapLineGraphic bearingGraphic;
+        private NavigationMinimapMarkerGraphic truckMarker;
+        private NavigationMinimapMarkerGraphic destinationMarker;
+        private Material fadeMaterial;
+        private readonly List<Vector2> routePoints = new List<Vector2>();
+        private string displayedPlanKey;
+
+        public Camera MapCamera => mapCamera;
+        public RawImage MapImage => mapImage;
+
+        private void OnEnable()
+        {
+            if (tracker != null)
+            {
+                tracker.NavigationUpdated += HandleNavigationUpdated;
+                HandleNavigationUpdated(tracker.Snapshot);
+            }
+            BuildView();
+        }
+
+        private void LateUpdate()
+        {
+            if (truck == null || mapCamera == null)
+                return;
+
+            mapCamera.transform.position = truck.position + Vector3.up * Mathf.Max(20f, mapCameraHeightMetres);
+            mapCamera.transform.rotation = Quaternion.Euler(90f, truck.eulerAngles.y, 0f);
+            mapCamera.orthographicSize = Mathf.Max(10f, mapRangeMetres);
+            UpdateBearing();
+        }
+
+        private void OnDisable()
+        {
+            if (tracker != null)
+                tracker.NavigationUpdated -= HandleNavigationUpdated;
+            ReleaseView();
+        }
+
+        private void BuildView()
+        {
+            if (mapImage != null || GetComponentInParent<Canvas>() == null)
+                return;
+
+            RectTransform root = transform as RectTransform;
+            if (root == null)
+                return;
+
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.zero;
+            root.pivot = Vector2.zero;
+            root.anchoredPosition = screenOffset;
+            root.sizeDelta = mapSize;
+
+            GameObject mapObject = new GameObject("FadedWorldMap", typeof(RectTransform), typeof(RawImage));
+            mapObject.transform.SetParent(transform, false);
+            RectTransform mapRect = mapObject.GetComponent<RectTransform>();
+            Stretch(mapRect);
+            mapImage = mapObject.GetComponent<RawImage>();
+            mapImage.raycastTarget = false;
+
+            Shader fadeShader = Shader.Find("HeavyHaulers/Navigation/Soft Fade Map");
+            if (fadeShader != null)
+            {
+                fadeMaterial = new Material(fadeShader);
+                mapImage.material = fadeMaterial;
+            }
+
+            mapTexture = new RenderTexture(Mathf.Clamp(mapResolution, 128, 2048),
+                Mathf.Clamp(mapResolution, 128, 2048), 16, RenderTextureFormat.ARGB32)
+            {
+                name = "HeavyHaulers_Minimap_RT",
+                useMipMap = false,
+                autoGenerateMips = false
+            };
+            mapTexture.Create();
+            mapImage.texture = mapTexture;
+
+            GameObject cameraObject = new GameObject("MinimapCamera", typeof(Camera));
+            cameraObject.transform.SetParent(transform, false);
+            mapCamera = cameraObject.GetComponent<Camera>();
+            mapCamera.targetTexture = mapTexture;
+            mapCamera.orthographic = true;
+            mapCamera.orthographicSize = Mathf.Max(10f, mapRangeMetres);
+            mapCamera.clearFlags = CameraClearFlags.SolidColor;
+            mapCamera.backgroundColor = new Color(0.08f, 0.09f, 0.1f, 1f);
+            mapCamera.cullingMask = mapCullingMask & ~(1 << 5);
+            mapCamera.depth = -100f;
+            mapCamera.enabled = true;
+
+            routeGraphic = CreateLine("RouteLine", routeColor, 5f);
+            bearingGraphic = CreateLine("DestinationBearing", destinationColor, 3f);
+            destinationMarker = CreateMarker("DestinationMarker", destinationColor, 15f, false);
+            truckMarker = CreateMarker("TruckDirection", Color.white, 20f, true);
+        }
+
+        private NavigationMinimapLineGraphic CreateLine(string objectName, Color color, float width)
+        {
+            GameObject lineObject = new GameObject(objectName, typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(NavigationMinimapLineGraphic));
+            lineObject.transform.SetParent(transform, false);
+            RectTransform rect = lineObject.GetComponent<RectTransform>();
+            Stretch(rect);
+            NavigationMinimapLineGraphic graphic = lineObject.GetComponent<NavigationMinimapLineGraphic>();
+            graphic.color = color;
+            graphic.LineWidth = width;
+            graphic.raycastTarget = false;
+            return graphic;
+        }
+
+        private NavigationMinimapMarkerGraphic CreateMarker(string objectName, Color color,
+            float size, bool arrow)
+        {
+            GameObject markerObject = new GameObject(objectName, typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(NavigationMinimapMarkerGraphic));
+            markerObject.transform.SetParent(transform, false);
+            RectTransform rect = markerObject.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(size, size);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            NavigationMinimapMarkerGraphic graphic = markerObject.GetComponent<NavigationMinimapMarkerGraphic>();
+            graphic.color = color;
+            graphic.IsArrow = arrow;
+            graphic.raycastTarget = false;
+            return graphic;
+        }
+
+        private void HandleNavigationUpdated(RoadNavigationSnapshot snapshot)
+        {
+            if (routeGraphic == null)
+                return;
+
+            if (snapshot.SuggestedPlan != null && snapshot.SuggestedPlan.IsSuccessful)
+                DrawPlan(snapshot.SuggestedPlan);
+            if (snapshot.State == RoadNavigationState.NoDestination ||
+                snapshot.State == RoadNavigationState.DestinationRouteUnavailable)
+            {
+                routeGraphic.Clear();
+                displayedPlanKey = null;
+                destinationMarker.gameObject.SetActive(false);
+            }
+            else
+            {
+                destinationMarker.gameObject.SetActive(true);
+            }
+            UpdateBearing();
+        }
+
+        private void DrawPlan(RoadRoutePlan plan)
+        {
+            if (catalog == null || plan == null || !plan.IsSuccessful)
+                return;
+
+            string key = string.Join("|", plan.RouteIds);
+            if (key == displayedPlanKey)
+                return;
+
+            routePoints.Clear();
+            for (int routeIndex = 0; routeIndex < plan.RouteIds.Count; routeIndex++)
+            {
+                RoadRouteDefinition route = catalog.FindRoute(plan.RouteIds[routeIndex]);
+                if (route == null)
+                    continue;
+
+                for (int sectionIndex = 0; sectionIndex < route.Sections.Count; sectionIndex++)
+                {
+                    Vector3[] samples = RoadNavigationRouteView.SampleSection(route.Sections[sectionIndex], 8);
+                    for (int i = 0; i < samples.Length; i++)
+                    {
+                        Vector2 point = WorldToMap(samples[i]);
+                        if (point.sqrMagnitude <= 1.05f * 1.05f)
+                            routePoints.Add(point);
+                    }
+                }
+            }
+            routeGraphic.SetPoints(routePoints);
+            displayedPlanKey = key;
+        }
+
+        private void UpdateBearing()
+        {
+            if (truck == null || bearingGraphic == null || tracker == null)
+                return;
+
+            RoadNavigationSnapshot snapshot = tracker.Snapshot;
+            bool offRoad = snapshot.State == RoadNavigationState.OffRouteMovingTowardDestination ||
+                snapshot.State == RoadNavigationState.OffRouteMovingAwayOrStable;
+            if (!offRoad || snapshot.DestinationDirection.sqrMagnitude < 0.001f)
+            {
+                bearingGraphic.Clear();
+                return;
+            }
+
+            Vector3 localDirection = Quaternion.Inverse(Quaternion.Euler(0f, truck.eulerAngles.y, 0f)) *
+                snapshot.DestinationDirection;
+            Vector2 direction = new Vector2(localDirection.x, localDirection.z).normalized;
+            bearingGraphic.SetPoints(new[] { Vector2.zero, direction * 0.72f });
+        }
+
+        private Vector2 WorldToMap(Vector3 worldPosition)
+        {
+            if (truck == null)
+                return Vector2.zero;
+
+            Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, truck.eulerAngles.y, 0f)) *
+                (worldPosition - truck.position);
+            float range = Mathf.Max(10f, mapRangeMetres);
+            return new Vector2(local.x / range, local.z / range);
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private void ReleaseView()
+        {
+            if (mapCamera != null)
+                Destroy(mapCamera.gameObject);
+            if (mapTexture != null)
+            {
+                mapTexture.Release();
+                Destroy(mapTexture);
+            }
+            if (fadeMaterial != null)
+                Destroy(fadeMaterial);
+            mapCamera = null;
+            mapTexture = null;
+            mapImage = null;
+            routeGraphic = null;
+            bearingGraphic = null;
+            truckMarker = null;
+            destinationMarker = null;
+            fadeMaterial = null;
+        }
+
+        private void OnValidate()
+        {
+            mapRangeMetres = Mathf.Max(10f, mapRangeMetres);
+            mapCameraHeightMetres = Mathf.Max(20f, mapCameraHeightMetres);
+            mapResolution = Mathf.Clamp(mapResolution, 128, 2048);
+            mapSize.x = Mathf.Max(120f, mapSize.x);
+            mapSize.y = Mathf.Max(120f, mapSize.y);
+        }
+    }
+
+    /// <summary>
+    /// Draws a screen-space polyline using a thin quad for each segment.
+    /// Points are normalized to the minimap rectangle, with the origin at its center.
+    /// </summary>
+    public sealed class NavigationMinimapLineGraphic : Graphic
+    {
+        [SerializeField, Min(1f)] private float lineWidth = 4f;
+        private readonly List<Vector2> points = new List<Vector2>();
+
+        public float LineWidth { get => lineWidth; set { lineWidth = Mathf.Max(1f, value); SetVerticesDirty(); } }
+
+        public void SetPoints(IList<Vector2> values)
+        {
+            points.Clear();
+            if (values != null)
+                for (int i = 0; i < values.Count; i++)
+                    points.Add(values[i]);
+            SetVerticesDirty();
+        }
+
+        public void Clear()
+        {
+            points.Clear();
+            SetVerticesDirty();
+        }
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            if (points.Count < 2)
+                return;
+
+            Rect rect = GetPixelAdjustedRect();
+            for (int i = 0; i < points.Count - 1; i++)
+            {
+                Vector2 a = NormalizedToLocal(points[i], rect);
+                Vector2 b = NormalizedToLocal(points[i + 1], rect);
+                Vector2 delta = b - a;
+                if (delta.sqrMagnitude < 0.01f)
+                    continue;
+
+                Vector2 normal = new Vector2(-delta.y, delta.x).normalized * (lineWidth * 0.5f);
+                int index = vh.currentVertCount;
+                AddVertex(vh, a - normal);
+                AddVertex(vh, a + normal);
+                AddVertex(vh, b + normal);
+                AddVertex(vh, b - normal);
+                vh.AddTriangle(index, index + 1, index + 2);
+                vh.AddTriangle(index, index + 2, index + 3);
+            }
+        }
+
+        private static Vector2 NormalizedToLocal(Vector2 point, Rect rect)
+        {
+            return new Vector2(rect.center.x + point.x * rect.width * 0.5f,
+                rect.center.y + point.y * rect.height * 0.5f);
+        }
+
+        private void AddVertex(VertexHelper vh, Vector2 position)
+        {
+            UIVertex vertex = UIVertex.simpleVert;
+            vertex.color = color;
+            vertex.position = position;
+            vh.AddVert(vertex);
+        }
+    }
+
+    /// <summary>
+    /// Minimal geometric marker; the truck marker is a forward-pointing triangle.
+    /// </summary>
+    public sealed class NavigationMinimapMarkerGraphic : Graphic
+    {
+        public bool IsArrow { get; set; }
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            Rect rect = GetPixelAdjustedRect();
+            Vector2 center = rect.center;
+            if (IsArrow)
+            {
+                vh.AddVert(new Vector3(center.x, rect.yMax, 0f), color, Vector2.zero);
+                vh.AddVert(new Vector3(rect.xMin, rect.yMin, 0f), color, Vector2.zero);
+                vh.AddVert(new Vector3(rect.xMax, rect.yMin, 0f), color, Vector2.zero);
+                vh.AddTriangle(0, 1, 2);
+            }
+            else
+            {
+                const int segments = 20;
+                vh.AddVert(center, color, Vector2.zero);
+                for (int i = 0; i < segments; i++)
+                {
+                    float angle = i * Mathf.PI * 2f / segments;
+                    vh.AddVert(new Vector3(center.x + Mathf.Cos(angle) * rect.width * 0.5f,
+                        center.y + Mathf.Sin(angle) * rect.height * 0.5f, 0f), color, Vector2.zero);
+                }
+                for (int i = 0; i < segments; i++)
+                    vh.AddTriangle(0, i + 1, (i + 1) % segments + 1);
+            }
+        }
+    }
+}
