@@ -56,7 +56,9 @@
 - [ ] Build the garage UI and approve starting funds, currency presentation and truck price data.
 - [x] Add configurable delivery contract definitions, destination-bound delivery zones, single-active-contract acceptance/cancellation, material-aware delivery validation, persistent progress and atomic company-fund/completion-history payment.
 - [ ] Add Unity validation of schema-v1 migration, contract restoration, delivery trigger behaviour and payment rollback.
-- [ ] Add material inventory, stockpiles, sourcing, loading/unloading interactions and partial-delivery accounting.
+- [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.
+- [ ] Add material sourcing/purchasing, physical loader equipment and visual loading/unloading interactions.
+- [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
 - [ ] Fuel purchasing, wear, maintenance, employee drivers, wages, and offline job simulation.
 
 ## Milestone 5 — Android optimization and release readiness
