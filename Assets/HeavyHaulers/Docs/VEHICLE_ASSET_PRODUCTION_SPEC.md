@@ -27,7 +27,7 @@ A visual change to an approved truck is not required merely because a generic re
 |---|---|---|---|---|
 | daf-1600-f218 | DAF 1600 F218, first-generation F218 cab | Two axles, per user correction | 6 m³ | Use the approved Gemini image as the visual authority. Preserve the approved cab, front, colours and body appearance. |
 | toyota-da116-1976 | Toyota DA116, 1976, long bonnet | Not fixed in this document; follow the approved image | 6 m³ | Preserve the long-bonnet DA116 identity and the approved Gemini design. |
-| shacman-f3000 | Shacman F3000 | 6×4 | 16 m³ reference configuration; capacity may be a later body option | White cab. No Sudanese flag or Sudanese plate. |
+| shacman-f3000 | Shacman F3000 | 6×4 | 16 m³ | White cab. No Sudanese flag or Sudanese plate. |
 | renault-kerax-380-34 | Renault Kerax 380.34 | 6×4 | 16 m³ | Preserve the approved Kerax cab. Dump body design is shared visually with Hino. |
 | hino-700-zs-4041 | Hino 700 ZS 4041 | 6×4 | 18 m³ | Preserve the approved Hino 700 cab. Dump body design is shared visually with Renault. |
 | ural-next-55571-5121-74 | Ural NEXT 55571-5121-74 | 6×6 | Factory rear-tip body options: 8 m³ bucket, 8.5 m³ box, 10 m³ bucket, 11.5 m³ box | Visual reference sheet is pending. Do not invent cab/body appearance; use the approved Ural reference once supplied/approved. |
