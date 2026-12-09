@@ -14,6 +14,7 @@ namespace HeavyHaulers.World
         [SerializeField] private RoadNavigationTracker tracker;
         [SerializeField] private RoadNetworkCatalog catalog;
         [SerializeField] private Transform truck;
+        [SerializeField] private OffRoadTerrainRoutePlanner offRoadPlanner;
         [SerializeField] private float mapRangeMetres = 180f;
         [SerializeField] private float mapCameraHeightMetres = 260f;
         [SerializeField] private int mapResolution = 512;
@@ -28,6 +29,7 @@ namespace HeavyHaulers.World
         private RawImage mapImage;
         private NavigationMinimapLineGraphic routeGraphic;
         private NavigationMinimapLineGraphic bearingGraphic;
+        private NavigationMinimapLineGraphic offRoadGraphic;
         private NavigationMinimapMarkerGraphic truckMarker;
         private NavigationMinimapMarkerGraphic destinationMarker;
         private Material fadeMaterial;
@@ -87,6 +89,7 @@ namespace HeavyHaulers.World
             mapCamera.transform.rotation = Quaternion.Euler(90f, truck.eulerAngles.y, 0f);
             mapCamera.orthographicSize = Mathf.Max(10f, mapRangeMetres);
             UpdateBearing();
+            UpdateOffRoadProjection();
             UpdateDestinationMarker(tracker != null ? tracker.Snapshot : default(RoadNavigationSnapshot));
             UpdateRouteProjection();
         }
@@ -150,6 +153,7 @@ namespace HeavyHaulers.World
 
             routeGraphic = CreateLine("RouteLine", routeColor, 5f);
             bearingGraphic = CreateLine("DestinationBearing", destinationColor, 3f);
+            offRoadGraphic = CreateLine("OffRoadSuggestedPath", new Color(1f, 0.58f, 0.12f, 0.98f), 4f);
             destinationMarker = CreateMarker("DestinationMarker", destinationColor, 15f, false);
             truckMarker = CreateMarker("TruckDirection", Color.white, 20f, true);
         }
@@ -205,6 +209,7 @@ namespace HeavyHaulers.World
                 destinationMarker.gameObject.SetActive(true);
             }
             UpdateBearing();
+            UpdateOffRoadProjection();
             UpdateDestinationMarker(snapshot);
             UpdateRouteProjection();
         }
@@ -275,6 +280,26 @@ namespace HeavyHaulers.World
             routeGraphic.SetPoints(visiblePoints);
         }
 
+        private void UpdateOffRoadProjection()
+        {
+            if (offRoadGraphic == null || offRoadPlanner == null || truck == null ||
+                offRoadPlanner.CurrentRoute == null || !offRoadPlanner.CurrentRoute.IsSuccessful)
+            {
+                if (offRoadGraphic != null) offRoadGraphic.Clear();
+                return;
+            }
+
+            var points = new List<Vector2>();
+            IReadOnlyList<Vector3> worldPoints = offRoadPlanner.CurrentRoute.Points;
+            for (int i = 0; i < worldPoints.Count; i++)
+            {
+                Vector2 point = WorldToMap(worldPoints[i]);
+                if (Mathf.Abs(point.x) <= 1f && Mathf.Abs(point.y) <= 1f)
+                    points.Add(point);
+            }
+            offRoadGraphic.SetPoints(points);
+        }
+
         private void UpdateBearing()
         {
             if (truck == null || bearingGraphic == null || tracker == null)
@@ -330,6 +355,8 @@ namespace HeavyHaulers.World
                 Destroy(routeGraphic.gameObject);
             if (bearingGraphic != null)
                 Destroy(bearingGraphic.gameObject);
+            if (offRoadGraphic != null)
+                Destroy(offRoadGraphic.gameObject);
             if (truckMarker != null)
                 Destroy(truckMarker.gameObject);
             if (destinationMarker != null)
@@ -346,6 +373,7 @@ namespace HeavyHaulers.World
             mapImage = null;
             routeGraphic = null;
             bearingGraphic = null;
+            offRoadGraphic = null;
             truckMarker = null;
             destinationMarker = null;
             fadeMaterial = null;
