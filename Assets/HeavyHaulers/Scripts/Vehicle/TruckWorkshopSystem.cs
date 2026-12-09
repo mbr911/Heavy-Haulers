@@ -42,6 +42,7 @@ namespace HeavyHaulers.Vehicle
         public bool prototypeGameplayPart = true;
         public bool requiresFuturePhysicsSystem;
         public bool requiresPowertrainConditionSystem;
+        public bool requiresTurbochargedEngine;
         public float engineCoolingMultiplier = 1f;
         public float chargeAirCoolingMultiplier = 1f;
         public float clutchCapacityMultiplier = 1f;
@@ -241,8 +242,11 @@ namespace HeavyHaulers.Vehicle
                 return Fail(preview, compatibilityError);
             if (part.requiresFuturePhysicsSystem)
                 return Fail(preview, "This upgrade is listed for the full workshop catalogue, but its dedicated physics subsystem is not connected yet. It cannot be installed in this build.");
-            if (part.requiresPowertrainConditionSystem && GetComponent<TruckPowertrainConditionSystem>() == null)
+            TruckPowertrainConditionSystem conditionSystem = GetComponent<TruckPowertrainConditionSystem>();
+            if (part.requiresPowertrainConditionSystem && conditionSystem == null)
                 return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");
+            if (part.requiresTurbochargedEngine && (conditionSystem == null || !conditionSystem.IsTurbochargedEngine))
+                return Fail(preview, "This intercooler is only compatible with a truck configured with a turbocharged engine.");
 
             string replacedId = FindInstalledInSlot(part.slotId);
             TruckWorkshopPart replaced = null;
@@ -414,6 +418,7 @@ namespace HeavyHaulers.Vehicle
                 if (!TryGetPart(partId, out TruckWorkshopPart part) ||
                     part.requiresFuturePhysicsSystem ||
                     (part.requiresPowertrainConditionSystem && GetComponent<TruckPowertrainConditionSystem>() == null) ||
+                    (part.requiresTurbochargedEngine && (GetComponent<TruckPowertrainConditionSystem>() == null || !GetComponent<TruckPowertrainConditionSystem>().IsTurbochargedEngine)) ||
                     !IsCompatible(part, out _))
                     continue;
 
@@ -596,7 +601,7 @@ namespace HeavyHaulers.Vehicle
                     "Higher air delivery; requires matching fuelling, cooling and engine calibration.", 1.16f, 1.20f, 48f),
                 Part("intercooler-upgrade", "Charge-air cooler upgrade", "charge-air-cooling", TruckPartCategory.Cooling,
                     "Reduces intake-air temperature under sustained boost and restores charge density on turbocharged engines.", 1f, 1f, 32f,
-                    chargeAirCooling: 1.25f, requiresCondition: true),
+                    chargeAirCooling: 1.25f, requiresCondition: true, requiresTurbo: true),
                 Part("heavy-duty-radiator", "Heavy-duty radiator", "radiator", TruckPartCategory.Cooling,
                     "Adds engine heat-rejection capacity for sustained heavy pulls.", 1f, 1f, 28f,
                     engineCooling: 1.3f, requiresCondition: true),
@@ -664,7 +669,7 @@ namespace HeavyHaulers.Vehicle
             float body = 0f, float fuel = 0f, bool futureSystem = false, float trackWidth = 0f,
             float differentialBias = 0f, float antiRoll = 0f,
             float engineCooling = 1f, float chargeAirCooling = 1f, float clutchCapacity = 1f,
-            bool requiresCondition = false)
+            bool requiresCondition = false, bool requiresTurbo = false)
         {
             return new TruckWorkshopPart
             {
@@ -685,6 +690,7 @@ namespace HeavyHaulers.Vehicle
                 chargeAirCoolingMultiplier = chargeAirCooling,
                 clutchCapacityMultiplier = clutchCapacity,
                 requiresPowertrainConditionSystem = requiresCondition,
+                requiresTurbochargedEngine = requiresTurbo,
                 suspensionSpringMultiplier = spring,
                 suspensionDampingMultiplier = damping,
                 serviceBrakeTorqueMultiplier = brake,
