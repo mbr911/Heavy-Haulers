@@ -323,5 +323,66 @@ namespace HeavyHaulers.Tests
                 UnityEngine.Object.DestroyImmediate(reloadObject);
             }
         }
+
+        [Test]
+        public void VersionTwoCareerSaveMigratesContractProgressIntoSchemaThree()
+        {
+            Directory.CreateDirectory(directory);
+            string legacyJson = "{\\n" +
+                "  \\"schemaVersion\\": 2,\\n" +
+                "  \\"companyFunds\\": 8800,\\n" +
+                "  \\"activeTruckOwnershipId\\": \\"\",\\n" +
+                "  \\"ownedTrucks\\": [],\\n" +
+                "  \\"activeContractId\\": \\"site-concrete-03\",\\n" +
+                "  \\"activeContractAcceptedAtUnixSeconds\\": 1700000000,\\n" +
+                "  \\"completedContractIds\\": [\\"site-sand-01\\"]\\n" +
+                "}";
+            File.WriteAllText(savePath, legacyJson);
+
+            Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error),
+                Is.True, error);
+            Assert.That(loaded.schemaVersion, Is.EqualTo(3));
+            Assert.That(loaded.companyFunds, Is.EqualTo(8800));
+            Assert.That(loaded.activeContractId, Is.EqualTo("site-concrete-03"));
+            Assert.That(loaded.activeContractAcceptedAtUnixSeconds, Is.EqualTo(1700000000));
+            CollectionAssert.Contains(loaded.completedContractIds, "site-sand-01");
+            Assert.That(loaded.materialStockpiles, Is.Empty);
+        }
+
+        [Test]
+        public void MaterialStockpileAdjustmentsPersistAndRejectUnderflowOrMaterialChanges()
+        {
+            GameObject gameObject = new GameObject("MaterialStockpileSaveTest");
+            GameObject reloadObject = new GameObject("MaterialStockpileReloadTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(0, string.Empty, out string createError), Is.True, createError);
+                Assert.That(system.TryAdjustMaterialStockpile("quarry-north", PayloadMaterialType.CrushedAggregate,
+                    12f, out string initializeError), Is.True, initializeError);
+                Assert.That(system.TryAdjustMaterialStockpile("quarry-north", PayloadMaterialType.CrushedAggregate,
+                    -5f, out string withdrawError), Is.True, withdrawError);
+                Assert.That(system.TryAdjustMaterialStockpile("quarry-north", PayloadMaterialType.CrushedAggregate,
+                    -8f, out string underflowError), Is.False);
+                Assert.That(underflowError, Does.Contain("enough material"));
+                Assert.That(system.TryAdjustMaterialStockpile("quarry-north", PayloadMaterialType.Sand,
+                    1f, out string mismatchError), Is.False);
+                Assert.That(mismatchError, Does.Contain("different material"));
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.That(reloaded.TryGetMaterialStockpile("quarry-north", out MaterialStockpileSaveData stockpile),
+                    Is.True);
+                Assert.That(stockpile.availableVolumeCubicMetres, Is.EqualTo(7f).Within(0.0001f));
+                Assert.That(stockpile.materialType, Is.EqualTo(PayloadMaterialType.CrushedAggregate));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+            }
+        }
     }
 }
