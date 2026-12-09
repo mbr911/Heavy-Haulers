@@ -151,7 +151,7 @@ namespace HeavyHaulers.Tests
             SetPrivateField(catalog, "entries", new[]
             {
                 new TruckPrefabEntry { truckId = "daf-1600-f218", prefab = firstPrefab },
-                new TruckPrefabEntry { truckId = "ural-next-55571-5121-74", prefab = secondPrefab }
+                new TruckPrefabEntry { truckId = "toyota-da116-1976", prefab = secondPrefab }
             });
             SetPrivateField(service, "companySave", save);
             SetPrivateField(service, "prefabCatalog", catalog);
@@ -162,7 +162,7 @@ namespace HeavyHaulers.Tests
             try
             {
                 Assert.That(save.CreateNewCareer(0, "daf-1600-f218", out string createError), Is.True, createError);
-                Assert.That(save.TryPurchaseTruck("ural-next-55571-5121-74", 0,
+                Assert.That(save.TryPurchaseTruck("toyota-da116-1976", 0,
                     out string secondOwnershipId, out string purchaseError), Is.True, purchaseError);
 
                 Assert.That(service.TrySpawnActiveTruck(spawnPointObject.transform,
@@ -227,7 +227,7 @@ namespace HeavyHaulers.Tests
             SetPrivateField(catalog, "entries", new[]
             {
                 new TruckPrefabEntry { truckId = "daf-1600-f218", prefab = firstPrefab },
-                new TruckPrefabEntry { truckId = "ural-next-55571-5121-74", prefab = secondPrefab }
+                new TruckPrefabEntry { truckId = "toyota-da116-1976", prefab = secondPrefab }
             });
             SetPrivateField(service, "companySave", save);
             SetPrivateField(service, "prefabCatalog", catalog);
@@ -239,7 +239,7 @@ namespace HeavyHaulers.Tests
             try
             {
                 Assert.That(save.CreateNewCareer(0, "daf-1600-f218", out string createError), Is.True, createError);
-                Assert.That(save.TryPurchaseTruck("ural-next-55571-5121-74", 0,
+                Assert.That(save.TryPurchaseTruck("toyota-da116-1976", 0,
                     out string secondOwnershipId, out string purchaseError), Is.True, purchaseError);
                 Assert.That(service.TrySpawnActiveTruck(spawnPointObject.transform,
                     out GameObject firstSpawn, out string firstError), Is.True, firstError);
