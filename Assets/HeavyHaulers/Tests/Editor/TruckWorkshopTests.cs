@@ -170,6 +170,55 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void WorkshopCatalogueDeclaresCompatibilityForEveryPart()
+        {
+            TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
+            foreach (TruckWorkshopPart part in parts)
+            {
+                Assert.That(part.compatibleTruckIds, Is.Not.Null, part.partId);
+                Assert.That(part.compatibleTruckIds.Length, Is.GreaterThan(0), part.partId);
+            }
+
+            TruckWorkshopPart exhaust = System.Array.Find(parts, part => part.partId == "exhaust-brake-upgrade");
+            TruckWorkshopPart intercooler = System.Array.Find(parts, part => part.partId == "intercooler-upgrade");
+            CollectionAssert.DoesNotContain(exhaust.compatibleTruckIds, "shacman-f3000");
+            CollectionAssert.DoesNotContain(intercooler.compatibleTruckIds, "daf-1600-f218");
+            CollectionAssert.DoesNotContain(intercooler.compatibleTruckIds, "toyota-da116-1976");
+            CollectionAssert.Contains(intercooler.compatibleTruckIds, "hino-700-zs-4041");
+        }
+
+        [Test]
+        public void TruckIdentityCanBeAssignedByOwnershipRecordBeforePersistence()
+        {
+            var gameObject = new UnityEngine.GameObject("OwnedTruckIdentityTest");
+            try
+            {
+                var identity = gameObject.AddComponent<TruckInstanceIdentity>();
+                Assert.That(identity.IsRuntimeOnlyIdentity, Is.True);
+                Assert.That(identity.InitializePersistentId("owned-truck-00042"), Is.True);
+                Assert.That(identity.PersistentId, Is.EqualTo("owned-truck-00042"));
+                Assert.That(identity.IsRuntimeOnlyIdentity, Is.False);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(gameObject); }
+        }
+
+        [Test]
+        public void PowertrainPersistentRestoreClampsAndRestoresWear()
+        {
+            var gameObject = new UnityEngine.GameObject("PowertrainPersistenceTest");
+            try
+            {
+                var condition = gameObject.AddComponent<TruckPowertrainConditionSystem>();
+                condition.RestorePersistentCondition(118f, 42f, 155f, 0.65f);
+                Assert.That(condition.EngineTemperatureC, Is.EqualTo(118f).Within(0.001f));
+                Assert.That(condition.IntakeAirTemperatureC, Is.EqualTo(42f).Within(0.001f));
+                Assert.That(condition.ClutchTemperatureC, Is.EqualTo(155f).Within(0.001f));
+                Assert.That(condition.ClutchWear01, Is.EqualTo(0.65f).Within(0.001f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(gameObject); }
+        }
+
+        [Test]
         public void WorkshopIdentityKeepsThermalAndClutchSystemsUnmodified()
         {
             TruckWorkshopModifiers modifiers = TruckWorkshopModifiers.Identity;
