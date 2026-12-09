@@ -7,7 +7,7 @@
 - `ContractDeliveryZone` registers trucks inside a destination trigger. The board counts only material physically discharged by the dump-body controller, and only the contract's required material at its assigned site.
 - Payloads created by `PayloadMaterialDefinition` now retain their material category through dump-body discharge and payload copies. Legacy payloads without a category are deliberately rejected for contract delivery.
 - Delivery completes only after the required material volume has physically discharged at the assigned site, the truck has stopped, and the dump body is fully lowered. Material still in the truck is not counted as delivered.
-- Payment and completion history are committed together through `CompanySaveSystem.TryCompleteActiveContract`. If the save fails after the payload is cleared, the board attempts to restore the payload and reports a restoration failure explicitly.
+- Reward payment, active-contract clearing and completed-contract history are committed together through `CompanySaveSystem.TryCompleteActiveContract`. Physical cargo is discharged by the dump-body system; the board does not magically clear the truck's payload.
 
 ## Unity setup
 
@@ -20,19 +20,19 @@
 ## Explicit limitations
 
 - Accepted contract ID, acceptance timestamp, completed contract IDs and physical delivery progress are stored in career save schema version 4. Version 1–3 career files migrate in memory without discarding funds, owned trucks, contract history or stockpiles; the next save writes schema 4. Completion updates funds and contract history in one save transaction.
-- There is no material stockpile, purchase/sourcing, loader, loading interaction, partial delivery, destination-specific capacity, contract expiry, reputation, penalties or customer scheduling yet.
+- Material stockpiles and loading stations exist separately; physical loader vehicles/animations, material purchasing, destination stock capacity, contract expiry, reputation, penalties and customer scheduling are not implemented yet.
 - Partial deliveries can accumulate across visits and trucks as long as the material category and destination match. Excess material is not separately credited.
 - Each contract is bound to one configured destination site ID; delivery zones must use the matching ID. A different site cannot add delivery progress or complete the active contract.
 - Progress is saved periodically and on normal application pause/quit. A force-stop or power loss between the per-truck payload save and career progress save can still leave a small cross-store mismatch.
 - A configured reward is a data value in the game's integer fund units; the game currency display and actual economy balance remain unapproved.
-- Trigger entry is the delivery-site signal. Final collider sizing, truck stopping tolerance and body interlocks must be validated in Unity Play Mode.
+- The delivery trigger registers the truck and subscribes to actual dump-body discharge events. Final collider sizing, truck stopping tolerance and body interlocks must be validated in Unity Play Mode.
 - No Unity compilation or Edit Mode tests have been run in the current environment.
 
 ## Tests
 
-`CompanyContractBoardTests` covers catalog validation, duplicate IDs, acceptance exclusivity, cancellation and material identity creation. It does not replace Play Mode validation of trigger geometry, dump-body state, or payment rollback.
+`CompanyContractBoardTests` covers catalog validation, duplicate IDs, acceptance exclusivity, cancellation, saved-contract restoration and material identity. `TruckDumpBodyDischargeTests` covers physical discharge events. These do not replace Play Mode validation of trigger geometry, dump-body hydraulics, or payment rollback.
 
 
 ## Vehicle cargo persistence boundary
 
-Truck payload volume, density, material category and centre of mass are now stored in the per-truck workshop save (version 6). Delivery saves the truck after clearing its cargo, then commits the company reward and completed-contract record. These writes are in separate storage systems (PlayerPrefs and the career JSON file), so a process crash between them can still leave a cross-system mismatch. A unified transactional save is required before release.
+Truck payload volume, density, material category and centre of mass are stored in the per-truck workshop save (version 6). During delivery, the truck's reduced payload is saved before its accumulated physical discharge is committed to career schema v4. The workshop state and career progress use separate stores (PlayerPrefs and career JSON), so a process crash between the two writes can still leave a cross-system mismatch. A unified transactional save is required before release.
