@@ -101,10 +101,16 @@ namespace HeavyHaulers.Vehicle
             IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z) &&
             value.x > 0f && value.y > 0f && value.z > 0f;
 
-        private static bool Fits(Vector3 part, Vector3 available) =>
-            part.x <= available.x + DimensionToleranceMetres &&
-            part.y <= available.y + DimensionToleranceMetres &&
-            part.z <= available.z + DimensionToleranceMetres;
+        private static bool Fits(Vector3 part, Vector3 available)
+        {
+            float[] p = { part.x, part.y, part.z };
+            float[] a = { available.x, available.y, available.z };
+            Array.Sort(p);
+            Array.Sort(a);
+            return p[0] <= a[0] + DimensionToleranceMetres &&
+                   p[1] <= a[1] + DimensionToleranceMetres &&
+                   p[2] <= a[2] + DimensionToleranceMetres;
+        }
 
         private static bool IsFinite(float value) =>
             !float.IsNaN(value) && !float.IsInfinity(value);
