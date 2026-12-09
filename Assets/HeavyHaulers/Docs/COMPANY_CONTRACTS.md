@@ -15,15 +15,15 @@
 2. Enter unique IDs, material categories, required volumes and reward units. No production prices or reward values are supplied by code.
 3. Add `CompanyContractBoard` to a career/gameplay manager and assign the initialized `CompanySaveSystem` and contract definitions.
 4. Add a collider to each delivery site, enable **Is Trigger**, add `ContractDeliveryZone`, and assign the board.
-5. Ensure truck colliders are children of the same root GameObject that owns `TruckVehicleController`.
+5. Ensure truck colliders are children of the same root GameObject that owns `TruckVehicleController`.\n6. Add `CompanyContractBoardUI` to a Canvas panel, assign the board, a content root, and a button prefab containing a legacy UI `Text` child. Optionally assign active-contract/status Text fields and a cancel Button. The UI builds available/completed rows, disables new acceptance while another contract is active, and shows persisted delivery progress.
 
 ## Explicit limitations
 
-- Accepted contract ID, acceptance timestamp, completed contract IDs and physical delivery progress are stored in career save schema version 4. Version 1–3 career files migrate in memory without discarding funds, owned trucks, contract history or stockpiles; the next save writes schema 4. Completion updates funds and contract history in one save transaction.
-- Material stockpiles and loading stations exist separately; physical loader vehicles/animations, material purchasing, destination stock capacity, contract expiry, reputation, penalties and customer scheduling are not implemented yet.
+- Accepted contract ID, acceptance timestamp, completed contract IDs and physical delivery progress are stored in career save schema version 5. Version 1–4 career files migrate in memory without discarding funds, owned trucks, contract history, stockpiles or adding empty per-truck state; the next save writes schema 5. Completion updates funds and contract history in one save transaction.
+- Material stockpiles and loading stations exist separately; atomic stockpile purchasing is available with explicitly configured integer-unit prices and stopped-truck supplier-zone validation. Physical loader vehicles/animations, destination stock capacity, contract expiry, reputation, penalties and customer scheduling are not implemented yet.
 - Partial deliveries can accumulate across visits and trucks as long as the material category and destination match. Excess material is not separately credited.
 - Each contract is bound to one configured destination site ID; delivery zones must use the matching ID. A different site cannot add delivery progress or complete the active contract.
-- Progress is saved periodically and on normal application pause/quit. Legacy PlayerPrefs fallback remains non-atomic and is intended only for isolated test/preview trucks; production owned trucks must receive the career save from the garage spawn service.
+- Progress is saved periodically and on normal application pause/quit. Production owned trucks spawned through the garage path can commit cargo state and delivery progress into the same career JSON transaction; legacy PlayerPrefs fallback remains non-atomic and is intended only for isolated test/preview trucks.
 - A configured reward is a data value in the game's integer fund units; the game currency display and actual economy balance remain unapproved.
 - The delivery trigger registers the truck and subscribes to actual dump-body discharge events. Final collider sizing, truck stopping tolerance and body interlocks must be validated in Unity Play Mode.
 - No Unity compilation or Edit Mode tests have been run in the current environment.
@@ -35,4 +35,4 @@
 
 ## Vehicle cargo persistence boundary
 
-Truck payload volume, density, material category and centre of mass are stored in the per-truck workshop save (version 6). During delivery, the truck's reduced payload is saved before its accumulated physical discharge is committed to career schema v4. The workshop state and career progress use separate stores (PlayerPrefs and career JSON), so a process crash between the two writes can still leave a cross-system mismatch. A unified transactional save is required before release.
+Truck payload volume, density, material category and centre of mass are stored in the per-truck workshop state (version 6) inside the company career save when the garage injects `CompanySaveSystem`. For production-owned trucks, physical discharge progress and the updated truck state are committed together through the career save transaction. The isolated PlayerPrefs preview fallback still cannot provide this cross-system atomicity.
