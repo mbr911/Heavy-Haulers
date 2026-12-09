@@ -1,0 +1,201 @@
+# Vehicle Asset Production Specification
+
+Status: Production baseline draft  
+Target: Unity 6.6, Android  
+Applies to: The five approved launch-fleet trucks  
+Authority: User-approved Gemini vehicle images and project-approved specifications
+
+## 1. Reference authority and change control
+
+The approved Gemini image for each truck is the primary visual authority for that truck. Do not replace it with generic web images, a visually similar truck, or an assumed manufacturer variant.
+
+The generated multi-view sheets are preferred for modelling when available. Until a sheet exists, use the approved primary image and mark hidden geometry as provisional. Do not invent unseen mechanical details and do not block the first modelling pass on details that can be safely kept simple.
+
+A visual change to an approved truck is not required merely because a generic reference differs. Record proposed changes for a later review; do not silently alter an approved design.
+
+## 2. Approved launch fleet
+
+| ID | Vehicle | Axle / drive configuration | Dump body | Visual constraints |
+|---|---|---|---|---|
+| daf-1600-f218 | DAF 1600 F218, first-generation F218 cab | Two axles, per user correction | 6 m³ | Use the approved Gemini image as the visual authority. Preserve the approved cab, front, colours and body appearance. |
+| toyota-da116-1976 | Toyota DA116, 1976, long bonnet | Not fixed in this document; follow the approved image | 6 m³ | Preserve the long-bonnet DA116 identity and the approved Gemini design. |
+| shacman-f3000 | Shacman F3000 | 6×4 | 16 m³ reference configuration; capacity may be a later body option | White cab. No Sudanese flag or Sudanese plate. |
+| renault-kerax-380-34 | Renault Kerax 380.34 | 6×4 | 16 m³ | Preserve the approved Kerax cab. Dump body design is shared visually with Hino. |
+| hino-700-zs-4041 | Hino 700 ZS 4041 | 6×4 | 18 m³ | Preserve the approved Hino 700 cab. Dump body design is shared visually with Renault. |
+
+The approved fleet order and identities are fixed for the launch scope. Do not substitute another model or silently change an axle configuration.
+
+## 3. Source-of-truth data versus provisional data
+
+Keep these categories separate in modelling notes and Unity data:
+
+- **Approved:** explicitly confirmed fleet identity, drive/axle configuration, body capacity, and visible design in the approved Gemini image.
+- **Sourced technical data:** engine, gearbox, axle, brake and other mechanical specifications already recorded in the project's approved technical notes.
+- **Provisional:** dimensions inferred from images, unseen chassis details, exact suspension geometry, hydraulic cylinder placement, hidden tanks, exhaust routing, battery boxes, rear lamp construction, and other unverified geometry.
+
+Do not turn a provisional estimate into a real-world specification. Where a physical dimension is not confirmed, use a temporary modelling estimate clearly labelled provisional and replace it when reliable measurements or references become available.
+
+## 4. Unity asset folder and prefab convention
+
+Use a consistent structure for each truck:
+
+```text
+Assets/HeavyHaulers/Vehicles/
+  Shared/
+    Materials/
+    Textures/
+    Meshes/
+    Prefabs/
+  DAF1600F218/
+    Models/
+    Materials/
+    Textures/
+    Prefabs/
+    References/
+  ToyotaDA116/
+    Models/
+    Materials/
+    Textures/
+    Prefabs/
+    References/
+  ShacmanF3000/
+    Models/
+    Materials/
+    Textures/
+    Prefabs/
+    References/
+  RenaultKerax38034/
+    Models/
+    Materials/
+    Textures/
+    Prefabs/
+    References/
+  Hino700ZS4041/
+    Models/
+    Materials/
+    Textures/
+    Prefabs/
+    References/
+```
+
+Do not create empty folders just to satisfy this document. Add folders with the first real asset. Keep source reference images in the relevant References folder only after the user supplies the approved files to the repository.
+
+Recommended prefab hierarchy:
+
+```text
+Truck_<TruckId>
+  PhysicsRoot                 (Rigidbody and vehicle controller)
+  Chassis
+    Frame
+    Axles
+    FuelAndUtilityComponents
+  Cab
+    CabBody
+    Glass
+    Mirrors
+    Lights
+    Interior
+  DumpBody
+    BodyShell
+    Tailgate
+    HydraulicRig
+  Wheels
+    WheelColliders
+    WheelVisuals
+  VisualOnly
+```
+
+Names may be adapted to the imported model, but keep physics objects and visual meshes separable. The cab, chassis, wheels and dump body must not be fused into one unmanageable mesh.
+
+## 5. Scale, orientation and pivots
+
+- Use Unity's standard scale: 1 Unity unit = 1 metre.
+- Use Unity Y-up and Z-forward consistently.
+- Apply model scale and rotations before final prefab setup.
+- Place the vehicle root at a documented ground-level reference point near the chassis centreline. Keep the chosen origin consistent across all five trucks.
+- Set wheel collider positions from measured wheel centres, not from visual guesses alone.
+- Keep the dump-body pivot at the actual hinge axis. The body mesh and tailgate must remain separate moving parts where the design requires it.
+- Do not invent exact overall dimensions or wheelbase values. Populate them only from approved technical data or reliable measurements.
+
+## 6. Mesh and material construction
+
+Separate major parts to support animation, damage, optimisation and later replacement:
+
+- Cab shell, doors, glazing, mirrors and lights.
+- Chassis rails, cross-members, axles and suspension visuals.
+- Each wheel and tyre assembly.
+- Dump-body shell, floor, side panels, reinforcing ribs and tailgate.
+- Hydraulic cylinder and visible linkage as separate parts when their geometry is confirmed.
+
+Use shared materials for genuinely shared material types (rubber, glass, painted metal, unpainted metal, lamps), but do not force different truck designs to share meshes.
+
+Use physically plausible roughness and metallic values. Avoid excessive chrome, decorative labels, invented badges and unnecessary small geometry. Preserve the approved colours and markings from each Gemini reference.
+
+## 7. LOD and Android performance starting targets
+
+These are initial authoring targets, not verified device limits. Profile and adjust on the target Android device.
+
+| Level | Starting screen-relative transition | Content |
+|---|---:|---|
+| LOD0 | 100% to 55% | Full silhouette, cab details, wheels, lamps, mirrors and body details visible at gameplay distance. |
+| LOD1 | 55% to 20% | Reduce hidden chassis detail, small fasteners and interior detail; preserve silhouette and wheel shape. |
+| LOD2 | 20% to 5% | Simplified cab, chassis, wheels and dump body; preserve recognisable silhouette. |
+| Cull | Below 5% | Disable renderer when visually safe; no billboard is required for the initial fleet implementation. |
+
+- Keep collision geometry independent of render meshes.
+- Prefer simple primitive or low-poly colliders for chassis and body.
+- Use WheelColliders only for the physics wheels; do not add duplicate physics colliders to visual tyre meshes.
+- Avoid one GameObject per bolt or tiny repeated detail.
+- Use texture atlases only where they genuinely reduce material count without harming authoring.
+- Start with 1K–2K textures for major truck materials and smaller maps for minor assets; validate memory, loading and visual quality on device before locking sizes.
+- Use mesh compression and sensible texture compression settings supported by the project's active render pipeline and Android target.
+
+## 8. Wheel and axle physics mapping
+
+Visual wheel meshes and WheelColliders must be mapped explicitly. Never infer the drive axle set from the number of visible tyre meshes.
+
+- DAF: configure a two-axle vehicle, matching the approved reference.
+- Toyota: follow the axle count and wheel arrangement in its approved image; do not assume a configuration not yet confirmed.
+- Shacman, Renault and Hino: configure three axles with 6×4 drive layout; front axle steers, both rear axles are driven.
+- A dual-tyre wheel end is a visual pair on one axle end, not an additional axle.
+- Service braking, parking braking, steering and motor torque assignments must be configured by axle/wheel role, not by array position assumptions.
+- The current generated physics test scene is a four-wheel placeholder only. It is not a production truck prefab and must not be reused as the axle layout for the fleet.
+
+## 9. Dump body and payload integration
+
+- Body capacity is a volume limit; payload mass is volume multiplied by the material's bulk density.
+- Keep body capacity and maximum payload mass as separate constraints.
+- Keep the payload centre of mass configurable per body/truck; do not assume the load centre is at the geometric centre.
+- The Renault and Hino use the same approved dump-body visual design, with their respective capacities and vehicle fitment.
+- Shacman's initial approved reference body is 16 m³.
+- Dump-body animation must rotate around its hinge pivot. The hydraulic rig is visual/kinematic until a validated mechanism is implemented.
+- During unloading, reduce aggregate payload mass and update the payload centre of mass over time. Do not simulate individual sand grains or stones as Rigidbody objects.
+
+## 10. Required delivery for each truck
+
+A truck asset is ready for integration only when it has:
+
+1. Approved primary reference image and, when available, approved multi-view sheet.
+2. Modelled cab, chassis, wheels and dump body with consistent scale.
+3. Separate wheel visual meshes and correctly mapped WheelColliders.
+4. Correct axle count, steering axle and driven axle assignments.
+5. Working dump-body pivot and a documented provisional/confirmed hydraulic setup.
+6. Simplified collision geometry.
+7. LOD0, LOD1 and LOD2 with tested transitions.
+8. Materials and texture import settings suitable for Android.
+9. A prefab with a truck-specific physics configuration.
+10. A basic Play Mode validation record: steering, drive, braking, suspension, payload limits, payload centre of mass and tipping animation.
+
+## 11. Current implementation gap and next engineering work
+
+The current prototype has a serializable `TruckPhysicsProfile` and a `TruckVehicleController`, but the generated test-scene builder creates a four-wheel placeholder. It does not create any of the five production truck prefabs.
+
+Before producing production prefabs:
+
+1. Introduce a stable truck-specific configuration asset workflow without breaking the existing prototype scene or tests.
+2. Replace assumptions tied to wheel-array ordering with explicit axle/wheel roles.
+3. Support the actual wheel and driven-axle layouts required by each truck.
+4. Add per-truck payload/body limits and configurable body centre of mass.
+5. Build and validate one production prefab at a time, beginning with the truck whose approved model files are available.
+
+No Unity compile, Edit Mode test, Play Mode test, Android build or device profiling is implied by this document or by committing it.
