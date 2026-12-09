@@ -107,7 +107,6 @@ namespace HeavyHaulers.World
             mapImage.texture = mapTexture;
 
             GameObject cameraObject = new GameObject("MinimapCamera", typeof(Camera));
-            cameraObject.transform.SetParent(transform, false);
             mapCamera = cameraObject.GetComponent<Camera>();
             mapCamera.targetTexture = mapTexture;
             mapCamera.orthographic = true;
@@ -166,6 +165,7 @@ namespace HeavyHaulers.World
                 snapshot.State == RoadNavigationState.DestinationRouteUnavailable)
             {
                 routeGraphic.Clear();
+                routeWorldPoints.Clear();
                 displayedPlanKey = null;
                 destinationMarker.gameObject.SetActive(false);
             }
@@ -293,6 +293,16 @@ namespace HeavyHaulers.World
         {
             if (mapCamera != null)
                 Destroy(mapCamera.gameObject);
+            if (mapImage != null)
+                Destroy(mapImage.gameObject);
+            if (routeGraphic != null)
+                Destroy(routeGraphic.gameObject);
+            if (bearingGraphic != null)
+                Destroy(bearingGraphic.gameObject);
+            if (truckMarker != null)
+                Destroy(truckMarker.gameObject);
+            if (destinationMarker != null)
+                Destroy(destinationMarker.gameObject);
             if (mapTexture != null)
             {
                 mapTexture.Release();
