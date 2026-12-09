@@ -26,6 +26,10 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
+            Collider zoneCollider = GetComponent<Collider>();
+            if (zoneCollider != null)
+                zoneCollider.isTrigger = true;
+
             maximumLoadingSpeedKph = PayloadMassModel.IsFinite(maximumLoadingSpeedKph)
                 ? Mathf.Max(0f, maximumLoadingSpeedKph)
                 : 0.5f;
@@ -129,7 +133,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (material == null || truck == null || dumpBody == null ||
-                dumpBody.GetComponent<TruckVehicleController>() != truck)
+                dumpBody.GetComponentInParent<TruckVehicleController>() != truck)
             {
                 error = "A valid material, truck and matching dump-body controller are required.";
                 return false;
