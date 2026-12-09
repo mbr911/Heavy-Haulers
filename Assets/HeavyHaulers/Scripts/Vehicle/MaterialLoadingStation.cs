@@ -116,6 +116,38 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public bool TryPurchaseRestock(
+            TruckVehicleController truck,
+            float volumeCubicMetres,
+            long pricePerCubicMetre,
+            out long totalCost,
+            out string error)
+        {
+            totalCost = 0L;
+            error = string.Empty;
+            if (!IsInitialized || companySave == null || !companySave.IsInitialized)
+            {
+                error = "Initialize the loading site after loading the company career.";
+                return false;
+            }
+
+            if (truck == null || !trucksInZone.ContainsKey(truck))
+            {
+                error = "A truck must be inside the supplier area to purchase material.";
+                return false;
+            }
+
+            if (truck.SpeedKph > maximumLoadingSpeedKph)
+            {
+                error = "Stop the truck before purchasing a material stockpile restock.";
+                return false;
+            }
+
+            return companySave.TryPurchaseMaterialStockpile(
+                stockpileId, material.MaterialType, volumeCubicMetres,
+                pricePerCubicMetre, out totalCost, out error);
+        }
+
         public bool TryLoad(
             TruckVehicleController truck,
             TruckDumpBodyController dumpBody,
