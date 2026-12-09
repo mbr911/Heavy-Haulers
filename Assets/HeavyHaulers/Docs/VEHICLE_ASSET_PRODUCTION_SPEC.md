@@ -200,6 +200,48 @@ Before producing production prefabs:
 
 No Unity compile, Edit Mode test, Play Mode test, Android build or device profiling is implied by this document or by committing it.
 
+## 13. Per-axle physics setup and load distribution
+
+Each production truck should populate the `axleGroups` array on `TruckVehicleController`
+using `TruckAxlePhysicsGroup` entries. Each entry represents one physical axle and contains:
+
+- A stable axle ID (for example `front`, `rear-front`, `rear-rear`).
+- Its role: `Steering`, `Driven`, `SteeringAndDriven`, `FreeRolling`, or `Lift`.
+- The WheelColliders physically mounted on that axle.
+- Its target static suspension deflection, spring-rate multiplier, and damping ratio.
+
+Use one WheelCollider per wheel end. A dual-tyre pair remains one wheel end and must not be represented
+as two side-by-side physics colliders.
+
+### Approved layout mapping
+
+| Truck | Axle groups | Roles |
+|---|---:|---|
+| DAF 1600 F218 | 2 | Front steering role may be assigned from the physical model; driven role remains provisional until confirmed. |
+| Toyota DA116 | Follow approved image | Do not assume axle count or drive layout. |
+| Shacman F3000 | 3 | Front steering; both rear axles driven. |
+| Renault Kerax 380.34 | 3 | Front steering; both rear axles driven. |
+| Hino 700 ZS 4041 | 3 | Front steering; both rear axles driven. |
+
+The controller asks Unity to calculate WheelCollider sprung masses from the actual Rigidbody mass,
+centre of mass, wheel positions and suspension geometry using `ResetSprungMasses()`. It does not
+invent equal axle-load percentages. Per-axle spring and damping settings are then applied using each
+wheel's calculated sprung mass. Diagnostic output reports each axle's sprung mass and percentage of
+the total, and public read methods expose the same live values for future dashboard/telemetry use.
+
+When axle groups are configured, validation checks that:
+- Every WheelCollider belongs to exactly one axle group.
+- The driven and steerable wheel arrays match the roles declared by those groups.
+- Group count and driven-axle count match known fleet specifications.
+- The declared wheel roles and wheel counts agree with the truck's approved layout.
+
+For legacy prototype scenes with no axle groups, the previous all-wheel suspension setup remains as
+a compatibility fallback. Production prefabs must configure explicit axle groups before validation.
+
+Axle deflection, spring-rate multiplier and damping ratio are tuning inputs, not manufacturer data.
+Start from measured or validated suspension behaviour and tune each axle on a representative loaded
+and empty vehicle. Do not copy one truck's tuning values to another without testing.
+
 ## 12. Truck-specific technical specification catalog
 
 The source-backed launch-fleet reference data is maintained in
