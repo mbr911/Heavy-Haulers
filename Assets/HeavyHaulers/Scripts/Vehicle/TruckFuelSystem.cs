@@ -29,8 +29,19 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
-            tankCapacityLitres = Mathf.Max(0f, tankCapacityLitres);
-            startingFuelLitres = Mathf.Clamp(startingFuelLitres, 0f, tankCapacityLitres);
+            tankCapacityLitres = IsFinite(tankCapacityLitres) ? Mathf.Max(0f, tankCapacityLitres) : 0f;
+            startingFuelLitres = IsFinite(startingFuelLitres)
+                ? Mathf.Clamp(startingFuelLitres, 0f, tankCapacityLitres)
+                : 0f;
+            specificFuelConsumptionGramsPerKwh = IsFinite(specificFuelConsumptionGramsPerKwh)
+                ? Mathf.Max(0f, specificFuelConsumptionGramsPerKwh)
+                : 0f;
+            fuelDensityKgPerLitre = IsFinite(fuelDensityKgPerLitre)
+                ? Mathf.Max(0.1f, fuelDensityKgPerLitre)
+                : 0.832f;
+            idleFuelLitresPerHour = IsFinite(idleFuelLitresPerHour)
+                ? Mathf.Max(0f, idleFuelLitresPerHour)
+                : 0f;
             fuelLitres = startingFuelLitres;
             initialized = true;
         }
@@ -41,7 +52,8 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             float idleLitresPerSecond = idleFuelLitresPerHour / 3600f;
-            float loadedLitresPerSecond = Mathf.Max(0f, enginePowerKw) *
+            float safeEnginePowerKw = IsFinite(enginePowerKw) ? Mathf.Max(0f, enginePowerKw) : 0f;
+            float loadedLitresPerSecond = safeEnginePowerKw *
                 specificFuelConsumptionGramsPerKwh / 1000f /
                 Mathf.Max(0.1f, fuelDensityKgPerLitre) / 3600f;
             float consumed = (idleLitresPerSecond + loadedLitresPerSecond) * deltaTime;
@@ -60,11 +72,13 @@ namespace HeavyHaulers.Vehicle
 
         public bool SetFuelLevel(float litres)
         {
-            if (!initialized || !IsEnabled || float.IsNaN(litres) || float.IsInfinity(litres) || litres < 0f)
+            if (!initialized || !IsEnabled || !IsFinite(litres) || litres < 0f)
                 return false;
 
             fuelLitres = Mathf.Clamp(litres, 0f, tankCapacityLitres);
             return true;
         }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
