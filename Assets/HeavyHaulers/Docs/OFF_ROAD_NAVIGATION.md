@@ -27,8 +27,10 @@ profiles use conservative fallback penalties.
 ## Configuration
 - Grid spacing trades route detail for CPU cost.
 - Search margin bounds the corridor around the start/destination pair.
-- Maximum expanded nodes bounds worst-case search work. The binary heap reduces
-  open-set selection/update cost.
+- Maximum expanded nodes and maximum terrain physics samples independently
+  bound A* search work. The binary heap reduces open-set selection/update cost.
+- The default A* terrain sample budget is 12000 unique grid cells per search. Lower
+  values reduce worst-case physics work but may return SearchLimitReached sooner.
 - Maximum smoothing physics samples bounds extra shortcut-validation queries.
   Lower values reduce worst-case CPU work but may leave more original A* waypoints.
 - Use the planner's runtime query counters to profile ground raycasts, clearance
@@ -46,6 +48,10 @@ profiles use conservative fallback penalties.
 - A failed result means no path was found within the sampled corridor/search budget;
   it does not prove that the entire world is impassable.
 - The physics world must contain loaded terrain colliders along the search corridor.
+- A* ground sampling is bounded by `maximumTerrainPhysicsSamples` (default 12000). If
+  the limit is reached before a route is found, the planner returns
+  `SearchLimitReached` rather than treating unsampled cells as blocked terrain.
+  `LastTerrainPhysicsSampleCount` and `LastTerrainSampleBudgetReached` expose the result.
 - Terrain sampling uses one consistent ray origin height per search so cached cells
   do not depend on which endpoint first requested them.
 - Dynamic obstacles are only sampled at planning time. Re-plan periodically while
