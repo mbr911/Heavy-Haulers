@@ -55,6 +55,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float lowPressureWarningBar = 5.5f;
         [SerializeField, Min(0f)] private float springBrakeApplyBar = 3.5f;
         [SerializeField, Min(0f)] private float springBrakeReleaseBar = 4.5f;
+        [SerializeField, Min(0f)] private float springBrakeTorqueNmPerWheel = 12000f;
 
         private float supplyPressureBar;
         private float primaryPressureBar;
@@ -78,6 +79,7 @@ namespace HeavyHaulers.Vehicle
         public bool LowPressureWarning => initialized &&
             (primaryPressureBar <= lowPressureWarningBar || secondaryPressureBar <= lowPressureWarningBar);
         public bool SpringParkingBrakeApplied => initialized && springBrakeLatched;
+        public float SpringBrakeTorqueNmPerWheel => springBrakeTorqueNmPerWheel;
         public bool FrontCircuitAvailable => primaryPressureBar > 0.1f;
         public bool RearCircuitAvailable => secondaryPressureBar > 0.1f;
         public float ServiceBrakeAvailability => initialized
