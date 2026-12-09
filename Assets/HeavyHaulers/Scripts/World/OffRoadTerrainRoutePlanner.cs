@@ -298,9 +298,23 @@ namespace HeavyHaulers.World
             for (int i = 0; i <= count; i++)
             {
                 Vector3 point = Vector3.Lerp(start, end, i / (float)count);
-                TerrainSample sample = Sample(ToCell(point, gridSpacing), gridSpacing);
-                walkable.Add(sample.Walkable);
-                heights.Add(sample.Position.y);
+                Vector3 rayOrigin = new Vector3(point.x,
+                    sampleReferenceHeight + sampleRayHeightMetres, point.z);
+                bool hasGround = Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit,
+                    sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore);
+                if (!hasGround || hit.collider == null)
+                {
+                    walkable.Add(false);
+                    heights.Add(0f);
+                    continue;
+                }
+
+                float slope = Vector3.Angle(hit.normal, Vector3.up);
+                bool blocked = Physics.SphereCast(hit.point + Vector3.up * 0.15f,
+                    0.35f, Vector3.up, out RaycastHit obstacle, obstacleClearanceMetres,
+                    groundMask, QueryTriggerInteraction.Ignore);
+                walkable.Add(!blocked && slope <= maximumSlopeDegrees);
+                heights.Add(hit.point.y);
             }
             return CanSmoothSegment(walkable, heights, maximumStepHeightMetres);
         }
