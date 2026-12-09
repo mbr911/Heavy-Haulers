@@ -272,6 +272,9 @@ namespace HeavyHaulers.Tests
                 SetSaveDirectory(system);
                 Assert.That(system.CreateNewCareer(1000, string.Empty, out string createError), Is.True, createError);
                 Assert.That(system.TryAcceptContract("site-sand-01", out string acceptError), Is.True, acceptError);
+                Assert.That(system.TryRecordActiveContractDelivery(
+                    PayloadMaterialType.Sand, 2.5f, out string progressError), Is.True, progressError);
+                Assert.That(system.ActiveContractDeliveredVolumeCubicMetres, Is.EqualTo(2.5f).Within(0.0001f));
                 Assert.That(system.ActiveContractId, Is.EqualTo("site-sand-01"));
                 Assert.That(system.ActiveContractAcceptedAtUnixSeconds, Is.GreaterThan(0));
 
@@ -279,9 +282,13 @@ namespace HeavyHaulers.Tests
                 SetSaveDirectory(reloaded);
                 Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
                 Assert.That(reloaded.ActiveContractId, Is.EqualTo("site-sand-01"));
+                Assert.That(reloaded.ActiveContractDeliveredVolumeCubicMetres, Is.EqualTo(2.5f).Within(0.0001f));
+                Assert.AreEqual(PayloadMaterialType.Sand, reloaded.ActiveContractDeliveredMaterialType);
                 Assert.That(reloaded.TryCompleteActiveContract(2500, out string completeError), Is.True, completeError);
                 Assert.That(reloaded.CompanyFunds, Is.EqualTo(3500));
                 Assert.That(reloaded.ActiveContractId, Is.Empty);
+                Assert.That(reloaded.ActiveContractDeliveredVolumeCubicMetres, Is.EqualTo(0f));
+                Assert.IsFalse(reloaded.ActiveContractHasDeliveredMaterial);
                 CollectionAssert.Contains(reloaded.CompletedContractIds, "site-sand-01");
 
                 CompanySaveSystem finalReload = finalReloadObject.AddComponent<CompanySaveSystem>();
@@ -325,7 +332,7 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
-        public void VersionTwoCareerSaveMigratesContractProgressIntoSchemaThree()
+        public void VersionTwoCareerSaveMigratesContractProgressIntoSchemaFour()
         {
             Directory.CreateDirectory(directory);
             string legacyJson = "{\\n" +
@@ -341,7 +348,7 @@ namespace HeavyHaulers.Tests
 
             Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error),
                 Is.True, error);
-            Assert.That(loaded.schemaVersion, Is.EqualTo(3));
+            Assert.That(loaded.schemaVersion, Is.EqualTo(4));
             Assert.That(loaded.companyFunds, Is.EqualTo(8800));
             Assert.That(loaded.activeContractId, Is.EqualTo("site-concrete-03"));
             Assert.That(loaded.activeContractAcceptedAtUnixSeconds, Is.EqualTo(1700000000));
@@ -377,6 +384,36 @@ namespace HeavyHaulers.Tests
                     Is.True);
                 Assert.That(stockpile.availableVolumeCubicMetres, Is.EqualTo(7f).Within(0.0001f));
                 Assert.That(stockpile.materialType, Is.EqualTo(PayloadMaterialType.CrushedAggregate));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+            }
+        }
+
+        [Test]
+        public void ContractDeliveryProgressRejectsMixedMaterialsAndPersists()
+        {
+            GameObject gameObject = new GameObject("ContractDeliveryProgressTest");
+            GameObject reloadObject = new GameObject("ContractDeliveryProgressReloadTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(0L, string.Empty, out string createError), Is.True, createError);
+                Assert.That(system.TryAcceptContract("site-concrete-03", out string acceptError), Is.True, acceptError);
+                Assert.That(system.TryRecordActiveContractDelivery(
+                    PayloadMaterialType.Concrete, 1.25f, out string progressError), Is.True, progressError);
+                Assert.IsFalse(system.TryRecordActiveContractDelivery(
+                    PayloadMaterialType.Sand, 0.5f, out string mismatchError));
+                StringAssert.Contains("cannot mix", mismatchError);
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.AreEqual(1.25f, reloaded.ActiveContractDeliveredVolumeCubicMetres, 0.0001f);
+                Assert.AreEqual(PayloadMaterialType.Concrete, reloaded.ActiveContractDeliveredMaterialType);
             }
             finally
             {
