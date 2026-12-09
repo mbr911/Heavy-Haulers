@@ -401,7 +401,7 @@ The intended player workflow is a physical truck workshop, not global gameplay s
 
 The starter catalogue includes prototype entries for engine rebuild/turbo, charge-air cooling/radiator, gearbox ratios, clutch, differential, suspension springs/dampers/anti-roll, brake linings/foundation brakes, tyres, chassis, auxiliary fuel tank and dump body.
 
-Cooling and clutch upgrades require `TruckPowertrainConditionSystem` on the truck prefab; intercoolers additionally require its turbocharged-engine flag. Limited-slip differential and anti-roll bar foundations are now connected to wheel/axle physics. The active starter upgrades are still gameplay prototypes, not exact manufacturer-approved parts or confirmed fitments.
+Turbocharger, radiator, intercooler and clutch upgrades require `TruckPowertrainConditionSystem` on the truck prefab. A turbocharger part activates the turbo thermal path for that truck; an intercooler additionally requires either a factory turbo engine or an installed turbocharger upgrade. Limited-slip differential and anti-roll bar foundations are now connected to wheel/axle physics. The active starter upgrades are still gameplay prototypes, not exact manufacturer-approved parts or confirmed fitments.
 
 ### Design and accuracy rules
 
