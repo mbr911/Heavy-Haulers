@@ -30,3 +30,17 @@ profiles use conservative fallback penalties.
   off-road and when the destination or truck capability changes.
 - This is a grid prototype, not a production navigation mesh or a guarantee of
   vehicle stability. Validate thresholds and performance in Unity on target Android.
+
+## Scene wiring
+1. Add `OffRoadTerrainRoutePlanner` to a navigation GameObject and assign its
+   `Navigation Tracker` reference.
+2. Tune its slope, step-height and clearance limits for the active truck only after
+   validated capability data is available.
+3. Assign that planner to the `Off Road Planner` field on `NavigationMinimapHUD`.
+4. Ensure the planner's ground mask includes loaded terrain and excludes non-ground
+   trigger volumes. Keep the road network and minimap references configured as before.
+
+When the tracker reports an off-road state, the planner periodically searches toward
+the nearest point on the destination route. The minimap displays a separate amber
+suggestion line; the existing road route and destination bearing remain available.
+The component does not issue steering commands or restrict free driving.
