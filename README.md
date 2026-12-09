@@ -35,10 +35,14 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - Payload mass is volume × bulk density; both payload mass and body volume capacity are checked.
 - Payload center of mass is combined through one tested mass-weighted calculation.
 - All configured wheels receive service braking; rear wheels receive the handbrake.
-- Engine RPM is coupled approximately to driven-wheel RPM, with a low-speed clutch-slip approximation and a provisional torque curve.
-- Gear ratios may be supplied per truck. The fallback ratios are prototype-only and must not be used as real gearbox specifications.
-- Steering, engine braking, aerodynamic drag, and mass-scaled suspension are prototype implementations requiring Play Mode calibration.
-- SurfaceGrip profiles can now be assigned to a SurfaceGripSurface component on terrain colliders; the controller applies forward and sideways WheelCollider stiffness when a wheel enters that surface. Rolling resistance and sink behaviour are not yet modelled per surface.
+- Engine torque can use an optional measured RPM/torque curve; the generic fallback remains provisional until exact engine data is supplied.
+- The transmission supports automatic shift thresholds and manual clutch input. Gear ratios and clutch/shift calibration remain per-truck setup tasks.
+- Payload changes update Rigidbody mass, weighted centre of mass, WheelCollider sprung masses and per-axle suspension tuning.
+- The optional pneumatic brake component models reservoir pressure, compressor recharge, low-air warning and spring-parking-brake application.
+- The optional fuel component models sourced tank capacities where known, configurable fuel consumption, refuelling and empty-tank engine cutoff.
+- The dump-body component drives a configurable pivot and progressively unloads aggregate payload above its discharge angle.
+- Steering, engine braking, aerodynamic drag, air-brake calibration, fuel consumption and dump-body motion remain prototype systems requiring Play Mode calibration.
+- SurfaceGrip profiles can be assigned to terrain colliders; forward and sideways WheelCollider stiffness changes when a wheel enters a surface. Rolling resistance and sink behaviour are not yet modelled per surface.
 
 ## Project structure
 
@@ -47,7 +51,7 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 - `Assets/HeavyHaulers/Scripts/Camera`: prototype chase camera.
 - `Assets/HeavyHaulers/Editor`: editor utilities, including test-scene generation.
 - `Assets/HeavyHaulers/Tests/Editor`: Edit Mode unit tests.
-- `Assets/HeavyHaulers/Docs`: approved fleet baseline, technical baseline, roadmap, and [vehicle asset production specification](Assets/HeavyHaulers/Docs/VEHICLE_ASSET_PRODUCTION_SPEC.md).
+- `Assets/HeavyHaulers/Docs`: approved fleet baseline, technical baseline, roadmap, [vehicle asset production specification](Assets/HeavyHaulers/Docs/VEHICLE_ASSET_PRODUCTION_SPEC.md), and [payload mass integration notes](Assets/HeavyHaulers/Docs/PAYLOAD_MASS_INTEGRATION.md).
 
 ## Verification status
 
