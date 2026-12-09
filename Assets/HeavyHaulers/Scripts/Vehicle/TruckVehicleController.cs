@@ -678,7 +678,7 @@ namespace HeavyHaulers.Vehicle
                     modifiers.turbochargerInstalled);
 
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
-            float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassKg;
+            float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassDeltaFromInitialKg;
             float baseMassWithFuel = profile.kerbMassKg + fuelMass;
             body.mass = Mathf.Max(100f, baseMassWithFuel + payloadMass);
             Vector3 baseCom = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
@@ -840,7 +840,7 @@ namespace HeavyHaulers.Vehicle
                 ? null
                 : payload;
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
-            float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassKg;
+            float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassDeltaFromInitialKg;
             float baseTruckMass = Mathf.Max(100f, profile.kerbMassKg + fuelMass);
             Vector3 baseTruckCenterOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
 
@@ -861,7 +861,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (body == null || profile == null || fuelSystem == null) return;
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
-            float baseMass = Mathf.Max(100f, profile.kerbMassKg + fuelSystem.FuelMassKg);
+            float baseMass = Mathf.Max(100f, profile.kerbMassKg + fuelSystem.FuelMassDeltaFromInitialKg);
             body.mass = baseMass + payloadMass;
             Vector3 baseCom = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             body.centerOfMass = currentPayload == null
