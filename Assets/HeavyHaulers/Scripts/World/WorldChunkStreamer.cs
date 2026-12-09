@@ -187,8 +187,8 @@ namespace HeavyHaulers.World
 
         private void OnValidate()
         {
-            loadRadiusChunks = Mathf.Max(0, loadRadiusChunks);
-            unloadRadiusChunks = Mathf.Max(loadRadiusChunks, unloadRadiusChunks);
+            loadRadiusChunks = Mathf.Clamp(loadRadiusChunks, 0, 64);
+            unloadRadiusChunks = Mathf.Clamp(unloadRadiusChunks, loadRadiusChunks, 96);
             refreshIntervalSeconds = Mathf.Max(0.05f, refreshIntervalSeconds);
             maximumChunkOperationsPerFrame = Mathf.Max(1, maximumChunkOperationsPerFrame);
         }
