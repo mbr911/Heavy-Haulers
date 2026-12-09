@@ -84,6 +84,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [x] Add a trigger-bound fuel station with explicit configured pricing, tank-capacity validation and company-fund deduction.
 - [x] Add a fuel-station UI controller for tank status, requested litres, price and refuel confirmation using the existing atomic station transaction; production Canvas wiring remains pending.
 - [x] Add configurable engine wear, engine torque degradation, clutch wear persistence and a priced engine/clutch maintenance bay.
+- [x] Add a powertrain maintenance UI controller for selecting and pricing engine/clutch wear repair; production Canvas wiring remains pending.
 - [ ] Add tyre/brake/gearbox wear, component faults, scheduled service intervals and full subsystem repair.
 - [ ] Implement employee wages, operating costs and offline job simulation.
 - [ ] Implement employees/AI drivers and offline job simulation with save-safe time progression.
