@@ -382,3 +382,37 @@ The pedal script binds existing Unity UI controls; it does not generate a finish
 8. Ontario Official Air Brake Handbook — supply subsystem, primary/secondary tanks, service chambers and spring brake diagrams: https://www.ontario.ca/document/print/book/82162
 
 These sources establish architecture and component relationships; they do not supply all exact calibration data for the specific game vehicles. Use the vehicle-specific workshop manual and installed component numbers for final values.
+
+
+## 20. Truck workshop customization and part-based progression
+
+The intended player workflow is a physical truck workshop, not global gameplay sliders. Handling, braking, traction, speed potential and load capacity must change because a compatible component is installed or removed from that truck.
+
+### Runtime implementation
+
+- `TruckWorkshopSystem` owns the available part catalogue, installed part IDs, compatibility checks, slot replacement, prerequisite/conflict checks, workshop-session gating, and before/after previews.
+- `TruckWorkshopPreview` returns a structured list of metrics with before value, after value, delta, unit, whether higher is generally desirable, and an explanation of the trade-off. This is the data contract for the future workshop comparison panel/graph.
+- `TruckWorkshopModifiers` aggregates component effects. Multiplicative effects (power, torque, grip, brake torque, gearing, spring/damper rates) multiply; mass, centre-of-mass, payload/body and tank changes add.
+- `TruckVehicleController.ApplyWorkshopModifiers` applies the build against a cloned factory profile. It updates engine output, final drive, vehicle mass and centre of mass, tyre friction, suspension spring/damper response, service-brake torque, engine braking and rolling resistance. Reapplying a build starts from the factory profile to avoid cumulative drift.
+- `TruckFuelSystem.ApplyWorkshopCapacityDelta` changes tank capacity while preserving the current fuel fraction and without repeatedly accumulating the same installed-part delta.
+- Parts can only be installed or removed after the garage/workshop scene calls `BeginWorkshopSession(true)` and the truck is stopped. Preview is read-only and can be requested before confirmation.
+
+### Initial part groups
+
+The starter catalogue includes prototype entries for engine rebuild/turbo, charge-air cooling/radiator, gearbox ratios, clutch, differential, suspension springs/dampers/anti-roll, brake linings/foundation brakes, tyres, chassis, auxiliary fuel tank and dump body.
+
+Not every catalogue entry is installable yet. Cooling upgrades require a thermal model; clutch upgrades require clutch temperature/wear/capacity; limited-slip differentials require torque-bias physics; anti-roll bars require axle-paired anti-roll forces. These are explicitly gated instead of displaying fake benefits. The active starter upgrades are marked as gameplay prototypes, not exact manufacturer-approved parts.
+
+### Design and accuracy rules
+
+- No global sliders for stability, brake strength, acceleration or top speed. The player changes the physical build of each truck.
+- Every part has a stable ID, slot, category, description, fitment note, compatibility list, prerequisites/conflicts and cost field.
+- Replacing a part in the same slot previews removal of the old part and installation of the new one as a single comparison.
+- The preview must show both gains and losses: power-to-mass, torque, mass, centre-of-mass height, static stability indicator, grip, spring/damper multipliers, brake torque, gearing, rolling resistance, payload capacity, body volume and fuel capacity.
+- Indicators are not promises of measured lap times, stopping distances or rollover thresholds. Real results depend on tyre/road interaction, brake temperature, axle ratings, load distribution, speed and calibration.
+- A capacity increase in the UI must never imply a legal or structural payload increase unless the chassis, axle, tyre and regulatory ratings support it. The prototype dump-body part changes geometric body volume only; payload mass capacity remains unchanged.
+- Catalogue values are balancing placeholders. Before production, replace each with exact component part numbers, verified fitment, manufacturer ratings and measured physical data for the specific truck variant.
+
+### Remaining workshop integration gates
+
+The runtime data/API and physics application exist, but a finished visual garage UI, 2D before/after graph, persistence/save migration, economy purchase transaction, actual 3D part mesh swapping, fitment validation by exact VIN/chassis, thermal model, differential torque-bias model, clutch wear/capacity model and anti-roll force model are not yet complete. Do not describe these as implemented until they are built and tested.
