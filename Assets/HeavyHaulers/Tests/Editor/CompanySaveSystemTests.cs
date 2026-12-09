@@ -1,0 +1,150 @@
+using System;
+using System.IO;
+using HeavyHaulers.Vehicle;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HeavyHaulers.Tests
+{
+    public sealed class CompanySaveSystemTests
+    {
+        private string directory;
+        private string savePath;
+
+        [SetUp]
+        public void SetUp()
+        {
+            directory = Path.Combine(Path.GetTempPath(), "HeavyHaulersTests_" + Guid.NewGuid().ToString("N"));
+            savePath = Path.Combine(directory, "career.json");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
+        }
+
+        [Test]
+        public void CareerSaveRoundTripsOwnedFleetAndActiveTruck()
+        {
+            CompanyCareerSaveData source = new CompanyCareerSaveData
+            {
+                companyFunds = 125000,
+                activeTruckOwnershipId = "truck-2"
+            };
+            source.ownedTrucks.Add(new OwnedTruckSaveData
+            {
+                ownershipId = "truck-1",
+                truckId = "daf-1600-f218",
+                acquisitionCost = 45000
+            });
+            source.ownedTrucks.Add(new OwnedTruckSaveData
+            {
+                ownershipId = "truck-2",
+                truckId = "ural-next-55571-5121-74",
+                acquisitionCost = 80000
+            });
+
+            Assert.That(CompanySaveFile.TrySave(savePath, source, out string saveError), Is.True, saveError);
+            Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string loadError),
+                Is.True, loadError);
+            Assert.That(loaded.companyFunds, Is.EqualTo(125000));
+            Assert.That(loaded.ownedTrucks.Count, Is.EqualTo(2));
+            Assert.That(loaded.activeTruckOwnershipId, Is.EqualTo("truck-2"));
+            Assert.That(loaded.ownedTrucks[1].truckId, Is.EqualTo("ural-next-55571-5121-74"));
+        }
+
+        [Test]
+        public void SaveValidationRejectsDuplicateOwnershipIds()
+        {
+            CompanyCareerSaveData data = new CompanyCareerSaveData();
+            data.ownedTrucks.Add(new OwnedTruckSaveData
+            {
+                ownershipId = "same-id",
+                truckId = "daf-1600-f218"
+            });
+            data.ownedTrucks.Add(new OwnedTruckSaveData
+            {
+                ownershipId = "same-id",
+                truckId = "toyota-da116-1976"
+            });
+
+            Assert.That(CompanySaveFile.Validate(data, out string error), Is.False);
+            Assert.That(error, Does.Contain("Duplicate truck ownership ID"));
+        }
+
+        [Test]
+        public void SaveValidationRejectsAnActiveTruckNotOwnedByTheCompany()
+        {
+            CompanyCareerSaveData data = new CompanyCareerSaveData
+            {
+                activeTruckOwnershipId = "not-owned"
+            };
+
+            Assert.That(CompanySaveFile.Validate(data, out string error), Is.False);
+            Assert.That(error, Does.Contain("does not belong"));
+        }
+
+        [Test]
+        public void CorruptPrimarySaveRecoversFromBackup()
+        {
+            CompanyCareerSaveData original = new CompanyCareerSaveData { companyFunds = 1000 };
+            Assert.That(CompanySaveFile.TrySave(savePath, original, out string firstError), Is.True, firstError);
+
+            CompanyCareerSaveData updated = new CompanyCareerSaveData { companyFunds = 2000 };
+            Assert.That(CompanySaveFile.TrySave(savePath, updated, out string secondError), Is.True, secondError);
+            File.WriteAllText(savePath, "{ invalid json");
+
+            Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData recovered, out string error),
+                Is.True, error);
+            Assert.That(recovered.companyFunds, Is.EqualTo(1000));
+            Assert.That(error, Does.Contain("recovered"));
+        }
+
+        [Test]
+        public void NewCareerRequiresKnownFleetTruckAndDoesNotInventStartingFunds()
+        {
+            GameObject gameObject = new GameObject("CompanySaveSystemTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                Assert.That(system.CreateNewCareer(250000, "daf-1600-f218", out string error), Is.True, error);
+                Assert.That(system.CompanyFunds, Is.EqualTo(250000));
+                Assert.That(system.OwnedTrucks.Count, Is.EqualTo(1));
+                Assert.That(system.ActiveTruckOwnershipId, Is.Not.Empty);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                if (File.Exists(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json")))
+                    File.Delete(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json"));
+                if (File.Exists(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json.bak")))
+                    File.Delete(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json.bak"));
+            }
+        }
+
+        [Test]
+        public void PurchaseRejectsInsufficientFundsAndPreservesBalance()
+        {
+            GameObject gameObject = new GameObject("CompanySavePurchaseTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                Assert.That(system.CreateNewCareer(100, string.Empty, out string createError), Is.True, createError);
+                Assert.That(system.TryPurchaseTruck("shacman-f3000", 101, out _, out string error), Is.False);
+                Assert.That(error, Does.Contain("insufficient"));
+                Assert.That(system.CompanyFunds, Is.EqualTo(100));
+                Assert.That(system.OwnedTrucks.Count, Is.EqualTo(0));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                if (File.Exists(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json")))
+                    File.Delete(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json"));
+                if (File.Exists(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json.bak")))
+                    File.Delete(Path.Combine(Application.persistentDataPath, "heavy-haulers-career.json.bak"));
+            }
+        }
+    }
+}
