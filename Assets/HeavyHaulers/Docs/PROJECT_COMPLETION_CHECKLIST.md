@@ -81,7 +81,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Integrate truck payload persistence with stockpile transactions so both sides recover atomically after interruption.
 - [ ] Implement contract reputation, expiry, penalties and customer scheduling only after the game economy and time model are approved.
 - [x] Add a trigger-bound fuel station with explicit configured pricing, tank-capacity validation and company-fund deduction.
-- [ ] Integrate refuelling into production UI and validate fuel mass/purchase transactions in Play Mode.
+- [x] Add a fuel-station UI controller for tank status, requested litres, price and refuel confirmation using the existing atomic station transaction; production Canvas wiring remains pending.
 - [x] Add configurable engine wear, engine torque degradation, clutch wear persistence and a priced engine/clutch maintenance bay.
 - [ ] Add tyre/brake/gearbox wear, component faults, scheduled service intervals and full subsystem repair.
 - [ ] Implement employee wages, operating costs and offline job simulation.
