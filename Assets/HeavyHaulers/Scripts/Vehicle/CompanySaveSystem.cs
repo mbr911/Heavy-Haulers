@@ -15,20 +15,29 @@ namespace HeavyHaulers.Vehicle
     }
 
     [Serializable]
+    public sealed class MaterialStockpileSaveData
+    {
+        public string stockpileId;
+        public PayloadMaterialType materialType;
+        public float availableVolumeCubicMetres;
+    }
+
+    [Serializable]
     public sealed class CompanyCareerSaveData
     {
-        public int schemaVersion = 2;
+        public int schemaVersion = 3;
         public long companyFunds;
         public string activeTruckOwnershipId;
         public List<OwnedTruckSaveData> ownedTrucks = new List<OwnedTruckSaveData>();
         public string activeContractId;
         public long activeContractAcceptedAtUnixSeconds;
         public List<string> completedContractIds = new List<string>();
+        public List<MaterialStockpileSaveData> materialStockpiles = new List<MaterialStockpileSaveData>();
     }
 
     public static class CompanySaveFile
     {
-        public const int CurrentSchemaVersion = 2;
+        public const int CurrentSchemaVersion = 3;
         private const string BackupSuffix = ".bak";
 
         public static bool TrySave(string path, CompanyCareerSaveData data, out string error)
@@ -158,6 +167,27 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            if (data.materialStockpiles == null)
+            {
+                error = "Material stockpile collection is missing.";
+                return false;
+            }
+
+            var stockpileIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < data.materialStockpiles.Count; i++)
+            {
+                MaterialStockpileSaveData stockpile = data.materialStockpiles[i];
+                if (stockpile == null || string.IsNullOrWhiteSpace(stockpile.stockpileId) ||
+                    !stockpileIds.Add(stockpile.stockpileId) ||
+                    !Enum.IsDefined(typeof(PayloadMaterialType), stockpile.materialType) ||
+                    !PayloadMassModel.IsFinite(stockpile.availableVolumeCubicMetres) ||
+                    stockpile.availableVolumeCubicMetres < 0f)
+                {
+                    error = "Material stockpile record " + i + " is invalid or duplicated.";
+                    return false;
+                }
+            }
+
             var completedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < data.completedContractIds.Count; i++)
             {
@@ -245,10 +275,17 @@ namespace HeavyHaulers.Vehicle
                 if (data != null && data.schemaVersion == 1)
                 {
                     // Version 1 saves had no contract state; preserve all existing career data.
-                    data.schemaVersion = CurrentSchemaVersion;
+                    data.schemaVersion = 2;
                     data.activeContractId = string.Empty;
                     data.activeContractAcceptedAtUnixSeconds = 0L;
                     data.completedContractIds = new List<string>();
+                }
+
+                if (data != null && data.schemaVersion == 2)
+                {
+                    // Version 2 saves had no persistent material stockpiles.
+                    data.schemaVersion = CurrentSchemaVersion;
+                    data.materialStockpiles = new List<MaterialStockpileSaveData>();
                 }
 
                 if (!Validate(data, out error))
@@ -284,6 +321,8 @@ namespace HeavyHaulers.Vehicle
             data == null ? 0L : data.activeContractAcceptedAtUnixSeconds;
         public IReadOnlyList<string> CompletedContractIds =>
             data == null ? Array.Empty<string>() : data.completedContractIds;
+        public IReadOnlyList<MaterialStockpileSaveData> MaterialStockpiles =>
+            data == null ? Array.Empty<MaterialStockpileSaveData>() : data.materialStockpiles;
         public IReadOnlyList<OwnedTruckSaveData> OwnedTrucks =>
             data == null ? Array.Empty<OwnedTruckSaveData>() : data.ownedTrucks;
 
@@ -454,6 +493,101 @@ namespace HeavyHaulers.Vehicle
                 return true;
 
             data.companyFunds -= delta;
+            return false;
+        }
+
+        public bool TryGetMaterialStockpile(
+            string stockpileId, out MaterialStockpileSaveData stockpile)
+        {
+            stockpile = null;
+            if (data == null || string.IsNullOrWhiteSpace(stockpileId) ||
+                data.materialStockpiles == null)
+                return false;
+
+            for (int i = 0; i < data.materialStockpiles.Count; i++)
+            {
+                if (string.Equals(data.materialStockpiles[i].stockpileId, stockpileId,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    stockpile = data.materialStockpiles[i];
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public bool TryAdjustMaterialStockpile(
+            string stockpileId, PayloadMaterialType materialType, float volumeDelta, out string error)
+        {
+            error = string.Empty;
+            if (data == null || data.materialStockpiles == null)
+            {
+                error = "Career save or material stockpile collection is not initialized.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(stockpileId) ||
+                !Enum.IsDefined(typeof(PayloadMaterialType), materialType) ||
+                !PayloadMassModel.IsFinite(volumeDelta))
+            {
+                error = "Stockpile ID, material category or volume adjustment is invalid.";
+                return false;
+            }
+
+            int index = -1;
+            for (int i = 0; i < data.materialStockpiles.Count; i++)
+            {
+                if (string.Equals(data.materialStockpiles[i].stockpileId, stockpileId,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            if (index >= 0)
+            {
+                MaterialStockpileSaveData existing = data.materialStockpiles[index];
+                if (existing.materialType != materialType)
+                {
+                    error = "The stockpile ID is already assigned to a different material.";
+                    return false;
+                }
+
+                float updatedVolume = existing.availableVolumeCubicMetres + volumeDelta;
+                if (!PayloadMassModel.IsFinite(updatedVolume) || updatedVolume < -0.0001f)
+                {
+                    error = "The stockpile does not contain enough material for this adjustment.";
+                    return false;
+                }
+
+                float previousVolume = existing.availableVolumeCubicMetres;
+                existing.availableVolumeCubicMetres = Mathf.Max(0f, updatedVolume);
+                if (Save(out error))
+                    return true;
+
+                existing.availableVolumeCubicMetres = previousVolume;
+                return false;
+            }
+
+            if (volumeDelta < 0f)
+            {
+                error = "A stockpile must be initialized before material can be withdrawn.";
+                return false;
+            }
+
+            var created = new MaterialStockpileSaveData
+            {
+                stockpileId = stockpileId.Trim(),
+                materialType = materialType,
+                availableVolumeCubicMetres = volumeDelta
+            };
+            data.materialStockpiles.Add(created);
+            if (Save(out error))
+                return true;
+
+            data.materialStockpiles.RemoveAt(data.materialStockpiles.Count - 1);
             return false;
         }
 
