@@ -422,6 +422,11 @@ namespace HeavyHaulers.Vehicle
             else if (!configuredFuelSystem.IsEnabled)
                 issues.Add("Fuel tank capacity is not configured.");
 
+            if (GetComponent<TruckWorkshopSystem>() == null)
+                issues.Add("Missing TruckWorkshopSystem component for per-truck part customization.");
+            if (GetComponent<TruckPowertrainConditionSystem>() == null)
+                issues.Add("Missing TruckPowertrainConditionSystem component for engine, charge-air and clutch thermal behaviour.");
+
             if (allWheels != null)
             {
                 HashSet<WheelCollider> uniqueWheels = new HashSet<WheelCollider>();
