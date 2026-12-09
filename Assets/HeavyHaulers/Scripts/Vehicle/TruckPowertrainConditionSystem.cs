@@ -36,6 +36,7 @@ namespace HeavyHaulers.Vehicle
         private float chargeAirCoolingMultiplier = 1f;
         private float clutchCapacityMultiplier = 1f;
 
+        public bool IsTurbochargedEngine => turbochargedEngine;
         public float EngineTemperatureC => engineTemperatureC;
         public float IntakeAirTemperatureC => intakeAirTemperatureC;
         public float ClutchTemperatureC => clutchTemperatureC;
