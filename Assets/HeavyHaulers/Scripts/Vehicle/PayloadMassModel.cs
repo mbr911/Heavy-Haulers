@@ -11,6 +11,8 @@ namespace HeavyHaulers.Vehicle
         public float longitudinalCenterMetres;
         [Tooltip("Signed local Y offset from the truck Rigidbody origin. Positive is above origin.")]
         public float verticalCenterMetres = 0.5f;
+        public PayloadMaterialType materialType;
+        public bool hasMaterialType;
 
         public float MassKg
         {
