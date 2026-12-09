@@ -1,6 +1,7 @@
 using HeavyHaulers.World;
 using UnityEditor;
 using NUnit.Framework;
+using System.Reflection;
 using UnityEngine;
 
 namespace HeavyHaulers.Tests
@@ -103,6 +104,30 @@ namespace HeavyHaulers.Tests
             Assert.That(System.Enum.IsDefined(typeof(OffRoadPlanStatus), OffRoadPlanStatus.RouteCorridorLimitReached), Is.True);
             Assert.That(OffRoadPlanStatus.WorldStreamingPending, Is.Not.EqualTo(OffRoadPlanStatus.NoTraversablePath));
             Assert.That(OffRoadPlanStatus.RouteCorridorLimitReached, Is.Not.EqualTo(OffRoadPlanStatus.SearchLimitReached));
+        }
+
+        [Test]
+        public void MissingStreamedChunkCoverageIsNotReportedAsImpassableTerrain()
+        {
+            GameObject streamerObject = new GameObject("RouteCoverageStreamer");
+            GameObject plannerObject = new GameObject("RouteCoveragePlanner");
+            try
+            {
+                WorldChunkStreamer streamer = streamerObject.AddComponent<WorldChunkStreamer>();
+                OffRoadTerrainRoutePlanner planner = plannerObject.AddComponent<OffRoadTerrainRoutePlanner>();
+                FieldInfo field = typeof(OffRoadTerrainRoutePlanner).GetField(
+                    "chunkStreamer", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(field, Is.Not.Null);
+                field.SetValue(planner, streamer);
+
+                OffRoadRouteResult result = planner.FindRoute(Vector3.zero, new Vector3(16f, 0f, 0f));
+                Assert.That(result.Status, Is.EqualTo(OffRoadPlanStatus.RouteCorridorLimitReached));
+            }
+            finally
+            {
+                Object.DestroyImmediate(plannerObject);
+                Object.DestroyImmediate(streamerObject);
+            }
         }
 
         [Test]
