@@ -319,6 +319,26 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void DumpBodyMaximumLiftAngleRejectsValuesOutsideFactoryRange()
+        {
+            var gameObject = new UnityEngine.GameObject("DumpBodyAngleConfigurationTest");
+            try
+            {
+                var dumpBody = gameObject.AddComponent<TruckDumpBodyController>();
+                Assert.That(dumpBody.ConfigureMaximumDumpAngle(55f), Is.True);
+                Assert.That(dumpBody.MaximumDumpAngleDegrees, Is.EqualTo(55f));
+                Assert.That(dumpBody.ConfigureMaximumDumpAngle(50f), Is.True);
+                Assert.That(dumpBody.MaximumDumpAngleDegrees, Is.EqualTo(50f));
+                Assert.That(dumpBody.ConfigureMaximumDumpAngle(90f), Is.False);
+                Assert.That(dumpBody.MaximumDumpAngleDegrees, Is.EqualTo(50f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
         public void ClutchHeatUsesEngineToInputShaftSpeedDifference()
         {
             var slippingObject = new UnityEngine.GameObject("SlippingClutchThermalTest");
