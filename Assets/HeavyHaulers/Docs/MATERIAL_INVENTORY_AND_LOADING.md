@@ -4,7 +4,9 @@
 
 - Career save schema version 3 stores material stockpiles by stable stockpile ID, material category and available volume in cubic metres.
 - Schema version 1 migrates through version 2 into version 3. Existing company funds, owned trucks, active contract and completed-contract history are preserved; the new stockpile list starts empty.
-- `CompanySaveSystem.TryAdjustMaterialStockpile` performs validated, saved inventory adjustments with rollback when the save fails. It prevents negative stock, duplicate IDs and changing a stockpile's material category.\n- `TryPurchaseMaterialStockpile` atomically deducts company funds and adds purchased stock in the same career save. It validates the configured integer price per cubic metre, rounds the total charge up to the next currency unit, rejects insufficient funds/overflow/material mismatch and restores both values if saving fails.\n- `MaterialLoadingStation.TryPurchaseRestock` exposes this purchase only while a truck is stopped inside that supplier/loading-zone trigger.
+- `CompanySaveSystem.TryAdjustMaterialStockpile` performs validated, saved inventory adjustments with rollback when the save fails. It prevents negative stock, duplicate IDs and changing a stockpile's material category.
+- `TryPurchaseMaterialStockpile` atomically deducts company funds and adds purchased stock in the same career save. It validates the configured integer price per cubic metre, rounds the total charge up to the next currency unit, rejects insufficient funds/overflow/material mismatch and restores both values if saving fails.
+- `MaterialLoadingStation.TryPurchaseRestock` exposes this purchase only while a truck is stopped inside that supplier/loading-zone trigger.
 - `MaterialLoadingStation` initializes a configured stockpile once, then reads its persisted amount on subsequent visits.
 - Loading requires the truck to be inside the station trigger, stopped within the configured speed limit, with the dump body lowered.
 - A load cannot mix different material categories. Requested volume is capped by stockpile volume, remaining body volume and remaining payload mass. Partial loads are allowed.
