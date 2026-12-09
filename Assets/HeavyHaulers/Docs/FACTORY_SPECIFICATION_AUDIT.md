@@ -14,7 +14,7 @@ The factory page identifies 55571-5121-74 6x6; payload 10,000 kg; gross mass 21,
 
 Factory supplement DE 137-1 (2016), covering dump trucks 55571-0005121-72/74: https://shop.uralaz.ru/upload/iblock/985/3skztedw7utmmev2gg255sri0g2kmwqq.pdf
 
-It lists platform volumes 8 / 8.5 / 10 / 11.5 m3; with tailgate, maximum unloaded tipping angle 55 degrees for bucket type and 50 degrees for box type; electro-pneumatic cab control; PTO-driven hydraulic pump, control valve, telescopic cylinder with decelerator, angle and pressure limiting. These are platform-family facts; exact compatibility pairings still need the matching build configuration.
+It lists platform volumes 8 / 8.5 / 10 / 11.5 m3 and the drawings explicitly pair them as bucket 8 m3, box 8.5 m3, bucket 10 m3 and box 11.5 m3. With tailgate, maximum unloaded tipping angle is 55 degrees for bucket type and 50 degrees for box type. The supplement also documents an 8 m3 bucket without a tailgate, electro-pneumatic cab control, PTO-driven pump, control valve, telescopic cylinder with decelerator, and angle/pressure limiting. The current workshop catalogue exposes the four illustrated tailgate configurations; the no-tailgate variant is not separately selectable because its hardware is not yet modelled.
 
 Factory supplement DE 143-1 (2018): https://shop.uralaz.ru/upload/iblock/206/8rdllnfd5nirsqqcfghn5q249yl1tmxv.pdf
 
@@ -32,7 +32,7 @@ Factory supplement DE 143-1 (2018): https://shop.uralaz.ru/upload/iblock/206/8rd
 ### DAF 1600 F218 (1970–1976)
 References: https://www.oudedaftechniek.nl/daf-f-1600/ and https://catalog.hengst.com/en/online-catalog/product/2828200000-01/na/
 
-The available 1971 DF/DTD manual archive and parts catalogue identify DF615 and DTD615 engine families; the catalogue lists F1600 DF at 126 kW and DTD615 at 101 kW. Exact F218 engine, gearbox code/ratios, brakes, axle ratio, wheelbase, tyres, fuel fitment and dump-body builder remain unconfirmed. Do not make brake or engine variants selectable without the exact chassis/build record.
+The May 1971 factory instruction book identifies DF615 and DTD615 engine families and rates them at 126 DIN hp (DF) and 136 DIN hp (DTD), with variant-specific torque and rpm data. Do not mix DIN and SAE ratings or substitute unrelated catalogue power figures. Exact F218 engine, gearbox code/ratios, brakes, axle ratio, wheelbase, tyres, fuel fitment and dump-body builder remain unconfirmed. Do not make brake or engine variants selectable without the exact chassis/build record.
 
 ### Toyota DA116 (1976)
 Reference: https://www.megazip.net/zapchasti-dlya-avtomobilej/toyota/heavy-duty-truck-38581/da116-56991/da116-h-933186
@@ -128,3 +128,47 @@ Sources:
 - Ural NEXT family tyre table: https://ural-tsvostok.ru/servis-zapchasti/servisnoe-obslujivanie/tech-dokumentaciya/rukovodstva/docs/re_21.02.20.pdf
 - O-184 manufacturer data: https://www.truck-sc.ru/katalogi-proizvoditeley/Tyrex.pdf
 - HILO KT666 technical data: https://www.tnr-international.com/products/radial-otr/hilo-425-85r21-kt666/
+
+
+## Configuration lock review — 9 December 2026
+
+### Approved vehicle set
+
+The project now treats the original five approved trucks plus the subsequently approved Ural NEXT 55571-5121-74 as the six-truck working roster. Ural is grouped with the DAF and Toyota small-capacity tipper family; it does not replace either vehicle.
+
+### Corrections applied to the source-backed data model
+
+- **Toyota DA116-H:** the OEM catalogue identifies transmission model 5FD and shift type 5F. The code now records 5FD as the transmission reference instead of presenting 5F/5FO as alternative gearbox models. The catalogue spans 1974–2001 and is not a 1976-only build record.
+- **Renault Kerax 380.34:** the previously copied 374 hp / 1,800 Nm, ZF 16S1830, PMR3361, hub reduction, 430 mm clutch and brake details come from a personalized specification-sheet copy, not an authenticated factory build sheet. The code now leaves power, torque, selected forward-gear count, axle, clutch, compressor and brake-architecture confirmation unset. These values remain research candidates only. Renault's Euro 5 brochure independently documents a 380 hp DXi11 family and a different generation/configuration; it must not be merged into the personalized Euro 3 sheet.
+- **Ural NEXT:** the authorized dealer identifies YaMZ-53613-10 for this model, while the current Ural factory page verifies the 6.65 L / 310 hp / 1,226 Nm engine rating. The code now records the dealer-listed engine model with that source qualification. The four illustrated body configurations are now represented in code and tests: 8 m3 bucket, 8.5 m3 box, 10 m3 bucket and 11.5 m3 box. The current factory page lists 10,000 kg payload, 21,300 kg GVW, 300+180 L fuel capacity, 425/85R21 tyres and 85 km/h; the second tank is explicitly absent on some modifications.
+- **Shacman F3000:** retain only the approved 16 m3 project body capacity. The 18 m3 option from an unrelated/alternate package is not a selectable project configuration. The model-specific SX3255DT404 export listing gives a 5,800 x 2,300 x 1,500 mm body envelope, but this envelope's simple rectangular product is not a verified usable body capacity or a reason to replace the user's approved 16 m3 value.
+- **DAF:** use DTD615 spelling for the turbocharged family. The factory manual's DF and DTD DIN ratings remain engine-variant references, not selected F218 build values.
+- **Hino:** retain the project-selected E13C-YR / 404 hp / 1,618 Nm / 5.410 reference from the ZS1EPVD-4141 distributor sheet. The separate ZS1EPVA-VRP leaflet's E13C-TL / 410 PS / 5.857 configuration remains a distinct version and must not be merged.
+
+### Current source hierarchy and open boundaries
+
+- Factory model-specific pages/manuals take priority over broad family catalogues and third-party summaries.
+- A distributor's exact model page may identify a likely installed component, but it is not a serial-number build sheet unless it explicitly represents that exact market/build.
+- The DAF F218 exact engine/gearbox/brake/axle selection and Toyota DA116 1976 chassis suffix remain unknown. Toyota's 6 m3 tipper is treated as a body-builder installation, not a proven Toyota factory body.
+- Shacman's published SX3255DT404 export configuration is the closest exact variant reference; torque curve, exact body tare and serial build remain unavailable.
+- Renault's exact Kerax 380.34 build sheet remains unavailable; no unsupported powertrain or brake values are used as confirmed data.
+- Hino's project engine and axle values are retained as the selected regional distributor configuration, with the different factory-market leaflet kept separate.
+- Ural's current factory model page and 2016 factory supplement provide a coherent model-family basis. The 9-speed/5-speed gearbox choice and exact 5-speed gearbox code remain build-dependent. The 2016 manual's higher payload approvals require reinforced suspension or a chassis-specific approval protocol and are not default options.
+
+### Workshop/asset completion boundary
+
+- Ural's three tyre choices (KAMA-1260-2, O-184 and HILO KT666) have measured size/rim/load/speed checks. They currently save configuration and evidence metadata only; they do not alter wheel meshes, WheelCollider radius, friction, rolling resistance or CTIS pressure.
+- Generic starter-catalogue upgrades remain marked prototype gameplay parts and are not evidence of OEM availability or engineering-verified fitment.
+- The dump-body selector script exists, but there is no workshop scene/prefab in the repository to wire its Inspector references. It is not yet a player-accessible scene feature.
+- The repository contains no finished Unity truck prefabs/meshes for the full six-truck set. The code and specification records do not mean the vehicle models have been imported or assembled.
+- No Unity Editor compile, Edit Mode/Play Mode run or Android build has been performed in this environment.
+
+### Primary references added/confirmed
+
+- Ural factory model page: https://uralaz.ru/models/ural-next/ural-next-samosval/?modif=9937
+- Ural factory dump-body supplement DE 137-1 (2016): https://shop.uralaz.ru/upload/iblock/985/3skztedw7utmmev2gg255sri0g2kmwqq.pdf
+- Ural authorized dealer exact model page: https://www.ural.apksouz.ru/products/avtomobili-ural/ural-next/ural-next-samosval-55571-5121-74
+- Toyota DA116-H OEM catalogue selection: https://www.megazip.net/zapchasti-dlya-avtomobilej/toyota/heavy-duty-truck-38581/da116-56991/da116-h-933186
+- Renault Kerax Euro 5 factory brochure: https://mvcommercial.s3.amazonaws.com/uploads/model/brochure/120/renault-kerax-euro5-uk.pdf
+- Shacman SX3255DT404 model-specific export listing: https://www.shacman-truck.com/dump-truck/shacman-f3000-6x4-380hp-heavy-duty-dump-truck-for-mining-construction.html
+- Hino ZS-4041 leaflet: https://hino.com.sa/wp-content/uploads/2020/12/ZS-leaflet.pdf
