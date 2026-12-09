@@ -598,8 +598,11 @@ namespace HeavyHaulers.Vehicle
             if (powertrainConditionSystem != null)
             {
                 float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
+                float thermalClutchEngagement = automaticTransmission
+                    ? Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(SpeedKph / 8f))
+                    : clutchEngagement;
                 powertrainConditionSystem.Simulate(
-                    GetRequestedEnginePowerKw(), engineRpm, throttle, clutchEngagement,
+                    GetRequestedEnginePowerKw(), engineRpm, throttle, thermalClutchEngagement,
                     SpeedKph, 25f, Time.fixedDeltaTime);
             }
             if (fuelSystem != null)
