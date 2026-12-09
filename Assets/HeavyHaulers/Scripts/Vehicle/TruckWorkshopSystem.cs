@@ -566,6 +566,8 @@ namespace HeavyHaulers.Vehicle
                 Metric("damping", "Suspension damping multiplier", "x", before.suspensionDampingMultiplier, after.suspensionDampingMultiplier, true, "More damping can reduce oscillation until excessive damping harms wheel contact."),
                 Metric("braking", "Service brake torque multiplier", "x", before.serviceBrakeTorqueMultiplier, after.serviceBrakeTorqueMultiplier, true, "Higher brake torque can shorten stops only while tyre grip and brake temperature allow it."),
                 Metric("final_drive", "Final-drive multiplier", "x", before.finalDriveMultiplier, after.finalDriveMultiplier, true, "Shorter gearing improves wheel tractive force but reduces speed at a given engine RPM."),
+                Metric("cruise_speed_potential", "Same-RPM road-speed potential", "%", 100f / before.finalDriveMultiplier, 100f / after.finalDriveMultiplier, true, "Ratio-only estimate at the same gear and engine RPM; real top speed depends on power, drag, tyre radius and load."),
+                Metric("engine_brake", "Engine-brake torque multiplier", "x", before.engineBrakeMultiplier, after.engineBrakeMultiplier, true, "More engine braking improves downhill speed control without using service brakes as heavily."),
                 Metric("rolling", "Rolling-resistance multiplier", "x", before.rollingResistanceMultiplier, after.rollingResistanceMultiplier, false, "Higher rolling resistance reduces efficiency and road speed."),
                 Metric("payload", "Payload mass capacity", "kg", profile.maxPayloadMassKg + before.payloadCapacityDeltaKg, profile.maxPayloadMassKg + after.payloadCapacityDeltaKg, true, "Capacity only increases if chassis, axle and legal ratings support the upgrade."),
                 Metric("body", "Dump-body volume", "m³", profile.bodyCapacityCubicMetres + before.bodyCapacityDeltaCubicMetres, profile.bodyCapacityCubicMetres + after.bodyCapacityDeltaCubicMetres, true, "A larger body is useful only if payload mass and stability remain within limits."),
@@ -599,6 +601,11 @@ namespace HeavyHaulers.Vehicle
                     "A balanced rebuild package for stronger low-to-mid-range output.", 1.08f, 1.07f, 65f),
                 Part("turbo-upgrade", "Turbocharger upgrade", "forced-induction", TruckPartCategory.Turbocharger,
                     "Higher air delivery; requires matching fuelling, cooling and engine calibration.", 1.16f, 1.20f, 48f),
+                Part("high-flow-air-filter", "Heavy-duty high-flow air filter", "air-intake", TruckPartCategory.Intake,
+                    "Reduces intake restriction in this prototype model; filtration efficiency and service interval still require tuning.", 1.02f, 1.01f, 5f),
+                Part("exhaust-brake-upgrade", "Engine exhaust-brake assembly", "engine-brake", TruckPartCategory.Exhaust,
+                    "Raises engine-braking torque for controlled descents; exact exhaust-brake fitment must be verified.", 1f, 1f, 25f,
+                    engineBrake: 1.3f),
                 Part("intercooler-upgrade", "Charge-air cooler upgrade", "charge-air-cooling", TruckPartCategory.Cooling,
                     "Reduces intake-air temperature under sustained boost and restores charge density on turbocharged engines.", 1f, 1f, 32f,
                     chargeAirCooling: 1.25f, requiresCondition: true, requiresTurbo: true),
@@ -669,6 +676,7 @@ namespace HeavyHaulers.Vehicle
             float body = 0f, float fuel = 0f, bool futureSystem = false, float trackWidth = 0f,
             float differentialBias = 0f, float antiRoll = 0f,
             float engineCooling = 1f, float chargeAirCooling = 1f, float clutchCapacity = 1f,
+            float engineBrake = 1f,
             bool requiresCondition = false, bool requiresTurbo = false)
         {
             return new TruckWorkshopPart
@@ -681,6 +689,7 @@ namespace HeavyHaulers.Vehicle
                 fitmentNote = "Prototype gameplay part. Verify physical fitment, manufacturer ratings and calibration for this exact truck before production use.",
                 enginePowerMultiplier = power,
                 engineTorqueMultiplier = torque,
+                engineBrakeMultiplier = engineBrake,
                 kerbMassDeltaKg = mass,
                 centreOfMassHeightDeltaMetres = com,
                 trackWidthDeltaMetres = trackWidth,
