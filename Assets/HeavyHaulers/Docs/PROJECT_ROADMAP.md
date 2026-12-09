@@ -50,8 +50,12 @@
 - [ ] Add fixed loading sites by material category.
 
 ## Milestone 4 — Contracts and company economy
-- Construction-company contracts and individual customer jobs.
-- Fuel, wear, maintenance, employee drivers, wages, and offline job simulation.
+- [x] Add a versioned company career save, owned-truck registry, company funds, active-truck selection and purchase/sale transaction foundation.
+- [ ] Connect owned-truck records to production prefab spawning and per-truck workshop persistence.
+- [ ] Build the garage UI and approve starting funds, currency presentation and truck price data.
+- [ ] Construction-company contracts and individual customer jobs.
+- [ ] Material inventory, loading/unloading, delivery validation and customer payments.
+- [ ] Fuel purchasing, wear, maintenance, employee drivers, wages, and offline job simulation.
 
 ## Milestone 5 — Android optimization and release readiness
 - Scalable Low / Medium / High / Ultra quality presets and adaptive option.
