@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace HeavyHaulers.Vehicle
 {
-    public enum TruckSelectableFeature
+    public enum TruckDrivelineFeature
     {
         InterAxleDifferentialLock,
         FrontAxleDifferentialLock,
@@ -43,14 +43,19 @@ namespace HeavyHaulers.Vehicle
         public bool SpringBrakeOnFrontAxle { get; }
         public string Suspension { get; }
         public string Notes { get; }
-        private readonly HashSet<TruckSelectableFeature> confirmedSelectableFeatures;
+        private readonly HashSet<TruckDrivelineFeature> confirmedDrivelineFeatures;
+        private readonly HashSet<TruckDrivelineFeature> confirmedSelectableControls;
+
+        /// <summary>Returns true only for driveline hardware documented on this exact variant.</summary>
+        public bool HasConfirmedDrivelineFeature(TruckDrivelineFeature feature) =>
+            confirmedDrivelineFeatures.Contains(feature);
 
         /// <summary>
-        /// Returns true only for controls explicitly confirmed on this exact fleet variant.
-        /// Unknown fitment is intentionally treated as unavailable to the HUD.
+        /// Returns true only when the exact driver's selectable control is documented.
+        /// Hardware fitment alone does not prove a cab switch or control method.
         /// </summary>
-        public bool HasConfirmedSelectableFeature(TruckSelectableFeature feature) =>
-            confirmedSelectableFeatures.Contains(feature);
+        public bool HasConfirmedSelectableControl(TruckDrivelineFeature feature) =>
+            confirmedSelectableControls.Contains(feature);
 
         public TruckFleetSpecification(
             string truckId, string displayName, int? totalAxles, int? drivenAxles,
@@ -61,7 +66,8 @@ namespace HeavyHaulers.Vehicle
             int? clutchDiameterMm, float? fuelTankLitres,
             float? compressorFlowLitresPerMinute, float? compressorRatedRpm, string brakes,
             bool brakeArchitectureConfirmed, bool springBrakeOnFrontAxle, string suspension, string notes,
-            params TruckSelectableFeature[] confirmedSelectableFeatures)
+            TruckDrivelineFeature[] confirmedDrivelineFeatures = null,
+            TruckDrivelineFeature[] confirmedSelectableControls = null)
         {
             TruckId = truckId;
             DisplayName = displayName;
@@ -89,8 +95,10 @@ namespace HeavyHaulers.Vehicle
             SpringBrakeOnFrontAxle = springBrakeOnFrontAxle;
             Suspension = suspension;
             Notes = notes;
-            this.confirmedSelectableFeatures = new HashSet<TruckSelectableFeature>(
-                confirmedSelectableFeatures ?? Array.Empty<TruckSelectableFeature>());
+            this.confirmedDrivelineFeatures = new HashSet<TruckDrivelineFeature>(
+                confirmedDrivelineFeatures ?? Array.Empty<TruckDrivelineFeature>());
+            this.confirmedSelectableControls = new HashSet<TruckDrivelineFeature>(
+                confirmedSelectableControls ?? Array.Empty<TruckDrivelineFeature>());
         }
     }
 
@@ -152,7 +160,7 @@ namespace HeavyHaulers.Vehicle
                         430, 330f, null, null, "Full-air dual-circuit S-cam drum service brakes; rear spring parking/emergency brakes; ABS and air dryer", true, false,
                         null,
                         "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant. The ZS-4041 brake leaflet reviewed lists E13C-TL rather than the project E13C-YR; use it for the chassis brake architecture only until an engine/build-matched Hino sheet is available.",
-                        TruckSelectableFeature.InterAxleDifferentialLock)
+                        new[] { TruckDrivelineFeature.InterAxleDifferentialLock })
                 }
             };
 
