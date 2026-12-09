@@ -12,6 +12,7 @@ namespace HeavyHaulers.Vehicle
         public string truckId;
         public long acquisitionCost;
         public long acquiredAtUnixSeconds;
+        public string vehicleStateJson;
     }
 
     [Serializable]
@@ -25,7 +26,7 @@ namespace HeavyHaulers.Vehicle
     [Serializable]
     public sealed class CompanyCareerSaveData
     {
-        public int schemaVersion = 4;
+        public int schemaVersion = 5;
         public long companyFunds;
         public string activeTruckOwnershipId;
         public List<OwnedTruckSaveData> ownedTrucks = new List<OwnedTruckSaveData>();
@@ -40,7 +41,7 @@ namespace HeavyHaulers.Vehicle
 
     public static class CompanySaveFile
     {
-        public const int CurrentSchemaVersion = 4;
+        public const int CurrentSchemaVersion = 5;
         private const string BackupSuffix = ".bak";
 
         public static bool TrySave(string path, CompanyCareerSaveData data, out string error)
@@ -307,10 +308,24 @@ namespace HeavyHaulers.Vehicle
                 if (data != null && data.schemaVersion == 3)
                 {
                     // Version 3 saves had no active-contract delivery progress.
-                    data.schemaVersion = CurrentSchemaVersion;
+                    data.schemaVersion = 4;
                     data.activeContractDeliveredVolumeCubicMetres = 0f;
                     data.activeContractDeliveredMaterialType = default;
                     data.activeContractHasDeliveredMaterial = false;
+                }
+
+                if (data != null && data.schemaVersion == 4)
+                {
+                    // Version 4 saves stored vehicle state separately; migrate with an empty central state.
+                    data.schemaVersion = CurrentSchemaVersion;
+                    if (data.ownedTrucks != null)
+                    {
+                        for (int i = 0; i < data.ownedTrucks.Count; i++)
+                        {
+                            if (data.ownedTrucks[i] != null)
+                                data.ownedTrucks[i].vehicleStateJson = string.Empty;
+                        }
+                    }
                 }
 
                 if (!Validate(data, out error))
@@ -439,7 +454,8 @@ namespace HeavyHaulers.Vehicle
                 ownershipId = ownershipId,
                 truckId = truckId,
                 acquisitionCost = purchasePrice,
-                acquiredAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                acquiredAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                vehicleStateJson = string.Empty
             });
             data.companyFunds -= purchasePrice;
 
