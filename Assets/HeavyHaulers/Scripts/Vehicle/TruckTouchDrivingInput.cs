@@ -1,0 +1,151 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Touch-first steering and transmission bindings for the gameplay Canvas.
+    /// Pedal values remain owned by TruckPedalInput to support independent pedal layouts.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class TruckTouchDrivingInput : MonoBehaviour
+    {
+        [Header("Vehicle")]
+        [SerializeField] private TruckVehicleController vehicle;
+
+        [Header("Steering")]
+        [SerializeField] private Slider steeringSlider;
+
+        [Header("Transmission")]
+        [SerializeField] private Button gearUpButton;
+        [SerializeField] private Button gearDownButton;
+        [SerializeField] private Button reverseButton;
+        [SerializeField] private Button neutralButton;
+        [SerializeField] private Button transmissionModeButton;
+
+        [Header("Feedback")]
+        [SerializeField] private Text gearStatusText;
+        [SerializeField] private Text transmissionModeText;
+
+        private void Awake()
+        {
+            if (vehicle == null)
+                vehicle = GetComponentInParent<TruckVehicleController>();
+
+            if (steeringSlider != null)
+            {
+                steeringSlider.minValue = -1f;
+                steeringSlider.maxValue = 1f;
+                steeringSlider.wholeNumbers = false;
+                steeringSlider.onValueChanged.AddListener(ApplySteering);
+            }
+
+            if (gearUpButton != null) gearUpButton.onClick.AddListener(ShiftUp);
+            if (gearDownButton != null) gearDownButton.onClick.AddListener(ShiftDown);
+            if (reverseButton != null) reverseButton.onClick.AddListener(SelectReverse);
+            if (neutralButton != null) neutralButton.onClick.AddListener(SelectNeutral);
+            if (transmissionModeButton != null) transmissionModeButton.onClick.AddListener(ToggleTransmissionMode);
+
+            RefreshFeedback();
+        }
+
+        private void OnDestroy()
+        {
+            if (steeringSlider != null) steeringSlider.onValueChanged.RemoveListener(ApplySteering);
+            if (gearUpButton != null) gearUpButton.onClick.RemoveListener(ShiftUp);
+            if (gearDownButton != null) gearDownButton.onClick.RemoveListener(ShiftDown);
+            if (reverseButton != null) reverseButton.onClick.RemoveListener(SelectReverse);
+            if (neutralButton != null) neutralButton.onClick.RemoveListener(SelectNeutral);
+            if (transmissionModeButton != null) transmissionModeButton.onClick.RemoveListener(ToggleTransmissionMode);
+        }
+
+        private void Update()
+        {
+            if (vehicle == null)
+                return;
+
+            if (gearStatusText != null)
+                gearStatusText.text = FormatGear(vehicle.CurrentGear);
+            if (transmissionModeText != null)
+                transmissionModeText.text = vehicle.IsAutomaticTransmission ? "AUTO" : "MANUAL";
+            if (transmissionModeButton != null)
+                transmissionModeButton.interactable = vehicle.SpeedKph <= 1f;
+        }
+
+        public void ApplySteering(float value)
+        {
+            if (vehicle != null)
+                vehicle.SetSteering(value);
+        }
+
+        public bool ShiftUp()
+        {
+            if (vehicle == null || vehicle.Profile == null)
+                return false;
+
+            int target = vehicle.CurrentGear < 1
+                ? 1
+                : Mathf.Min(vehicle.Profile.forwardGears, vehicle.CurrentGear + 1);
+            bool shifted = vehicle.TrySetGear(target);
+            RefreshFeedback();
+            return shifted;
+        }
+
+        public bool ShiftDown()
+        {
+            if (vehicle == null)
+                return false;
+
+            int target = vehicle.CurrentGear > 1 ? vehicle.CurrentGear - 1 : 0;
+            bool shifted = vehicle.TrySetGear(target);
+            RefreshFeedback();
+            return shifted;
+        }
+
+        public bool SelectReverse()
+        {
+            bool shifted = vehicle != null && vehicle.TrySetGear(-1);
+            RefreshFeedback();
+            return shifted;
+        }
+
+        public bool SelectNeutral()
+        {
+            bool shifted = vehicle != null && vehicle.TrySetGear(0);
+            RefreshFeedback();
+            return shifted;
+        }
+
+        public bool ToggleTransmissionMode()
+        {
+            if (vehicle == null || vehicle.SpeedKph > 1f)
+                return false;
+
+            vehicle.SetTransmissionMode(!vehicle.IsAutomaticTransmission);
+            RefreshFeedback();
+            return true;
+        }
+
+        private void RefreshFeedback()
+        {
+            if (vehicle == null)
+            {
+                if (gearStatusText != null) gearStatusText.text = "--";
+                if (transmissionModeText != null) transmissionModeText.text = "--";
+                return;
+            }
+
+            if (gearStatusText != null)
+                gearStatusText.text = FormatGear(vehicle.CurrentGear);
+            if (transmissionModeText != null)
+                transmissionModeText.text = vehicle.IsAutomaticTransmission ? "AUTO" : "MANUAL";
+        }
+
+        private static string FormatGear(int gear)
+        {
+            if (gear < 0) return "R";
+            if (gear == 0) return "N";
+            return gear.ToString();
+        }
+    }
+}
