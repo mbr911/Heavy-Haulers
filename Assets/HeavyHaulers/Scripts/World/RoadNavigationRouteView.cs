@@ -49,6 +49,14 @@ namespace HeavyHaulers.World
         {
             currentState = snapshot.State;
 
+            if (snapshot.State == RoadNavigationState.NoDestination ||
+                snapshot.State == RoadNavigationState.DestinationRouteUnavailable)
+            {
+                if (routeLine != null)
+                    routeLine.enabled = false;
+                displayedPlanKey = null;
+            }
+
             if (snapshot.SuggestedPlan != null && snapshot.SuggestedPlan.IsSuccessful)
                 UpdateRouteLine(snapshot.SuggestedPlan);
 
