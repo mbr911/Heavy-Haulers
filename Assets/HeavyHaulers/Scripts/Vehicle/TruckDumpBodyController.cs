@@ -86,17 +86,37 @@ namespace HeavyHaulers.Vehicle
                 DischargeMaterial(Time.fixedDeltaTime);
         }
 
+        public bool CanBeginRaise(out string reason)
+        {
+            if (truck == null)
+            {
+                reason = "Truck controller is unavailable.";
+                return false;
+            }
+            if (dumpBodyPivot == null)
+            {
+                reason = "Dump body pivot is not configured.";
+                return false;
+            }
+            if (truck.SpeedKph > maximumDumpOperatingSpeedKph)
+            {
+                reason = $"Stop the truck (maximum {maximumDumpOperatingSpeedKph:0.0} km/h).";
+                return false;
+            }
+            if (truck.CurrentGear != 0)
+            {
+                reason = "Select neutral before raising the body.";
+                return false;
+            }
+
+            reason = string.Empty;
+            return true;
+        }
+
         public void SetRaiseCommand(bool raise)
         {
-            if (raise)
-            {
-                if (truck == null || truck.SpeedKph > maximumDumpOperatingSpeedKph)
-                    return;
-
-                // The operator must select neutral; hydraulic lifting does not engage the drivetrain.
-                if (truck.CurrentGear != 0)
-                    return;
-            }
+            if (raise && !CanBeginRaise(out _))
+                return;
 
             raiseCommand = raise;
         }
