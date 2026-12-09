@@ -12,16 +12,14 @@ namespace HeavyHaulers.Vehicle
     public sealed class TruckDumpBodyOption
     {
         public TruckDumpBodyType BodyType { get; }
-        public float CapacityCubicMetres { get; }
         public bool ExhaustGasHeated { get; }
         public bool HasTailgate { get; }
         public float? MaximumTippingAngleDegrees { get; }
 
-        public TruckDumpBodyOption(TruckDumpBodyType bodyType, float capacityCubicMetres,
+        public TruckDumpBodyOption(TruckDumpBodyType bodyType,
             bool exhaustGasHeated, bool hasTailgate, float? maximumTippingAngleDegrees)
         {
             BodyType = bodyType;
-            CapacityCubicMetres = capacityCubicMetres;
             ExhaustGasHeated = exhaustGasHeated;
             HasTailgate = hasTailgate;
             MaximumTippingAngleDegrees = maximumTippingAngleDegrees;
@@ -55,6 +53,7 @@ namespace HeavyHaulers.Vehicle
         public float? RatedPayloadMassKg { get; }
         public float? ReinforcedSuspensionPayloadMassKg { get; }
         public IReadOnlyList<TruckDumpBodyOption> DumpBodyOptions { get; }
+        public IReadOnlyList<float> DumpBodyCapacitiesCubicMetres { get; }
         public string Engine { get; }
         public float? EngineDisplacementLitres { get; }
         public float? RatedPowerHp { get; }
@@ -99,7 +98,8 @@ namespace HeavyHaulers.Vehicle
             TruckDrivelineFeature[] confirmedSelectableControls = null,
             float? ratedPayloadMassKg = null,
             float? reinforcedSuspensionPayloadMassKg = null,
-            TruckDumpBodyOption[] dumpBodyOptions = null)
+            TruckDumpBodyOption[] dumpBodyOptions = null,
+            float[] dumpBodyCapacitiesCubicMetres = null)
         {
             TruckId = truckId;
             DisplayName = displayName;
@@ -113,6 +113,7 @@ namespace HeavyHaulers.Vehicle
             RatedPayloadMassKg = ratedPayloadMassKg;
             ReinforcedSuspensionPayloadMassKg = reinforcedSuspensionPayloadMassKg;
             DumpBodyOptions = Array.AsReadOnly(dumpBodyOptions ?? Array.Empty<TruckDumpBodyOption>());
+            DumpBodyCapacitiesCubicMetres = Array.AsReadOnly(dumpBodyCapacitiesCubicMetres ?? Array.Empty<float>());
             Engine = engine;
             EngineDisplacementLitres = engineDisplacementLitres;
             RatedPowerHp = ratedPowerHp;
@@ -215,20 +216,12 @@ namespace HeavyHaulers.Vehicle
                         },
                         null, null,
                         new[] {
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 8f, true, true, 55f),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 8.5f, true, true, 55f),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 10f, true, true, 55f),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 11.5f, true, true, 55f),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 8f, true, false, null),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 8.5f, true, false, null),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 10f, true, false, null),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 11.5f, true, false, null),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Box, 8f, true, true, 50f),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Box, 8.5f, true, true, 50f),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Box, 10f, true, true, 50f),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Box, 11.5f, true, true, 50f)
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, true, true, 55f),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, true, false, null),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Box, true, true, 50f)
                         },
-                        10500f, 11200f)
+                        10500f, 11200f,
+                        new[] { 8f, 8.5f, 10f, 11.5f })
                 }
             };
 
