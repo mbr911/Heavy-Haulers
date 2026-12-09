@@ -847,18 +847,45 @@ namespace HeavyHaulers.Vehicle
 
         private bool SaveInstalledPartIds()
         {
+            string key = GetSaveKey();
+            bool restoreLocalSave = !UsesCareerSave && !string.IsNullOrEmpty(key);
+            bool hadPreviousLocalSave = restoreLocalSave && PlayerPrefs.HasKey(key);
+            string previousLocalSave = hadPreviousLocalSave ? PlayerPrefs.GetString(key) : null;
+
             try
             {
                 if (TrySaveVehicleStateJson(BuildVehicleStateJson(), out string error))
                     return true;
 
+                RestoreLocalWorkshopSave(key, restoreLocalSave, hadPreviousLocalSave, previousLocalSave);
                 Debug.LogError($"[Workshop] {name}: vehicle state save failed. {error}", this);
                 return false;
             }
             catch (Exception exception)
             {
+                RestoreLocalWorkshopSave(key, restoreLocalSave, hadPreviousLocalSave, previousLocalSave);
                 Debug.LogError($"[Workshop] {name}: vehicle state save failed. {exception.Message}", this);
                 return false;
+            }
+        }
+
+        private void RestoreLocalWorkshopSave(
+            string key, bool shouldRestore, bool hadPreviousSave, string previousSave)
+        {
+            if (!shouldRestore)
+                return;
+
+            try
+            {
+                if (hadPreviousSave)
+                    PlayerPrefs.SetString(key, previousSave);
+                else
+                    PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.Save();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"[Workshop] {name}: local save rollback failed. {exception.Message}", this);
             }
         }
 
