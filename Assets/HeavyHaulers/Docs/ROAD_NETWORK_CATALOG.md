@@ -37,8 +37,18 @@ Add `RoadNavigationTracker` to a scene object, assign the active truck Transform
 - The tracker compares the truck position with the nearest authored route centerline and exposes the nearest route, distance to the road, approximate direction to the destination route and a movement trend.
 - If the truck leaves the configured road-capture distance, the tracker reports whether its straight-line distance to the destination route is decreasing or stable/increasing. This is only a directional hint, not proof that the terrain between the truck and destination is passable.
 - When the truck comes within the capture distance of a known route, the tracker reports a one-update `RejoinedRoadNetwork` state and produces a new graph plan from that route to the destination. It does not force the truck back to the previous route.
-- Centerline proximity currently uses straight segments between authored control points. Curved mesh sampling, actual off-road terrain traversal, obstacle/slope checks, and map rendering are not implemented by this tracker.
+- Centerline proximity in `RoadNavigationTracker` still uses straight segments between authored control points. The separate `RoadNavigationRouteView` samples curved Catmull-Rom centerlines for its rendered route line; this does not change tracking accuracy. Actual off-road terrain traversal, obstacle/slope checks and a complete map UI are not implemented.
 - Configure the capture distance to suit the authored road width and desired snap tolerance. Avoid treating nearby parallel roads as a confirmed junction; the road graph still controls which route transitions are valid.
+
+## Route visualization prototype
+
+Add `RoadNavigationRouteView` to a scene object and assign the active `RoadNavigationTracker`, the same `RoadNetworkCatalog`, and two configured `LineRenderer` components. Assign the truck Transform as `truckMarker`.
+
+- The route line displays the latest successful graph plan. It remains visible while the truck is off-road and updates when the tracker publishes a new successful plan after rejoining a known route.
+- Road sections are sampled along their curved Catmull-Rom centerlines for a smoother visual line. This sampling is visual only; it does not claim that the line is a drivable corridor.
+- The second line is a short destination-bearing cue from the truck while off-road. It deliberately does not extend all the way to the destination, so it is not mistaken for a traversable shortcut.
+- `CurrentState` exposes the latest navigation state for a future HUD. The assigned truck Transform is the position marker; the component does not create a minimap, labels, camera or UI Canvas.
+- Configure the two LineRenderers' materials, widths and colors in Unity. The route view is a scene component prototype and has not been wired into a production scene.
 
 ## Validation
 
