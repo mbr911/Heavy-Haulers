@@ -75,6 +75,76 @@ namespace HeavyHaulers.World
             public float G;
             public float F;
             public Node Parent;
+            public int HeapIndex = -1;
+        }
+
+        private sealed class MinHeap
+        {
+            private readonly List<Node> items = new List<Node>();
+
+            public int Count => items.Count;
+
+            public void PushOrDecrease(Node node)
+            {
+                if (node.HeapIndex < 0)
+                {
+                    node.HeapIndex = items.Count;
+                    items.Add(node);
+                }
+                SiftUp(node.HeapIndex);
+            }
+
+            public Node PopMin()
+            {
+                Node minimum = items[0];
+                int lastIndex = items.Count - 1;
+                Swap(0, lastIndex);
+                items.RemoveAt(lastIndex);
+                minimum.HeapIndex = -1;
+                if (items.Count > 0)
+                    SiftDown(0);
+                return minimum;
+            }
+
+            private void SiftUp(int index)
+            {
+                while (index > 0)
+                {
+                    int parent = (index - 1) / 2;
+                    if (items[parent].F <= items[index].F)
+                        break;
+                    Swap(parent, index);
+                    index = parent;
+                }
+            }
+
+            private void SiftDown(int index)
+            {
+                while (true)
+                {
+                    int left = index * 2 + 1;
+                    if (left >= items.Count)
+                        return;
+                    int right = left + 1;
+                    int smallest = right < items.Count && items[right].F < items[left].F
+                        ? right : left;
+                    if (items[index].F <= items[smallest].F)
+                        return;
+                    Swap(index, smallest);
+                    index = smallest;
+                }
+            }
+
+            private void Swap(int a, int b)
+            {
+                if (a == b)
+                    return;
+                Node temporary = items[a];
+                items[a] = items[b];
+                items[b] = temporary;
+                items[a].HeapIndex = a;
+                items[b].HeapIndex = b;
+            }
         }
 
         private void Update()
@@ -126,23 +196,17 @@ namespace HeavyHaulers.World
             if (!startSample.Walkable || !goalSample.Walkable)
                 return new OffRoadRouteResult(OffRoadPlanStatus.NoTraversablePath, null, 0f, 0);
 
-            var open = new List<Node>();
+            var open = new MinHeap();
             var nodes = new Dictionary<Vector2Int, Node>();
             var closed = new HashSet<Vector2Int>();
             Node first = new Node { Coordinate = startCell, G = 0f, F = Heuristic(startCell, goalCell, spacing) };
-            open.Add(first);
+            open.PushOrDecrease(first);
             nodes.Add(startCell, first);
 
             int expanded = 0;
             while (open.Count > 0 && expanded < Mathf.Max(100, maximumExpandedNodes))
             {
-                int bestIndex = 0;
-                for (int i = 1; i < open.Count; i++)
-                    if (open[i].F < open[bestIndex].F)
-                        bestIndex = i;
-
-                Node current = open[bestIndex];
-                open.RemoveAt(bestIndex);
+                Node current = open.PopMin();
                 if (current.Coordinate == goalCell)
                     return BuildResult(current, start, destination, spacing, expanded);
 
@@ -185,7 +249,6 @@ namespace HeavyHaulers.World
                     {
                         next = new Node { Coordinate = nextCoordinate, G = float.PositiveInfinity };
                         nodes.Add(nextCoordinate, next);
-                        open.Add(next);
                     }
                     if (tentativeG >= next.G)
                         continue;
@@ -193,6 +256,7 @@ namespace HeavyHaulers.World
                     next.Parent = current;
                     next.G = tentativeG;
                     next.F = tentativeG + Heuristic(nextCoordinate, goalCell, spacing);
+                    open.PushOrDecrease(next);
                 }
             }
 
@@ -277,7 +341,7 @@ namespace HeavyHaulers.World
                 int furthest = anchor + 1;
                 for (int candidate = source.Count - 1; candidate > anchor + 1; candidate--)
                 {
-                    if (HasClearTerrainLine(source[anchor], source[candidate], sampleSpacing, spacing))
+                    if (HasClearTerrainLine(source[anchor], source[candidate], sampleSpacing))
                     {
                         furthest = candidate;
                         break;
@@ -289,34 +353,34 @@ namespace HeavyHaulers.World
             return smoothed;
         }
 
-        private bool HasClearTerrainLine(Vector3 start, Vector3 end, float sampleSpacing, float gridSpacing)
+        private bool HasClearTerrainLine(Vector3 start, Vector3 end, float sampleSpacing)
         {
             float distance = Vector2.Distance(new Vector2(start.x, start.z), new Vector2(end.x, end.z));
             int count = Mathf.Max(1, Mathf.CeilToInt(distance / sampleSpacing));
-            var walkable = new List<bool>(count + 1);
-            var heights = new List<float>(count + 1);
+            float previousHeight = 0f;
             for (int i = 0; i <= count; i++)
             {
                 Vector3 point = Vector3.Lerp(start, end, i / (float)count);
                 Vector3 rayOrigin = new Vector3(point.x,
                     sampleReferenceHeight + sampleRayHeightMetres, point.z);
-                bool hasGround = Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit,
-                    sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore);
-                if (!hasGround || hit.collider == null)
-                {
-                    walkable.Add(false);
-                    heights.Add(0f);
-                    continue;
-                }
+                if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit,
+                    sampleRayDepthMetres, groundMask, QueryTriggerInteraction.Ignore) || hit.collider == null)
+                    return false;
 
                 float slope = Vector3.Angle(hit.normal, Vector3.up);
-                bool blocked = Physics.SphereCast(hit.point + Vector3.up * 0.15f,
+                if (slope > maximumSlopeDegrees)
+                    return false;
+
+                if (Physics.SphereCast(hit.point + Vector3.up * 0.15f,
                     0.35f, Vector3.up, out RaycastHit obstacle, obstacleClearanceMetres,
-                    groundMask, QueryTriggerInteraction.Ignore);
-                walkable.Add(!blocked && slope <= maximumSlopeDegrees);
-                heights.Add(hit.point.y);
+                    groundMask, QueryTriggerInteraction.Ignore))
+                    return false;
+
+                if (i > 0 && Mathf.Abs(hit.point.y - previousHeight) > maximumStepHeightMetres)
+                    return false;
+                previousHeight = hit.point.y;
             }
-            return CanSmoothSegment(walkable, heights, maximumStepHeightMetres);
+            return true;
         }
 
         public static bool CanSmoothSegment(IList<bool> walkableSamples,
