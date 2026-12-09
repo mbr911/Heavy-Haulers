@@ -41,9 +41,11 @@ namespace HeavyHaulers.World
     {
         [SerializeField] private RoadRouteDefinition[] routes = Array.Empty<RoadRouteDefinition>();
         [SerializeField] private RoadRouteConnection[] connections = Array.Empty<RoadRouteConnection>();
+        [SerializeField] private RoadJunction[] junctions = Array.Empty<RoadJunction>();
 
         public IReadOnlyList<RoadRouteDefinition> Routes => routes ?? Array.Empty<RoadRouteDefinition>();
         public IReadOnlyList<RoadRouteConnection> Connections => connections ?? Array.Empty<RoadRouteConnection>();
+        public IReadOnlyList<RoadJunction> Junctions => junctions ?? Array.Empty<RoadJunction>();
 
         public RoadRouteDefinition FindRoute(string routeId)
         {
@@ -54,11 +56,21 @@ namespace HeavyHaulers.World
             return null;
         }
 
+        public RoadJunction FindJunction(string junctionId)
+        {
+            if (string.IsNullOrWhiteSpace(junctionId) || junctions == null) return null;
+            for (int i = 0; i < junctions.Length; i++)
+                if (junctions[i] != null && string.Equals(junctions[i].JunctionId, junctionId, StringComparison.Ordinal))
+                    return junctions[i];
+            return null;
+        }
+
         public List<string> Validate(float sectionJoinToleranceMetres = 0.75f, float widthToleranceMetres = 1f)
         {
             var issues = new List<string>();
             var routeIds = new HashSet<string>(StringComparer.Ordinal);
             var connectionIds = new HashSet<string>(StringComparer.Ordinal);
+            var junctionIds = new HashSet<string>(StringComparer.Ordinal);
 
             if (routes == null || routes.Length == 0)
                 issues.Add("The road network has no routes.");
@@ -98,6 +110,25 @@ namespace HeavyHaulers.World
                 }
             }
 
+            if (junctions != null)
+            {
+                for (int i = 0; i < junctions.Length; i++)
+                {
+                    RoadJunction junction = junctions[i];
+                    if (junction == null)
+                    {
+                        issues.Add($"Junction entry {i} is null.");
+                        continue;
+                    }
+                    if (string.IsNullOrWhiteSpace(junction.JunctionId))
+                        issues.Add($"Junction entry {i} has no junction ID.");
+                    else if (!junctionIds.Add(junction.JunctionId))
+                        issues.Add($"Duplicate junction ID: {junction.JunctionId}.");
+                    if (junction.Approaches.Count < 3)
+                        issues.Add($"Junction '{junction.JunctionId}' has fewer than three approaches.");
+                }
+            }
+
             if (connections != null)
             {
                 for (int i = 0; i < connections.Length; i++)
@@ -116,6 +147,8 @@ namespace HeavyHaulers.World
 
                     if (string.IsNullOrWhiteSpace(connection.JunctionId))
                         issues.Add($"Connection '{connection.ConnectionId}' has no junction ID.");
+                    else if (FindJunction(connection.JunctionId) == null)
+                        issues.Add($"Connection '{connection.ConnectionId}' references missing junction '{connection.JunctionId}'.");
                     if (FindRoute(connection.FromRouteId) == null)
                         issues.Add($"Connection '{connection.ConnectionId}' references missing route '{connection.FromRouteId}'.");
                     if (FindRoute(connection.ToRouteId) == null)
