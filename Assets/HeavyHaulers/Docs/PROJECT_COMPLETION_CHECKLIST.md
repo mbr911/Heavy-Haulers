@@ -62,7 +62,7 @@ These are source-level foundations. They are not evidence of a finished producti
 
 ### Garage, ownership and persistence
 - [x] Add a versioned company career save, owned-truck registry, funds balance, active-truck selection, purchase/sale transactions and backup recovery at source level.
-- [x] Add a validated six-truck prefab catalog and ownership-aware runtime spawn service that injects stable IDs before the first runtime frame.
+- [x] Add a validated five-truck launch prefab catalog and ownership-aware runtime spawn service that injects stable IDs before the first runtime frame.
 - [ ] Import/build the six production prefabs and populate the catalog asset.
 - [x] Add source-level garage offer catalog validation and owned-truck garage UI for selecting, purchasing and spawning trucks; production Canvas, approved prices and prefab assets remain pending.
 - [ ] Wire the contract board UI into the production Canvas with authored button prefabs and validate touch layout.
@@ -122,4 +122,4 @@ These are source-level foundations. They are not evidence of a finished producti
 
 ## Definition of project completion
 
-The project is complete only after the production scenes and six truck prefabs are integrated, the approved gameplay systems and world content are present, all Unity tests and Play Mode acceptance checks pass, and an Android release build has been profiled and tested on the target device. Source-code milestones alone do not satisfy this gate.
+The project is complete only after the production scenes and five approved launch-truck prefabs are integrated, the approved gameplay systems and world content are present, all Unity tests and Play Mode acceptance checks pass, and an Android release build has been profiled and tested on the target device. Source-code milestones alone do not satisfy this gate.
