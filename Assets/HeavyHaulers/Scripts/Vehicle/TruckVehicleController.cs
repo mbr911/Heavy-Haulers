@@ -398,7 +398,7 @@ namespace HeavyHaulers.Vehicle
 
             if (!payload.HasValidPhysicalValues)
             {
-                reason = "Payload volume, density, and centre-of-mass offsets must be finite and non-negative; a non-empty load must have positive density.";
+                reason = "Payload volume and density must be finite and non-negative, centre-of-mass offsets must be finite, and a non-empty load must have positive density.";
                 return false;
             }
 
