@@ -504,8 +504,8 @@ namespace HeavyHaulers.Tests
                 SetSaveDirectory(system);
                 Assert.IsTrue(system.CreateNewCareer(100L, "daf-1600-f218", out string createError), createError);
                 string ownershipId = system.ActiveTruckOwnershipId;
-                const string originalState = "{\\\"version\\\":6,\\\"partIds\\\":[],\\\"fuelLitres\\\":20}";
-                const string rejectedState = "{\\\"version\\\":6,\\\"partIds\\\":[],\\\"fuelLitres\\\":90}";
+                const string originalState = "{\"version\":6,\"partIds\":[],\"fuelLitres\":20}";
+                const string rejectedState = "{\"version\":6,\"partIds\":[],\"fuelLitres\":90}";
                 Assert.IsTrue(system.TrySetOwnedTruckVehicleStateJson(ownershipId, originalState, out string stateError), stateError);
 
                 Assert.IsFalse(system.TryAdjustFundsAndSetOwnedTruckVehicleState(
@@ -535,7 +535,7 @@ namespace HeavyHaulers.Tests
                 Assert.That(system.TrySetOwnedTruckVehicleStateJson(
                     ownershipId, "{}", out _), Is.False);
                 Assert.That(system.TrySetOwnedTruckVehicleStateJson(
-                    ownershipId, "{\\"version\\":99,\\"partIds\\":[]}", out _), Is.False);
+                    ownershipId, "{\"version\":99,\"partIds\":[]}", out _), Is.False);
                 Assert.That(system.TryGetOwnedTruckVehicleStateJson(ownershipId, out string savedState), Is.True);
                 Assert.That(savedState, Is.Empty);
             }
