@@ -957,7 +957,10 @@ namespace HeavyHaulers.Vehicle
                 else if (hydraulicBrakeSystem != null)
                     serviceAvailability = hydraulicBrakeSystem.GetWheelBrakeFactor(frontCircuit);
 
-                wheel.brakeTorque = brake * serviceBrakeTorque * serviceAvailability;
+                // Brake-system pressure already contains pedal travel; do not multiply pedal demand twice.
+                wheel.brakeTorque = (airBrakeSystem != null || hydraulicBrakeSystem != null)
+                    ? serviceBrakeTorque * serviceAvailability
+                    : brake * serviceBrakeTorque;
                 bool rearWheel = !frontCircuit;
                 bool springBrakeApplied = airBrakeSystem != null && airBrakeSystem.SpringParkingBrakeApplied;
                 if (rearWheel && (handbrake || springBrakeApplied))
