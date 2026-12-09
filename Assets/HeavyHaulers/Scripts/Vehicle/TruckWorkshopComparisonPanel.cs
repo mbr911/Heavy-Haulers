@@ -21,6 +21,7 @@ namespace HeavyHaulers.Vehicle
 
         private string pendingPartId;
         private bool pendingRemoval;
+        private bool pendingConfigurationOnly;
 
         private void Awake()
         {
@@ -42,6 +43,7 @@ namespace HeavyHaulers.Vehicle
             if (!preview.IsValid) return ShowError(preview.Error);
             pendingPartId = partId;
             pendingRemoval = false;
+            pendingConfigurationOnly = preview.IsConfigurationOnly;
             Render(preview);
             SetButtons(true, false);
             return true;
@@ -54,6 +56,7 @@ namespace HeavyHaulers.Vehicle
             if (!preview.IsValid) return ShowError(preview.Error);
             pendingPartId = partId;
             pendingRemoval = true;
+            pendingConfigurationOnly = preview.IsConfigurationOnly;
             Render(preview);
             SetButtons(false, true);
             return true;
@@ -72,7 +75,13 @@ namespace HeavyHaulers.Vehicle
             if (partDetails != null)
             {
                 string prototypeLabel = preview.IsPrototypePart ? "PROTOTYPE FITMENT - verify exact truck compatibility" : "Verified fitment";
-                partDetails.text = $"{preview.Description}\n{prototypeLabel}: {preview.FitmentNote}\nEstimated part cost: {preview.PurchaseCost:0} currency units (economy transaction not connected)";
+                string priceLabel = preview.PriceRequiresQuote
+                    ? "Price on request (supplier quote required)"
+                    : $"Estimated part cost: {preview.PurchaseCost:0} currency units (economy transaction not connected)";
+                string effectLabel = preview.IsConfigurationOnly
+                    ? "Configuration saved only; tyre visuals and vehicle physics are not changed yet."
+                    : "Vehicle physics modifiers are applied by the workshop system.";
+                partDetails.text = $"{preview.Description}\n{prototypeLabel}: {preview.FitmentNote}\n{priceLabel}\n{effectLabel}";
             }
 
             if (rowsRoot != null)
@@ -104,7 +113,9 @@ namespace HeavyHaulers.Vehicle
 
             if (statusText != null)
                 statusText.text = success
-                    ? (pendingRemoval ? "Part removed. Truck physics updated." : "Part installed. Truck physics updated.")
+                    ? (pendingConfigurationOnly
+                        ? (pendingRemoval ? "Configuration removed. Tyre visuals and physics remain unchanged." : "Tyre configuration saved. Tyre visuals and physics remain unchanged.")
+                        : (pendingRemoval ? "Part removed. Truck physics updated." : "Part installed. Truck physics updated."))
                     : error;
 
             if (success)
