@@ -53,7 +53,7 @@
 - [x] Add configurable steering slider binding and gear up/down, reverse, neutral and transmission-mode touch actions.
 - [x] Keep pedal input independently configurable through the existing throttle, service-brake and clutch bindings.
 - [x] Add reusable per-control HUD layout customization APIs, clamped sizing, versioned local persistence, and a Unity UI editor controller for selection, sizing, opacity, nudging, save and reset.
-- [ ] Build the in-game layout editor UI, wire its buttons/sliders to the customization APIs, and validate on Android devices.
+- [ ] Wire the HUD layout editor controller to the production Canvas controls and validate layout ranges and touch behaviour on Android devices.
 
 ## Milestone 4 — Contracts and company economy
 - [x] Add a versioned company career save, owned-truck registry, company funds, active-truck selection and purchase/sale transaction foundation.
