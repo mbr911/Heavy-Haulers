@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HeavyHaulers.Vehicle
 {
     [DisallowMultipleComponent]
+    [RequireComponent(typeof(Collider))]
     public sealed class MaterialLoadingStation : MonoBehaviour
     {
         [Header("Inventory")]
@@ -19,6 +21,8 @@ namespace HeavyHaulers.Vehicle
         public string StockpileId => stockpileId;
         public PayloadMaterialDefinition Material => material;
         public bool IsInitialized { get; private set; }
+        private readonly Dictionary<TruckVehicleController, int> trucksInZone =
+            new Dictionary<TruckVehicleController, int>();
 
         public float AvailableVolumeCubicMetres
         {
@@ -29,6 +33,35 @@ namespace HeavyHaulers.Vehicle
                     ? stockpile.availableVolumeCubicMetres
                     : 0f;
             }
+        }
+
+        private void Reset()
+        {
+            Collider zoneCollider = GetComponent<Collider>();
+            if (zoneCollider != null)
+                zoneCollider.isTrigger = true;
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            TruckVehicleController truck = other == null ? null : other.GetComponentInParent<TruckVehicleController>();
+            if (truck == null)
+                return;
+
+            trucksInZone.TryGetValue(truck, out int count);
+            trucksInZone[truck] = count + 1;
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            TruckVehicleController truck = other == null ? null : other.GetComponentInParent<TruckVehicleController>();
+            if (truck == null || !trucksInZone.TryGetValue(truck, out int count))
+                return;
+
+            if (count <= 1)
+                trucksInZone.Remove(truck);
+            else
+                trucksInZone[truck] = count - 1;
         }
 
         public bool InitializeStockpile(out string error)
@@ -93,6 +126,12 @@ namespace HeavyHaulers.Vehicle
             if (!PayloadMassModel.IsFinite(requestedVolumeCubicMetres) || requestedVolumeCubicMetres <= 0f)
             {
                 error = "Requested loading volume must be finite and greater than zero.";
+                return false;
+            }
+
+            if (!trucksInZone.ContainsKey(truck))
+            {
+                error = "Move the truck into the loading station area before loading.";
                 return false;
             }
 
