@@ -16,6 +16,11 @@ namespace HeavyHaulers.Vehicle
         public string PersistentId => persistentId;
         public bool IsRuntimeOnlyIdentity => runtimeOnlyIdentity;
 
+        public static string CreateNewOwnershipId()
+        {
+            return Guid.NewGuid().ToString("N");
+        }
+
         private void Awake()
         {
             EnsureRuntimeIdentity();
@@ -42,7 +47,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (string.IsNullOrWhiteSpace(persistentId))
             {
-                persistentId = Guid.NewGuid().ToString("N");
+                persistentId = CreateNewOwnershipId();
                 runtimeOnlyIdentity = true;
             }
 
