@@ -22,6 +22,7 @@ namespace HeavyHaulers.Vehicle
         private float fuelLitres;
         private float factoryTankCapacityLitres;
         private float workshopCapacityDeltaLitres;
+        private float initialFuelMassKg;
         private bool initialized;
 
         public float FuelLitres => fuelLitres;
@@ -29,6 +30,8 @@ namespace HeavyHaulers.Vehicle
         public float TankCapacityLitres => tankCapacityLitres;
         public float FactoryTankCapacityLitres => factoryTankCapacityLitres;
         public float FuelMassKg => fuelLitres * fuelDensityKgPerLitre;
+        public float FuelMassDeltaFromInitialKg => FuelMassKg - initialFuelMassKg;
+        public float FuelDensityKgPerLitre => fuelDensityKgPerLitre;
         public bool IsEnabled => tankCapacityLitres > 0f;
         public bool CanRunEngine => !IsEnabled || fuelLitres > 0.0001f;
 
@@ -52,6 +55,7 @@ namespace HeavyHaulers.Vehicle
             if (startingFuelLitres <= 0f && tankCapacityLitres > 0f)
                 startingFuelLitres = tankCapacityLitres * initialFillFraction;
             fuelLitres = Mathf.Clamp(startingFuelLitres, 0f, tankCapacityLitres);
+            initialFuelMassKg = FuelMassKg;
             initialized = true;
         }
 
@@ -85,7 +89,10 @@ namespace HeavyHaulers.Vehicle
                 : 1f;
             startingFuelLitres = tankCapacityLitres * initialFraction;
             if (initialized)
+            {
                 fuelLitres = startingFuelLitres;
+                initialFuelMassKg = FuelMassKg;
+            }
             return true;
         }
 
