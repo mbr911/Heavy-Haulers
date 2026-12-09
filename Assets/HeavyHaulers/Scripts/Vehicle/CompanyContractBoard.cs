@@ -173,9 +173,10 @@ namespace HeavyHaulers.Vehicle
             }
 
             TruckDumpBodyController dumpBody = truck.GetComponent<TruckDumpBodyController>();
-            if (dumpBody == null || !dumpBody.IsLowered)
+            TruckWorkshopSystem workshop = truck.GetComponent<TruckWorkshopSystem>();
+            if (dumpBody == null || !dumpBody.IsLowered || workshop == null)
             {
-                error = "The dump body must be fully lowered before contract handover.";
+                error = "The dump body must be lowered and workshop vehicle persistence must be configured.";
                 return false;
             }
 
@@ -205,10 +206,22 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
+            {
+                if (!dumpBody.SetLoad(payload))
+                    vehicleSaveError += " Payload restoration also failed; inspect the truck before continuing.";
+                else
+                    workshop.SaveVehicleStateNow(out _);
+                error = "Truck payload removal could not be saved: " + vehicleSaveError;
+                return false;
+            }
+
             if (!companySave.TryCompleteActiveContract(completed.RewardFunds, out string paymentError))
             {
                 if (!dumpBody.SetLoad(payload))
                     paymentError += " Payload restoration also failed; inspect the truck before continuing.";
+                else if (!workshop.SaveVehicleStateNow(out string restoreSaveError))
+                    paymentError += " Restored payload could not be persisted: " + restoreSaveError;
                 error = "Contract completion could not be saved: " + paymentError;
                 return false;
             }
