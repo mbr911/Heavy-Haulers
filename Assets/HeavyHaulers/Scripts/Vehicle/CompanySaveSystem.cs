@@ -1,0 +1,444 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace HeavyHaulers.Vehicle
+{
+    [Serializable]
+    public sealed class OwnedTruckSaveData
+    {
+        public string ownershipId;
+        public string truckId;
+        public long acquisitionCost;
+        public long acquiredAtUnixSeconds;
+    }
+
+    [Serializable]
+    public sealed class CompanyCareerSaveData
+    {
+        public int schemaVersion = 1;
+        public long companyFunds;
+        public string activeTruckOwnershipId;
+        public List<OwnedTruckSaveData> ownedTrucks = new List<OwnedTruckSaveData>();
+    }
+
+    public static class CompanySaveFile
+    {
+        public const int CurrentSchemaVersion = 1;
+        private const string BackupSuffix = ".bak";
+
+        public static bool TrySave(string path, CompanyCareerSaveData data, out string error)
+        {
+            error = string.Empty;
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                error = "Save path is empty.";
+                return false;
+            }
+
+            if (!Validate(data, out error))
+                return false;
+
+            string directory = Path.GetDirectoryName(path);
+            string temporaryPath = path + ".tmp";
+            string backupPath = path + BackupSuffix;
+
+            try
+            {
+                if (!string.IsNullOrEmpty(directory))
+                    Directory.CreateDirectory(directory);
+
+                string json = JsonUtility.ToJson(data, true);
+                File.WriteAllText(temporaryPath, json);
+
+                if (File.Exists(path))
+                {
+                    File.Copy(path, backupPath, true);
+                    File.Delete(path);
+                }
+
+                File.Move(temporaryPath, path);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = "Could not write career save: " + exception.Message;
+                try
+                {
+                    if (!File.Exists(path) && File.Exists(backupPath))
+                        File.Copy(backupPath, path, true);
+                }
+                catch (Exception recoveryException)
+                {
+                    error += " Backup recovery also failed: " + recoveryException.Message;
+                }
+
+                return false;
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(temporaryPath))
+                        File.Delete(temporaryPath);
+                }
+                catch (Exception)
+                {
+                    // A stale temporary file is ignored by the loader.
+                }
+            }
+        }
+
+        public static bool TryLoad(string path, out CompanyCareerSaveData data, out string error)
+        {
+            data = null;
+            error = string.Empty;
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                error = "Save path is empty.";
+                return false;
+            }
+
+            string backupPath = path + BackupSuffix;
+            string primaryError = string.Empty;
+
+            if (TryLoadSingle(path, out data, out primaryError))
+                return true;
+
+            if (File.Exists(backupPath))
+            {
+                if (TryLoadSingle(backupPath, out data, out string backupError))
+                {
+                    error = "Primary save was unavailable; recovered the last backup. " + primaryError;
+                    return true;
+                }
+
+                error = primaryError + " Backup is also unavailable: " + backupError;
+                return false;
+            }
+
+            error = primaryError;
+            return false;
+        }
+
+        public static bool Validate(CompanyCareerSaveData data, out string error)
+        {
+            error = string.Empty;
+            if (data == null)
+            {
+                error = "Career save data is null.";
+                return false;
+            }
+
+            if (data.schemaVersion != CurrentSchemaVersion)
+            {
+                error = "Unsupported career save schema version: " + data.schemaVersion;
+                return false;
+            }
+
+            if (data.companyFunds < 0)
+            {
+                error = "Company funds cannot be negative.";
+                return false;
+            }
+
+            if (data.ownedTrucks == null)
+            {
+                error = "Owned-truck collection is missing.";
+                return false;
+            }
+
+            var ownershipIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            bool activeTruckFound = string.IsNullOrWhiteSpace(data.activeTruckOwnershipId);
+
+            for (int i = 0; i < data.ownedTrucks.Count; i++)
+            {
+                OwnedTruckSaveData truck = data.ownedTrucks[i];
+                if (truck == null || string.IsNullOrWhiteSpace(truck.ownershipId) ||
+                    string.IsNullOrWhiteSpace(truck.truckId))
+                {
+                    error = "Owned-truck record " + i + " is incomplete.";
+                    return false;
+                }
+
+                if (!ownershipIds.Add(truck.ownershipId))
+                {
+                    error = "Duplicate truck ownership ID: " + truck.ownershipId;
+                    return false;
+                }
+
+                if (!TruckFleetSpecifications.TryGet(truck.truckId, out _))
+                {
+                    error = "Unknown fleet truck ID: " + truck.truckId;
+                    return false;
+                }
+
+                if (truck.acquisitionCost < 0)
+                {
+                    error = "Truck acquisition cost cannot be negative.";
+                    return false;
+                }
+
+                if (string.Equals(truck.ownershipId, data.activeTruckOwnershipId,
+                    StringComparison.OrdinalIgnoreCase))
+                    activeTruckFound = true;
+            }
+
+            if (!activeTruckFound)
+            {
+                error = "Active truck ID does not belong to the owned fleet.";
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool TryLoadSingle(
+            string path, out CompanyCareerSaveData data, out string error)
+        {
+            data = null;
+            error = string.Empty;
+            if (!File.Exists(path))
+            {
+                error = "Save file does not exist: " + path;
+                return false;
+            }
+
+            try
+            {
+                data = JsonUtility.FromJson<CompanyCareerSaveData>(File.ReadAllText(path));
+                if (!Validate(data, out error))
+                {
+                    data = null;
+                    return false;
+                }
+
+                return true;
+            }
+            catch (Exception exception)
+            {
+                data = null;
+                error = "Could not read career save: " + exception.Message;
+                return false;
+            }
+        }
+    }
+
+    [DisallowMultipleComponent]
+    public sealed class CompanySaveSystem : MonoBehaviour
+    {
+        [SerializeField] private string saveFileName = "heavy-haulers-career.json";
+
+        private CompanyCareerSaveData data;
+
+        public bool IsInitialized => data != null;
+        public long CompanyFunds => data == null ? 0L : data.companyFunds;
+        public string ActiveTruckOwnershipId => data == null ? string.Empty : data.activeTruckOwnershipId;
+        public IReadOnlyList<OwnedTruckSaveData> OwnedTrucks =>
+            data == null ? Array.Empty<OwnedTruckSaveData>() : data.ownedTrucks;
+
+        public string SavePath => Path.Combine(Application.persistentDataPath, SanitizeFileName(saveFileName));
+
+        public bool Load(out string error)
+        {
+            if (!CompanySaveFile.TryLoad(SavePath, out data, out error))
+                return false;
+
+            if (!string.IsNullOrEmpty(error))
+                Debug.LogWarning("[CompanySave] " + error, this);
+            return true;
+        }
+
+        public bool CreateNewCareer(long startingFunds, string starterTruckId, out string error)
+        {
+            error = string.Empty;
+            if (startingFunds < 0)
+            {
+                error = "Starting funds cannot be negative.";
+                return false;
+            }
+
+            data = new CompanyCareerSaveData
+            {
+                schemaVersion = CompanySaveFile.CurrentSchemaVersion,
+                companyFunds = startingFunds,
+                activeTruckOwnershipId = string.Empty,
+                ownedTrucks = new List<OwnedTruckSaveData>()
+            };
+
+            if (!string.IsNullOrWhiteSpace(starterTruckId))
+            {
+                if (!TryPurchaseTruck(starterTruckId, 0L, out _, out error))
+                {
+                    data = null;
+                    return false;
+                }
+            }
+
+            return Save(out error);
+        }
+
+        public bool TryPurchaseTruck(
+            string truckId, long purchasePrice, out string ownershipId, out string error)
+        {
+            ownershipId = string.Empty;
+            error = string.Empty;
+            if (data == null)
+            {
+                error = "Career save is not initialized.";
+                return false;
+            }
+
+            if (!TruckFleetSpecifications.TryGet(truckId, out _))
+            {
+                error = "Truck is not part of the approved launch fleet.";
+                return false;
+            }
+
+            if (purchasePrice < 0 || purchasePrice > data.companyFunds)
+            {
+                error = "Purchase price is invalid or company funds are insufficient.";
+                return false;
+            }
+
+            ownershipId = TruckInstanceIdentity.CreateNewOwnershipId();
+            data.ownedTrucks.Add(new OwnedTruckSaveData
+            {
+                ownershipId = ownershipId,
+                truckId = truckId,
+                acquisitionCost = purchasePrice,
+                acquiredAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            });
+            data.companyFunds -= purchasePrice;
+
+            if (string.IsNullOrWhiteSpace(data.activeTruckOwnershipId))
+                data.activeTruckOwnershipId = ownershipId;
+
+            if (Save(out error))
+                return true;
+
+            data.ownedTrucks.RemoveAt(data.ownedTrucks.Count - 1);
+            data.companyFunds += purchasePrice;
+            if (string.Equals(data.activeTruckOwnershipId, ownershipId, StringComparison.Ordinal))
+                data.activeTruckOwnershipId = string.Empty;
+            ownershipId = string.Empty;
+            return false;
+        }
+
+        public bool TrySellTruck(string ownershipId, long saleValue, out string error)
+        {
+            error = string.Empty;
+            if (data == null)
+            {
+                error = "Career save is not initialized.";
+                return false;
+            }
+
+            if (saleValue < 0)
+            {
+                error = "Sale value cannot be negative.";
+                return false;
+            }
+
+            int index = FindOwnedTruckIndex(ownershipId);
+            if (index < 0)
+            {
+                error = "Truck ownership record was not found.";
+                return false;
+            }
+
+            OwnedTruckSaveData removed = data.ownedTrucks[index];
+            string previousActiveId = data.activeTruckOwnershipId;
+            data.ownedTrucks.RemoveAt(index);
+            data.companyFunds = data.companyFunds > long.MaxValue - saleValue
+                ? long.MaxValue
+                : data.companyFunds + saleValue;
+
+            if (string.Equals(previousActiveId, ownershipId, StringComparison.OrdinalIgnoreCase))
+                data.activeTruckOwnershipId = data.ownedTrucks.Count > 0
+                    ? data.ownedTrucks[0].ownershipId
+                    : string.Empty;
+
+            if (Save(out error))
+                return true;
+
+            data.ownedTrucks.Insert(index, removed);
+            data.companyFunds = data.companyFunds >= saleValue ? data.companyFunds - saleValue : 0L;
+            data.activeTruckOwnershipId = previousActiveId;
+            return false;
+        }
+
+        public bool TrySetActiveTruck(string ownershipId, out string error)
+        {
+            error = string.Empty;
+            if (data == null)
+            {
+                error = "Career save is not initialized.";
+                return false;
+            }
+
+            if (FindOwnedTruckIndex(ownershipId) < 0)
+            {
+                error = "Only an owned truck can be selected.";
+                return false;
+            }
+
+            string previousId = data.activeTruckOwnershipId;
+            data.activeTruckOwnershipId = ownershipId;
+            if (Save(out error))
+                return true;
+
+            data.activeTruckOwnershipId = previousId;
+            return false;
+        }
+
+        public bool Save(out string error)
+        {
+            if (data == null)
+            {
+                error = "Career save is not initialized.";
+                return false;
+            }
+
+            return CompanySaveFile.TrySave(SavePath, data, out error);
+        }
+
+        public bool TryGetOwnedTruck(string ownershipId, out OwnedTruckSaveData truck)
+        {
+            truck = null;
+            int index = FindOwnedTruckIndex(ownershipId);
+            if (index < 0)
+                return false;
+
+            truck = data.ownedTrucks[index];
+            return true;
+        }
+
+        private int FindOwnedTruckIndex(string ownershipId)
+        {
+            if (data == null || string.IsNullOrWhiteSpace(ownershipId))
+                return -1;
+
+            for (int i = 0; i < data.ownedTrucks.Count; i++)
+            {
+                if (string.Equals(data.ownedTrucks[i].ownershipId, ownershipId,
+                    StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+
+            return -1;
+        }
+
+        private static string SanitizeFileName(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+                return "heavy-haulers-career.json";
+
+            string safeName = Path.GetFileName(fileName.Trim());
+            return string.IsNullOrWhiteSpace(safeName)
+                ? "heavy-haulers-career.json"
+                : safeName;
+        }
+    }
+}
