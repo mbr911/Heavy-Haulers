@@ -51,7 +51,7 @@ namespace HeavyHaulers.Tests
             source.ownedTrucks.Add(new OwnedTruckSaveData
             {
                 ownershipId = "truck-2",
-                truckId = "ural-next-55571-5121-74",
+                truckId = "toyota-da116-1976",
                 acquisitionCost = 80000
             });
 
@@ -61,7 +61,7 @@ namespace HeavyHaulers.Tests
             Assert.That(loaded.companyFunds, Is.EqualTo(125000));
             Assert.That(loaded.ownedTrucks.Count, Is.EqualTo(2));
             Assert.That(loaded.activeTruckOwnershipId, Is.EqualTo("truck-2"));
-            Assert.That(loaded.ownedTrucks[1].truckId, Is.EqualTo("ural-next-55571-5121-74"));
+            Assert.That(loaded.ownedTrucks[1].truckId, Is.EqualTo("toyota-da116-1976"));
         }
 
         [Test]
