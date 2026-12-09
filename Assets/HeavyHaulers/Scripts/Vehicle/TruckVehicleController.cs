@@ -100,7 +100,7 @@ namespace HeavyHaulers.Vehicle
             ConfigureFuelTankFromFleetSpecification();
             ConfigureBrakeSystemFromFleetSpecification();
             ValidateAxleGroups();
-            body.mass = Mathf.Max(100f, profile.kerbMassKg + (fuelSystem == null ? 0f : fuelSystem.FuelMassKg));
+            body.mass = Mathf.Max(100f, profile.kerbMassKg + (fuelSystem == null ? 0f : fuelSystem.FuelMassDeltaFromInitialKg));
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             engineRpm = profile.idleRpm;
             CacheWheelFrictionDefaults();
