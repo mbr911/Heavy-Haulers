@@ -33,8 +33,10 @@
 - [x] Add a reusable borderless minimap HUD with a truck-following top-down camera, softly faded map edges, route overlay, off-road bearing cue and destination marker.
 - [x] Add a Unity Editor setup wizard and Inspector diagnostics for creating the minimap under a gameplay Canvas and assigning navigation references.
 - [ ] Wire the minimap HUD into the production gameplay Canvas/scene and validate camera framing, map readability and performance on target Android devices.
-- [ ] Add terrain-aware off-road shortcut evaluation; never treat straight-line distance as proof that terrain is traversable.
-- [ ] Add calm route recalculation while the truck remains off-road, using validated terrain traversal rather than straight-line assumptions.
+- [x] Add a bounded A* off-road terrain planner that samples loaded colliders, slope, step height, clearance and SurfaceGrip penalties.
+- [x] Recalculate off-road suggestions periodically and expose the resulting path to the minimap as a separate highlighted line.
+- [ ] Validate route quality around steep slopes, soft ground, cliffs and dynamic obstacles in Unity; tune truck capability limits from verified vehicle data.
+- [ ] Add route smoothing and robust per-segment minimap clipping for off-road path visualization.
 - [ ] Add route cost inputs based on authored distance, surface condition, slope, obstacles and truck capability after those systems provide validated data.
 - [ ] Author production road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
 - [ ] Validate junction-to-road mouth alignment and author final non-convex/complex junction layouts in Unity.
