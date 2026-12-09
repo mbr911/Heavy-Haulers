@@ -20,6 +20,20 @@ This asset is the **DAF 1600 F218**, not the Shacman F3000.
 
 These are geometry-only LOD candidates. LOD2 is a distant-view candidate only until its silhouette and transitions are visually inspected in Unity. Simplification preserves the separate part structure, but does not assign semantic roles to the generic part names.
 
+## Preliminary visual part review
+
+The 24 LOD0 parts were inspected in separate orthographic and 3D projections. The source mesh names remain unchanged.
+
+| Part | Preliminary observation | Confidence / limitation |
+|---|---|---|
+| `model_part19` | Main cab shell/body | High visual confidence; attachment points are not established. |
+| `model_part22` | Dump body / tipper box | High visual confidence; hinge orientation is not established. |
+| `model_part21` | Chassis/frame-like structure | Medium; exact front/rear orientation and attachment points remain unresolved. |
+| `model_part2`, `model_part3`, `model_part7`, `model_part8`, `model_part20` | Wheel/tire-related geometry | High for wheel-related geometry; exact axle, wheel-end and dual-wheel mapping remain unresolved. |
+| `model_part0`, `model_part1` | Paired mirror/support-like pieces | Medium; exact function is not proven. |
+
+All other parts remain generic. No steering axis, suspension point, pivot, hinge, collider, or rigidbody role has been assigned. The package includes side, plan and 3D part-preview sheets. This is a preliminary visual aid, not a production rigging map.
+
 ## Unity handoff
 1. Extract the mobile kit.
 2. Copy `LOD0_Parts`, `LOD1_Parts`, and `LOD2_Parts` under `Assets/HeavyHaulers/Vehicles/DAF1600F218_Source/`.
