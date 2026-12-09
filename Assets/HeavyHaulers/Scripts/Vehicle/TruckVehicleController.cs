@@ -49,6 +49,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float revLimiterResumeRpm = 175f;
         private Rigidbody body;
         private TruckPhysicsProfile factoryProfile;
+        private float? workshopDumpBodyCapacityOverride;
+        private float workshopBodyCapacityDelta;
         private float workshopGripMultiplier = 1f;
         private float workshopSpringMultiplier = 1f;
         private float workshopDampingMultiplier = 1f;
@@ -647,8 +649,35 @@ namespace HeavyHaulers.Vehicle
             TruckPhysicsProfile candidate = factoryProfile.Clone();
             candidate.maxPayloadMassKg = Mathf.Max(0f, candidate.maxPayloadMassKg + modifiers.payloadCapacityDeltaKg);
             candidate.bodyCapacityCubicMetres = Mathf.Max(0f,
-                candidate.bodyCapacityCubicMetres + modifiers.bodyCapacityDeltaCubicMetres);
+                (workshopDumpBodyCapacityOverride ?? candidate.bodyCapacityCubicMetres) +
+                modifiers.bodyCapacityDeltaCubicMetres);
             return TryValidatePayload(candidate, currentPayload, out reason);
+        }
+
+        public bool TryApplyWorkshopDumpBodyCapacity(float capacityCubicMetres, out string reason)
+        {
+            reason = string.Empty;
+            if (factoryProfile == null)
+            {
+                reason = "Factory truck profile is unavailable.";
+                return false;
+            }
+            if (float.IsNaN(capacityCubicMetres) || float.IsInfinity(capacityCubicMetres) ||
+                capacityCubicMetres <= 0f)
+            {
+                reason = "Dump-body capacity must be a finite positive value.";
+                return false;
+            }
+
+            TruckPhysicsProfile candidate = profile == null ? factoryProfile.Clone() : profile.Clone();
+            candidate.bodyCapacityCubicMetres = capacityCubicMetres + workshopBodyCapacityDelta;
+            if (!TryValidatePayload(candidate, currentPayload, out reason))
+                return false;
+
+            workshopDumpBodyCapacityOverride = capacityCubicMetres;
+            if (profile != null)
+                profile.bodyCapacityCubicMetres = candidate.bodyCapacityCubicMetres;
+            return true;
         }
 
         public void ApplyWorkshopModifiers(TruckWorkshopModifiers modifiers)
@@ -674,8 +703,10 @@ namespace HeavyHaulers.Vehicle
             profile.trackWidthMetres = Mathf.Max(0.1f, profile.trackWidthMetres + modifiers.trackWidthDeltaMetres);
             profile.finalDriveRatio *= Mathf.Max(0.1f, modifiers.finalDriveMultiplier);
             profile.maxPayloadMassKg = Mathf.Max(0f, profile.maxPayloadMassKg + modifiers.payloadCapacityDeltaKg);
+            workshopBodyCapacityDelta = modifiers.bodyCapacityDeltaCubicMetres;
             profile.bodyCapacityCubicMetres = Mathf.Max(0f,
-                profile.bodyCapacityCubicMetres + modifiers.bodyCapacityDeltaCubicMetres);
+                (workshopDumpBodyCapacityOverride ?? profile.bodyCapacityCubicMetres) +
+                modifiers.bodyCapacityDeltaCubicMetres);
 
             workshopGripMultiplier = Mathf.Clamp(modifiers.tyreGripMultiplier, 0.25f, 2.5f);
             workshopSpringMultiplier = Mathf.Clamp(modifiers.suspensionSpringMultiplier, 0.5f, 2f);
