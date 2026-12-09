@@ -157,6 +157,7 @@ namespace HeavyHaulers.Vehicle
     public sealed class TruckWorkshopSystem : MonoBehaviour
     {
         [SerializeField] private TruckVehicleController vehicle;
+        [SerializeField] private string truckInstanceId;
         [SerializeField] private List<TruckWorkshopPart> catalogue = new List<TruckWorkshopPart>();
         [SerializeField] private List<string> installedPartIds = new List<string>();
         [SerializeField] private bool useStarterPrototypeCatalogue = true;
@@ -175,6 +176,7 @@ namespace HeavyHaulers.Vehicle
             if (useStarterPrototypeCatalogue && catalogue.Count == 0)
                 catalogue.AddRange(CreateStarterPrototypeCatalogue());
             RemoveDuplicateInstalledIds();
+            LoadInstalledPartIds();
         }
 
         private void Start()
@@ -280,6 +282,7 @@ namespace HeavyHaulers.Vehicle
             if (!string.IsNullOrEmpty(replacedId))
                 installedPartIds.Remove(replacedId);
             installedPartIds.Add(part.partId);
+            SaveInstalledPartIds();
             ApplyInstalledBuild();
             return true;
         }
@@ -297,6 +300,7 @@ namespace HeavyHaulers.Vehicle
                 error = "The requested part is not installed.";
                 return false;
             }
+            SaveInstalledPartIds();
             ApplyInstalledBuild();
             return true;
         }
@@ -309,6 +313,62 @@ namespace HeavyHaulers.Vehicle
             TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
             if (fuel != null)
                 fuel.ApplyWorkshopCapacityDelta(modifiers.fuelCapacityDeltaLitres);
+        }
+
+        public void ConfigureTruckInstanceId(string instanceId)
+        {
+            if (string.IsNullOrWhiteSpace(instanceId)) return;
+            truckInstanceId = instanceId.Trim();
+            LoadInstalledPartIds();
+            ApplyInstalledBuild();
+        }
+
+        private string GetSaveKey()
+        {
+            string identity = !string.IsNullOrWhiteSpace(truckInstanceId)
+                ? truckInstanceId
+                : vehicle != null && vehicle.Profile != null
+                    ? vehicle.Profile.truckId
+                    : gameObject.name;
+            return "HeavyHaulers.WorkshopBuild." + identity;
+        }
+
+        private void SaveInstalledPartIds()
+        {
+            string json = JsonUtility.ToJson(new WorkshopBuildSave
+            {
+                partIds = installedPartIds.ToArray()
+            });
+            PlayerPrefs.SetString(GetSaveKey(), json);
+            PlayerPrefs.Save();
+        }
+
+        private void LoadInstalledPartIds()
+        {
+            string key = GetSaveKey();
+            if (!PlayerPrefs.HasKey(key)) return;
+            WorkshopBuildSave save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key));
+            if (save == null || save.partIds == null) return;
+
+            installedPartIds.Clear();
+            foreach (string partId in save.partIds)
+            {
+                if (!TryGetPart(partId, out TruckWorkshopPart part) ||
+                    part.requiresFuturePhysicsSystem ||
+                    !IsCompatible(part, out _))
+                    continue;
+
+                string replacedId = FindInstalledInSlot(part.slotId);
+                if (!string.IsNullOrEmpty(replacedId))
+                    installedPartIds.Remove(replacedId);
+                installedPartIds.Add(part.partId);
+            }
+        }
+
+        [Serializable]
+        private sealed class WorkshopBuildSave
+        {
+            public string[] partIds;
         }
 
         private TruckWorkshopModifiers BuildModifiers(string excludedPartId, TruckWorkshopPart addedPart)
