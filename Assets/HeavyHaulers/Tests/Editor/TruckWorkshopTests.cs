@@ -311,7 +311,7 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(ural.EngineDisplacementLitres, Is.EqualTo(6.65f));
             Assert.That(ural.RatedPowerHp, Is.EqualTo(310f));
             Assert.That(ural.PeakTorqueNm, Is.EqualTo(1226f));
-            Assert.That(ural.ForwardGears, Is.EqualTo(9));
+            Assert.That(ural.ForwardGears, Is.Null, "Do not pick a gearbox count until the installed factory option is selected.");
             Assert.That(ural.FuelTankLitres, Is.EqualTo(480f));
             Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.InterAxleDifferentialLock), Is.True);
             Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.MiddleAxleDifferentialLock), Is.True);
