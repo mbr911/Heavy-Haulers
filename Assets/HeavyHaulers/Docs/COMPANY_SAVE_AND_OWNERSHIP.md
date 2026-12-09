@@ -47,3 +47,10 @@ The save service does not yet include contract history, company reputation, empl
 ## Verification boundary
 
 Edit Mode tests are provided for round-trip serialization, invalid ownership records, backup recovery, purchase affordability, purchase/sale/selection and reload behaviour. They have not been run in Unity in this environment.
+
+
+## Contract progress (schema version 2)
+
+Career schema version 2 adds the active contract ID, its acceptance timestamp and a unique list of completed contract IDs. Existing schema version 1 saves migrate in memory with an empty contract history while retaining the company balance and owned-truck records. The next successful save writes version 2.
+
+Contract acceptance and cancellation are saved with rollback on write failure. Contract completion updates the reward balance, completed-contract history and active-contract fields in one save transaction. This prevents a successful reward payment from being persisted without its corresponding completion record.
