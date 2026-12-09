@@ -24,12 +24,12 @@ namespace HeavyHaulers.Vehicle
         public bool Validate(out string error)
         {
             error = string.Empty;
-            if (string.IsNullOrWhiteSpace(contractId))
-                error = "Contract ID is required.";
+            if (string.IsNullOrWhiteSpace(contractId) || contractId != contractId.Trim())
+                error = "Contract ID is required and cannot contain surrounding whitespace.";
             else if (string.IsNullOrWhiteSpace(displayName))
                 error = "Contract display name is required.";
-            else if (string.IsNullOrWhiteSpace(deliverySiteId))
-                error = "A delivery site ID is required.";
+            else if (string.IsNullOrWhiteSpace(deliverySiteId) || deliverySiteId != deliverySiteId.Trim())
+                error = "A delivery site ID is required and cannot contain surrounding whitespace.";
             else if (!PayloadMassModel.IsFinite(requiredVolumeCubicMetres) || requiredVolumeCubicMetres <= 0f)
                 error = "Required delivery volume must be finite and greater than zero.";
             else if (rewardFunds < 0L)
