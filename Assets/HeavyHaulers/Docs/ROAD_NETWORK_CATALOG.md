@@ -47,13 +47,15 @@ Add `RoadNavigationRouteView` to a scene object and assign the active `RoadNavig
 - The route line displays the latest successful graph plan. It remains visible while the truck is off-road and updates when the tracker publishes a new successful plan after rejoining a known route.
 - Road sections are sampled along their curved Catmull-Rom centerlines for a smoother visual line. This sampling is visual only; it does not claim that the line is a drivable corridor.
 - The second line is a short destination-bearing cue from the truck while off-road. It deliberately does not extend all the way to the destination, so it is not mistaken for a traversable shortcut.
-- `CurrentState` exposes the latest navigation state for a future HUD. The assigned truck Transform is the position marker; the component does not create a minimap, labels, camera or UI Canvas.
+- `CurrentState` exposes the latest navigation state for a HUD. `RoadNavigationRouteView` remains an optional world-space route-line prototype; the separate `NavigationMinimapHUD` provides the screen-space map.
 - Configure the two LineRenderers' materials, widths and colors in Unity. The route view is a scene component prototype and has not been wired into a production scene.
 
 
 ## Borderless navigation minimap HUD
 
-Add `NavigationMinimapHUD` to a `RectTransform` child under the active screen-space Canvas. Assign the active `RoadNavigationTracker`, `RoadNetworkCatalog` and truck Transform. The component creates its own square minimap view at the lower-left of its parent Canvas, without a visible frame or panel.\n\n- A runtime top-down orthographic camera follows the truck and rotates with its heading. Its RenderTexture is displayed through the `HeavyHaulers/Navigation/Soft Fade Map` shader, which fades the map edges into the gameplay image.
+Add `NavigationMinimapHUD` to a `RectTransform` child under the active screen-space Canvas. Assign the active `RoadNavigationTracker`, `RoadNetworkCatalog` and truck Transform. The component creates its own square minimap view at the lower-left of its parent Canvas, without a visible frame or panel.
+
+- A runtime top-down orthographic camera follows the truck and rotates with its heading. Its RenderTexture is displayed through the `HeavyHaulers/Navigation/Soft Fade Map` shader, which fades the map edges into the gameplay image.
 - The truck remains centered and points toward the top of the map. The blue route uses the latest successful graph plan; a short amber bearing cue appears while off-road, and the destination marker is positioned toward the destination route.
 - Map range, screen size/offset, render resolution, culling mask, route tint and marker tint are Inspector settings. The default map range is 180 metres and the default display size is 270 by 270 Canvas units.
 - Put world geometry on layers included by the minimap camera culling mask. The UI layer is excluded automatically. The minimap camera renders only to its private RenderTexture.
@@ -86,5 +88,5 @@ Select the catalog asset and press **Validate Road Network** in its Inspector. I
 - Mixed surfaces and damage remain properties of individual road sections; a route can contain asphalt, dirt, gravel, sand, mud, damaged stretches, or deliberately omitted road sections.
 - Region IDs are optional metadata. This catalog does not create regions, select cities, define coordinates, or decide world scale.
 - Route connections describe graph connectivity; they do not automatically create turn lanes, traffic rules, GPS routing or junction meshes beyond the separately authored RoadJunction component.
-- Live vehicle positioning, off-road terrain traversal checks, shortcut evaluation, route deviation handling, map rendering and dynamic rerouting are follow-up navigation/runtime systems. Straight-line reachability must not be assumed.
+- Off-road terrain traversal checks, shortcut evaluation and dynamic terrain-aware rerouting remain follow-up navigation/runtime systems. Straight-line reachability must not be assumed.
 - The catalog, junction mesh and graph planner are authoring foundations. Production routes, traffic, terrain-aware navigation and final junction shaping remain separate work.
