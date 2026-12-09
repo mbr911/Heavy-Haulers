@@ -59,7 +59,9 @@
 - [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.
 - [ ] Add material sourcing/purchasing, physical loader equipment and visual loading/unloading interactions.
 - [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
-- [ ] Fuel purchasing, wear, maintenance, employee drivers, wages, and offline job simulation.
+- [x] Add trigger-bound fuel purchasing with explicit integer-unit pricing, tank-capacity checks and company-fund deduction.
+- [ ] Integrate fuel purchase/refuel into production UI and crash-safe unified vehicle/career transactions.
+- [ ] Add validated wear/maintenance, employee drivers, wages and offline job simulation.
 
 ## Milestone 5 — Android optimization and release readiness
 - Scalable Low / Medium / High / Ultra quality presets and adaptive option.
