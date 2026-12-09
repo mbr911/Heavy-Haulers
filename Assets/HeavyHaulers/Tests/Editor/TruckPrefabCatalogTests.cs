@@ -62,6 +62,12 @@ namespace HeavyHaulers.Tests
         public void LaunchFleetContainsFiveApprovedTrucksAndKeepsUralResearchSeparate()
         {
             Assert.That(TruckFleetSpecifications.All.Count, Is.EqualTo(5));
+            CollectionAssert.AreEqual(
+                new[] { "daf-1600-f218", "toyota-da116-1976", "shacman-f3000",
+                    "renault-kerax-380-34", "hino-700-zs-4041" },
+                System.Array.ConvertAll(
+                    new List<TruckFleetSpecification>(TruckFleetSpecifications.All).ToArray(),
+                    specification => specification.TruckId));
             Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("daf-1600-f218"), Is.True);
             Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("hino-700-zs-4041"), Is.True);
             Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("ural-next-55571-5121-74"), Is.False);
