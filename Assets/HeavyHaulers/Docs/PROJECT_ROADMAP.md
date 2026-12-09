@@ -61,8 +61,8 @@
 - [ ] Build the garage UI and approve starting funds, currency presentation and truck price data.
 - [x] Add configurable destination-bound delivery contracts, single-active-contract acceptance/cancellation, physical dump-body discharge tracking, persisted partial-delivery progress (career schema v4) and atomic reward/completion-history payment.
 - [ ] Add Unity validation of schema-v1 migration, contract restoration, delivery trigger behaviour and payment rollback.
-- [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.
-- [ ] Add material sourcing/purchasing, physical loader equipment and visual loading/unloading interactions.
+- [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.\n- [x] Add atomic material restock purchases: configured integer-unit pricing, rounded-up total cost, funds/inventory saved together, and stopped-truck supplier-zone validation.
+- [ ] Configure production supplier prices and sourcing rules; add physical loader equipment and visual loading/unloading interactions.
 - [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
 - [x] Add trigger-bound fuel purchasing with explicit integer-unit pricing, tank-capacity checks and company-fund deduction.
 - [ ] Integrate fuel purchase/refuel into production UI and crash-safe unified vehicle/career transactions.
