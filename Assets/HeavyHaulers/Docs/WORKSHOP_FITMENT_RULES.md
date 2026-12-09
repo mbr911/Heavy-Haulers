@@ -27,9 +27,9 @@ If a part contains fitment records, the workshop requires a matching record for 
 
 ## Current implementation boundary
 
-The engineering validator and workshop integration are in place. Existing starter-catalogue entries still use their legacy compatible-truck lists and remain marked as prototype gameplay parts; no dimensions or mounting interfaces have been invented for them. They must receive measured per-truck records before being represented as engineering-verified upgrades.
+The engineering validator and workshop integration are in place. Existing generic starter-catalogue entries still use legacy compatibility lists and remain marked as prototype gameplay parts. They have no measured dimensions or mounting-interface evidence and are now blocked from installation. They must receive measured per-truck records before being promoted to production workshop upgrades.
 
-No Ural-specific aftermarket part is declared compatible yet. The Ural fitment records must be populated only after dimensions, mounting points, clearances, load paths, and required adapters are established from real component evidence.
+The HILO KT666 is currently the only Ural-specific aftermarket component declared compatible: it is a tyre fitment validated against the documented 425/85R21 size, 310-533 rim, load index, speed rating, overall diameter and section width. It does not change wheel visuals or physics yet. No non-tyre aftermarket part is declared compatible for Ural until its mounting points, clearances, load paths and any adapter requirements are evidenced.
 
 ## Physical-effects requirement
 
