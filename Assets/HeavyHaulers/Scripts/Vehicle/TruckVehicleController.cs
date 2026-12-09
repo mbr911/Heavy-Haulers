@@ -103,6 +103,46 @@ namespace HeavyHaulers.Vehicle
                     $"[FleetSpec] {name}: configured body capacity ({profile.bodyCapacityCubicMetres:F1} m³) does not match the approved {specification.DisplayName} capacity ({specification.BodyCapacityCubicMetres.Value:F1} m³).",
                     this);
             }
+
+            ValidateSourcedPowertrainValue("engine displacement", profile.engineDisplacementLitres,
+                specification.EngineDisplacementLitres, "L");
+            ValidateSourcedPowertrainValue("rated engine power", profile.ratedPowerHp,
+                specification.RatedPowerHp, "hp");
+            ValidateSourcedPowertrainValue("peak engine torque", profile.peakTorqueNm,
+                specification.PeakTorqueNm, "Nm");
+
+            if (specification.ForwardGears.HasValue &&
+                profile.forwardGears != specification.ForwardGears.Value)
+            {
+                Debug.LogWarning(
+                    $"[FleetSpec] {name}: configured forward gear count ({profile.forwardGears}) does not match the sourced {specification.DisplayName} gearbox ({specification.ForwardGears.Value}).",
+                    this);
+            }
+
+            if (profile.forwardGearRatios == null || profile.forwardGearRatios.Length == 0)
+            {
+                Debug.LogWarning(
+                    $"[Powertrain] {name}: {specification.DisplayName} is using the provisional prototype gear-ratio spread. Exact ratios must be sourced before production calibration.",
+                    this);
+            }
+        }
+
+        private void ValidateSourcedPowertrainValue(
+            string label,
+            float configuredValue,
+            float? sourcedValue,
+            string unit)
+        {
+            if (!sourcedValue.HasValue)
+                return;
+
+            float tolerance = Mathf.Max(0.01f, Mathf.Abs(sourcedValue.Value) * 0.01f);
+            if (Mathf.Abs(configuredValue - sourcedValue.Value) > tolerance)
+            {
+                Debug.LogWarning(
+                    $"[FleetSpec] {name}: configured {label} ({configuredValue:F2} {unit}) differs from the sourced {profile.displayName} value ({sourcedValue.Value:F2} {unit}).",
+                    this);
+            }
         }
 
         private void ValidateWheelColliderCount(string wheelRole, WheelCollider[] wheels, int? expectedCount)
