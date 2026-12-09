@@ -49,6 +49,11 @@
 - [ ] Validate junction-to-road mouth alignment and author final non-convex/complex junction layouts in Unity.
 - [ ] Add fixed loading sites by material category.
 
+## Milestone 3.5 — Touch driving controls
+- [x] Add configurable steering slider binding and gear up/down, reverse, neutral and transmission-mode touch actions.
+- [x] Keep pedal input independently configurable through the existing throttle, service-brake and clutch bindings.
+- [ ] Build and position the production touch HUD, add layout customization/persistence and validate on Android devices.
+
 ## Milestone 4 — Contracts and company economy
 - [x] Add a versioned company career save, owned-truck registry, company funds, active-truck selection and purchase/sale transaction foundation.
 - [x] Add an ownership-aware prefab catalog and spawn service that injects persistent IDs before the first runtime frame.
