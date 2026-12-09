@@ -81,3 +81,25 @@ Perform a thorough, evidence-based audit of the current Heavy Haulers project. T
 - Treat configured values as provisional unless the project contains an approved source/reference.
 - Identify transaction boundaries between career JSON and per-truck PlayerPrefs, especially around delivery, loading, refuelling and maintenance.
 - Do not make code changes. Return the report so the owner can decide the next implementation batch.
+
+
+## Product vision and scope reference
+
+Read `Assets/HeavyHaulers/Docs/GAME_VISION.md` before evaluating gameplay completeness. It records the owner's agreed product direction and explicitly separates first-release focus from future expansion.
+
+Use it as a scope/intent reference, not as evidence that features exist. In particular:
+
+- The product is a dump-truck construction-material transport simulation, not general cargo delivery. Evaluate cargo/site systems against suitable bulk construction, quarry, earthworks and road-building materials.
+- First release targets one primary city/development area with meaningful construction, supplier, quarry, roadwork and delivery locations. Do not assume a multi-city world is required for the first playable release.
+- A large functional share of relevant industrial/construction sites is the desired world identity, but the current repository may contain only code foundations and no production world scene. Report that distinction precisely.
+- Dynamic demolition, rubble hauling/recycling, evolving construction stages, multiple concurrently available cities, hired employees/drivers with hybrid nearby/background simulation, expanded accounting, used-truck condition/visible ageing, localized accident damage and advanced physical recovery are future expansion concepts unless actual implementation proves otherwise. Do not raise their absence as a first-release P1 blocker.
+- The owner explicitly rejects magical/instant rollover recovery. Any existing or proposed recovery flow must use physically plausible equipment/services; do not invent a teleport/reset rescue feature.
+- The exact first-release contract-entry interaction (HUD/menu, physical company office, or both) is intentionally undecided. Flag assumptions; do not select one.
+- The first release should prioritize proving the core loop: suitable dump truck, bulk material, loading, transport, physical discharge, contract progress/reward, road/off-road driving, navigation and reliable saves.
+
+The audit must add a short **Product-scope alignment** section to its report:
+1. Which first-release goals already have source-level foundations?
+2. Which have tests authored, and which tests were actually executed?
+3. Which still lack scene/prefab/asset wiring?
+4. Which gaps are genuine first-release blockers versus deliberately deferred future concepts?
+5. Any current architecture that would make the agreed future direction unnecessarily difficult (report only; do not refactor).
