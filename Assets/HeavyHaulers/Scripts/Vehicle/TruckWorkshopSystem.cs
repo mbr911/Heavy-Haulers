@@ -506,20 +506,21 @@ namespace HeavyHaulers.Vehicle
 
             TruckWorkshopPart part;
             TryGetPart(partId, out part);
+            List<string> previousInstalledPartIds = new List<string>(installedPartIds);
             string replacedId = FindInstalledInSlot(part.slotId);
             if (!string.IsNullOrEmpty(replacedId))
                 installedPartIds.Remove(replacedId);
             installedPartIds.Add(part.partId);
             if (!ValidateBuild(installedPartIds, out error))
             {
-                installedPartIds.Remove(part.partId);
-                if (!string.IsNullOrEmpty(replacedId)) installedPartIds.Add(replacedId);
+                installedPartIds.Clear();
+                installedPartIds.AddRange(previousInstalledPartIds);
                 return false;
             }
             if (!SaveInstalledPartIds())
             {
-                installedPartIds.Remove(part.partId);
-                if (!string.IsNullOrEmpty(replacedId)) installedPartIds.Add(replacedId);
+                installedPartIds.Clear();
+                installedPartIds.AddRange(previousInstalledPartIds);
                 error = "The workshop change could not be saved. The previous installed build has been restored.";
                 return false;
             }
