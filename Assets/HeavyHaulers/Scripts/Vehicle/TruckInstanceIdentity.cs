@@ -38,7 +38,7 @@ namespace HeavyHaulers.Vehicle
             runtimeOnlyIdentity = false;
             TruckWorkshopSystem workshop = GetComponent<TruckWorkshopSystem>();
             // Inactive prefab instances are configured before activation; their workshop reads this ID in Start.
-            if (workshop != null && workshop.isActiveAndEnabled)
+            if (workshop != null && gameObject.activeInHierarchy)
                 workshop.ConfigureTruckInstanceId(persistentId);
             return true;
         }
