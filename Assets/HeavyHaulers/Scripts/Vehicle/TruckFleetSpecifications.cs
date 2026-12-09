@@ -11,15 +11,20 @@ namespace HeavyHaulers.Vehicle
 
     public sealed class TruckDumpBodyOption
     {
+        public string ConfigurationId { get; }
         public TruckDumpBodyType BodyType { get; }
+        public float CapacityCubicMetres { get; }
         public bool ExhaustGasHeated { get; }
         public bool HasTailgate { get; }
         public float? MaximumTippingAngleDegrees { get; }
 
-        public TruckDumpBodyOption(TruckDumpBodyType bodyType,
-            bool exhaustGasHeated, bool hasTailgate, float? maximumTippingAngleDegrees)
+        public TruckDumpBodyOption(string configurationId, TruckDumpBodyType bodyType,
+            float capacityCubicMetres, bool exhaustGasHeated, bool hasTailgate,
+            float? maximumTippingAngleDegrees)
         {
+            ConfigurationId = configurationId;
             BodyType = bodyType;
+            CapacityCubicMetres = capacityCubicMetres;
             ExhaustGasHeated = exhaustGasHeated;
             HasTailgate = hasTailgate;
             MaximumTippingAngleDegrees = maximumTippingAngleDegrees;
@@ -53,7 +58,6 @@ namespace HeavyHaulers.Vehicle
         public float? RatedPayloadMassKg { get; }
         public float? ReinforcedSuspensionPayloadMassKg { get; }
         public IReadOnlyList<TruckDumpBodyOption> DumpBodyOptions { get; }
-        public IReadOnlyList<float> DumpBodyCapacitiesCubicMetres { get; }
         public string Engine { get; }
         public float? EngineDisplacementLitres { get; }
         public float? RatedPowerHp { get; }
@@ -98,8 +102,7 @@ namespace HeavyHaulers.Vehicle
             TruckDrivelineFeature[] confirmedSelectableControls = null,
             float? ratedPayloadMassKg = null,
             float? reinforcedSuspensionPayloadMassKg = null,
-            TruckDumpBodyOption[] dumpBodyOptions = null,
-            float[] dumpBodyCapacitiesCubicMetres = null)
+            TruckDumpBodyOption[] dumpBodyOptions = null)
         {
             TruckId = truckId;
             DisplayName = displayName;
@@ -113,7 +116,6 @@ namespace HeavyHaulers.Vehicle
             RatedPayloadMassKg = ratedPayloadMassKg;
             ReinforcedSuspensionPayloadMassKg = reinforcedSuspensionPayloadMassKg;
             DumpBodyOptions = Array.AsReadOnly(dumpBodyOptions ?? Array.Empty<TruckDumpBodyOption>());
-            DumpBodyCapacitiesCubicMetres = Array.AsReadOnly(dumpBodyCapacitiesCubicMetres ?? Array.Empty<float>());
             Engine = engine;
             EngineDisplacementLitres = engineDisplacementLitres;
             RatedPowerHp = ratedPowerHp;
@@ -208,7 +210,7 @@ namespace HeavyHaulers.Vehicle
                         null, 480f, null, null,
                         "Pneumatic service brakes with ABS; pneumatic parking-brake control",
                         true, false, "Heavy-duty leaf springs",
-                        "Exact dump-truck variant 55571-5121-74. Factory technical data lists 10,500 kg rated payload, rising to 11,200 kg only with reinforced suspension; do not treat 12–17 t as rated payload. Body volumes in the technical manual are 8, 8.5, 10 and 11.5 m3. Bucket and box bodies are exhaust-gas heated; bucket bodies may be specified with or without a tailgate, while box bodies use a tailgate. The 10 m3 capacity remains the project default, not a claim that every body style is offered in every volume. Factory-listed fuel tanks are 300+180 L where the additional tank is fitted. Hardware locks are documented, but exact cab switch layout is not yet confirmed. The 7.49 figure is the drive axle ratio, not the differential field.",
+                        "Exact 55571-5121-74 build selected with the ZF 9S1310TO gearbox. For this gearbox family, the verified workshop configurations are: bucket body 8 m3 with tailgate, bucket body 10 m3 with tailgate, and box body 8.5 m3 with tailgate. The factory manual lists other platform volumes, including 11.5 m3, but those are not added to this selected ZF9 build without a matching build-sheet reference. All listed platforms are exhaust-gas heated and rear-discharging. Payload is 10,500 kg for the standard rating and 11,200 kg only with reinforced suspension; the exact reinforced chassis build must be selected before using that rating. Factory-listed fuel tanks are 300+180 L where the additional tank is fitted. Hardware locks are documented, but exact cab switch layout is not yet confirmed. The 7.49 figure is the drive axle ratio, not a differential ratio.",
                         new[] {
                             TruckDrivelineFeature.InterAxleDifferentialLock,
                             TruckDrivelineFeature.MiddleAxleDifferentialLock,
@@ -216,12 +218,11 @@ namespace HeavyHaulers.Vehicle
                         },
                         null, null,
                         new[] {
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, true, true, 55f),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, true, false, null),
-                            new TruckDumpBodyOption(TruckDumpBodyType.Box, true, true, 50f)
+                            new TruckDumpBodyOption("bucket-8-tailgate", TruckDumpBodyType.Bucket, 8f, true, true, 55f),
+                            new TruckDumpBodyOption("bucket-10-tailgate", TruckDumpBodyType.Bucket, 10f, true, true, 55f),
+                            new TruckDumpBodyOption("box-8_5-tailgate", TruckDumpBodyType.Box, 8.5f, true, true, 50f)
                         },
-                        10500f, 11200f,
-                        new[] { 8f, 8.5f, 10f, 11.5f })
+                        10500f, 11200f)
                 }
             };
 
