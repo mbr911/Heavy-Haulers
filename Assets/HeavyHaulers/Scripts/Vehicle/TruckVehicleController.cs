@@ -605,13 +605,17 @@ namespace HeavyHaulers.Vehicle
             UpdateAutomaticTransmission();
             if (powertrainConditionSystem != null)
             {
+                bool drivelineCanLoadClutch = currentGear != 0 && shiftTimer <= 0f;
                 float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
-                float thermalClutchEngagement = automaticTransmission
-                    ? Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(SpeedKph / 8f))
-                    : clutchEngagement;
+                float thermalClutchEngagement = !drivelineCanLoadClutch
+                    ? 0f
+                    : automaticTransmission
+                        ? Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(SpeedKph / 8f))
+                        : clutchEngagement;
+                float drivelineInputRpm = drivelineCanLoadClutch ? GetCoupledEngineRpm() : engineRpm;
                 powertrainConditionSystem.Simulate(
                     GetRequestedEnginePowerKw(), engineRpm, throttle, thermalClutchEngagement,
-                    SpeedKph, 25f, Time.fixedDeltaTime);
+                    SpeedKph, 25f, Time.fixedDeltaTime, drivelineInputRpm);
             }
             if (fuelSystem != null)
             {
