@@ -50,6 +50,16 @@ Add `RoadNavigationRouteView` to a scene object and assign the active `RoadNavig
 - `CurrentState` exposes the latest navigation state for a future HUD. The assigned truck Transform is the position marker; the component does not create a minimap, labels, camera or UI Canvas.
 - Configure the two LineRenderers' materials, widths and colors in Unity. The route view is a scene component prototype and has not been wired into a production scene.
 
+
+## Borderless navigation minimap HUD
+
+Add `NavigationMinimapHUD` to a `RectTransform` child under the active screen-space Canvas. Assign the active `RoadNavigationTracker`, `RoadNetworkCatalog` and truck Transform. The component creates its own square minimap view at the lower-left of its parent Canvas, without a visible frame or panel.\n\n- A runtime top-down orthographic camera follows the truck and rotates with its heading. Its RenderTexture is displayed through the `HeavyHaulers/Navigation/Soft Fade Map` shader, which fades the map edges into the gameplay image.
+- The truck remains centered and points toward the top of the map. The blue route uses the latest successful graph plan; a short amber bearing cue appears while off-road, and the destination marker is positioned toward the destination route.
+- Map range, screen size/offset, render resolution, culling mask, route tint and marker tint are Inspector settings. The default map range is 180 metres and the default display size is 270 by 270 Canvas units.
+- Put world geometry on layers included by the minimap camera culling mask. The UI layer is excluded automatically. The minimap camera renders only to its private RenderTexture.
+- The component must be placed under a Canvas and assigned its references in a scene. This repository change provides the reusable HUD implementation, not a finished scene prefab or production scene wiring.
+- Off-road bearing remains directional guidance only; it does not imply that the terrain between the truck and destination is traversable.
+
 ## Validation
 
 Select the catalog asset and press **Validate Road Network** in its Inspector. It reports:
