@@ -1,6 +1,6 @@
 # Launch Fleet Baseline
 
-The approved truck set now contains the original five launch trucks plus the Ural NEXT 55571-5121-74, which was added to the small-capacity tipper family alongside the DAF and Toyota. This is a vehicle roster decision, not a claim that every chassis/build detail or 3D asset is complete.
+The approved launch roster contains five trucks: DAF 1600 F218, Toyota DA116, Shacman F3000, Renault Kerax 380.34 and Hino 700 ZS 4041. Ural NEXT 55571-5121-74 remains a research-only reference and is not part of the launch roster. This is a vehicle roster decision, not a claim that every chassis/build detail or 3D asset is complete.
 
 | Truck | Approved body / drive | Source-backed reference configuration | Remaining build-specific boundary |
 |---|---|---|---|
@@ -9,7 +9,14 @@ The approved truck set now contains the original five launch trucks plus the Ura
 | Shacman F3000 SX3255DT404 6×4 | 16 m³ tipper; white cab | WP10.380E22, 9.726 L, 380 hp; FAST 12JSD200T-B + QH50; 9.5 t front / 16 t rear axles; rear ratio 5.262; 430 mm clutch; 400 L tank; 12.00R20 | Torque curve and exact completed-body mass/capacity pairing are not verified by a serial build sheet. Do not add the separate 18 m³ option |
 | Renault Kerax 380.34 6×4 | 16 m³ tipper; same approved body family/design as Hino | DXi11, 10.8 L family; a personalized 380.34 sheet reports 374 hp / 1,800 Nm and ZF 16S1830 | The hosted personalized sheet is not an authenticated factory build record. Power, torque, gearbox, axles, clutch, brakes, tank, suspension, PTO and completed-vehicle mass remain provisional/unlocked |
 | Hino 700 ZS 4041 6×4 | 18 m³ tipper; same approved body family/design as Renault | Project-selected E13C-YR, 12.913 L, 404 hp, approx. 1,618 Nm; ZF 16S1830; rear ratio 5.410; 330 L tank | Distributor sheet is for ZS1EPVD-4141; a different ZS1EPVA-VRP leaflet documents E13C-TL 410 PS and ratio 5.857. Do not merge those build variants |
-| Ural NEXT 55571-5121-74 6×6 | Rear tipper; factory body options below | 6.65 L turbo diesel, 310 hp, 1,226 Nm; 10,000 kg current factory payload, 21,300 kg GVW; 300+180 L tanks; 425/85R21; 85 km/h | Gearbox and some equipment are build-dependent; use only verified body configurations and do not infer cab lock-switch behaviour from hardware locks |
+
+## Research-only truck: Ural NEXT 55571-5121-74
+
+The following Ural reference data is retained for future research and does not add the truck to the approved launch roster. Its factory body options are documented below.
+
+| Truck | Research reference configuration | Remaining build-specific boundary |
+|---|---|---|
+| Ural NEXT 55571-5121-74 6×6 | Rear tipper; 6.65 L turbo diesel, 310 hp, 1,226 Nm; 10,000 kg current factory payload, 21,300 kg GVW; 300+180 L tanks; 425/85R21; 85 km/h | Gearbox and some equipment are build-dependent; use only verified body configurations and do not infer cab lock-switch behaviour from hardware locks |
 
 ## Ural NEXT factory body configurations
 
