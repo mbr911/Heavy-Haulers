@@ -17,6 +17,8 @@ The service supports:
 - purchasing only one of the six approved fleet identities when funds are sufficient;
 - selecting only a truck present in the owned fleet;
 - selling an owned truck for an explicitly supplied sale value;
+- applying persisted income and expenses through a checked funds transaction API;
+- saving on application pause and quit in addition to immediate transaction saves;
 - saving and loading the active fleet;
 - rejecting duplicate ownership IDs, unknown fleet IDs, negative balances/costs and invalid active-truck references;
 - recovering from the previous backup when the primary JSON file is missing, unreadable or invalid.
