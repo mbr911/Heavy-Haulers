@@ -12,25 +12,50 @@ namespace HeavyHaulers.Vehicle
         [Tooltip("Signed local Y offset from the truck Rigidbody origin. Positive is above origin.")]
         public float verticalCenterMetres = 0.5f;
 
-        public float MassKg => Mathf.Max(0f, volumeCubicMetres) * Mathf.Max(0f, densityKgPerCubicMetre);
+        public float MassKg
+        {
+            get
+            {
+                if (!IsFinite(volumeCubicMetres) || !IsFinite(densityKgPerCubicMetre) ||
+                    volumeCubicMetres <= 0f || densityKgPerCubicMetre <= 0f)
+                    return 0f;
+
+                return volumeCubicMetres * densityKgPerCubicMetre;
+            }
+        }
+
         public float MassTonnes => MassKg / 1000f;
         public Vector3 LocalCenterOfMass => new Vector3(0f, verticalCenterMetres, longitudinalCenterMetres);
 
+        public static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        public bool HasValidPhysicalValues =>
+            IsFinite(volumeCubicMetres) && volumeCubicMetres >= 0f &&
+            IsFinite(densityKgPerCubicMetre) && densityKgPerCubicMetre >= 0f &&
+            IsFinite(verticalCenterMetres) && IsFinite(longitudinalCenterMetres) &&
+            (volumeCubicMetres <= Mathf.Epsilon || densityKgPerCubicMetre > 0f);
+
         public Vector3 CalculateCombinedCenterOfMass(float truckMassKg, Vector3 truckCenterOfMass)
         {
-            float safeTruckMass = Mathf.Max(0f, truckMassKg);
-            float totalMass = safeTruckMass + MassKg;
-            if (totalMass <= Mathf.Epsilon)
+            if (!HasValidPhysicalValues || !IsFinite(truckMassKg) || truckMassKg < 0f)
                 return truckCenterOfMass;
 
-            return ((truckCenterOfMass * safeTruckMass) + (LocalCenterOfMass * MassKg)) / totalMass;
+            float safeTruckMass = truckMassKg;
+            float payloadMass = MassKg;
+            float totalMass = safeTruckMass + payloadMass;
+            if (totalMass <= Mathf.Epsilon || !IsFinite(totalMass))
+                return truckCenterOfMass;
+
+            return ((truckCenterOfMass * safeTruckMass) + (LocalCenterOfMass * payloadMass)) / totalMass;
         }
 
         public bool FitsCapacity(float maximumPayloadKg) =>
+            HasValidPhysicalValues && IsFinite(maximumPayloadKg) &&
             maximumPayloadKg >= 0f && MassKg <= maximumPayloadKg;
 
         public bool FitsBodyVolume(float bodyCapacityCubicMetres, float fillFactor = 1f) =>
-            bodyCapacityCubicMetres >= 0f && fillFactor > 0f &&
+            HasValidPhysicalValues && IsFinite(bodyCapacityCubicMetres) &&
+            IsFinite(fillFactor) && bodyCapacityCubicMetres >= 0f && fillFactor > 0f &&
             volumeCubicMetres <= bodyCapacityCubicMetres * fillFactor;
     }
 }
