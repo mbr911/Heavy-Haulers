@@ -396,6 +396,8 @@ namespace HeavyHaulers.Vehicle
             // Re-selecting the active gear must not restart the shift timer.
             if (gear == currentGear)
                 return true;
+            if (!automaticTransmission && clutchInput < 0.5f)
+                return false;
 
             currentGear = gear;
             shiftTimer = shiftDuration;
