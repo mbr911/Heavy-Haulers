@@ -319,3 +319,6 @@ The system does not yet include fuel return flow, tank reserve/pickup geometry, 
 - Existing shift interruption, reverse-speed interlock, rev limiter, and configured gear ratios remain active.
 
 Automatic shift thresholds and clutch engagement are gameplay controls, not sourced gearbox calibration. Exact ratios, clutch engagement curves, shift times, engine inertia, gear-dependent torque limits and driveline losses still require measured data and Play Mode tuning. The current model is not a full synchronizer or torque-converter simulation.
+
+
+Fleet-sourced tank capacities are applied automatically when a `TruckFuelSystem` component is present and its tank capacity is left unset: DAF 1600 F218 120 L, Shacman F3000 400 L, and Hino 700 ZS 4041 330 L. The component's configurable initial-fill fraction determines the starting quantity. Toyota DA116 and Renault Kerax remain unassigned because the current reference catalog does not establish their tank capacities. An explicitly configured prefab capacity is retained and compared against the sourced value with a warning rather than overwritten.
