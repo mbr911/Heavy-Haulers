@@ -32,6 +32,12 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private float ambientTemperatureC = 25f;
         [SerializeField, Range(0f, 1f)] private float clutchWear01;
 
+        [Header("Engine wear calibration")]
+        [SerializeField, Range(0f, 1f)] private float engineWear01;
+        [SerializeField, Min(0f)] private float engineWearRatePerHourAtHighLoad;
+        [SerializeField, Range(0f, 1f)] private float engineWearLoadThreshold = 0.85f;
+        [SerializeField, Min(0f)] private float engineWearTemperatureThresholdC = 105f;
+
         private float engineCoolingMultiplier = 1f;
         private float chargeAirCoolingMultiplier = 1f;
         private float clutchCapacityMultiplier = 1f;
@@ -42,11 +48,21 @@ namespace HeavyHaulers.Vehicle
         public float IntakeAirTemperatureC => intakeAirTemperatureC;
         public float ClutchTemperatureC => clutchTemperatureC;
         public float ClutchWear01 => clutchWear01;
+        public float EngineWear01 => engineWear01;
         public bool EngineOverheatWarning => engineTemperatureC >= overheatWarningC;
         public bool EngineCriticalTemperature => engineTemperatureC >= criticalTemperatureC;
-        public float EngineTorqueAvailability => engineTemperatureC <= overheatWarningC
-            ? 1f
-            : Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(overheatWarningC, criticalTemperatureC, engineTemperatureC));
+        public float EngineTorqueAvailability
+        {
+            get
+            {
+                float thermalAvailability = engineTemperatureC <= overheatWarningC
+                    ? 1f
+                    : Mathf.Lerp(1f, 0.55f,
+                        Mathf.InverseLerp(overheatWarningC, criticalTemperatureC, engineTemperatureC));
+                float wearAvailability = Mathf.Lerp(1f, 0.65f, engineWear01);
+                return thermalAvailability * wearAvailability;
+            }
+        }
         public float ChargeAirTorqueAvailability => !IsTurbochargedEngine
             ? 1f
             : Mathf.Clamp(1f - Mathf.Max(0f, intakeAirTemperatureC - 30f) * 0.01f, 0.80f, 1f);
@@ -124,6 +140,17 @@ namespace HeavyHaulers.Vehicle
             if (slipFraction > 0.05f && clutchTemperatureC > 120f)
                 clutchWear01 = Mathf.Clamp01(clutchWear01 +
                     (clutchTemperatureC - 120f) * slipFraction * deltaTime * 0.0000025f);
+
+            if (engineWearRatePerHourAtHighLoad > 0f &&
+                safeThrottle >= engineWearLoadThreshold &&
+                engineTemperatureC > engineWearTemperatureThresholdC)
+            {
+                float thermalStress = Mathf.Clamp01(
+                    (engineTemperatureC - engineWearTemperatureThresholdC) / 45f);
+                float loadStress = Mathf.InverseLerp(engineWearLoadThreshold, 1f, safeThrottle);
+                engineWear01 = Mathf.Clamp01(engineWear01 +
+                    engineWearRatePerHourAtHighLoad * thermalStress * loadStress * deltaTime / 3600f);
+            }
         }
 
         public float LimitTransmittedTorque(float requestedEngineTorqueNm)
@@ -140,16 +167,36 @@ namespace HeavyHaulers.Vehicle
             clutchWear01 = Mathf.Clamp01(wear01);
         }
 
+        public bool RepairWear(bool repairEngine, bool repairClutch)
+        {
+            bool repaired = false;
+            if (repairEngine && engineWear01 > 0f)
+            {
+                engineWear01 = 0f;
+                repaired = true;
+            }
+
+            if (repairClutch && clutchWear01 > 0f)
+            {
+                clutchWear01 = 0f;
+                repaired = true;
+            }
+
+            return repaired;
+        }
+
         public void RestorePersistentCondition(
             float engineTempC,
             float intakeTempC,
             float clutchTempC,
-            float wear01)
+            float wear01,
+            float engineWear = 0f)
         {
             if (IsFinite(engineTempC)) engineTemperatureC = Mathf.Clamp(engineTempC, -20f, 180f);
             if (IsFinite(intakeTempC)) intakeAirTemperatureC = Mathf.Clamp(intakeTempC, -20f, 160f);
             if (IsFinite(clutchTempC)) clutchTemperatureC = Mathf.Clamp(clutchTempC, -20f, 240f);
             if (IsFinite(wear01)) clutchWear01 = Mathf.Clamp01(wear01);
+            if (IsFinite(engineWear)) engineWear01 = Mathf.Clamp01(engineWear);
         }
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
