@@ -1,0 +1,70 @@
+using UnityEngine;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Configurable aggregate fuel tank and consumption model.
+    /// Consumption calibration values are gameplay placeholders until verified per engine.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class TruckFuelSystem : MonoBehaviour
+    {
+        [Header("Tank")]
+        [SerializeField, Min(0f)] private float tankCapacityLitres;
+        [SerializeField, Min(0f)] private float startingFuelLitres;
+
+        [Header("Consumption calibration")]
+        [SerializeField, Min(0f)] private float specificFuelConsumptionGramsPerKwh = 220f;
+        [SerializeField, Min(0.1f)] private float fuelDensityKgPerLitre = 0.832f;
+        [SerializeField, Min(0f)] private float idleFuelLitresPerHour = 1.5f;
+
+        private float fuelLitres;
+        private bool initialized;
+
+        public float FuelLitres => fuelLitres;
+        public float FuelLevel01 => tankCapacityLitres <= 0f ? 0f : Mathf.Clamp01(fuelLitres / tankCapacityLitres);
+        public float TankCapacityLitres => tankCapacityLitres;
+        public bool IsEnabled => tankCapacityLitres > 0f;
+        public bool CanRunEngine => !IsEnabled || fuelLitres > 0.0001f;
+
+        private void Awake()
+        {
+            tankCapacityLitres = Mathf.Max(0f, tankCapacityLitres);
+            startingFuelLitres = Mathf.Clamp(startingFuelLitres, 0f, tankCapacityLitres);
+            fuelLitres = startingFuelLitres;
+            initialized = true;
+        }
+
+        public void Simulate(float enginePowerKw, float deltaTime)
+        {
+            if (!initialized || !IsEnabled || deltaTime <= 0f || fuelLitres <= 0f)
+                return;
+
+            float idleLitresPerSecond = idleFuelLitresPerHour / 3600f;
+            float loadedLitresPerSecond = Mathf.Max(0f, enginePowerKw) *
+                specificFuelConsumptionGramsPerKwh / 1000f /
+                Mathf.Max(0.1f, fuelDensityKgPerLitre) / 3600f;
+            float consumed = (idleLitresPerSecond + loadedLitresPerSecond) * deltaTime;
+            fuelLitres = Mathf.Max(0f, fuelLitres - consumed);
+        }
+
+        public bool Refuel(float litres)
+        {
+            if (!initialized || !IsEnabled || float.IsNaN(litres) || float.IsInfinity(litres) || litres <= 0f)
+                return false;
+
+            float before = fuelLitres;
+            fuelLitres = Mathf.Min(tankCapacityLitres, fuelLitres + litres);
+            return fuelLitres > before;
+        }
+
+        public bool SetFuelLevel(float litres)
+        {
+            if (!initialized || !IsEnabled || float.IsNaN(litres) || float.IsInfinity(litres) || litres < 0f)
+                return false;
+
+            fuelLitres = Mathf.Clamp(litres, 0f, tankCapacityLitres);
+            return true;
+        }
+    }
+}
