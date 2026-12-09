@@ -23,6 +23,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private TruckHydraulicBrakeSystem hydraulicBrakeSystem;
         [SerializeField] private TruckAbsController absController;
         [SerializeField] private TruckFuelSystem fuelSystem;
+        [SerializeField] private TruckPowertrainConditionSystem powertrainConditionSystem;
         [SerializeField] private PayloadMassModel startingPayload;
         [SerializeField, Range(0f, 1f)] private float throttle;
         [SerializeField, Range(0f, 1f)] private float brake;
@@ -78,6 +79,9 @@ namespace HeavyHaulers.Vehicle
         public bool LowAirPressureWarning => airBrakeSystem != null && airBrakeSystem.LowPressureWarning;
         public float FuelLitres => fuelSystem == null ? 0f : fuelSystem.FuelLitres;
         public float FuelLevel01 => fuelSystem == null ? 0f : fuelSystem.FuelLevel01;
+        public float EngineTemperatureC => powertrainConditionSystem == null ? 0f : powertrainConditionSystem.EngineTemperatureC;
+        public float ClutchTemperatureC => powertrainConditionSystem == null ? 0f : powertrainConditionSystem.ClutchTemperatureC;
+        public bool EngineOverheatWarning => powertrainConditionSystem != null && powertrainConditionSystem.EngineOverheatWarning;
         public bool HasFuel => fuelSystem == null || fuelSystem.CanRunEngine;
         public int AxleGroupCount => axleGroups == null ? 0 : axleGroups.Length;
 
@@ -94,6 +98,8 @@ namespace HeavyHaulers.Vehicle
                 Debug.LogError($"[BrakeSetup] {name}: both pneumatic and hydraulic brake systems are assigned. Configure only the verified brake architecture for this vehicle.", this);
             if (fuelSystem == null)
                 fuelSystem = GetComponent<TruckFuelSystem>();
+            if (powertrainConditionSystem == null)
+                powertrainConditionSystem = GetComponent<TruckPowertrainConditionSystem>();
             if (profile == null)
                 return;
 
@@ -584,6 +590,13 @@ namespace HeavyHaulers.Vehicle
 
             UpdateEngineModel();
             UpdateAutomaticTransmission();
+            if (powertrainConditionSystem != null)
+            {
+                float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
+                powertrainConditionSystem.Simulate(
+                    GetRequestedEnginePowerKw(), engineRpm, throttle, clutchEngagement,
+                    SpeedKph, 25f, Time.fixedDeltaTime);
+            }
             if (fuelSystem != null)
             {
                 fuelSystem.Simulate(GetRequestedEnginePowerKw(), Time.fixedDeltaTime);
@@ -627,6 +640,11 @@ namespace HeavyHaulers.Vehicle
             workshopRollingResistanceMultiplier = Mathf.Clamp(modifiers.rollingResistanceMultiplier, 0.5f, 2f);
             workshopDifferentialBiasStrength = Mathf.Clamp01(modifiers.differentialBiasStrength);
             workshopAntiRollBarStiffnessNPerMetre = Mathf.Clamp(modifiers.antiRollBarStiffnessNPerMetre, 0f, 100000f);
+            if (powertrainConditionSystem != null)
+                powertrainConditionSystem.ApplyWorkshopUpgrades(
+                    modifiers.engineCoolingMultiplier,
+                    modifiers.chargeAirCoolingMultiplier,
+                    modifiers.clutchCapacityMultiplier);
 
             float payloadMass = currentPayload == null ? 0f : currentPayload.MassKg;
             float fuelMass = fuelSystem == null ? 0f : fuelSystem.FuelMassKg;
@@ -1083,6 +1101,12 @@ namespace HeavyHaulers.Vehicle
                 ? (revLimiterActive ? 0f : EvaluateEngineTorque())
                 : Mathf.Min(engineBrakingTorqueNm * workshopEngineBrakeMultiplier, engineRpm * 0.08f);
             float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
+            if (powertrainConditionSystem != null && throttle > 0.001f)
+            {
+                engineTorque *= powertrainConditionSystem.EngineTorqueAvailability *
+                                powertrainConditionSystem.ChargeAirTorqueAvailability;
+                engineTorque = powertrainConditionSystem.LimitTransmittedTorque(engineTorque);
+            }
             float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio *
                                 drivetrainEfficiency * clutchEngagement / drivenWheels.Length;
             bool shifting = shiftTimer > 0f;
