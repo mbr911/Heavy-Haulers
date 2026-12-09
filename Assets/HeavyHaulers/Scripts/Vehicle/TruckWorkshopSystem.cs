@@ -1037,7 +1037,7 @@ namespace HeavyHaulers.Vehicle
                     "O-184 425/85R21 156J",
                     "High-mobility tyre. 18PR, 4,000 kg maximum single-tyre load, 100 km/h speed category, 580 mm static loaded radius. Manufacturer tyre pressure at rated maximum load is 490 kPa; follow the truck-specific CTIS pressure chart.",
                     156, 100f, 0.580f, 1.260f, 0.430f, 490f,
-                    "O-184 technical data gives 425/85R21, recommended 310-533 rim, load index 156, 4,000 kg, 100 km/h and 580 mm static radius. Ural NEXT family documentation lists O-184 among the 425/85R21 tyre alternatives.");
+                    "O-184 technical data gives 425/85R21, recommended 310-533 rim, load index 156, 4,000 kg, 100 km/h and 580 mm static radius. Ural NEXT family documentation lists O-184 among the 425/85R21 tyre alternatives."),
                 CreateVerifiedTyrePart(
                     "ural-hilo-kt666-156",
                     "HILO KT666 425/85R21 156",
