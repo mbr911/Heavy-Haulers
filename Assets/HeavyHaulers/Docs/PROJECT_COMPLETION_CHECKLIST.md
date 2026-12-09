@@ -74,7 +74,9 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Implement material purchasing/sourcing, physical loader equipment, visual loading/unloading and partial-delivery accounting.
 - [ ] Integrate truck payload persistence with stockpile transactions so both sides recover atomically after interruption.
 - [ ] Implement contract reputation, expiry, penalties and customer scheduling only after the game economy and time model are approved.
-- [ ] Implement fuel purchasing, maintenance, wear/repair, wages and operating costs.
+- [x] Add a trigger-bound fuel station with explicit configured pricing, tank-capacity validation and company-fund deduction.
+- [ ] Integrate refuelling into production UI and validate fuel mass/purchase transactions in Play Mode.
+- [ ] Implement truck wear/repair, scheduled maintenance, wages and operating costs.
 - [ ] Implement employees/AI drivers and offline job simulation with save-safe time progression.
 
 ## 4. Physical and content validation
