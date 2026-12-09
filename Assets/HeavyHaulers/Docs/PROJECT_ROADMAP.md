@@ -35,7 +35,7 @@
 - [ ] Wire the minimap HUD into the production gameplay Canvas/scene and validate camera framing, map readability and performance on target Android devices.
 - [x] Add a bounded A* off-road terrain planner that samples loaded colliders, slope, step height, clearance and SurfaceGrip penalties.
 - [x] Prevent diagonal corner-cutting through blocked terrain cells and use a grid-spacing-aware octile A* heuristic.
-- [x] Recalculate off-road suggestions periodically and expose the resulting path to the minimap as a separate highlighted line.
+- [x] Recalculate off-road suggestions on meaningful truck/destination movement, with a slower dynamic-terrain refresh and bounded retry cadence; expose the path separately to the minimap.
 - [ ] Validate route quality around steep slopes, soft ground, cliffs and dynamic obstacles in Unity; tune truck capability limits from verified vehicle data.
 - [x] Add robust per-segment minimap clipping for road and off-road paths; keep disconnected road sections as separate line segments to prevent false joins.
 - [x] Add conservative off-road waypoint smoothing that rechecks terrain walkability and height-step limits.
@@ -43,6 +43,7 @@
 - [x] Cache overlapping off-road smoothing physics samples, bound extra shortcut-validation queries, and expose query counters for Android profiling.
 - [x] Bound A* terrain collider sampling independently of expanded-node count and report SearchLimitReached when the physics-query budget is exhausted.
 - [ ] Validate smoothed route readability and terrain clearance in Unity, including narrow passages and minimap edges.
+- [ ] Profile main-thread A* search hitches on target Android devices; move to an incremental planner only if measured frame-time requires it.
 - [ ] Add route cost inputs based on authored distance, surface condition, slope, obstacles and truck capability after those systems provide validated data.
 - [ ] Author production road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
 - [ ] Validate junction-to-road mouth alignment and author final non-convex/complex junction layouts in Unity.
