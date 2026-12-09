@@ -52,16 +52,20 @@
 ## Milestone 3.5 — Touch driving controls
 - [x] Add configurable steering slider binding and gear up/down, reverse, neutral and transmission-mode touch actions.
 - [x] Keep pedal input independently configurable through the existing throttle, service-brake and clutch bindings.
-- [x] Add reusable per-control HUD layout customization APIs with clamped sizing and versioned local persistence.\n- [ ] Build the in-game layout editor UI, wire its buttons/sliders to the customization APIs, and validate on Android devices.
+- [x] Add reusable per-control HUD layout customization APIs with clamped sizing and versioned local persistence.
+- [ ] Build the in-game layout editor UI, wire its buttons/sliders to the customization APIs, and validate on Android devices.
 
 ## Milestone 4 — Contracts and company economy
 - [x] Add a versioned company career save, owned-truck registry, company funds, active-truck selection and purchase/sale transaction foundation.
 - [x] Add an ownership-aware prefab catalog and spawn service that injects persistent IDs before the first runtime frame.
 - [ ] Populate the catalog with six production prefabs and connect spawned truck state to per-truck workshop persistence.
-- [ ] Build the garage UI and approve starting funds, currency presentation and truck price data.\n- [ ] Wire the contract board controller into the production Canvas and validate its touch layout.
-- [x] Add configurable destination-bound delivery contracts, single-active-contract acceptance/cancellation, physical dump-body discharge tracking, persisted partial-delivery progress (career schema v5) and atomic reward/completion-history payment.\n- [x] Add a runtime contract-board UI controller for available/completed contract rows, accept/cancel actions and persisted delivery progress; production Canvas wiring remains pending.
+- [ ] Build the garage UI and approve starting funds, currency presentation and truck price data.
+- [ ] Wire the contract board controller into the production Canvas and validate its touch layout.
+- [x] Add configurable destination-bound delivery contracts, single-active-contract acceptance/cancellation, physical dump-body discharge tracking, persisted partial-delivery progress (career schema v5) and atomic reward/completion-history payment.
+- [x] Add a runtime contract-board UI controller for available/completed contract rows, accept/cancel actions and persisted delivery progress; production Canvas wiring remains pending.
 - [ ] Add Unity validation of schema-v1 migration, contract restoration, delivery trigger behaviour and payment rollback.
-- [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.\n- [x] Add atomic material restock purchases: configured integer-unit pricing, rounded-up total cost, funds/inventory saved together, and stopped-truck supplier-zone validation.
+- [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.
+- [x] Add atomic material restock purchases: configured integer-unit pricing, rounded-up total cost, funds/inventory saved together, and stopped-truck supplier-zone validation.
 - [ ] Configure production supplier prices and sourcing rules; add physical loader equipment and visual loading/unloading interactions.
 - [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
 - [x] Add trigger-bound fuel purchasing with explicit integer-unit pricing, tank-capacity checks and company-fund deduction.
