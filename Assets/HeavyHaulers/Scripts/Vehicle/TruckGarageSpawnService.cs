@@ -116,6 +116,16 @@ namespace HeavyHaulers.Vehicle
 
             GameObject instance = Instantiate(
                 prefab, spawnPoint.position, spawnPoint.rotation, spawnedTruckParent);
+            TruckWorkshopSystem workshop = instance.GetComponent<TruckWorkshopSystem>();
+            if (workshop == null)
+            {
+                error = "Spawned truck prefab is missing TruckWorkshopSystem for persistent vehicle state.";
+                DestroySpawnedObject(instance);
+                return false;
+            }
+
+            workshop.ConfigureCareerSaveSystem(companySave);
+
             TruckInstanceIdentity identity = instance.GetComponent<TruckInstanceIdentity>();
             if (identity == null || !identity.InitializePersistentId(record.ownershipId))
             {
