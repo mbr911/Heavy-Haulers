@@ -55,7 +55,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Add selectable differential-lock, transfer-case and recovery-equipment controls only after each truck's hardware, selectable cab control and runtime physics implementation are confirmed; dump-body and parking-brake gates are implemented at source level.
 - [ ] Add safe transition behaviour so a control does not disappear while being operated; show why an action is unavailable.
 - [x] Add touch-first steering and transmission input bindings alongside the existing independent throttle, brake and clutch pedal bindings.
-- [ ] Add in-game per-control position/size/opacity customization and persist the player's HUD layout.
+- [x] Add a reusable runtime per-control HUD position/size/opacity profile with versioned PlayerPrefs persistence and bounded sizing; production layout-editor UI wiring remains pending.
 - [ ] Add driver-facing telemetry and final HUD layout.
 
 ### Garage, ownership and persistence
@@ -102,7 +102,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - Repository branch: chatgpt-edits.
 - The repository has no production gameplay scene; Assets/HeavyHaulers/Scenes contains only a README.
 - Company career/ownership persistence and ownership-aware prefab spawning now exist as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts now have destination-bound physical unloading and persisted progress in career schema v4; material stockpiles persist in schema v3; workshop save v6 persists fuel, powertrain wear and payload identity. Unity tests have not been run.
-- The repository has no imported production truck model files or production truck prefabs.
+- A reusable HUD layout customization/persistence controller now exists at source level; the production layout-editor screen and Canvas event wiring are still pending.\n- The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 model is reported as completed externally, but is not imported into this repository.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
 - Unity compilation, Edit Mode tests, Play Mode, Android build and target-device profiling have not been run in this environment.
