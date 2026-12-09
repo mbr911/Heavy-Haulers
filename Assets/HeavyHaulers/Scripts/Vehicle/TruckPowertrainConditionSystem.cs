@@ -73,7 +73,8 @@ namespace HeavyHaulers.Vehicle
             float clutchEngagement01,
             float vehicleSpeedKph,
             float ambientTemperatureC,
-            float deltaTime)
+            float deltaTime,
+            float drivelineInputRpm = float.NaN)
         {
             if (!IsFinite(deltaTime) || deltaTime <= 0f) return;
             float ambient = IsFinite(ambientTemperatureC) ? ambientTemperatureC : 25f;
@@ -104,9 +105,12 @@ namespace HeavyHaulers.Vehicle
             intakeAirTemperatureC = Mathf.Clamp(intakeAirTemperatureC, ambient - 5f, 160f);
 
             float engagement = Mathf.Clamp01(IsFinite(clutchEngagement01) ? clutchEngagement01 : 1f);
-            float slipFraction = 1f - engagement;
-            float estimatedTransmittedTorqueNm = power * 9550f / Mathf.Max(100f, engineRpm) * engagement;
-            float slipAngularSpeedRadPerSecond = Mathf.Max(0f, engineRpm) * (Mathf.PI * 2f / 60f) * slipFraction;
+            float safeEngineRpm = Mathf.Max(0f, IsFinite(engineRpm) ? engineRpm : 0f);
+            float safeInputRpm = IsFinite(drivelineInputRpm)
+                ? Mathf.Abs(drivelineInputRpm)
+                : safeEngineRpm;
+            float estimatedTransmittedTorqueNm = power * 9550f / Mathf.Max(100f, safeEngineRpm) * engagement;
+            float slipAngularSpeedRadPerSecond = Mathf.Abs(safeEngineRpm - safeInputRpm) * (Mathf.PI * 2f / 60f);
             float clutchSlipHeatKw = estimatedTransmittedTorqueNm * slipAngularSpeedRadPerSecond / 1000f;
             float clutchCoolingKw = clutchCoolingCapacityKw *
                 Mathf.Clamp01((clutchTemperatureC - ambient) / 90f);
