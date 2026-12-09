@@ -113,7 +113,17 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            decimal calculatedCost = decimal.Ceiling((decimal)litres * pricePerLitreFundUnits);
+            decimal calculatedCost;
+            try
+            {
+                calculatedCost = decimal.Ceiling((decimal)litres * pricePerLitreFundUnits);
+            }
+            catch (OverflowException)
+            {
+                error = "Fuel purchase cost is outside the supported company-fund range.";
+                return false;
+            }
+
             if (calculatedCost <= 0m || calculatedCost > long.MaxValue)
             {
                 error = "Fuel purchase cost is outside the supported company-fund range.";
