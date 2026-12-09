@@ -227,7 +227,7 @@ namespace HeavyHaulers.Vehicle
                 }
             };
 
-        private static readonly HashSet<string> LaunchTruckIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        private static readonly string[] LaunchTruckIdOrder =
         {
             "daf-1600-f218",
             "toyota-da116-1976",
@@ -235,6 +235,8 @@ namespace HeavyHaulers.Vehicle
             "renault-kerax-380-34",
             "hino-700-zs-4041"
         };
+        private static readonly HashSet<string> LaunchTruckIds =
+            new HashSet<string>(LaunchTruckIdOrder, StringComparer.OrdinalIgnoreCase);
 
         public static bool IsApprovedLaunchTruck(string truckId) =>
             !string.IsNullOrWhiteSpace(truckId) && LaunchTruckIds.Contains(truckId);
@@ -263,8 +265,8 @@ namespace HeavyHaulers.Vehicle
         {
             get
             {
-                var launchFleet = new List<TruckFleetSpecification>(LaunchTruckIds.Count);
-                foreach (string truckId in LaunchTruckIds)
+                var launchFleet = new List<TruckFleetSpecification>(LaunchTruckIdOrder.Length);
+                foreach (string truckId in LaunchTruckIdOrder)
                     if (ById.TryGetValue(truckId, out TruckFleetSpecification specification))
                         launchFleet.Add(specification);
                 return launchFleet.AsReadOnly();
