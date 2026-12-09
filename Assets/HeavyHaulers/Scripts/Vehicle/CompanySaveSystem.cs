@@ -17,15 +17,18 @@ namespace HeavyHaulers.Vehicle
     [Serializable]
     public sealed class CompanyCareerSaveData
     {
-        public int schemaVersion = 1;
+        public int schemaVersion = 2;
         public long companyFunds;
         public string activeTruckOwnershipId;
         public List<OwnedTruckSaveData> ownedTrucks = new List<OwnedTruckSaveData>();
+        public string activeContractId;
+        public long activeContractAcceptedAtUnixSeconds;
+        public List<string> completedContractIds = new List<string>();
     }
 
     public static class CompanySaveFile
     {
-        public const int CurrentSchemaVersion = 1;
+        public const int CurrentSchemaVersion = 2;
         private const string BackupSuffix = ".bak";
 
         public static bool TrySave(string path, CompanyCareerSaveData data, out string error)
@@ -149,6 +152,37 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            if (data.completedContractIds == null)
+            {
+                error = "Completed-contract collection is missing.";
+                return false;
+            }
+
+            var completedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < data.completedContractIds.Count; i++)
+            {
+                string completedId = data.completedContractIds[i];
+                if (string.IsNullOrWhiteSpace(completedId) || !completedIds.Add(completedId))
+                {
+                    error = "Completed-contract IDs must be non-empty and unique.";
+                    return false;
+                }
+            }
+
+            bool hasActiveContract = !string.IsNullOrWhiteSpace(data.activeContractId);
+            if (data.activeContractAcceptedAtUnixSeconds < 0 ||
+                (!hasActiveContract && data.activeContractAcceptedAtUnixSeconds != 0))
+            {
+                error = "Active-contract acceptance timestamp is invalid.";
+                return false;
+            }
+
+            if (hasActiveContract && completedIds.Contains(data.activeContractId))
+            {
+                error = "An active contract cannot already be marked completed.";
+                return false;
+            }
+
             var ownershipIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             bool activeTruckFound = string.IsNullOrWhiteSpace(data.activeTruckOwnershipId);
 
@@ -208,6 +242,15 @@ namespace HeavyHaulers.Vehicle
             try
             {
                 data = JsonUtility.FromJson<CompanyCareerSaveData>(File.ReadAllText(path));
+                if (data != null && data.schemaVersion == 1)
+                {
+                    // Version 1 saves had no contract state; preserve all existing career data.
+                    data.schemaVersion = CurrentSchemaVersion;
+                    data.activeContractId = string.Empty;
+                    data.activeContractAcceptedAtUnixSeconds = 0L;
+                    data.completedContractIds = new List<string>();
+                }
+
                 if (!Validate(data, out error))
                 {
                     data = null;
@@ -236,6 +279,11 @@ namespace HeavyHaulers.Vehicle
         public bool IsInitialized => data != null;
         public long CompanyFunds => data == null ? 0L : data.companyFunds;
         public string ActiveTruckOwnershipId => data == null ? string.Empty : data.activeTruckOwnershipId;
+        public string ActiveContractId => data == null ? string.Empty : data.activeContractId;
+        public long ActiveContractAcceptedAtUnixSeconds =>
+            data == null ? 0L : data.activeContractAcceptedAtUnixSeconds;
+        public IReadOnlyList<string> CompletedContractIds =>
+            data == null ? Array.Empty<string>() : data.completedContractIds;
         public IReadOnlyList<OwnedTruckSaveData> OwnedTrucks =>
             data == null ? Array.Empty<OwnedTruckSaveData>() : data.ownedTrucks;
 
@@ -406,6 +454,98 @@ namespace HeavyHaulers.Vehicle
                 return true;
 
             data.companyFunds -= delta;
+            return false;
+        }
+
+        public bool TryAcceptContract(string contractId, out string error)
+        {
+            error = string.Empty;
+            if (data == null)
+            {
+                error = "Career save is not initialized.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(contractId) || !string.IsNullOrWhiteSpace(data.activeContractId))
+            {
+                error = "A valid contract ID is required and no other contract may be active.";
+                return false;
+            }
+
+            if (data.completedContractIds == null ||
+                data.completedContractIds.Contains(contractId, StringComparer.OrdinalIgnoreCase))
+            {
+                error = "This contract has already been completed or the career save is invalid.";
+                return false;
+            }
+
+            data.activeContractId = contractId.Trim();
+            data.activeContractAcceptedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (Save(out error))
+                return true;
+
+            data.activeContractId = string.Empty;
+            data.activeContractAcceptedAtUnixSeconds = 0L;
+            return false;
+        }
+
+        public bool TryCancelActiveContract(out string error)
+        {
+            error = string.Empty;
+            if (data == null || string.IsNullOrWhiteSpace(data.activeContractId))
+            {
+                error = "There is no active contract to cancel.";
+                return false;
+            }
+
+            string previousId = data.activeContractId;
+            long previousTimestamp = data.activeContractAcceptedAtUnixSeconds;
+            data.activeContractId = string.Empty;
+            data.activeContractAcceptedAtUnixSeconds = 0L;
+            if (Save(out error))
+                return true;
+
+            data.activeContractId = previousId;
+            data.activeContractAcceptedAtUnixSeconds = previousTimestamp;
+            return false;
+        }
+
+        public bool TryCompleteActiveContract(long rewardFunds, out string error)
+        {
+            error = string.Empty;
+            if (data == null || string.IsNullOrWhiteSpace(data.activeContractId))
+            {
+                error = "There is no active contract to complete.";
+                return false;
+            }
+
+            if (rewardFunds < 0L || data.companyFunds > long.MaxValue - rewardFunds)
+            {
+                error = "Contract reward is invalid or would overflow company funds.";
+                return false;
+            }
+
+            if (data.completedContractIds == null)
+            {
+                error = "Completed-contract collection is missing.";
+                return false;
+            }
+
+            string completedId = data.activeContractId;
+            long previousFunds = data.companyFunds;
+            long previousTimestamp = data.activeContractAcceptedAtUnixSeconds;
+            data.companyFunds += rewardFunds;
+            data.completedContractIds.Add(completedId);
+            data.activeContractId = string.Empty;
+            data.activeContractAcceptedAtUnixSeconds = 0L;
+
+            if (Save(out error))
+                return true;
+
+            data.companyFunds = previousFunds;
+            data.completedContractIds.RemoveAt(data.completedContractIds.Count - 1);
+            data.activeContractId = completedId;
+            data.activeContractAcceptedAtUnixSeconds = previousTimestamp;
             return false;
         }
 
