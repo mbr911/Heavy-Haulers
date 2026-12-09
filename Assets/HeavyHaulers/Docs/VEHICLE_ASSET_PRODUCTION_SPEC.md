@@ -208,6 +208,9 @@ The source-backed launch-fleet reference data is maintained in
 - Each approved truck has its own stable ID and independent specification record.
 - Confirmed and sourced values are stored separately from runtime physics tuning.
 - Unknown values remain unset (`null`); do not fill them with guessed values.
+- Wheel layout validation uses one WheelCollider per wheel end. Dual tyres remain a visual pair on one wheel end, not two physics colliders.
+- The DAF record expects four wheel ends from its confirmed two-axle layout; its driven wheel count remains unset.
+- Shacman, Renault and Hino each expect six wheel ends, four driven wheel ends and two steerable front wheel ends for their 6×4 layout.
 - The DAF engine variant remains undecided (DF615 naturally aspirated or DT615 turbo).
 - Toyota DA116 power and axle layout remain unconfirmed; do not copy DA115C power data onto it.
 - Shacman peak torque remains unset pending source confirmation.
