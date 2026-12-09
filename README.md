@@ -76,4 +76,4 @@ The garage scene hookup uses `TruckWorkshopZone`, `TruckWorkshopPartListUI`, and
 
 ## Vehicle-specific HUD controls
 
-Selectable drivetrain controls are not shared across the fleet. The source-backed capability registry currently confirms an inter-axle differential lock only for the Hino 700 ZS-4041; no selectable AWD/4WD mode is confirmed for any launch truck. Unknown features stay unavailable rather than being guessed from a 6x4 label. The registry is ready for HUD binding, but no unverified or non-functional switch should be displayed; runtime actuation and scene hookup remain future integration work.
+Selectable drivetrain controls are not shared across the fleet. The source-backed registry confirms inter-axle differential-lock hardware on the Hino 700 ZS-4041, but does not yet confirm the cab control method. No selectable diff-lock or AWD/4WD switch is currently approved for display on any launch truck. Unknown features stay unavailable rather than being guessed from a 6x4 label; runtime actuation and HUD hookup remain future integration work.
