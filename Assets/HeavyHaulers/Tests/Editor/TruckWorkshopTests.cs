@@ -106,6 +106,22 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void WorkshopRemovalAndReplacementMustPreserveInstalledDependencies()
+        {
+            var turbo = new TruckWorkshopPart { partId = "turbo-upgrade" };
+            var intercooler = new TruckWorkshopPart
+            {
+                partId = "intercooler-upgrade",
+                requiredPartIds = new[] { "TURBO-UPGRADE" }
+            };
+
+            Assert.That(TruckWorkshopSystem.HasDependencyOnPart(
+                new[] { turbo, intercooler }, "turbo-upgrade"), Is.True);
+            Assert.That(TruckWorkshopSystem.HasDependencyOnPart(
+                new[] { turbo }, "turbo-upgrade"), Is.False);
+        }
+
+        [Test]
         public void WorkshopIdentityKeepsThermalAndClutchSystemsUnmodified()
         {
             TruckWorkshopModifiers modifiers = TruckWorkshopModifiers.Identity;
