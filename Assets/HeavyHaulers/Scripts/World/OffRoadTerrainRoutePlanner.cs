@@ -49,6 +49,7 @@ namespace HeavyHaulers.World
         [SerializeField, Min(1f)] private float sampleRayDepthMetres = 260f;
         [SerializeField, Min(1f)] private float searchMarginMetres = 48f;
         [SerializeField, Min(100)] private int maximumExpandedNodes = 6000;
+        [SerializeField, Min(128)] private int maximumTerrainPhysicsSamples = 12000;
         [SerializeField, Range(1f, 89f)] private float maximumSlopeDegrees = 28f;
         [SerializeField, Min(0f)] private float maximumStepHeightMetres = 1.1f;
         [SerializeField, Min(0f)] private float obstacleClearanceMetres = 1.8f;
@@ -65,6 +66,9 @@ namespace HeavyHaulers.World
         private float sampleReferenceHeight;
         public int LastGroundRaycastCount { get; private set; }
         public int LastClearanceCastCount { get; private set; }
+        public int LastTerrainPhysicsSampleCount => samples.Count;
+        public bool LastTerrainSampleBudgetReached { get; private set; }
+        private bool terrainSampleBudgetReached;
         public int LastSmoothingCacheHits { get; private set; }
         public int LastSmoothingPhysicsSampleCount => smoothingSamples.Count;
 
@@ -207,9 +211,13 @@ namespace HeavyHaulers.World
             LastGroundRaycastCount = 0;
             LastClearanceCastCount = 0;
             LastSmoothingCacheHits = 0;
+            terrainSampleBudgetReached = false;
+            LastTerrainSampleBudgetReached = false;
             sampleReferenceHeight = Mathf.Max(start.y, destination.y);
             TerrainSample startSample = Sample(startCell, spacing);
             TerrainSample goalSample = Sample(goalCell, spacing);
+            if (terrainSampleBudgetReached)
+                return CreateSearchLimitResult(0);
             if (!startSample.Walkable || !goalSample.Walkable)
                 return new OffRoadRouteResult(OffRoadPlanStatus.NoTraversablePath, null, 0f, 0);
 
@@ -242,6 +250,8 @@ namespace HeavyHaulers.World
                         continue;
 
                     TerrainSample nextSample = Sample(nextCoordinate, spacing);
+                    if (terrainSampleBudgetReached)
+                        return CreateSearchLimitResult(expanded);
                     if (!nextSample.Walkable)
                         continue;
 
@@ -249,8 +259,13 @@ namespace HeavyHaulers.World
                     {
                         Vector2Int sideX = current.Coordinate + new Vector2Int(dx, 0);
                         Vector2Int sideZ = current.Coordinate + new Vector2Int(0, dz);
-                        if (!CanTraverseDiagonal(Sample(sideX, spacing).Walkable,
-                            Sample(sideZ, spacing).Walkable))
+                        bool sideXWalkable = Sample(sideX, spacing).Walkable;
+                        if (terrainSampleBudgetReached)
+                            return CreateSearchLimitResult(expanded);
+                        bool sideZWalkable = Sample(sideZ, spacing).Walkable;
+                        if (terrainSampleBudgetReached)
+                            return CreateSearchLimitResult(expanded);
+                        if (!CanTraverseDiagonal(sideXWalkable, sideZWalkable))
                             continue;
                     }
 
@@ -277,16 +292,22 @@ namespace HeavyHaulers.World
                 }
             }
 
-            OffRoadPlanStatus status = expanded >= maximumExpandedNodes
-                ? OffRoadPlanStatus.SearchLimitReached
-                : OffRoadPlanStatus.NoTraversablePath;
-            return new OffRoadRouteResult(status, null, 0f, expanded);
+            return expanded >= maximumExpandedNodes || terrainSampleBudgetReached
+                ? CreateSearchLimitResult(expanded)
+                : new OffRoadRouteResult(OffRoadPlanStatus.NoTraversablePath, null, 0f, expanded);
         }
 
         private TerrainSample Sample(Vector2Int coordinate, float spacing)
         {
             if (samples.TryGetValue(coordinate, out TerrainSample cached))
                 return cached;
+
+            if (samples.Count >= Mathf.Max(128, maximumTerrainPhysicsSamples))
+            {
+                terrainSampleBudgetReached = true;
+                LastTerrainSampleBudgetReached = true;
+                return new TerrainSample { Walkable = false };
+            }
 
             Vector3 position = new Vector3(coordinate.x * spacing,
                 sampleReferenceHeight + sampleRayHeightMetres, coordinate.y * spacing);
@@ -323,6 +344,11 @@ namespace HeavyHaulers.World
 
             samples[coordinate] = result;
             return result;
+        }
+
+        private OffRoadRouteResult CreateSearchLimitResult(int expanded)
+        {
+            return new OffRoadRouteResult(OffRoadPlanStatus.SearchLimitReached, null, 0f, expanded);
         }
 
         private OffRoadRouteResult BuildResult(Node goal, Vector3 start, Vector3 destination,
@@ -486,6 +512,7 @@ namespace HeavyHaulers.World
             sampleRayDepthMetres = Mathf.Max(sampleRayHeightMetres, sampleRayDepthMetres);
             searchMarginMetres = Mathf.Max(1f, searchMarginMetres);
             maximumExpandedNodes = Mathf.Max(100, maximumExpandedNodes);
+            maximumTerrainPhysicsSamples = Mathf.Max(128, maximumTerrainPhysicsSamples);
             maximumSlopeDegrees = Mathf.Clamp(maximumSlopeDegrees, 1f, 89f);
             automaticRefreshSeconds = Mathf.Max(0.25f, automaticRefreshSeconds);
             smoothingSampleSpacingFactor = Mathf.Clamp(smoothingSampleSpacingFactor, 0.1f, 1f);
