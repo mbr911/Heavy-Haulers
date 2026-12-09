@@ -254,7 +254,9 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
-        public TruckWorkshopPreview GetInstallPreview(string partId)
+        public TruckWorkshopPreview GetInstallPreview(string partId) => GetInstallPreview(partId, true);
+
+        public TruckWorkshopPreview GetInstallPreview(string partId, bool includeMetrics)
         {
             TruckWorkshopPreview preview = new TruckWorkshopPreview { PartId = partId };
             if (vehicle == null || vehicle.Profile == null)
@@ -295,15 +297,19 @@ namespace HeavyHaulers.Vehicle
             preview.Before = before;
             preview.After = after;
             TruckFuelSystem fuelSystem = GetComponent<TruckFuelSystem>();
-            preview.Metrics = BuildMetrics(vehicle.FactoryProfile, before, after,
-                fuelSystem == null ? 0f : fuelSystem.FactoryTankCapacityLitres,
-                fuelSystem == null ? 0.832f : fuelSystem.FuelDensityKgPerLitre);
+            preview.Metrics = includeMetrics
+                ? BuildMetrics(vehicle.FactoryProfile, before, after,
+                    fuelSystem == null ? 0f : fuelSystem.FactoryTankCapacityLitres,
+                    fuelSystem == null ? 0.832f : fuelSystem.FuelDensityKgPerLitre)
+                : Array.Empty<TruckWorkshopMetricDelta>();
             preview.IsValid = true;
             preview.Error = string.Empty;
             return preview;
         }
 
-        public TruckWorkshopPreview GetRemovalPreview(string partId)
+        public TruckWorkshopPreview GetRemovalPreview(string partId) => GetRemovalPreview(partId, true);
+
+        public TruckWorkshopPreview GetRemovalPreview(string partId, bool includeMetrics)
         {
             TruckWorkshopPreview preview = new TruckWorkshopPreview { PartId = partId };
             if (vehicle == null || vehicle.Profile == null)
@@ -327,9 +333,11 @@ namespace HeavyHaulers.Vehicle
             preview.Before = before;
             preview.After = after;
             TruckFuelSystem fuelSystem = GetComponent<TruckFuelSystem>();
-            preview.Metrics = BuildMetrics(vehicle.FactoryProfile, before, after,
-                fuelSystem == null ? 0f : fuelSystem.FactoryTankCapacityLitres,
-                fuelSystem == null ? 0.832f : fuelSystem.FuelDensityKgPerLitre);
+            preview.Metrics = includeMetrics
+                ? BuildMetrics(vehicle.FactoryProfile, before, after,
+                    fuelSystem == null ? 0f : fuelSystem.FactoryTankCapacityLitres,
+                    fuelSystem == null ? 0.832f : fuelSystem.FuelDensityKgPerLitre)
+                : Array.Empty<TruckWorkshopMetricDelta>();
             preview.IsValid = true;
             preview.Error = string.Empty;
             return preview;
