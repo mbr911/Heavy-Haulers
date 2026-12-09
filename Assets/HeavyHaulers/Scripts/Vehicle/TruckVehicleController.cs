@@ -68,6 +68,7 @@ namespace HeavyHaulers.Vehicle
         public float ClutchInput => clutchInput;
         public float SpeedKph => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
         public TruckPhysicsProfile Profile => profile;
+        public TruckPhysicsProfile FactoryProfile => factoryProfile;
         public float PayloadMassKg => currentPayload == null ? 0f : currentPayload.MassKg;
         public PayloadMassModel CurrentPayload => currentPayload;
         public float AirPressureBar => airBrakeSystem == null ? 0f : airBrakeSystem.AirPressureBar;
