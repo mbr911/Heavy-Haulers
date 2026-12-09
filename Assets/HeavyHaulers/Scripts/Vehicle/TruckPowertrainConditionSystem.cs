@@ -133,6 +133,18 @@ namespace HeavyHaulers.Vehicle
             clutchWear01 = Mathf.Clamp01(wear01);
         }
 
+        public void RestorePersistentCondition(
+            float engineTempC,
+            float intakeTempC,
+            float clutchTempC,
+            float wear01)
+        {
+            if (IsFinite(engineTempC)) engineTemperatureC = Mathf.Clamp(engineTempC, -20f, 180f);
+            if (IsFinite(intakeTempC)) intakeAirTemperatureC = Mathf.Clamp(intakeTempC, -20f, 160f);
+            if (IsFinite(clutchTempC)) clutchTemperatureC = Mathf.Clamp(clutchTempC, -20f, 240f);
+            if (IsFinite(wear01)) clutchWear01 = Mathf.Clamp01(wear01);
+        }
+
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
