@@ -33,8 +33,8 @@ namespace HeavyHaulers.Vehicle
                 string partId = part.partId;
                 bool installed = IsInstalled(partId);
                 TruckWorkshopPreview preview = installed
-                    ? workshop.GetRemovalPreview(partId)
-                    : workshop.GetInstallPreview(partId);
+                    ? workshop.GetRemovalPreview(partId, false)
+                    : workshop.GetInstallPreview(partId, false);
 
                 Button button = Instantiate(partButtonPrefab, contentRoot);
                 button.interactable = preview.IsValid;
