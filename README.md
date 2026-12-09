@@ -72,3 +72,8 @@ Truck customization is part-based through `TruckWorkshopSystem`: compatible comp
 Workshop physics also includes limited-slip torque bias, axle-paired anti-roll forces, wheel spacer track-width changes, engine/charge-air/clutch thermal condition, and fuel-mass effects. Per-truck builds and vehicle condition (fuel, engine/charge-air/clutch temperatures and clutch wear) persist locally when the garage ownership record injects a stable ID through `TruckInstanceIdentity.InitializePersistentId`. Runtime-generated fallback IDs are session-only until the ownership/save pipeline supplies a durable ID.
 
 The garage scene hookup uses `TruckWorkshopZone`, `TruckWorkshopPartListUI`, and `TruckWorkshopComparisonPanel`; the comparison row prefab must use a Filled UI Image. The scene and actual 3D part prefabs still need to be assigned in Unity.
+
+
+## Vehicle-specific HUD controls
+
+Selectable drivetrain controls are not shared across the fleet. The source-backed capability registry currently confirms an inter-axle differential lock only for the Hino 700 ZS-4041; no selectable AWD/4WD mode is confirmed for any launch truck. Unknown features stay unavailable rather than being guessed from a 6x4 label. The registry is ready for HUD binding, but no unverified or non-functional switch should be displayed; runtime actuation and scene hookup remain future integration work.
