@@ -204,13 +204,13 @@ namespace HeavyHaulers.Vehicle
                     "ural-next-55571-5121-74",
                     new TruckFleetSpecification(
                         "ural-next-55571-5121-74", "Ural NEXT 55571-5121-74", 3, 3, 6, 6, 2, "6x6",
-                        10f, "YaMZ-53602-10 turbo-diesel inline-six (factory manual for -74; later 53613-10 listings require build-year confirmation)", 6.65f, 310f, 1226f, 9,
-                        "ZF 9S1310TO, 9-speed manual (selected project configuration)",
+                        10f, "YaMZ-536-series turbo-diesel inline-six (exact submodel not identified on the factory model page)", 6.65f, 310f, 1226f, null,
+                        "Factory-listed alternatives: mechanical 9-speed or KP-1105 mechanical 5-speed; exact installed gearbox requires build-sheet confirmation",
                         null, "Three driven axles; drive axle ratio 7.49; inter-axle differential lock; inter-wheel locks on middle and rear axles",
                         null, 480f, null, null,
                         "Pneumatic service brakes with ABS; pneumatic parking-brake control",
                         true, false, "Heavy-duty leaf springs",
-                        "Exact 55571-5121-74 build selected with the ZF 9S1310TO gearbox. For this gearbox family, the verified workshop configurations are: bucket body 8 m3 with tailgate, bucket body 10 m3 with tailgate, and box body 8.5 m3 with tailgate. The factory manual lists other platform volumes, including 11.5 m3, but those are not added to this selected ZF9 build without a matching build-sheet reference. All listed platforms are exhaust-gas heated and rear-discharging. Payload is 10,500 kg for the standard rating and 11,200 kg only with reinforced suspension; the exact reinforced chassis build must be selected before using that rating. Factory-listed fuel tanks are 300+180 L where the additional tank is fitted. Hardware locks are documented, but exact cab switch layout is not yet confirmed. The 7.49 figure is the drive axle ratio, not a differential ratio.",
+                        "The current factory model page identifies 10,000 kg payload and lists both a mechanical 9-speed gearbox and KP-1105 5-speed gearbox, but does not identify the installed engine submodel or gearbox in the displayed model specification. Keep the gearbox/build selection unresolved until the matching build sheet is known. The factory platform family includes bucket and box types with exhaust-gas heating; the 2016 factory supplement lists 8/8.5/10/11.5 m3 and 55-degree bucket / 50-degree box maximum unloaded tipping angles with tailgate. The current factory model page lists 8/10/11.5 m3. Do not assume every body-volume/gearbox combination is interchangeable. Payload 10,000 kg is the current factory model-page value; other factory tables show variant-dependent mass approvals and must not be promoted to selectable ratings without exact build approval. Factory-listed tanks are 300+180 L where the additional tank is fitted. Hardware locks are documented, but exact cab switch layout is not yet confirmed. The 7.49 figure is the drive axle ratio, not a differential ratio.",
                         new[] {
                             TruckDrivelineFeature.InterAxleDifferentialLock,
                             TruckDrivelineFeature.MiddleAxleDifferentialLock,
@@ -222,7 +222,7 @@ namespace HeavyHaulers.Vehicle
                             new TruckDumpBodyOption("bucket-10-tailgate", TruckDumpBodyType.Bucket, 10f, true, true, 55f),
                             new TruckDumpBodyOption("box-8_5-tailgate", TruckDumpBodyType.Box, 8.5f, true, true, 50f)
                         },
-                        10500f, 11200f)
+                        10000f, null)
                 }
             };
 
