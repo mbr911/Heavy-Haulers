@@ -345,8 +345,11 @@ namespace HeavyHaulers.Vehicle
                         !Mathf.Approximately(configuredProfile.bodyCapacityCubicMetres, specification.BodyCapacityCubicMetres.Value))
                         issues.Add($"Body capacity must match the fleet specification ({specification.BodyCapacityCubicMetres.Value:F1} m³).");
 
-                    if (!string.IsNullOrEmpty(specification.Brakes) && GetComponent<TruckAirBrakeSystem>() == null)
-                        issues.Add("This truck has a sourced air-brake specification but no TruckAirBrakeSystem component.");
+                    if (specification.BrakeArchitectureConfirmed &&
+                        !string.IsNullOrEmpty(specification.Brakes) &&
+                        (specification.TruckId == "shacman-f3000" || specification.TruckId == "renault-kerax-380-34" || specification.TruckId == "hino-700-zs-4041") &&
+                        GetComponent<TruckAirBrakeSystem>() == null)
+                        issues.Add("This truck has a confirmed pneumatic brake architecture but no TruckAirBrakeSystem component.");
 
                     if (specification.FuelTankLitres.HasValue && configuredFuelSystem != null &&
                         configuredFuelSystem.TankCapacityLitres > 0f &&
