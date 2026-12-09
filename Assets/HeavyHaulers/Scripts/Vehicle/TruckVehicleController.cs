@@ -615,6 +615,22 @@ namespace HeavyHaulers.Vehicle
 
         }
 
+        public bool CanApplyWorkshopModifiers(TruckWorkshopModifiers modifiers, out string reason)
+        {
+            reason = string.Empty;
+            if (factoryProfile == null)
+            {
+                reason = "Factory truck profile is unavailable.";
+                return false;
+            }
+
+            TruckPhysicsProfile candidate = factoryProfile.Clone();
+            candidate.maxPayloadMassKg = Mathf.Max(0f, candidate.maxPayloadMassKg + modifiers.payloadCapacityDeltaKg);
+            candidate.bodyCapacityCubicMetres = Mathf.Max(0f,
+                candidate.bodyCapacityCubicMetres + modifiers.bodyCapacityDeltaCubicMetres);
+            return TryValidatePayload(candidate, currentPayload, out reason);
+        }
+
         public void ApplyWorkshopModifiers(TruckWorkshopModifiers modifiers)
         {
             if (factoryProfile == null || body == null)
