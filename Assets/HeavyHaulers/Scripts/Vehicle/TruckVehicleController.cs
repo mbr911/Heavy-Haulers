@@ -1011,7 +1011,8 @@ namespace HeavyHaulers.Vehicle
                 bool springBrakeApplied = airBrakeSystem != null && airBrakeSystem.SpringParkingBrakeApplied;
                 if (rearWheel && handbrake)
                     wheel.brakeTorque = Mathf.Max(wheel.brakeTorque, handbrakeTorque);
-                if (rearWheel && springBrakeApplied)
+                bool springBrakeWheel = rearWheel || (airBrakeSystem != null && airBrakeSystem.SpringBrakeAppliesToFrontAxle);
+                if (springBrakeWheel && springBrakeApplied)
                     wheel.brakeTorque = Mathf.Max(wheel.brakeTorque, airBrakeSystem.SpringBrakeTorqueNmPerWheel);
             }
         }
