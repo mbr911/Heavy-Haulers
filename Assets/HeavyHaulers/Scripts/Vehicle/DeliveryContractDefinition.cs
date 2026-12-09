@@ -7,6 +7,7 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private string contractId;
         [SerializeField] private string displayName;
+        [SerializeField] private string deliverySiteId;
         [SerializeField, TextArea(2, 5)] private string description;
         [SerializeField] private PayloadMaterialType requiredMaterial;
         [SerializeField, Min(0.01f)] private float requiredVolumeCubicMetres = 1f;
@@ -14,6 +15,7 @@ namespace HeavyHaulers.Vehicle
 
         public string ContractId => contractId;
         public string DisplayName => displayName;
+        public string DeliverySiteId => deliverySiteId;
         public string Description => description;
         public PayloadMaterialType RequiredMaterial => requiredMaterial;
         public float RequiredVolumeCubicMetres => requiredVolumeCubicMetres;
@@ -26,6 +28,8 @@ namespace HeavyHaulers.Vehicle
                 error = "Contract ID is required.";
             else if (string.IsNullOrWhiteSpace(displayName))
                 error = "Contract display name is required.";
+            else if (string.IsNullOrWhiteSpace(deliverySiteId))
+                error = "A delivery site ID is required.";
             else if (!PayloadMassModel.IsFinite(requiredVolumeCubicMetres) || requiredVolumeCubicMetres <= 0f)
                 error = "Required delivery volume must be finite and greater than zero.";
             else if (rewardFunds < 0L)
