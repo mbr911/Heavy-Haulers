@@ -55,6 +55,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Add selectable differential-lock, transfer-case and recovery-equipment controls only after each truck's hardware, selectable cab control and runtime physics implementation are confirmed; dump-body and parking-brake gates are implemented at source level.
 - [ ] Add safe transition behaviour so a control does not disappear while being operated; show why an action is unavailable.
 - [x] Add touch-first steering and transmission input bindings alongside the existing independent throttle, brake and clutch pedal bindings.
+- [x] Add active-truck HUD rebinding for telemetry, contextual controls, steering and pedals; reset held steering/pedal values when switching trucks.
 - [x] Add runtime HUD position/size/opacity customization, versioned persistence, an in-game editor UI controller and authored-layout reset; production Canvas wiring and Android validation remain pending. Focused Edit Mode test source added; execution is pending Unity.
 - [x] Add a reusable driver telemetry HUD source controller for speed, RPM, gear, fuel, payload, temperatures, air pressure and warnings.
 - [ ] Wire telemetry and final HUD layout into the production gameplay Canvas and validate Android readability.
