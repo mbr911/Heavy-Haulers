@@ -78,15 +78,18 @@ namespace HeavyHaulers.Vehicle
                 reason = "Gear count, final drive, reverse ratio and wheel radius must be finite and positive.";
                 return false;
             }
-            if (!IsFinite(idleRpm) || !IsFinite(peakTorqueRpm) || !IsFinite(redlineRpm) ||
-                idleRpm <= 0f || peakTorqueRpm < idleRpm || redlineRpm <= peakTorqueRpm)
+            if (!IsFinite(engineDisplacementLitres) || !IsFinite(idleRpm) ||
+                !IsFinite(peakTorqueRpm) || !IsFinite(redlineRpm) ||
+                !IsFinite(wheelbaseMetres) || !IsFinite(trackWidthMetres) ||
+                !IsFinite(centerOfMassHeightMetres) || !IsFinite(aerodynamicDragCoefficient) ||
+                !IsFinite(frontalAreaSquareMetres) ||
+                engineDisplacementLitres <= 0f || idleRpm <= 0f ||
+                peakTorqueRpm < idleRpm || redlineRpm <= peakTorqueRpm ||
+                wheelbaseMetres <= 0f || trackWidthMetres <= 0f ||
+                centerOfMassHeightMetres < 0f || aerodynamicDragCoefficient < 0f ||
+                frontalAreaSquareMetres <= 0f)
             {
                 reason = "Engine RPM limits must be finite and satisfy idle < peak torque < redline.";
-                return false;
-            }
-            if (idleRpm <= 0f || peakTorqueRpm < idleRpm || redlineRpm <= peakTorqueRpm)
-            {
-                reason = "Engine RPM limits must satisfy idle < peak torque < redline.";
                 return false;
             }
             if (totalAxles < 1 || drivenAxles < 1 || drivenAxles > totalAxles)
