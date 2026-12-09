@@ -19,7 +19,8 @@
 - [x] Runtime chunk catalog, world-to-chunk coordinates, and distance-based loading/unloading around the active truck.
 - [x] Per-frame chunk operation budget and load/unload hysteresis for mobile performance.
 - [x] Terrain collider surface profiles connected to wheel grip and soft-ground resistance.
-- [ ] Author terrain chunk prefabs and a world bootstrap scene; align neighboring terrain edges.
+- [x] Add a deterministic Unity Editor generator for a 5×5 terrain prototype, chunk prefabs, provisional SurfaceGrip profiles and catalog.
+- [ ] Run the generator in Unity, inspect terrain seams/material assignment, and author a world bootstrap scene.
 - [ ] Build connected Khartoum, Omdurman, Bahri, and Atbara-inspired geography with compressed travel distances.
 - [ ] Add predominantly dirt and rough roads, with asphalt in urban and main-road areas.
 - [ ] Add fixed loading sites by material category.

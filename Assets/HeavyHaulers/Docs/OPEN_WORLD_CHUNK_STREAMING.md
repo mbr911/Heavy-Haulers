@@ -32,6 +32,10 @@ The streamer loads only catalog entries that exist. Missing coordinates remain u
 - Radius checks use circular distance in chunk coordinates.
 - A larger unload radius provides hysteresis so small movements near a chunk edge do not repeatedly destroy and recreate neighboring chunks.
 
+## Procedural terrain prototype
+
+Run **Heavy Haulers → World → Generate Prototype Terrain (5x5)** to create 25 Terrain chunk prefabs, matching TerrainData assets, five provisional SurfaceGrip profiles and a WorldChunkCatalog under `Assets/HeavyHaulers/GeneratedWorld`. See [procedural prototype terrain](PROCEDURAL_PROTOTYPE_TERRAIN.md). The command must be run in Unity; generated assets are not part of this source-only change.
+
 ## Current limitations
 
 This is the runtime streaming framework, not a completed playable world. The repository still has no authored terrain chunk prefabs, catalog asset, world bootstrap scene, roads, bridges, loading yards or settlement assets. Those must be authored and connected in Unity before the truck can drive through a populated open world. There is no terrain deformation, procedural world generation, saveable world edits, or Addressables/AssetBundle remote content pipeline yet.
