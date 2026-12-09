@@ -21,7 +21,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private bool turbochargedEngine;
         [SerializeField] private float intakeAirTemperatureC = 30f;
         [SerializeField, Min(0.1f)] private float chargeAirThermalCapacityKjPerC = 8f;
-        [SerializeField, Min(0f)] private float intercoolerCoolingCapacityKw = 12f;
+        [SerializeField, Min(0f)] private float intercoolerCoolingCapacityKw = 35f;
         [SerializeField, Min(0f)] private float boostAirHeatKwAtFullLoad = 8f;
 
         [Header("Clutch capacity and wear")]
@@ -49,7 +49,7 @@ namespace HeavyHaulers.Vehicle
             : Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(overheatWarningC, criticalTemperatureC, engineTemperatureC));
         public float ChargeAirTorqueAvailability => !IsTurbochargedEngine
             ? 1f
-            : Mathf.Clamp(1.05f - Mathf.Max(0f, intakeAirTemperatureC - 30f) * 0.0025f, 0.85f, 1.05f);
+            : Mathf.Clamp(1f - Mathf.Max(0f, intakeAirTemperatureC - 30f) * 0.01f, 0.80f, 1f);
         public float ClutchTorqueCapacityNm => clutchTorqueCapacityNm * clutchCapacityMultiplier *
             Mathf.Lerp(1f, 0.3f, clutchWear01) *
             Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(110f, 190f, clutchTemperatureC));
@@ -97,7 +97,7 @@ namespace HeavyHaulers.Vehicle
                 chargeAirThermalCapacityKjPerC * 0.5f;
             float intercoolerKw = hasTurbocharger
                 ? intercoolerCoolingCapacityKw * chargeAirCoolingMultiplier *
-                    Mathf.Clamp01((intakeAirTemperatureC - ambient) / 55f) * speedFactor
+                    Mathf.Clamp01((intakeAirTemperatureC - ambient) / 30f) * speedFactor
                 : 0f;
             intakeAirTemperatureC += (intakeHeatKw - intercoolerKw) *
                 deltaTime / Mathf.Max(0.1f, chargeAirThermalCapacityKjPerC);
@@ -105,7 +105,9 @@ namespace HeavyHaulers.Vehicle
 
             float engagement = Mathf.Clamp01(IsFinite(clutchEngagement01) ? clutchEngagement01 : 1f);
             float slipFraction = 1f - engagement;
-            float clutchSlipHeatKw = power * slipFraction * 0.65f;
+            float estimatedTransmittedTorqueNm = power * 9550f / Mathf.Max(100f, engineRpm) * engagement;
+            float slipAngularSpeedRadPerSecond = Mathf.Max(0f, engineRpm) * (Mathf.PI * 2f / 60f) * slipFraction;
+            float clutchSlipHeatKw = estimatedTransmittedTorqueNm * slipAngularSpeedRadPerSecond / 1000f;
             float clutchCoolingKw = clutchCoolingCapacityKw *
                 Mathf.Clamp01((clutchTemperatureC - ambient) / 90f);
             clutchTemperatureC += (clutchSlipHeatKw - clutchCoolingKw) *
