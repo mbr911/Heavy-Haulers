@@ -12,7 +12,7 @@ namespace HeavyHaulers.Tests
             RoadSurfaceSection routeASection = CreateSection("RouteASection",
                 new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 10f));
             RoadSurfaceSection routeBSection = CreateSection("RouteBSection",
-                new Vector3(10f, 0f, 0f), new Vector3(10f, 0f, 10f));
+                new Vector3(20f, 0f, 0f), new Vector3(20f, 0f, 10f));
             RoadNetworkCatalog catalog = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
             RoadRouteDefinition routeA = CreateRoute("A", routeASection);
             RoadRouteDefinition routeB = CreateRoute("B", routeBSection);
@@ -38,7 +38,7 @@ namespace HeavyHaulers.Tests
             Assert.That(initial.State, Is.EqualTo(RoadNavigationState.OffRouteMovingAwayOrStable));
             Assert.That(initial.NearestRouteId, Is.EqualTo("A"));
 
-            truck.transform.position = new Vector3(3f, 0f, 5f);
+            truck.transform.position = new Vector3(5f, 0f, 5f);
             RoadNavigationSnapshot shortcut = tracker.EvaluateNow();
             Assert.That(shortcut.State, Is.EqualTo(RoadNavigationState.OffRouteMovingTowardDestination));
             Assert.That(shortcut.DestinationDirection.x, Is.GreaterThan(0f));
