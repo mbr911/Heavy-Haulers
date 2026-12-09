@@ -32,6 +32,7 @@ namespace HeavyHaulers.Vehicle
         public float? CompressorRatedRpm { get; }
         public string Brakes { get; }
         public bool BrakeArchitectureConfirmed { get; }
+        public bool SpringBrakeOnFrontAxle { get; }
         public string Suspension { get; }
         public string Notes { get; }
 
@@ -43,7 +44,7 @@ namespace HeavyHaulers.Vehicle
             int? forwardGears, string gearbox, float? differentialRatio, string rearAxle,
             int? clutchDiameterMm, float? fuelTankLitres,
             float? compressorFlowLitresPerMinute, float? compressorRatedRpm, string brakes,
-            bool brakeArchitectureConfirmed, string suspension, string notes)
+            bool brakeArchitectureConfirmed, bool springBrakeOnFrontAxle, string suspension, string notes)
         {
             TruckId = truckId;
             DisplayName = displayName;
@@ -68,6 +69,7 @@ namespace HeavyHaulers.Vehicle
             CompressorRatedRpm = compressorRatedRpm;
             Brakes = brakes;
             BrakeArchitectureConfirmed = brakeArchitectureConfirmed;
+            SpringBrakeOnFrontAxle = springBrakeOnFrontAxle;
             Suspension = suspension;
             Notes = notes;
         }
@@ -88,7 +90,7 @@ namespace HeavyHaulers.Vehicle
                         "daf-1600-f218", "DAF 1600 F218", 2, null, 4, null, null, "Not confirmed",
                         6f, "DAF 615: DF615 naturally aspirated or DT615 turbo; variant not selected",
                         6.17f, null, null, 5, "S5-35/2 or AK5-35/2; exact gearbox not selected",
-                        null, "DAF 1635", 330, 120f, null, null, null, false, "Leaf springs",
+                        null, "DAF 1635", 330, 120f, null, null, null, false, false, "Leaf springs",
                         "DAF F1600 DF/DTD May 1971 manual lists three brake options: vacuum-assisted single-circuit hydraulic; air-assisted dual-circuit hydraulic; or dual-circuit air-operated mechanical with rear spring brake cylinders. Exact F218 chassis option is not identified; do not select one without the vehicle build sheet.")
                 },
                 {
@@ -97,7 +99,7 @@ namespace HeavyHaulers.Vehicle
                         "toyota-da116-1976", "Toyota DA116 (1976)", null, null, null, null, null, "Not confirmed",
                         6f, "Toyota 2D six-cylinder diesel", 6.494f, null, null, 5,
                         "5F or 5FO; exact gearbox not confirmed", null, null, null, null,
-                        null, null, "Toyota parts catalog lists an AIR BRAKE SYSTEM for DA115/116 variants with 5FD/5FO; exact 1976 chassis code and brake variant remain unconfirmed", false, null,
+                        null, null, "Toyota parts catalog lists an AIR BRAKE SYSTEM for DA115/116 variants with 5FD/5FO; exact 1976 chassis code and brake variant remain unconfirmed", false, false, null,
                         "130 PS is associated with the DA115C family and is not confirmed for this exact DA116 model year. A parts catalogue shows air-brake assemblies for some DA115/116 variants, but the exact 1976 chassis/transmission code is needed before selecting the system.")
                 },
                 {
@@ -106,7 +108,7 @@ namespace HeavyHaulers.Vehicle
                         "shacman-f3000", "Shacman F3000", 3, 2, 6, 4, 2, "6x4",
                         16f, "Weichai WP10.380E22", 9.726f, 380f, null, 12,
                         "FAST 12JSD200T-B", 5.262f, "HANDE/MAN; 9.5 t front and 16 t rear axle ratings",
-                        430, 400f, null, null, "Dual-circuit air brakes, spring parking brake, exhaust brake", true,
+                        430, 400f, null, null, "Dual-circuit air brakes, spring parking brake, exhaust brake", true, false,
                         "Leaf springs",
                         "A separate source reports 1600 Nm, but torque is left unset pending confirmation. The 5.262 ratio is the reported rear axle ratio.")
                 },
