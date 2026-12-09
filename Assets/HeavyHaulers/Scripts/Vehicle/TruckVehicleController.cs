@@ -88,6 +88,7 @@ namespace HeavyHaulers.Vehicle
 
             ValidateFleetSpecification();
             ConfigureFuelTankFromFleetSpecification();
+            ConfigureBrakeSystemFromFleetSpecification();
             ValidateAxleGroups();
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
@@ -150,6 +151,24 @@ namespace HeavyHaulers.Vehicle
             {
                 Debug.LogWarning(
                     $"[Powertrain] {name}: {specification.DisplayName} is using the provisional prototype gear-ratio spread. Exact ratios must be sourced before production calibration.",
+                    this);
+            }
+        }
+
+        private void ConfigureBrakeSystemFromFleetSpecification()
+        {
+            if (airBrakeSystem == null || profile == null ||
+                !TruckFleetSpecifications.TryGet(profile.truckId, out TruckFleetSpecification specification) ||
+                !specification.CompressorFlowLitresPerMinute.HasValue ||
+                !specification.CompressorRatedRpm.HasValue)
+                return;
+
+            if (!airBrakeSystem.ConfigureSourcedCompressorFlow(
+                    specification.CompressorFlowLitresPerMinute.Value,
+                    specification.CompressorRatedRpm.Value))
+            {
+                Debug.LogWarning(
+                    $"[Brake] {name}: sourced compressor calibration could not be applied for {specification.DisplayName}.",
                     this);
             }
         }
