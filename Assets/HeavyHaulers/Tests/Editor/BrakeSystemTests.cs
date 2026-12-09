@@ -31,6 +31,7 @@ namespace HeavyHaulers.Tests
             try
             {
                 var brakes = gameObject.AddComponent<TruckAirBrakeSystem>();
+                brakes.Simulate(1800f, 0f, 0.5f, false, 0.02f);
                 brakes.SetCircuitPressuresForTesting(9f, 0f);
                 Assert.That(brakes.GetWheelServiceBrakeFactor(true), Is.GreaterThan(0f));
                 Assert.That(brakes.GetWheelServiceBrakeFactor(false), Is.EqualTo(0f));
