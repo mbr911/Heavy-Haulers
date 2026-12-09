@@ -383,6 +383,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (string.IsNullOrWhiteSpace(instanceId)) return;
             truckInstanceId = instanceId.Trim();
+            installedPartIds.Clear();
             LoadInstalledPartIds();
             ApplyInstalledBuild();
         }
