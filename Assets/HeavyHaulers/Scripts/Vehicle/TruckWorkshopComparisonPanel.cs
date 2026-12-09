@@ -94,8 +94,9 @@ namespace HeavyHaulers.Vehicle
         private void ConfirmPendingChange()
         {
             if (workshop == null || string.IsNullOrWhiteSpace(pendingPartId)) return;
+            string error;
             bool success = pendingRemoval
-                ? workshop.TryRemovePart(pendingPartId, out string error)
+                ? workshop.TryRemovePart(pendingPartId, out error)
                 : workshop.TryInstallPart(pendingPartId, out error);
 
             if (statusText != null)
