@@ -24,7 +24,8 @@
 - [ ] Run the terrain generator in Unity, inspect terrain seams/material assignment, and author a world bootstrap scene.
 - [ ] Decide geographic coverage, selected cities/regions and compressed travel scale before authoring production geography.
 - [ ] Build connected Khartoum, Omdurman, Bahri, and Atbara-inspired geography with compressed travel distances.
-- [ ] Add predominantly dirt and rough roads, with asphalt in urban and main-road areas.
+- [x] Add authorable road sections with curved/elevated geometry, crossfall, potholes, ruts, bumps, broken edges and per-section surface profiles.
+- [ ] Author connected road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
 - [ ] Add fixed loading sites by material category.
 
 ## Milestone 4 — Contracts and company economy

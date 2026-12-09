@@ -40,6 +40,10 @@ Run **Heavy Haulers → World → Generate Prototype Terrain (5x5)** to create 2
 
 WorldRegionCatalog groups explicit chunk coordinates into named wilderness, rural, urban, industrial, route-corridor or loading-area regions. Assign it optionally to WorldChunkStreamer to receive RegionChanged events as the truck enters or leaves a defined region. This metadata does not create or constrain terrain. See [world regions and geographic scale](WORLD_REGIONS_AND_SCALE.md).
 
+## Realistic road surface sections
+
+RoadSurfaceSection builds a curved collision mesh from control points with independent elevation, width and crossfall. Authored damage entries deform the mesh into potholes, ruts, bumps, broken edges or washboard. Each section has its own SurfaceGrip profile, so adjoining sections can transition between asphalt, compacted dirt, gravel, sand and mud. See [realistic road surface authoring](ROAD_SURFACE_AUTHORING.md). Roads remain optional easier routes, not movement boundaries.
+
 ## Current limitations
 
 This is the runtime streaming framework, not a completed playable world. The repository still has no authored terrain chunk prefabs, catalog asset, world bootstrap scene, roads, bridges, loading yards or settlement assets. Those must be authored and connected in Unity before the truck can drive through a populated open world. There is no terrain deformation, procedural world generation, saveable world edits, or Addressables/AssetBundle remote content pipeline yet.

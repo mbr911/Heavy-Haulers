@@ -7,5 +7,10 @@ namespace HeavyHaulers.World
     {
         [SerializeField] private SurfaceGrip surfaceProfile;
         public SurfaceGrip Profile => surfaceProfile;
+
+        public void SetProfile(SurfaceGrip profile)
+        {
+            surfaceProfile = profile;
+        }
     }
 }
