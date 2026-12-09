@@ -299,6 +299,103 @@ namespace HeavyHaulers.Vehicle
                 Debug.LogWarning($"[AxleSetup] {name}: {wheelRole} WheelCollider list does not match the wheel membership declared by axle roles.", this);
         }
 
+        public bool ValidateProductionSetup(out string report)
+        {
+            List<string> issues = new List<string>();
+
+            TruckPhysicsProfile configuredProfile = profile;
+            if (configuredProfile == null)
+                issues.Add("Missing TruckPhysicsProfile.");
+            else
+            {
+                if (!configuredProfile.IsValid(out string profileError))
+                    issues.Add($"Invalid truck profile: {profileError}");
+
+                if (TruckFleetSpecifications.TryGet(configuredProfile.truckId, out TruckFleetSpecification specification))
+                {
+                    if (specification.TotalAxles.HasValue &&
+                        (axleGroups == null || axleGroups.Length != specification.TotalAxles.Value))
+                        issues.Add($"Expected {specification.TotalAxles.Value} configured axle groups.");
+
+                    if (specification.DrivenAxles.HasValue && axleGroups != null)
+                    {
+                        int configuredDrivenAxles = 0;
+                        foreach (TruckAxlePhysicsGroup axle in axleGroups)
+                            if (axle != null && axle.IsDriven) configuredDrivenAxles++;
+                        if (configuredDrivenAxles != specification.DrivenAxles.Value)
+                            issues.Add($"Expected {specification.DrivenAxles.Value} driven axle groups.");
+                    }
+
+                    ValidateProductionWheelCount(issues, "all", allWheels, specification.WheelColliderCount);
+                    ValidateProductionWheelCount(issues, "driven", drivenWheels, specification.DrivenWheelColliderCount);
+                    ValidateProductionWheelCount(issues, "steerable", steerableWheels, specification.SteerableWheelColliderCount);
+
+                    if (specification.BodyCapacityCubicMetres.HasValue &&
+                        !Mathf.Approximately(configuredProfile.bodyCapacityCubicMetres, specification.BodyCapacityCubicMetres.Value))
+                        issues.Add($"Body capacity must match the fleet specification ({specification.BodyCapacityCubicMetres.Value:F1} m³).");
+
+                    if (!string.IsNullOrEmpty(specification.Brakes) && GetComponent<TruckAirBrakeSystem>() == null)
+                        issues.Add("This truck has a sourced air-brake specification but no TruckAirBrakeSystem component.");
+
+                    if (specification.FuelTankLitres.HasValue && fuelSystem != null &&
+                        fuelSystem.TankCapacityLitres > 0f &&
+                        Mathf.Abs(fuelSystem.TankCapacityLitres - specification.FuelTankLitres.Value) >
+                        Mathf.Max(0.1f, specification.FuelTankLitres.Value * 0.01f))
+                        issues.Add($"Fuel tank capacity differs from sourced value ({specification.FuelTankLitres.Value:F0} L).");
+                }
+            }
+
+            if (GetComponent<Rigidbody>() == null)
+                issues.Add("Missing Rigidbody.");
+            if (allWheels == null || allWheels.Length == 0)
+                issues.Add("No WheelColliders are assigned.");
+            if (axleGroups == null || axleGroups.Length == 0)
+                issues.Add("No explicit axle groups are assigned.");
+            if (GetComponent<TruckDumpBodyController>() == null)
+                issues.Add("Missing TruckDumpBodyController component.");
+            else if (!GetComponent<TruckDumpBodyController>().HasConfiguredPivot)
+                issues.Add("TruckDumpBodyController has no dump-body pivot assigned.");
+            if (fuelSystem == null)
+                issues.Add("Missing TruckFuelSystem component.");
+            else if (!fuelSystem.IsEnabled)
+                issues.Add("Fuel tank capacity is not configured.");
+
+            if (allWheels != null)
+            {
+                HashSet<WheelCollider> uniqueWheels = new HashSet<WheelCollider>();
+                foreach (WheelCollider wheel in allWheels)
+                {
+                    if (wheel == null)
+                        issues.Add("allWheels contains a null WheelCollider.");
+                    else if (!uniqueWheels.Add(wheel))
+                        issues.Add($"allWheels contains duplicate WheelCollider {wheel.name}.");
+                }
+            }
+
+            report = issues.Count == 0
+                ? $"{name}: production setup validation passed."
+                : $"{name}: production setup has {issues.Count} issue(s):\n- " + string.Join("\n- ", issues);
+            return issues.Count == 0;
+        }
+
+        private static void ValidateProductionWheelCount(
+            List<string> issues,
+            string label,
+            WheelCollider[] wheels,
+            int? expectedCount)
+        {
+            if (!expectedCount.HasValue)
+                return;
+
+            int actualCount = 0;
+            if (wheels != null)
+                foreach (WheelCollider wheel in wheels)
+                    if (wheel != null) actualCount++;
+
+            if (actualCount != expectedCount.Value)
+                issues.Add($"{label} WheelCollider count is {actualCount}; expected {expectedCount.Value}.");
+        }
+
         public bool TryGetAxleSprungMassKg(string axleId, out float sprungMassKg)
         {
             sprungMassKg = 0f;
