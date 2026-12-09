@@ -73,6 +73,33 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public string[] GetRegisteredControlIds()
+        {
+            var ids = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < controls.Count; i++)
+            {
+                HudLayoutControl control = controls[i];
+                if (IsUsable(control) && seen.Add(control.id))
+                    ids.Add(control.id);
+            }
+
+            return ids.ToArray();
+        }
+
+        public bool TryGetControlLayout(string controlId, out Vector2 size, out float opacity)
+        {
+            size = Vector2.zero;
+            opacity = 1f;
+            HudLayoutControl control = FindControl(controlId);
+            if (!IsUsable(control))
+                return false;
+
+            size = control.target.sizeDelta;
+            opacity = GetOpacity(control);
+            return true;
+        }
+
         // Void wrappers are provided for standard Unity Button and UnityEvent bindings.
         public void SetCustomizationMode(bool enabled) => SetCustomizationEnabled(enabled);
         public void SelectControlFromUI(string controlId) => SelectControl(controlId);
