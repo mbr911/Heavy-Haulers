@@ -341,3 +341,28 @@ These are authored tests, not reported passing tests. They still need to be run 
 After the truck prefabs are created, use **Heavy Haulers → Validate Production Truck Prefabs** in the Unity Editor. The validator scans prefabs under `Assets/HeavyHaulers` and checks each `TruckVehicleController` for a valid physics profile, fleet axle and wheel counts, unique wheel assignments, axle-role membership, Rigidbody, explicit axle groups, dump-body pivot, fuel component/tank setup, and sourced fuel/brake component requirements where the fleet catalog provides those facts.
 
 The command is a static prefab-configuration check. It does not instantiate a driving scene, simulate suspension, prove braking performance, or replace Play Mode and device testing. If no production truck prefabs exist yet, it reports that no controllers were found.
+
+
+## 20. Brake architecture and driver pedal input
+
+### Source-backed brake architecture
+
+- **Shacman F3000 WP10.380E22 6x4 dump configuration:** the available F3000 technical product specification identifies dual-circuit compressed-air service brakes, spring-operated parking/emergency brakes, and an engine exhaust brake. Treat component layout, chamber sizes, pressure settings, ABS fitment and valve part numbers as variant-specific until the exact build sheet/manual is available.
+- **Hino 700 ZS-4041:** the ZS-4041 product leaflet identifies full-air, dual-circuit, S-cam drum service brakes, rear spring parking brakes, ABS and an air dryer. Use this architecture for the approved Hino variant; exact chamber sizes, slack-adjuster geometry, valve part numbers and pressure settings still require the matching workshop manual.
+- **Renault Kerax 380.34:** the current project reference set does not yet contain a matching brake-system technical document for the exact 380.34 build. Do not silently assume ABS/EBS, chamber sizes, brake layout or even a specific valve package from a different Kerax year/market. Keep the system unconfigured until a matching Renault technical specification is supplied or sourced.
+- **DAF 1600 F218 and Toyota DA116 (1976):** brake architecture remains unverified for the exact project variants. Do not assign pneumatic or hydraulic braking by guesswork. Keep both brake-system components absent until a model/year-matched manual or chassis specification confirms the architecture.
+
+### Implemented simulation foundations
+
+- `TruckAirBrakeSystem` models compressor speed/load influence, governor cut-in/cut-out, an air-dryer purge event, supply/primary/secondary reservoirs, check-valve-style circuit isolation, circuit leakage, foot-pedal metering, relay response/release lag, low-pressure warning, and fail-safe spring-brake command behaviour.
+- `TruckHydraulicBrakeSystem` is a separate hydraulic service-brake foundation with master-line pressure response, booster assist, independently configurable front/rear circuits, fluid integrity loss and leakage.
+- `TruckVehicleController` selects the configured brake component and applies front/rear service-circuit availability to the corresponding wheel ends. Rear spring brakes are applied on rear wheel ends.
+- `TruckPedalInput` supports independent slider or momentary-button modes for throttle, service brake and clutch. Sliders are vertical; each binding exposes sensitivity, rise/release rates, and slider layout sizing/position methods. Manual clutch engagement has a configurable progressive bite region; clutch input is disabled in automatic mode.
+
+### Production accuracy gates — not yet complete
+
+These are simulation foundations, not a claim of 100% reproduction of a real vehicle. Production fidelity still requires matching service manuals and component part numbers, measured chamber/diaphragm areas, pushrod and slack-adjuster geometry, S-cam/foundation brake dimensions, lining friction curves, drum/disc thermal behaviour, ABS/EBS controller logic and wheel-speed sensors where fitted, exact reservoir volumes, compressor maps, governor settings, pressure-switch thresholds, and measured pedal/valve response. The current generic serialized defaults are tuning placeholders, not factory settings.
+
+The hydraulic component is also a foundation, not a complete vehicle-specific hydraulic circuit: master-cylinder bore/stroke, booster characteristics, proportioning/combination valves, caliper or wheel-cylinder dimensions, fluid compressibility, temperature, pad friction and fade still require verified data. Do not add it to a truck prefab unless its exact brake architecture is confirmed.
+
+The pedal script binds existing Unity UI controls; it does not generate a finished HUD, save layout settings, or prove touch behaviour on a device. Connect the slider/button references in the truck HUD prefab, then implement persistent user layout/sensitivity settings and test on target Android devices.
