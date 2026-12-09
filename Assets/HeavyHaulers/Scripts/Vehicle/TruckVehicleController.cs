@@ -640,8 +640,8 @@ namespace HeavyHaulers.Vehicle
             ApplyBrakes();
             ApplyDriveTorque();
             ApplyAntiRollBarForces();
-            ApplyRoadLoads();
             ApplySurfaceGrip();
+            ApplyRoadLoads();
 
         }
 
@@ -950,22 +950,27 @@ namespace HeavyHaulers.Vehicle
                 WheelCollider wheel = allWheels[i];
                 if (wheel == null) continue;
 
-                SurfaceGripSurface surface = null;
-                if (wheel.GetGroundHit(out WheelHit hit))
-                    surface = hit.collider.GetComponent<SurfaceGripSurface>();
-                if (activeSurfaces[i] == surface) continue;
-
+                bool grounded = wheel.GetGroundHit(out WheelHit hit);
+                SurfaceGripSurface surface = grounded && hit.collider != null
+                    ? hit.collider.GetComponent<SurfaceGripSurface>()
+                    : null;
                 activeSurfaces[i] = surface;
-                SurfaceGrip profile = surface == null ? null : surface.Profile;
+
+                SurfaceGrip surfaceProfile = surface == null ? null : surface.Profile;
                 WheelFrictionCurve forward = defaultForwardFriction[i];
                 WheelFrictionCurve sideways = defaultSidewaysFriction[i];
-                if (profile != null)
+                if (surfaceProfile != null)
                 {
-                    forward.stiffness = profile.forwardGrip;
-                    sideways.stiffness = profile.sidewaysGrip;
+                    forward.stiffness = surfaceProfile.forwardGrip;
+                    sideways.stiffness = surfaceProfile.sidewaysGrip;
                 }
-                forward.stiffness *= workshopGripMultiplier;
-                sideways.stiffness *= workshopGripMultiplier;
+
+                float slipGripMultiplier = grounded
+                    ? SurfaceGripPhysics.GetSlipGripMultiplier(
+                        surfaceProfile, hit.forwardSlip, hit.sidewaysSlip)
+                    : 1f;
+                forward.stiffness *= workshopGripMultiplier * slipGripMultiplier;
+                sideways.stiffness *= workshopGripMultiplier * slipGripMultiplier;
                 wheel.forwardFriction = forward;
                 wheel.sidewaysFriction = sideways;
             }
@@ -1393,7 +1398,7 @@ namespace HeavyHaulers.Vehicle
                 for (int i = 0; i < activeSurfaces.Length; i++)
                 {
                     if (activeSurfaces[i] == null || activeSurfaces[i].Profile == null) continue;
-                    resistanceTotal += Mathf.Clamp(activeSurfaces[i].Profile.rollingResistance, 0f, 0.3f);
+                    resistanceTotal += SurfaceGripPhysics.GetRollingResistance(activeSurfaces[i].Profile);
                     resistanceCount++;
                 }
                 if (resistanceCount > 0) surfaceResistance = resistanceTotal / resistanceCount;
