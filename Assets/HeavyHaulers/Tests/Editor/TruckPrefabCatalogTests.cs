@@ -176,5 +176,62 @@ namespace HeavyHaulers.Tests
             Assert.That(field, Is.Not.Null, "Missing serialized field " + fieldName);
             field.SetValue(target, value);
         }
+        [Test]
+        public void FailedOutgoingTruckSavePreventsVehicleSwitch()
+        {
+            GameObject managerObject = new GameObject("GarageFailedSwitchServiceTest");
+            GameObject firstPrefab = new GameObject("FirstTruckPrefab");
+            GameObject secondPrefab = new GameObject("SecondTruckPrefab");
+            GameObject spawnPointObject = new GameObject("SpawnPoint");
+            CompanySaveSystem save = managerObject.AddComponent<CompanySaveSystem>();
+            TruckGarageSpawnService service = managerObject.AddComponent<TruckGarageSpawnService>();
+            TruckPrefabCatalog catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
+            AddTruckPersistenceComponents(firstPrefab, true);
+            AddTruckPersistenceComponents(secondPrefab, true);
+            SetPrivateField(catalog, "entries", new[]
+            {
+                new TruckPrefabEntry { truckId = "daf-1600-f218", prefab = firstPrefab },
+                new TruckPrefabEntry { truckId = "ural-next-55571-5121-74", prefab = secondPrefab }
+            });
+            SetPrivateField(service, "companySave", save);
+            SetPrivateField(service, "prefabCatalog", catalog);
+            string saveDirectory = System.IO.Path.Combine(
+                System.IO.Path.GetTempPath(), "HHSpawnFailureTest_" + System.Guid.NewGuid().ToString("N"));
+            string blockingFile = saveDirectory + ".file";
+            SetPrivateField(save, "saveDirectoryOverride", saveDirectory);
+
+            try
+            {
+                Assert.That(save.CreateNewCareer(0, "daf-1600-f218", out string createError), Is.True, createError);
+                Assert.That(save.TryPurchaseTruck("ural-next-55571-5121-74", 0,
+                    out string secondOwnershipId, out string purchaseError), Is.True, purchaseError);
+                Assert.That(service.TrySpawnActiveTruck(spawnPointObject.transform,
+                    out GameObject firstSpawn, out string firstError), Is.True, firstError);
+
+                System.IO.File.WriteAllText(blockingFile, "not a directory");
+                SetPrivateField(save, "saveDirectoryOverride", blockingFile);
+                Assert.That(service.TrySpawnOwnedTruck(secondOwnershipId, spawnPointObject.transform,
+                    out GameObject rejectedSpawn, out string switchError), Is.False);
+                Assert.That(switchError, Does.Contain("could not be saved"));
+                Assert.That(rejectedSpawn, Is.Null);
+                Assert.That(service.ActiveTruckInstance, Is.SameAs(firstSpawn));
+                Assert.That(save.ActiveTruckOwnershipId,
+                    Is.EqualTo(firstSpawn.GetComponent<TruckInstanceIdentity>().PersistentId));
+            }
+            finally
+            {
+                if (service.ActiveTruckInstance != null)
+                    Object.DestroyImmediate(service.ActiveTruckInstance);
+                Object.DestroyImmediate(managerObject);
+                Object.DestroyImmediate(firstPrefab);
+                Object.DestroyImmediate(secondPrefab);
+                Object.DestroyImmediate(spawnPointObject);
+                Object.DestroyImmediate(catalog);
+                if (System.IO.Directory.Exists(saveDirectory))
+                    System.IO.Directory.Delete(saveDirectory, true);
+                if (System.IO.File.Exists(blockingFile))
+                    System.IO.File.Delete(blockingFile);
+            }
+        }
     }
 }
