@@ -368,5 +368,60 @@ namespace HeavyHaulers.Vehicle.Tests
                 UnityEngine.Object.DestroyImmediate(disengagedObject);
             }
         }
+
+        [Test]
+        public void EngineeringFitmentRequiresMeasuredEnvelopeAndMatchingMounts()
+        {
+            var direct = new TruckPartFitmentRecord
+            {
+                truckId = "ural-next-55571-5121-74",
+                fitmentType = TruckPartFitmentType.DirectBoltOn,
+                partMountingInterfaceId = "M16-4-BOLT",
+                truckMountingInterfaceId = "M16-4-BOLT",
+                partEnvelopeMetres = new UnityEngine.Vector3(0.4f, 0.3f, 0.2f),
+                availableEnvelopeMetres = new UnityEngine.Vector3(0.45f, 0.35f, 0.25f)
+            };
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(direct, out string directReason), Is.True);
+            Assert.That(directReason, Does.Contain("direct-fit"));
+            direct.truckMountingInterfaceId = "M20-6-BOLT";
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(direct, out _), Is.False);
+            direct.truckMountingInterfaceId = "M16-4-BOLT";
+            direct.partEnvelopeMetres = new UnityEngine.Vector3(0.5f, 0.3f, 0.2f);
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(direct, out _), Is.False);
+        }
+
+        [Test]
+        public void FabricationFitmentRequiresAdapterAndDocumentedWork()
+        {
+            var fabricated = new TruckPartFitmentRecord
+            {
+                truckId = "ural-next-55571-5121-74",
+                fitmentType = TruckPartFitmentType.RequiresFabrication,
+                partEnvelopeMetres = new UnityEngine.Vector3(0.4f, 0.3f, 0.2f),
+                availableEnvelopeMetres = new UnityEngine.Vector3(0.45f, 0.35f, 0.25f),
+                fabricationAdapterId = "URAL-BODY-ADAPTER-01",
+                fabricationDescription = "Fabricate and verify the specified mounting adapter."
+            };
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(fabricated, out string reason), Is.True);
+            Assert.That(reason, Does.Contain("adapter"));
+            fabricated.fabricationAdapterId = string.Empty;
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(fabricated, out _), Is.False);
+        }
+
+        [Test]
+        public void UnverifiedOrExplicitlyIncompatibleFitmentIsRejected()
+        {
+            var record = new TruckPartFitmentRecord
+            {
+                truckId = "ural-next-55571-5121-74",
+                fitmentType = TruckPartFitmentType.Unverified,
+                partEnvelopeMetres = new UnityEngine.Vector3(0.2f, 0.2f, 0.2f),
+                availableEnvelopeMetres = new UnityEngine.Vector3(0.3f, 0.3f, 0.3f)
+            };
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(record, out _), Is.False);
+            record.fitmentType = TruckPartFitmentType.Incompatible;
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(record, out _), Is.False);
+        }
+
     }
 }
