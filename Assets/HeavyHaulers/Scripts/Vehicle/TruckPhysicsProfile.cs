@@ -89,7 +89,7 @@ namespace HeavyHaulers.Vehicle
                 centerOfMassHeightMetres < 0f || aerodynamicDragCoefficient < 0f ||
                 frontalAreaSquareMetres <= 0f)
             {
-                reason = "Engine RPM limits must be finite and satisfy idle < peak torque < redline.";
+                reason = "Engine, chassis geometry, centre-of-mass and aerodynamic profile values must be finite and within valid ranges.";
                 return false;
             }
             if (totalAxles < 1 || drivenAxles < 1 || drivenAxles > totalAxles)
