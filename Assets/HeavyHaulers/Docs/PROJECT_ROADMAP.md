@@ -67,6 +67,7 @@
 - [x] Add a runtime contract-board UI controller for available/completed contract rows, accept/cancel actions and persisted delivery progress; production Canvas wiring remains pending.
 - [ ] Add Unity validation of schema-v1 migration, contract restoration, delivery trigger behaviour and payment rollback.
 - [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.
+- [x] Add a material loading station UI for stock display, remaining payload/body capacity and safe partial-load requests.
 - [x] Add atomic material restock purchases: configured integer-unit pricing, rounded-up total cost, funds/inventory saved together, and stopped-truck supplier-zone validation.
 - [ ] Configure production supplier prices and sourcing rules; add physical loader equipment and visual loading/unloading interactions.
 - [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
