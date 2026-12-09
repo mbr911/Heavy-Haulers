@@ -81,6 +81,7 @@ namespace HeavyHaulers.Vehicle
 
         private void OnDisable()
         {
+            FlushPendingDeliveryProgress(out _);
             UnregisterAllDeliverySessions();
         }
 
@@ -242,6 +243,9 @@ namespace HeavyHaulers.Vehicle
             if (truck == null || !deliverySessions.TryGetValue(truck, out DeliverySession session))
                 return;
 
+            if (pendingDeliveryVolume > 0f)
+                FlushPendingDeliveryProgress(out _);
+
             if (session.DumpBody != null && session.DischargeHandler != null)
                 session.DumpBody.MaterialDischarged -= session.DischargeHandler;
 
@@ -343,9 +347,29 @@ namespace HeavyHaulers.Vehicle
             if (pendingDeliveryVolume <= 0f)
                 return true;
 
-            if (companySave == null || !companySave.IsInitialized ||
-                !companySave.TryRecordActiveContractDelivery(
-                    pendingDeliveryMaterial, pendingDeliveryVolume, out error))
+            if (companySave == null || !companySave.IsInitialized)
+            {
+                error = "The company career save is unavailable for delivery progress.";
+                return false;
+            }
+
+            // Save each registered truck's reduced payload before committing delivered volume.
+            foreach (KeyValuePair<TruckVehicleController, DeliverySession> pair in deliverySessions)
+            {
+                if (pair.Key == null)
+                    continue;
+
+                TruckWorkshopSystem workshop = pair.Key.GetComponent<TruckWorkshopSystem>();
+                if (workshop == null || !workshop.SaveVehicleStateNow(out error))
+                {
+                    if (string.IsNullOrEmpty(error))
+                        error = "A delivery truck has no workshop persistence component.";
+                    return false;
+                }
+            }
+
+            if (!companySave.TryRecordActiveContractDelivery(
+                pendingDeliveryMaterial, pendingDeliveryVolume, out error))
                 return false;
 
             ClearPendingDeliveryProgress();
