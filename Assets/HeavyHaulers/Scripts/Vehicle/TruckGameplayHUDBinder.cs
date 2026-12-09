@@ -15,6 +15,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private TruckPedalInput pedalInput;
 
         private TruckVehicleController boundVehicle;
+        private bool hasBoundVehicle;
 
         private void OnEnable()
         {
@@ -40,7 +41,8 @@ namespace HeavyHaulers.Vehicle
             if (garageSpawnService != null)
                 garageSpawnService.ActiveTruckChanged -= HandleActiveTruckChanged;
 
-            BindVehicle(null);
+            if (hasBoundVehicle)
+                BindVehicle(null);
         }
 
         public void RefreshBinding()
@@ -55,10 +57,11 @@ namespace HeavyHaulers.Vehicle
 
         private void BindVehicle(TruckVehicleController vehicle)
         {
-            if (boundVehicle == vehicle)
+            if (hasBoundVehicle && boundVehicle == vehicle)
                 return;
 
             boundVehicle = vehicle;
+            hasBoundVehicle = true;
             if (telemetryHUD != null)
                 telemetryHUD.Configure(vehicle);
             if (contextualHUD != null)
