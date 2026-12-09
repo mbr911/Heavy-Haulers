@@ -322,3 +322,15 @@ Automatic shift thresholds and clutch engagement are gameplay controls, not sour
 
 
 Fleet-sourced tank capacities are applied automatically when a `TruckFuelSystem` component is present and its tank capacity is left unset: DAF 1600 F218 120 L, Shacman F3000 400 L, and Hino 700 ZS 4041 330 L. The component's configurable initial-fill fraction determines the starting quantity. Toyota DA116 and Renault Kerax remain unassigned because the current reference catalog does not establish their tank capacities. An explicitly configured prefab capacity is retained and compared against the sourced value with a warning rather than overwritten.
+
+
+## 18. Editor test coverage and integration gate
+
+The existing Editor test suite at `Assets/HeavyHaulers/Tests/Editor/PayloadMassModelTests.cs` now also covers:
+- Measured torque-curve interpolation and rejection of unordered curves.
+- Rejection of non-finite gear ratios and payload mass overflow.
+- Signed payload centre offsets.
+- Air reservoir pressure loss, low-pressure warning and spring-parking-brake activation.
+- Sourced fuel-tank capacity, fuel consumption, empty-tank engine cutoff and refuelling.
+
+These are authored tests, not reported passing tests. They still need to be run in the Unity 6.6 Editor test runner. Runtime integration also remains gated on configuring the actual WheelColliders, axle groups, dump-body pivot, fuel tank calibration and air-brake values on each production prefab. Play Mode testing must cover empty/loaded handling, gear shifts, braking at full and low air pressure, dump unloading on level and sloped ground, and fuel depletion/refuelling.
