@@ -24,6 +24,7 @@ namespace HeavyHaulers.Vehicle
 
         private TruckFuelSystem fuelSystem;
         private TruckPowertrainConditionSystem conditionSystem;
+        private TruckAirBrakeSystem airBrakeSystem;
         private float nextRefreshTime;
 
         private void Awake()
@@ -109,7 +110,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             float airPressure = vehicle.AirPressureBar;
-            SetText(airPressureText, airPressure > 0f
+            SetText(airPressureText, airBrakeSystem != null
                 ? "Air: " + airPressure.ToString("0.0") + " bar"
                 : "Air: not monitored");
 
@@ -130,6 +131,7 @@ namespace HeavyHaulers.Vehicle
 
             fuelSystem = vehicle == null ? null : vehicle.GetComponent<TruckFuelSystem>();
             conditionSystem = vehicle == null ? null : vehicle.GetComponent<TruckPowertrainConditionSystem>();
+            airBrakeSystem = vehicle == null ? null : vehicle.GetComponent<TruckAirBrakeSystem>();
         }
 
         private static string FormatGear(int gear)
