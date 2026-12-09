@@ -253,9 +253,15 @@ namespace HeavyHaulers.World
             if (truck == null)
                 return Vector2.zero;
 
-            Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, truck.eulerAngles.y, 0f)) *
-                (worldPosition - truck.position);
-            float range = Mathf.Max(10f, mapRangeMetres);
+            return WorldToMapCoordinates(worldPosition, truck.position, truck.eulerAngles.y, mapRangeMetres);
+        }
+
+        public static Vector2 WorldToMapCoordinates(Vector3 worldPosition, Vector3 truckPosition,
+            float truckYawDegrees, float rangeMetres)
+        {
+            Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, truckYawDegrees, 0f)) *
+                (worldPosition - truckPosition);
+            float range = Mathf.Max(10f, rangeMetres);
             return new Vector2(local.x / range, local.z / range);
         }
 
