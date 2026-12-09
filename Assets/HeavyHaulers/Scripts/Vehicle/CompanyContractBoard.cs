@@ -231,7 +231,7 @@ namespace HeavyHaulers.Vehicle
                 DumpBody = dumpBody
             };
             session.DischargeHandler = (materialType, volume) =>
-                RecordMaterialDischarged(truck, deliverySiteId, materialType, volume);
+                RecordMaterialDischarged(deliverySiteId, materialType, volume);
 
             dumpBody.MaterialDischarged += session.DischargeHandler;
             deliverySessions.Add(truck, session);
@@ -319,7 +319,6 @@ namespace HeavyHaulers.Vehicle
         }
 
         private void RecordMaterialDischarged(
-            TruckVehicleController truck,
             string deliverySiteId,
             PayloadMaterialType materialType,
             float volumeCubicMetres)
