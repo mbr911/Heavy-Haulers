@@ -85,6 +85,36 @@ namespace HeavyHaulers.Vehicle
             }
         }
 
+        public void Configure(TruckVehicleController target)
+        {
+            if (vehicle != null && vehicle != target)
+            {
+                vehicle.SetControls(0f, 0f);
+                vehicle.SetClutch(0f);
+            }
+
+            vehicle = target;
+            if (pedals == null)
+                return;
+
+            foreach (TruckPedalBinding binding in pedals)
+            {
+                if (binding == null)
+                    continue;
+
+                binding.rawValue = 0f;
+                binding.smoothedValue = 0f;
+                if (binding.slider != null)
+                    binding.slider.SetValueWithoutNotify(0f);
+            }
+
+            if (vehicle != null)
+            {
+                vehicle.SetControls(0f, 0f);
+                vehicle.SetClutch(0f);
+            }
+        }
+
         public void SetMode(TruckPedalKind pedal, TruckPedalInputMode mode)
         {
             TruckPedalBinding binding = Find(pedal);
