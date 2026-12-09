@@ -397,8 +397,7 @@ namespace HeavyHaulers.Vehicle
             if (part.requiresFuturePhysicsSystem)
                 return Fail(preview, "This upgrade is listed for the full workshop catalogue, but its dedicated physics subsystem is not connected yet. It cannot be installed in this build.");
             TruckPowertrainConditionSystem conditionSystem = GetComponent<TruckPowertrainConditionSystem>();
-            if (part.requiresPowertrainConditionSystem && conditionSystem == null)                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;
-            turbochargedBuild |= BuildModifiers(null, null).turbochargerInstalled;
+            if (part.requiresPowertrainConditionSystem && conditionSystem == null)                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;            turbochargedBuild |= BuildModifiers(null, null).turbochargerInstalled;
             if (part.requiresTurbochargedEngine && !turbochargedBuild)
                 return Fail(preview, "This intercooler requires a turbocharged engine or an installed compatible turbocharger kit.");
 
@@ -797,23 +796,31 @@ namespace HeavyHaulers.Vehicle
                         break;
                     }
                 }
-                if (record == null)
-                {
+                if (record == null)                {
                     error = "No engineering fitment record exists for this part on the selected truck.";
                     return false;
                 }
                 if (!TruckPartFitmentCompatibility.IsCompatible(record, out error))
                     return false;
             }
-            else if (part.compatibleTruckIds != null && part.compatibleTruckIds.Length > 0)
+            else
             {
-                bool match = false;
+                if (!part.prototypeGameplayPart)
+                {
+                    error = "Production workshop parts require a measured engineering fitment record for this truck.";
+                    return false;
+                }
+
+                if (part.compatibleTruckIds != null && part.compatibleTruckIds.Length > 0)
+                {
+                    bool match = false;
                 foreach (string compatibleId in part.compatibleTruckIds)
                     if (string.Equals(compatibleId, truckId, StringComparison.OrdinalIgnoreCase)) match = true;
-                if (!match)
-                {
-                    error = "This part is not listed as compatible with this truck model.";
-                    return false;
+                    if (!match)
+                    {
+                        error = "This prototype part is not listed for this truck model.";
+                        return false;
+                    }
                 }
             }
 
