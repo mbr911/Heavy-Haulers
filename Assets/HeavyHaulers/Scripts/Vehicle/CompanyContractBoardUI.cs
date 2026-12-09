@@ -1,0 +1,172 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Builds a lightweight contract board from configured contract definitions.
+    /// The prefab must contain a legacy Unity UI Text child.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CompanyContractBoardUI : MonoBehaviour
+    {
+        [SerializeField] private CompanyContractBoard contractBoard;
+        [SerializeField] private Transform contractListRoot;
+        [SerializeField] private Button contractButtonPrefab;
+        [SerializeField] private Button cancelContractButton;
+        [SerializeField] private Text activeContractText;
+        [SerializeField] private Text statusText;
+
+        private void OnEnable()
+        {
+            if (contractBoard != null)
+            {
+                contractBoard.ContractAccepted += HandleContractChanged;
+                contractBoard.ContractCompleted += HandleContractCompleted;
+            }
+
+            if (cancelContractButton != null)
+                cancelContractButton.onClick.AddListener(CancelActiveContract);
+
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (contractBoard != null)
+            {
+                contractBoard.ContractAccepted -= HandleContractChanged;
+                contractBoard.ContractCompleted -= HandleContractCompleted;
+            }
+
+            if (cancelContractButton != null)
+                cancelContractButton.onClick.RemoveListener(CancelActiveContract);
+        }
+
+        public void Refresh()
+        {
+            if (contractListRoot == null || contractButtonPrefab == null || contractBoard == null)
+                return;
+
+            ClearContractRows();
+            DeliveryContractDefinition active = contractBoard.ActiveContract;
+            CompanySaveSystem save = contractBoard.CareerSave;
+            bool careerReady = save != null && save.IsInitialized;
+            bool canAccept = careerReady && active == null;
+
+            if (contractBoard.AvailableContracts != null)
+            {
+                foreach (DeliveryContractDefinition definition in contractBoard.AvailableContracts)
+                {
+                    if (definition == null)
+                        continue;
+
+                    string contractId = definition.ContractId;
+                    bool completed = careerReady && ContainsCompleted(save, contractId);
+                    bool selected = active != null &&
+                        string.Equals(active.ContractId, contractId, StringComparison.OrdinalIgnoreCase);
+
+                    Button row = Instantiate(contractButtonPrefab, contractListRoot);
+                    row.interactable = canAccept && !completed;
+                    Text label = row.GetComponentInChildren<Text>();
+                    if (label != null)
+                    {
+                        string state = completed ? "COMPLETED" : selected ? "ACTIVE" : "AVAILABLE";
+                        label.text = definition.DisplayName + " | " +
+                                     definition.RequiredMaterial + " | " +
+                                     definition.RequiredVolumeCubicMetres.ToString("0.##") + " m3 | Reward " +
+                                     definition.RewardFunds.ToString("N0") + " | " + state;
+                    }
+
+                    row.onClick.AddListener(() => AcceptContract(contractId));
+                }
+            }
+
+            if (cancelContractButton != null)
+                cancelContractButton.interactable = active != null && careerReady;
+
+            if (active == null)
+            {
+                SetText(activeContractText, careerReady
+                    ? "No active contract."
+                    : "Load or create a company career to use contracts.");
+                return;
+            }
+
+            float delivered = save == null ? 0f : save.ActiveContractDeliveredVolumeCubicMetres;
+            float remaining = Mathf.Max(0f, active.RequiredVolumeCubicMetres - delivered);
+            SetText(activeContractText,
+                active.DisplayName + "\nDestination: " + active.DeliverySiteId +
+                "\nMaterial: " + active.RequiredMaterial +
+                "\nDelivered: " + delivered.ToString("0.00") + " / " +
+                active.RequiredVolumeCubicMetres.ToString("0.00") + " m3" +
+                "\nRemaining: " + remaining.ToString("0.00") + " m3");
+        }
+
+        public void AcceptContract(string contractId)
+        {
+            if (contractBoard == null)
+                return;
+
+            if (contractBoard.TryAccept(contractId, out string error))
+                SetText(statusText, "Contract accepted.");
+            else
+                SetText(statusText, error);
+
+            Refresh();
+        }
+
+        public void CancelActiveContract()
+        {
+            if (contractBoard == null)
+                return;
+
+            if (contractBoard.CancelActiveContract(out string error))
+                SetText(statusText, "Active contract cancelled.");
+            else
+                SetText(statusText, error);
+
+            Refresh();
+        }
+
+        private void HandleContractChanged(DeliveryContractDefinition definition)
+        {
+            SetText(statusText, definition == null ? string.Empty : "Accepted: " + definition.DisplayName);
+            Refresh();
+        }
+
+        private void HandleContractCompleted(DeliveryContractDefinition definition)
+        {
+            SetText(statusText, definition == null ? "Contract completed." :
+                "Completed: " + definition.DisplayName);
+            Refresh();
+        }
+
+        private void ClearContractRows()
+        {
+            for (int i = contractListRoot.childCount - 1; i >= 0; i--)
+                Destroy(contractListRoot.GetChild(i).gameObject);
+        }
+
+        private static bool ContainsCompleted(CompanySaveSystem save, string contractId)
+        {
+            if (save == null || string.IsNullOrWhiteSpace(contractId))
+                return false;
+
+            foreach (string completedId in save.CompletedContractIds)
+            {
+                if (string.Equals(completedId, contractId, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static void SetText(Text target, string value)
+        {
+            if (target != null)
+                target.text = value ?? string.Empty;
+        }
+    }
+}
