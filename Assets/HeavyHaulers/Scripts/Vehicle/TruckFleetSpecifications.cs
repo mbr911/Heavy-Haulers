@@ -90,7 +90,7 @@ namespace HeavyHaulers.Vehicle
                         "toyota-da116-1976", "Toyota DA116 (1976)", null, null, null, null, null, "Not confirmed",
                         6f, "Toyota 2D six-cylinder diesel", 6.494f, null, null, 5,
                         "5F or 5FO; exact gearbox not confirmed", null, null, null, null,
-                        null, "Toyota parts catalog lists an AIR BRAKE SYSTEM for DA115/116 variants with 5FD/5FO; exact 1976 chassis code and brake variant remain unconfirmed",
+                        "Toyota parts catalog lists an AIR BRAKE SYSTEM for DA115/116 variants with 5FD/5FO; exact 1976 chassis code and brake variant remain unconfirmed", null,
                         "130 PS is associated with the DA115C family and is not confirmed for this exact DA116 model year. A parts catalogue shows air-brake assemblies for some DA115/116 variants, but the exact 1976 chassis/transmission code is needed before selecting the system.")
                 },
                 {
@@ -122,7 +122,7 @@ namespace HeavyHaulers.Vehicle
                         "Tandem double-drive rear axles with inter-axle diff lock and hub reduction",
                         430, 330f, "Full-air dual-circuit S-cam drum service brakes; rear spring parking/emergency brakes; ABS and air dryer",
                         null,
-                        "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant.")
+                        "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant. The ZS-4041 brake leaflet reviewed lists E13C-TL rather than the project E13C-YR; use it for the chassis brake architecture only until an engine/build-matched Hino sheet is available.")
                 }
             };
 
