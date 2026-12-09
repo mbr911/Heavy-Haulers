@@ -219,6 +219,13 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            TruckWorkshopSystem workshop = truck.GetComponent<TruckWorkshopSystem>();
+            if (workshop == null || !workshop.UsesCareerSaveSystem(companySave))
+            {
+                error = "The delivery truck must use the same company career save so cargo and delivery progress commit atomically.";
+                return false;
+            }
+
             if (deliverySessions.TryGetValue(truck, out DeliverySession existing))
             {
                 if (existing.DumpBody == dumpBody &&
@@ -289,9 +296,10 @@ namespace HeavyHaulers.Vehicle
 
             TruckDumpBodyController dumpBody = session.DumpBody;
             TruckWorkshopSystem workshop = truck.GetComponent<TruckWorkshopSystem>();
-            if (dumpBody == null || !dumpBody.IsLowered || workshop == null)
+            if (dumpBody == null || !dumpBody.IsLowered ||
+                workshop == null || !workshop.UsesCareerSaveSystem(companySave))
             {
-                error = "Lower the dump body and ensure vehicle persistence is configured before finalizing.";
+                error = "Lower the dump body and use the same company career save for atomic cargo and contract completion.";
                 return false;
             }
 
@@ -311,22 +319,8 @@ namespace HeavyHaulers.Vehicle
             }
 
             DeliveryContractDefinition completed = activeContract;
-            if (workshop.UsesCareerSaveSystem(companySave))
-            {
-                if (!workshop.TryCommitContractCompletion(completed.RewardFunds, out error))
-                    return false;
-            }
-            else
-            {
-                if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
-                {
-                    error = "The truck's post-unloading state could not be saved: " + vehicleSaveError;
-                    return false;
-                }
-
-                if (!companySave.TryCompleteActiveContract(completed.RewardFunds, out error))
-                    return false;
-            }
+            if (!workshop.TryCommitContractCompletion(completed.RewardFunds, out error))
+                return false;
 
             activeContract = null;
             ClearPendingDeliveryProgress();
@@ -390,21 +384,15 @@ namespace HeavyHaulers.Vehicle
                     return false;
                 }
 
-                if (workshop.UsesCareerSaveSystem(companySave))
+                if (!workshop.UsesCareerSaveSystem(companySave))
                 {
-                    if (!workshop.TryCommitDeliveryProgress(
-                        pendingDeliveryMaterial, pendingDeliveryVolume, out error))
-                        return false;
+                    error = "The delivery truck is not connected to the active company career save.";
+                    return false;
                 }
-                else
-                {
-                    if (!workshop.SaveVehicleStateNow(out error))
-                        return false;
 
-                    if (!companySave.TryRecordActiveContractDelivery(
-                        pendingDeliveryMaterial, pendingDeliveryVolume, out error))
-                        return false;
-                }
+                if (!workshop.TryCommitDeliveryProgress(
+                    pendingDeliveryMaterial, pendingDeliveryVolume, out error))
+                    return false;
 
                 ClearPendingDeliveryProgress();
                 return true;

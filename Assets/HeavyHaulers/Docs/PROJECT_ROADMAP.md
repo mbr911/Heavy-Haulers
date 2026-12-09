@@ -71,7 +71,8 @@
 - [x] Add atomic material restock purchases: configured integer-unit pricing, rounded-up total cost, funds/inventory saved together, and stopped-truck supplier-zone validation.
 - [x] Add a supplier restock UI for stock/funds display, volume selection, cost preview and affordability gating; production Canvas wiring and approved supplier prices remain pending.
 - [ ] Configure production supplier prices and sourcing rules; add physical loader equipment and visual loading/unloading interactions.
-- [ ] Add partial-delivery accounting, stockpile replenishment rules and cross-system atomic truck/inventory persistence.
+- [x] Persist partial physical deliveries and atomically commit each truck's reduced cargo state with contract progress; atomically commit final truck state, reward and completion history.
+- [ ] Add destination stockpile capacity/replenishment rules and supplier sourcing integration.
 - [x] Add trigger-bound fuel purchasing with explicit integer-unit pricing, tank-capacity checks and company-fund deduction.
 - [x] Add a fuel-station UI controller for requested volume, tank status, configured price and refuel feedback.
 - [ ] Wire fuel station UI into the production Canvas and validate fuel mass/purchase transactions in Play Mode.

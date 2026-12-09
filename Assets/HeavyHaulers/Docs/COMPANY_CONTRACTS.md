@@ -24,7 +24,7 @@
 - Material stockpiles and loading stations exist separately; atomic stockpile purchasing is available with explicitly configured integer-unit prices and stopped-truck supplier-zone validation. Physical loader vehicles/animations, destination stock capacity, contract expiry, reputation, penalties and customer scheduling are not implemented yet.
 - Partial deliveries can accumulate across visits and trucks as long as the material category and destination match. Excess material is not separately credited.
 - Each contract is bound to one configured destination site ID; delivery zones must use the matching ID. A different site cannot add delivery progress or complete the active contract.
-- Progress is saved periodically and on normal application pause/quit. Production owned trucks spawned through the garage path can commit cargo state and delivery progress into the same career JSON transaction; legacy PlayerPrefs fallback remains non-atomic and is intended only for isolated test/preview trucks.
+- Progress is saved periodically and on normal application pause/quit. Delivery registration requires the truck workshop to reference the exact same CompanySaveSystem as the contract board. Each discharge commits reduced per-truck cargo state and increased contract progress in one career JSON transaction; completion commits final truck state, reward and completed-contract history together. Legacy PlayerPrefs preview trucks are rejected for production delivery rather than risking non-atomic cargo loss.
 - A configured reward is a data value in the game's integer fund units; the game currency display and actual economy balance remain unapproved.
 - The delivery trigger registers the truck and subscribes to actual dump-body discharge events. Final collider sizing, truck stopping tolerance and body interlocks must be validated in Unity Play Mode.
 - No Unity compilation or Edit Mode tests have been run in the current environment.
@@ -37,3 +37,8 @@
 ## Vehicle cargo persistence boundary
 
 Truck payload volume, density, material category and centre of mass are stored in the per-truck workshop state (version 6) inside the company career save when the garage injects `CompanySaveSystem`. For production-owned trucks, physical discharge progress and the updated truck state are committed together through the career save transaction. The isolated PlayerPrefs preview fallback still cannot provide this cross-system atomicity.
+
+
+## Atomic delivery enforcement
+
+The delivery board rejects trucks whose workshop is not configured with the same `CompanySaveSystem` instance. This is intentional: physical discharge changes the truck payload before the discharge event is recorded, so both the reduced payload and increased contract progress must be committed in one transaction. Final completion likewise commits the truck's final payload state, reward and contract history together. Do not use the legacy PlayerPrefs workshop fallback for production contract deliveries.
