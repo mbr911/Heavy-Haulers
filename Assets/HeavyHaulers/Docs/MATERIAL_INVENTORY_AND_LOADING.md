@@ -24,8 +24,9 @@
 
 - The current operation transfers a requested volume as one interaction; it does not animate a loader, conveyor, excavator bucket or measured loading duration.
 - No material purchasing, supplier prices, quarry depletion rules, loader vehicles, stockpile geometry, visual pile deformation or sound/particle feedback are implemented.
-- The station inventory is persistent, but truck payload persistence and a cross-system atomic save of both inventory and truck state still require the unified vehicle/career save integration.
-- The inventory rollback protects ordinary payload rejection and save errors. A process crash between the stockpile save and the subsequent truck-state save remains a known integration risk until both are committed together.
+- Truck payload volume, density, centre of mass and material identity now persist in per-truck workshop save version 6. The station saves the new truck payload after deducting stock and attempts to restore both sides if that save fails.
+- Inventory and vehicle state still live in separate stores (career JSON and per-truck PlayerPrefs). A process crash between the two writes can still leave a mismatch; a unified cross-store transaction remains a release blocker.
+- The inventory rollback protects ordinary payload rejection and vehicle-save errors. A process crash between the stockpile save and the subsequent truck-state save remains a known integration risk until both are committed together.
 - The project does not assign default stock volumes or material prices. Each production station must be configured from approved game-economy data.
 - Trigger dimensions, loading interaction, mass limits and payload centre-of-mass behaviour must be validated in Unity Play Mode.
 
