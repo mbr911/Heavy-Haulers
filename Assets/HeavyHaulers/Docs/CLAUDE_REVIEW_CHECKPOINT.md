@@ -6,7 +6,7 @@
 
 ## Mission
 
-Perform a thorough, evidence-based audit of the current Heavy Haulers project. This is a review checkpoint before further feature expansion and before the first Unity build.
+Perform a thorough, evidence-based audit of the current Heavy Haulers project. This is the independent read-only audit gate after the source-level gameplay/economy foundation and before production Unity scene integration or the first Unity build.
 
 **READ-ONLY REVIEW. Do not edit files, generate assets, reformat code, change project settings, create commits, or push changes.** Report findings and proposed fixes only. Do not infer that source code is wired into a playable scene.
 
@@ -17,18 +17,29 @@ Perform a thorough, evidence-based audit of the current Heavy Haulers project. T
 3. Verify the latest branch head and confirm that the review is actually on `chatgpt-edits`.
 4. Audit the recent company/logistics systems in detail:
    - `CompanySaveSystem`: career save schema v5, v1–v4 migration, backup recovery, owned-truck records, embedded vehicle-state JSON, funds, contract state, physical delivery progress and material stockpiles.
-   - `CompanyContractBoard`, `DeliveryContractDefinition`, `ContractDeliveryZone`: single active contract, destination matching, physical dump-body discharge events, partial delivery progress, persistence cadence, cancellation and reward completion.
+   - `CompanyContractBoard`, `DeliveryContractDefinition`, `ContractDeliveryZone`: single active contract, destination matching, physical dump-body discharge events, partial delivery progress, persistence cadence, cancellation, reward completion, shared-save enforcement and deferred unregister retry after failed persistence.
    - `TruckDumpBodyController` and `PayloadMassModel`: material identity preservation, physical discharge accounting, payload mass/centre-of-mass updates and event ordering.
    - `MaterialLoadingStation`: trigger registration, stockpile initialization, material matching, partial loading, payload mass/body-volume checks, inventory rollback and workshop save integration.
    - `TruckFuelStation`: explicit pricing, tank-capacity checks, fund deduction, immediate fuel persistence and rollback paths.
    - `TruckMaintenanceStation` and `TruckPowertrainConditionSystem`: engine/clutch wear, torque degradation, service pricing, repair rollback and persistence.
-   - ``TruckWorkshopSystem`: version-6 vehicle-state compatibility, legacy PlayerPrefs migration, career-save injection, payload/material persistence, fuel and powertrain condition persistence.
+   - `TruckWorkshopSystem`: version-6 vehicle-state compatibility, legacy PlayerPrefs migration, career-save injection, payload/material persistence, fuel and powertrain condition persistence.
    - `TruckGarageSpawnService`, `TruckPrefabCatalog` and `CompanySaveSystem`: stable ownership ID assignment before the first runtime frame.
+   - `TruckGarageOfferCatalog`, `TruckGarageUI`, `CompanyContractBoardUI`, `MaterialLoadingStationUI`, `MaterialRestockStationUI`, `TruckFuelStationUI`, `TruckMaintenanceStationUI`: UI state validation, transaction boundaries, missing-reference behaviour and runtime rebinding.
+   - `TruckGameplayHUDBinder`, `TruckTouchDrivingInput`, `TruckPedalInput`, `TruckTelemetryHUD`, `ContextAwareVehicleHUD`, `HudLayoutCustomizer` and `HudLayoutEditorUI`: active-truck rebinding, held-input reset, safety gating, layout persistence and UI setup assumptions.
 5. Review all new and existing Editor tests. Check that test fixtures are isolated, clean up temporary files and PlayerPrefs, and do not write to the real career save.
 6. Review all Unity asset metadata. Check for duplicate GUIDs, missing `.meta` files, broken references, invalid assembly definitions and package incompatibilities.
 7. Audit the world/road/navigation systems and their tests. Confirm which systems are data/code foundations and which require scene wiring.
 8. Search the repository for production scenes, truck prefabs, imported truck models, terrain assets, materials, shaders and audio. Report exactly what exists. The DAF 1600 F218 model has been reported as completed outside the repository; do not claim it is imported unless the asset is present.
 9. Check for hidden assumptions, placeholder values, unapproved prices, unsupported factory specifications, incomplete equipment and systems that are described as complete but are not actually connected.
+
+## Recent implementation additions to include in this audit
+
+- Company/garage/contract UI source controllers, fuel/loading/restock/maintenance UI controllers, and active-truck gameplay HUD rebinding have been added. Their production Canvas wiring remains pending.
+- Touch steering/transmission controls, pedal rebinding, driver telemetry, contextual dump-body/parking-brake controls and HUD layout editing/persistence have been added at source level. Android interaction has not been validated.
+- Material restock purchasing commits company funds and stockpile inventory together using explicitly configured prices; no production prices are supplied by default.
+- Contract discharge now requires the exact shared career-save instance and atomically persists reduced truck cargo with delivery progress. Final completion atomically persists truck state, reward and completion history.
+- A failed contract progress flush on trigger exit/component disable now detaches further discharge events but retains the session and pending progress for retry. `CompanyContractBoardTests.UnregisterRetainsPendingDeliveryUntilSharedCareerSaveCanCommit` covers the deferred retry path; verify fixture ownership/save setup and execute it in Unity.
+- Destination stockpile capacity/replenishment, supplier sourcing rules, production prices, production scene wiring and imported truck prefabs remain unimplemented/unapproved. Do not treat these as defects if they require an owner-approved gameplay/economy decision.
 
 ## Verification instructions
 
