@@ -158,8 +158,11 @@ namespace HeavyHaulers.Vehicle
         private void ConfigureBrakeSystemFromFleetSpecification()
         {
             if (airBrakeSystem == null || profile == null ||
-                !TruckFleetSpecifications.TryGet(profile.truckId, out TruckFleetSpecification specification) ||
-                !specification.CompressorFlowLitresPerMinute.HasValue ||
+                !TruckFleetSpecifications.TryGet(profile.truckId, out TruckFleetSpecification specification))
+                return;
+
+            airBrakeSystem.ConfigureSpringBrakeFrontAxle(specification.SpringBrakeOnFrontAxle);
+            if (!specification.CompressorFlowLitresPerMinute.HasValue ||
                 !specification.CompressorRatedRpm.HasValue)
                 return;
 
