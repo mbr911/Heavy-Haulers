@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "catalogStatus": "reference-data-draft",
+  "units": {
+    "power": "kW",
+    "torque": "Nm",
+    "displacement": "L",
+    "speed": "km/h",
+    "mass": "kg",
+    "volume": "m3"
+  },
+  "rules": [
+    "Factory specifications, game design choices, and unverified values are stored separately.",
+    "Do not treat body volume as legal payload mass.",
+    "Do not invent torque curves, gear ratios, axle ratios, braking performance, or fuel consumption.",
+    "Performance curves must be populated only from verified engine data or explicitly labeled game-tuning targets."
+  ],
+  "vehicles": [
+    {
+      "id": "daf_1600_f218",
+      "displayName": "DAF 1600 F218",
+      "drive": "4x2",
+      "bodyVolumeM3": 6,
+      "engine": {
+        "family": "DAF 615",
+        "variants": [
+          "DF615 naturally aspirated",
+          "DT615 turbocharged"
+        ],
+        "displacementL": 6.17,
+        "cylinderCount": 6,
+        "power": {
+          "DF615_hp_approx": 116,
+          "DT615_hp_approx": 151
+        },
+        "torqueNm": null,
+        "torqueCurve": null
+      },
+      "transmission": {
+        "model": null,
+        "forwardGears": null,
+        "ratios": null,
+        "finalDriveRatio": null
+      },
+      "dimensions": {
+        "overallLengthMm": null,
+        "wheelbaseMm": null
+      },
+      "gamePerformance": {
+        "topSpeedKmh": null,
+        "acceleration0To60Sec": null,
+        "fuelLitresPer100Km": null,
+        "loadedBrakeDistance100To0M": null,
+        "gradeabilityPercent": null
+      },
+      "confidence": "engine family and approximate variant power retained from project reference; exact gearbox, axle, torque curve and chassis variant require source verification",
+      "sources": []
+    },
+    {
+      "id": "toyota_da116",
+      "displayName": "Toyota DA116",
+      "drive": "4x2",
+      "bodyVolumeM3": 6,
+      "engine": {
+        "model": "Toyota 2D diesel",
+        "displacementL": 6.494,
+        "cylinderCount": 6,
+        "powerKw": null,
+        "torqueNm": null,
+        "torqueCurve": null
+      },
+      "transmission": {
+        "model": "5-speed manual (catalog option 5F)",
+        "forwardGears": 5,
+        "ratios": null,
+        "finalDriveRatio": null
+      },
+      "dimensions": {
+        "wheelbaseMm": 4500,
+        "overallLengthMm": null
+      },
+      "gamePerformance": {
+        "topSpeedKmh": null,
+        "acceleration0To60Sec": null,
+        "fuelLitresPer100Km": null,
+        "loadedBrakeDistance100To0M": null,
+        "gradeabilityPercent": null
+      },
+      "confidence": "2D engine and 5-speed transmission supported by Toyota DA116 catalog references; exact year/market variant and performance ratings need confirmation",
+      "sources": [
+        "https://penza.japancars.ru/index.php?area=GR&blk_id=4712&cat=821210&mdf_id=15226&pn=1740176030&route=catalog%2Ftoyota",
+        "https://www.megagasket.com/images/catalog/Mega_Gaskets_Catalog_2020-21_v20-0313.pdf"
+      ]
+    },
+    {
+      "id": "shacman_f3000",
+      "displayName": "Shacman F3000",
+      "drive": "6x4",
+      "bodyVolumeM3": [
+        16,
+        18
+      ],
+      "engine": {
+        "model": "Weichai WP10.380E22",
+        "displacementL": 9.726,
+        "powerKw": 279,
+        "powerHp": 380,
+        "torqueNm": 1600,
+        "torqueRpmRange": [
+          1200,
+          1600
+        ],
+        "torqueCurve": null
+      },
+      "transmission": {
+        "modelOptions": [
+          "FAST 10JSD180",
+          "FAST 12JSD200T-B"
+        ],
+        "forwardGears": [
+          10,
+          12
+        ],
+        "ratios": null,
+        "finalDriveRatio": null
+      },
+      "dimensions": {
+        "overallLengthMm": null,
+        "wheelbaseMm": null
+      },
+      "gamePerformance": {
+        "topSpeedKmh": null,
+        "acceleration0To60Sec": null,
+        "fuelLitresPer100Km": null,
+        "loadedBrakeDistance100To0M": null,
+        "gradeabilityPercent": null
+      },
+      "confidence": "engine rating is documented; gearbox and axle ratios differ between published 6x4 variants and must be selected against the exact game reference configuration",
+      "sources": [
+        "https://www.shacman.co/shacman-f3000-6x4-u-shape-dump-truck-380hp/",
+        "https://hsg.com.my/product/shacman-4/",
+        "https://www.shacmantruks.com/products/shacman-f3000-6x4-tipper-truck-enhanced-version/"
+      ]
+    },
+    {
+      "id": "renault_kerax_380_34",
+      "displayName": "Renault Kerax 380.34",
+      "drive": "6x4",
+      "bodyVolumeM3": 16,
+      "engine": {
+        "model": "Renault DXi 11",
+        "displacementL": 10.8,
+        "cylinderCount": 6,
+        "powerKw": 279,
+        "powerHp": 380,
+        "torqueNm": 1800,
+        "torquePeakRpm": 1150,
+        "torqueCurve": null
+      },
+      "transmission": {
+        "model": "ZF 16S",
+        "forwardGears": 16,
+        "reverseGears": 2,
+        "ratios": null,
+        "finalDriveRatio": null
+      },
+      "dimensions": {
+        "overallLengthMm": null,
+        "wheelbaseMm": null
+      },
+      "gamePerformance": {
+        "topSpeedKmh": null,
+        "acceleration0To60Sec": null,
+        "fuelLitresPer100Km": null,
+        "loadedBrakeDistance100To0M": null,
+        "gradeabilityPercent": null
+      },
+      "confidence": "published Kerax 380.34 6x4 specification; exact subvariant, axle ratio and full gear-ratio table still need confirmation",
+      "sources": [
+        "https://gruzovikpress.ru/article/9845-samosval-renault-kerax-380-34-6x4-hd-2010-goda-assimilirovanniy-frantsuz/",
+        "https://es.scribd.com/document/425417912/kerax-380"
+      ]
+    },
+    {
+      "id": "hino_700_zs_4041",
+      "displayName": "Hino 700 ZS 4041",
+      "drive": "6x4",
+      "bodyVolumeM3": 18,
+      "engine": {
+        "model": "Hino E13C-YR",
+        "displacementL": 12.913,
+        "cylinderCount": 6,
+        "powerKw": null,
+        "powerHp": null,
+        "torqueNm": null,
+        "torqueCurve": null
+      },
+      "transmission": {
+        "model": null,
+        "forwardGears": null,
+        "ratios": null,
+        "finalDriveRatio": null
+      },
+      "dimensions": {
+        "overallLengthMm": null,
+        "wheelbaseMm": null
+      },
+      "gamePerformance": {
+        "topSpeedKmh": null,
+        "acceleration0To60Sec": null,
+        "fuelLitresPer100Km": null,
+        "loadedBrakeDistance100To0M": null,
+        "gradeabilityPercent": null
+      },
+      "confidence": "engine family retained from selected project reference; found 4141 brochure values must not be copied onto 4041 without confirming variant equivalence",
+      "sources": [
+        "https://hino.grupomavesa.com.ec/hubfs/FICHA%20TECNICA/HINO/FT%2BH700%2BZS1EPVD%2B-%2B4141.pdf?hsLang=es-ec",
+        "https://hino.com.sa/wp-content/uploads/2020/12/ZS-leaflet.pdf"
+      ]
+    }
+  ]
+}
