@@ -70,6 +70,21 @@ namespace HeavyHaulers.Vehicle
             Mathf.Lerp(1f, 0.3f, clutchWear01) *
             Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(110f, 190f, clutchTemperatureC));
 
+        private void Awake()
+        {
+            engineWear01 = IsFinite(engineWear01) ? Mathf.Clamp01(engineWear01) : 0f;
+            clutchWear01 = IsFinite(clutchWear01) ? Mathf.Clamp01(clutchWear01) : 0f;
+            engineWearRatePerHourAtHighLoad = IsFinite(engineWearRatePerHourAtHighLoad)
+                ? Mathf.Max(0f, engineWearRatePerHourAtHighLoad)
+                : 0f;
+            engineWearLoadThreshold = IsFinite(engineWearLoadThreshold)
+                ? Mathf.Clamp01(engineWearLoadThreshold)
+                : 0.85f;
+            engineWearTemperatureThresholdC = IsFinite(engineWearTemperatureThresholdC)
+                ? Mathf.Max(0f, engineWearTemperatureThresholdC)
+                : 105f;
+        }
+
         public void ApplyWorkshopUpgrades(
             float coolingMultiplier,
             float chargeAirMultiplier,
