@@ -27,6 +27,10 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Range(-1f, 1f)] private float steering;
         [SerializeField] private float engineRpm = 700f;
         [SerializeField] private int currentGear = 1;
+        [SerializeField] private bool automaticTransmission = true;
+        [SerializeField, Range(0f, 1f)] private float clutchInput;
+        [SerializeField, Range(0.5f, 0.98f)] private float automaticUpshiftRpmFraction = 0.84f;
+        [SerializeField, Range(0.1f, 0.8f)] private float automaticDownshiftRpmFraction = 0.38f;
         [SerializeField, Range(0.1f, 1f)] private float drivetrainEfficiency = 0.82f;
         [SerializeField, Min(0f)] private float serviceBrakeTorque = 9000f;
         [SerializeField, Min(0f)] private float handbrakeTorque = 12000f;
@@ -51,6 +55,8 @@ namespace HeavyHaulers.Vehicle
 
         public float EngineRpm => engineRpm;
         public int CurrentGear => currentGear;
+        public bool IsAutomaticTransmission => automaticTransmission;
+        public float ClutchInput => clutchInput;
         public float SpeedKph => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
         public TruckPhysicsProfile Profile => profile;
         public float PayloadMassKg => currentPayload == null ? 0f : currentPayload.MassKg;
@@ -352,6 +358,7 @@ namespace HeavyHaulers.Vehicle
                 shiftTimer = Mathf.Max(0f, shiftTimer - Time.fixedDeltaTime);
 
             UpdateEngineModel();
+            UpdateAutomaticTransmission();
             if (fuelSystem != null)
                 fuelSystem.Simulate(GetRequestedEnginePowerKw(), Time.fixedDeltaTime);
             if (airBrakeSystem != null)
@@ -372,6 +379,13 @@ namespace HeavyHaulers.Vehicle
 
         public void SetSteering(float steeringInput) => steering = Mathf.Clamp(steeringInput, -1f, 1f);
         public void SetHandbrake(bool enabled) => handbrake = enabled;
+        public void SetClutch(float clutchPedalInput) => clutchInput = Mathf.Clamp01(clutchPedalInput);
+        public void SetTransmissionMode(bool automatic)
+        {
+            automaticTransmission = automatic;
+            if (automaticTransmission)
+                clutchInput = 0f;
+        }
 
         public bool TrySetGear(int gear)
         {
@@ -621,10 +635,37 @@ namespace HeavyHaulers.Vehicle
             float freeRevTarget = Mathf.Lerp(idle, profile.peakTorqueRpm, throttle);
             float clutchSlip = currentGear == 0 || shiftTimer > 0f
                 ? 1f
-                : Mathf.Clamp01(1f - SpeedKph / 8f);
+                : automaticTransmission
+                    ? Mathf.Clamp01(1f - SpeedKph / 8f)
+                    : clutchInput;
             float targetRpm = Mathf.Lerp(Mathf.Clamp(coupledRpm, idle, redline), freeRevTarget, clutchSlip);
             engineRpm = Mathf.MoveTowards(engineRpm, targetRpm, 900f * Time.fixedDeltaTime);
             engineRpm = Mathf.Clamp(engineRpm, idle, redline);
+        }
+
+        private void UpdateAutomaticTransmission()
+        {
+            if (!automaticTransmission || shiftTimer > 0f || profile == null)
+                return;
+
+            if (currentGear == 0)
+            {
+                if (throttle > 0.05f && SpeedKph <= reverseEngageSpeedKph)
+                    TrySetGear(1);
+                return;
+            }
+
+            if (currentGear < 1)
+                return;
+
+            float upshiftThreshold = profile.redlineRpm * automaticUpshiftRpmFraction;
+            float downshiftThreshold = Mathf.Lerp(
+                profile.idleRpm, profile.peakTorqueRpm, automaticDownshiftRpmFraction);
+
+            if (engineRpm >= upshiftThreshold && currentGear < profile.forwardGears)
+                TrySetGear(currentGear + 1);
+            else if (engineRpm <= downshiftThreshold && throttle > 0.2f && currentGear > 1)
+                TrySetGear(currentGear - 1);
         }
 
         private float EvaluateEngineTorque()
@@ -697,8 +738,9 @@ namespace HeavyHaulers.Vehicle
             float engineTorque = throttle > 0.001f
                 ? (revLimiterActive ? 0f : EvaluateEngineTorque())
                 : Mathf.Min(engineBrakingTorqueNm, engineRpm * 0.08f);
+            float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
             float wheelTorque = engineTorque * Mathf.Abs(ratio) * profile.finalDriveRatio *
-                                drivetrainEfficiency / drivenWheels.Length;
+                                drivetrainEfficiency * clutchEngagement / drivenWheels.Length;
             bool shifting = shiftTimer > 0f;
             foreach (WheelCollider wheel in drivenWheels)
             {
