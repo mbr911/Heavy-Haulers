@@ -256,5 +256,28 @@ namespace HeavyHaulers.Vehicle.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(gameObject); }
         }
+
+        [Test]
+        public void SelectableHudFeaturesAreOnlyEnabledWhenConfirmedForThatTruck()
+        {
+            Assert.That(TruckFleetSpecifications.TryGet("hino-700-zs-4041", out TruckFleetSpecification hino), Is.True);
+            Assert.That(hino.HasConfirmedSelectableFeature(TruckSelectableFeature.InterAxleDifferentialLock), Is.True);
+            Assert.That(hino.HasConfirmedSelectableFeature(TruckSelectableFeature.SelectableFourWheelDrive), Is.False);
+
+            string[] unconfirmedTrucks =
+            {
+                "daf-1600-f218",
+                "toyota-da116-1976",
+                "shacman-f3000",
+                "renault-kerax-380-34"
+            };
+
+            foreach (string truckId in unconfirmedTrucks)
+            {
+                Assert.That(TruckFleetSpecifications.TryGet(truckId, out TruckFleetSpecification truck), Is.True);
+                Assert.That(truck.HasConfirmedSelectableFeature(TruckSelectableFeature.InterAxleDifferentialLock), Is.False, truckId);
+                Assert.That(truck.HasConfirmedSelectableFeature(TruckSelectableFeature.SelectableFourWheelDrive), Is.False, truckId);
+            }
+        }
     }
 }
