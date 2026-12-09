@@ -13,6 +13,17 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0.01f)] private float pressureBuildTimeSeconds = 0.08f;
         [SerializeField, Min(0.01f)] private float pressureReleaseTimeSeconds = 0.12f;
         [SerializeField, Min(0f)] private float boosterAssist = 1f;
+        [SerializeField, Min(0.005f)] private float masterCylinderBoreMetres = 0.0254f;
+        [SerializeField, Min(1f)] private float brakePedalRatio = 4f;
+        [SerializeField, Min(1f)] private float maximumPedalForceNewtons = 500f;
+        [Header("Hydraulic wheel-cylinder and drum geometry - provisional")]
+        [SerializeField, Min(0.00001f)] private float frontWheelCylinderPistonAreaSquareMetres = 0.00025f;
+        [SerializeField, Min(0.00001f)] private float rearWheelCylinderPistonAreaSquareMetres = 0.00025f;
+        [SerializeField, Min(0.1f)] private float frontShoeMechanicalRatio = 8f;
+        [SerializeField, Min(0.1f)] private float rearShoeMechanicalRatio = 8f;
+        [SerializeField, Range(0.05f, 0.8f)] private float liningFrictionCoefficient = 0.35f;
+        [SerializeField, Min(0.05f)] private float frontDrumEffectiveRadiusMetres = 0.18f;
+        [SerializeField, Min(0.05f)] private float rearDrumEffectiveRadiusMetres = 0.18f;
         [SerializeField, Min(0f)] private float fluidLeakPerSecond;
         [SerializeField] private bool boosterOperational = true;
         [SerializeField] private bool frontCircuitOperational = true;
@@ -44,13 +55,27 @@ namespace HeavyHaulers.Vehicle
             float pedal = Mathf.Clamp01(IsFinite(pedalDemand) ? pedalDemand : 0f);
             fluidIntegrity = Mathf.Clamp01(fluidIntegrity - fluidLeakPerSecond * deltaTime);
             float assist = boosterOperational ? 1f + boosterAssist : 1f;
-            float target = maximumLinePressureBar * pedal * assist / (1f + boosterAssist);
+            float masterArea = Mathf.PI * masterCylinderBoreMetres * masterCylinderBoreMetres * 0.25f;
+            float pedalForce = pedal * maximumPedalForceNewtons * brakePedalRatio * assist;
+            float target = Mathf.Min(maximumLinePressureBar, pedalForce / Mathf.Max(0.000001f, masterArea) / 100000f);
             float frontTarget = frontCircuitOperational ? target * fluidIntegrity : 0f;
             float rearTarget = rearCircuitOperational ? target * fluidIntegrity : 0f;
             frontLinePressureBar = Mathf.MoveTowards(frontLinePressureBar, frontTarget,
                 maximumLinePressureBar * deltaTime / (pedal > 0f ? pressureBuildTimeSeconds : pressureReleaseTimeSeconds));
             rearLinePressureBar = Mathf.MoveTowards(rearLinePressureBar, rearTarget,
                 maximumLinePressureBar * deltaTime / (pedal > 0f ? pressureBuildTimeSeconds : pressureReleaseTimeSeconds));
+        }
+
+        public float GetWheelBrakeTorqueNm(bool frontCircuit)
+        {
+            if (!initialized) return 0f;
+            float pressureBar = frontCircuit ? frontLinePressureBar : rearLinePressureBar;
+            float pistonArea = frontCircuit ? frontWheelCylinderPistonAreaSquareMetres : rearWheelCylinderPistonAreaSquareMetres;
+            float mechanicalRatio = frontCircuit ? frontShoeMechanicalRatio : rearShoeMechanicalRatio;
+            float drumRadius = frontCircuit ? frontDrumEffectiveRadiusMetres : rearDrumEffectiveRadiusMetres;
+            float wheelCylinderForce = pressureBar * 100000f * pistonArea;
+            float shoeTangentialForce = wheelCylinderForce * mechanicalRatio * liningFrictionCoefficient * 2f;
+            return shoeTangentialForce * drumRadius;
         }
 
         public float GetWheelBrakeFactor(bool frontCircuit)
