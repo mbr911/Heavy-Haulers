@@ -3,6 +3,31 @@ using System.Collections.Generic;
 
 namespace HeavyHaulers.Vehicle
 {
+    public enum TruckDumpBodyType
+    {
+        Bucket,
+        Box
+    }
+
+    public sealed class TruckDumpBodyOption
+    {
+        public TruckDumpBodyType BodyType { get; }
+        public float CapacityCubicMetres { get; }
+        public bool ExhaustGasHeated { get; }
+        public bool HasTailgate { get; }
+        public float? MaximumTippingAngleDegrees { get; }
+
+        public TruckDumpBodyOption(TruckDumpBodyType bodyType, float capacityCubicMetres,
+            bool exhaustGasHeated, bool hasTailgate, float? maximumTippingAngleDegrees)
+        {
+            BodyType = bodyType;
+            CapacityCubicMetres = capacityCubicMetres;
+            ExhaustGasHeated = exhaustGasHeated;
+            HasTailgate = hasTailgate;
+            MaximumTippingAngleDegrees = maximumTippingAngleDegrees;
+        }
+    }
+
     public enum TruckDrivelineFeature
     {
         InterAxleDifferentialLock,
@@ -27,6 +52,9 @@ namespace HeavyHaulers.Vehicle
         public int? SteerableWheelColliderCount { get; }
         public string DriveLayout { get; }
         public float? BodyCapacityCubicMetres { get; }
+        public float? RatedPayloadMassKg { get; }
+        public float? ReinforcedSuspensionPayloadMassKg { get; }
+        public IReadOnlyList<TruckDumpBodyOption> DumpBodyOptions { get; }
         public string Engine { get; }
         public float? EngineDisplacementLitres { get; }
         public float? RatedPowerHp { get; }
@@ -68,7 +96,10 @@ namespace HeavyHaulers.Vehicle
             float? compressorFlowLitresPerMinute, float? compressorRatedRpm, string brakes,
             bool brakeArchitectureConfirmed, bool springBrakeOnFrontAxle, string suspension, string notes,
             TruckDrivelineFeature[] confirmedDrivelineFeatures = null,
-            TruckDrivelineFeature[] confirmedSelectableControls = null)
+            TruckDrivelineFeature[] confirmedSelectableControls = null,
+            float? ratedPayloadMassKg = null,
+            float? reinforcedSuspensionPayloadMassKg = null,
+            TruckDumpBodyOption[] dumpBodyOptions = null)
         {
             TruckId = truckId;
             DisplayName = displayName;
@@ -79,6 +110,9 @@ namespace HeavyHaulers.Vehicle
             SteerableWheelColliderCount = steerableWheelColliderCount;
             DriveLayout = driveLayout;
             BodyCapacityCubicMetres = bodyCapacityCubicMetres;
+            RatedPayloadMassKg = ratedPayloadMassKg;
+            ReinforcedSuspensionPayloadMassKg = reinforcedSuspensionPayloadMassKg;
+            DumpBodyOptions = Array.AsReadOnly(dumpBodyOptions ?? Array.Empty<TruckDumpBodyOption>());
             Engine = engine;
             EngineDisplacementLitres = engineDisplacementLitres;
             RatedPowerHp = ratedPowerHp;
@@ -167,18 +201,34 @@ namespace HeavyHaulers.Vehicle
                     "ural-next-55571-5121-74",
                     new TruckFleetSpecification(
                         "ural-next-55571-5121-74", "Ural NEXT 55571-5121-74", 3, 3, 6, 6, 2, "6x6",
-                        10f, "YaMZ-53613-10 turbo-diesel inline-six", 6.65f, 310f, 1226f, 9,
-                        "ZF 9S1310TO (9 forward); alternate YaMZ-1105 5-speed not selected",
-                        7.49f, "Three driven axles; inter-axle differential lock; inter-wheel locks on middle and rear axles",
+                        10f, "YaMZ-53602-10 turbo-diesel inline-six (factory manual for -74; later 53613-10 listings require build-year confirmation)", 6.65f, 310f, 1226f, 9,
+                        "ZF 9S1310TO, 9-speed manual (selected project configuration)",
+                        null, "Three driven axles; drive axle ratio 7.49; inter-axle differential lock; inter-wheel locks on middle and rear axles",
                         null, 480f, null, null,
                         "Pneumatic service brakes with ABS; pneumatic parking-brake control",
                         true, false, "Heavy-duty leaf springs",
-                        "Exact dump-truck variant 55571-5121-74. Factory-listed body volumes: 8, 10 and 11.5 m3; standard game default is 10 m3. Factory payload references vary by source/configuration: 10,000 kg on the manufacturer listing and 11,200 kg on dealer technical sheets; do not treat requested 12–17 t as rated payload. Factory-listed fuel tanks are 300+180 L. Hardware locks are documented, but exact cab switch layout is not yet confirmed.",
+                        "Exact dump-truck variant 55571-5121-74. Factory technical data lists 10,500 kg rated payload, rising to 11,200 kg only with reinforced suspension; do not treat 12–17 t as rated payload. Body volumes in the technical manual are 8, 8.5, 10 and 11.5 m3. Bucket and box bodies are exhaust-gas heated; bucket bodies may be specified with or without a tailgate, while box bodies use a tailgate. The 10 m3 capacity remains the project default, not a claim that every body style is offered in every volume. Factory-listed fuel tanks are 300+180 L where the additional tank is fitted. Hardware locks are documented, but exact cab switch layout is not yet confirmed. The 7.49 figure is the drive axle ratio, not the differential field.",
                         new[] {
                             TruckDrivelineFeature.InterAxleDifferentialLock,
                             TruckDrivelineFeature.MiddleAxleDifferentialLock,
                             TruckDrivelineFeature.RearAxleDifferentialLock
-                        })
+                        },
+                        null, null,
+                        new[] {
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 8f, true, true, 55f),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 8.5f, true, true, 55f),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 10f, true, true, 55f),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 11.5f, true, true, 55f),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 8f, true, false, null),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 8.5f, true, false, null),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 10f, true, false, null),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Bucket, 11.5f, true, false, null),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Box, 8f, true, true, 50f),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Box, 8.5f, true, true, 50f),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Box, 10f, true, true, 50f),
+                            new TruckDumpBodyOption(TruckDumpBodyType.Box, 11.5f, true, true, 50f)
+                        },
+                        10500f, 11200f)
                 }
             };
 
