@@ -52,7 +52,7 @@
 ## Milestone 3.5 — Touch driving controls
 - [x] Add configurable steering slider binding and gear up/down, reverse, neutral and transmission-mode touch actions.
 - [x] Keep pedal input independently configurable through the existing throttle, service-brake and clutch bindings.
-- [x] Add reusable per-control HUD layout customization APIs with clamped sizing and versioned local persistence.
+- [x] Add reusable per-control HUD layout customization APIs, clamped sizing, versioned local persistence, and a Unity UI editor controller for selection, sizing, opacity, nudging, save and reset.
 - [ ] Build the in-game layout editor UI, wire its buttons/sliders to the customization APIs, and validate on Android devices.
 
 ## Milestone 4 — Contracts and company economy
