@@ -7,6 +7,7 @@ namespace HeavyHaulers.Vehicle
     public sealed class ContractDeliveryZone : MonoBehaviour
     {
         [SerializeField] private CompanyContractBoard contractBoard;
+        [SerializeField] private string deliverySiteId;
 
         private void Reset()
         {
@@ -36,7 +37,7 @@ namespace HeavyHaulers.Vehicle
 
             // Retry while the truck remains inside the zone so stopping after entry still completes delivery.
             if (truck.SpeedKph <= 0.5f)
-                contractBoard.TryCompleteDelivery(truck, out _);
+                contractBoard.TryCompleteDelivery(truck, deliverySiteId, out _);
         }
     }
 }
