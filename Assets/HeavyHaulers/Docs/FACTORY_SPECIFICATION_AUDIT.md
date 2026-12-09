@@ -104,4 +104,25 @@ This is a road-test publication, not the matching factory build sheet. It is use
 
 ## Implementation gate
 
-For every selectable option, identify the exact model, chassis/build code, production year and market; obtain the matching factory manual/spec/build sheet; record the complete compatible package; and only then expose it in the workshop and connect physical effects. If compatibility is not proven, keep the option unavailable rather than guessing. This is a living audit, not a claim that all trucks are fully verified. No Unity compile, Edit Mode, Play Mode or Android build is claimed.
+For every selectable option, establish either (a) a factory-listed configuration for the exact model/build, or (b) measured engineering compatibility for the exact truck, including dimensions, interfaces, clearances, load and speed ratings, and any adapter/fabrication work. Non-original parts are allowed when that evidence demonstrates safe fitment. Keep unverified options unavailable rather than guessing. Physical effects are connected only when their values are supported by component data and the vehicle physics model. This is a living audit, not a claim that all trucks are fully verified. No Unity compile, Edit Mode, Play Mode or Android build is claimed.
+
+
+## Ural NEXT 55571-5121-74 — tyre compatibility work
+
+The workshop now contains two measured 425/85R21 tyre options for the Ural entry:
+
+- KAMA-1260-2, 156G: 4,000 kg single-tyre load, 90 km/h, 585 mm static loaded radius, 560 kPa nominal pressure. Ural's 2020 factory change notice identifies KAMA-1260-2 as the replacement for KAMA-1260 while preserving the 425/85R21 size.
+- O-184, 156J: 4,000 kg single-tyre load, 100 km/h, 580 mm static loaded radius, 490 kPa tyre pressure. Manufacturer data gives recommended rim 310-533; Ural NEXT family documentation lists O-184 among the 425/85R21 tyre alternatives.
+
+The truck wheel is 533-310 (310-533), 12.00-21, with 100 mm wheel offset. Tyre/rim validation checks the 310-533 rim size separately from the wheel-to-hub offset. Both tyre options meet the truck's 425/85R21 size, 156 load index and 85 km/h maximum vehicle speed.
+
+The O-184's pressure differs from KAMA-1260-2. The central tyre inflation system must use the applicable tyre and vehicle load/pressure chart; a tyre's catalogue pressure must not be copied blindly into the truck controller.
+
+These are currently saved workshop configuration choices with validated fitment metadata. They do not yet change the wheel visual, WheelCollider radius, tyre friction or rolling-resistance physics. Those effects remain unmodified until the tyre model and measured coefficients are implemented.
+
+Sources:
+- Ural factory replacement notice: https://shop.uralaz.ru/upload/iblock/061/10yhgu7vtflamua2v9ojgg8rltipveyp.pdf
+- KAMA technical catalogue: https://www.td-kama.com/upload/kama_catalog_2024_web.pdf
+- Ural NEXT wheel/rim specification: https://shop.uralaz.ru/upload/iblock/c55/4tyhl8axu43yr63xwl12d2jhbabhw8yu.pdf
+- Ural NEXT family tyre table: https://ural-tsvostok.ru/servis-zapchasti/servisnoe-obslujivanie/tech-dokumentaciya/rukovodstva/docs/re_21.02.20.pdf
+- O-184 manufacturer data: https://www.truck-sc.ru/katalogi-proizvoditeley/Tyrex.pdf
