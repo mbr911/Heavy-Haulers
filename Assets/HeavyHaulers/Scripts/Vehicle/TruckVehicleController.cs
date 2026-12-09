@@ -237,11 +237,9 @@ namespace HeavyHaulers.Vehicle
             // Reset once per vehicle. Unity then recomputes every wheel from the
             // current Rigidbody mass, wheel positions, and center of mass.
             WheelCollider resetSource = null;
-            int validWheelCount = 0;
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
-                validWheelCount++;
                 if (resetSource == null) resetSource = wheel;
             }
 
