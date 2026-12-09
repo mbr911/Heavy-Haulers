@@ -35,8 +35,9 @@ namespace HeavyHaulers.Vehicle
         private float engineCoolingMultiplier = 1f;
         private float chargeAirCoolingMultiplier = 1f;
         private float clutchCapacityMultiplier = 1f;
+        private bool workshopTurbochargerInstalled;
 
-        public bool IsTurbochargedEngine => turbochargedEngine;
+        public bool IsTurbochargedEngine => turbochargedEngine || workshopTurbochargerInstalled;
         public float EngineTemperatureC => engineTemperatureC;
         public float IntakeAirTemperatureC => intakeAirTemperatureC;
         public float ClutchTemperatureC => clutchTemperatureC;
@@ -46,7 +47,7 @@ namespace HeavyHaulers.Vehicle
         public float EngineTorqueAvailability => engineTemperatureC <= overheatWarningC
             ? 1f
             : Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(overheatWarningC, criticalTemperatureC, engineTemperatureC));
-        public float ChargeAirTorqueAvailability => !turbochargedEngine
+        public float ChargeAirTorqueAvailability => !IsTurbochargedEngine
             ? 1f
             : Mathf.Clamp(1.05f - Mathf.Max(0f, intakeAirTemperatureC - 30f) * 0.0025f, 0.85f, 1.05f);
         public float ClutchTorqueCapacityNm => clutchTorqueCapacityNm * clutchCapacityMultiplier *
@@ -56,11 +57,13 @@ namespace HeavyHaulers.Vehicle
         public void ApplyWorkshopUpgrades(
             float coolingMultiplier,
             float chargeAirMultiplier,
-            float clutchCapacityUpgradeMultiplier)
+            float clutchCapacityUpgradeMultiplier,
+            bool turbochargerInstalled)
         {
             engineCoolingMultiplier = Mathf.Clamp(coolingMultiplier, 0.5f, 2.5f);
             chargeAirCoolingMultiplier = Mathf.Clamp(chargeAirMultiplier, 0.5f, 2.5f);
             clutchCapacityMultiplier = Mathf.Clamp(clutchCapacityUpgradeMultiplier, 0.5f, 2.5f);
+            workshopTurbochargerInstalled = turbochargerInstalled;
         }
 
         public void Simulate(
@@ -86,12 +89,13 @@ namespace HeavyHaulers.Vehicle
                 deltaTime / Mathf.Max(0.1f, engineThermalCapacityKjPerC);
             engineTemperatureC = Mathf.Clamp(engineTemperatureC, ambient - 5f, 180f);
 
-            float intakeTarget = turbochargedEngine
+            bool hasTurbocharger = IsTurbochargedEngine;
+            float intakeTarget = hasTurbocharger
                 ? ambient + boostAirHeatKwAtFullLoad * safeThrottle
                 : ambient + 2f * safeThrottle;
             float intakeHeatKw = (intakeTarget - intakeAirTemperatureC) *
                 chargeAirThermalCapacityKjPerC * 0.5f;
-            float intercoolerKw = turbochargedEngine
+            float intercoolerKw = hasTurbocharger
                 ? intercoolerCoolingCapacityKw * chargeAirCoolingMultiplier *
                     Mathf.Clamp01((intakeAirTemperatureC - ambient) / 55f) * speedFactor
                 : 0f;
