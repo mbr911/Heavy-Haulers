@@ -33,6 +33,10 @@ namespace HeavyHaulers.Vehicle
         public float tyreMaximumSpeedKph;
         public float minimumTyreSpeedKph;
         public float tyreStaticLoadedRadiusMetres;
+        public float tyreOverallDiameterMetres;
+        public float maximumTyreOverallDiameterMetres;
+        public float tyreSectionWidthMetres;
+        public float maximumTyreSectionWidthMetres;
         public float tyreNominalPressureKpa;
 
         [Header("Measured part envelope (metres)")]
@@ -147,12 +151,27 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (!IsFinite(record.tyreStaticLoadedRadiusMetres) ||
-                record.tyreStaticLoadedRadiusMetres <= 0f ||
-                !IsFinite(record.tyreNominalPressureKpa) ||
-                record.tyreNominalPressureKpa <= 0f)
+            if (!IsFinite(record.tyreNominalPressureKpa) ||
+                record.tyreNominalPressureKpa <= 0f ||
+                !IsFinite(record.tyreOverallDiameterMetres) ||
+                !IsFinite(record.maximumTyreOverallDiameterMetres) ||
+                !IsFinite(record.tyreSectionWidthMetres) ||
+                !IsFinite(record.maximumTyreSectionWidthMetres) ||
+                record.tyreOverallDiameterMetres <= 0f ||
+                record.maximumTyreOverallDiameterMetres <= 0f ||
+                record.tyreSectionWidthMetres <= 0f ||
+                record.maximumTyreSectionWidthMetres <= 0f ||
+                record.tyreOverallDiameterMetres > record.maximumTyreOverallDiameterMetres ||
+                record.tyreSectionWidthMetres > record.maximumTyreSectionWidthMetres)
             {
-                reason = "Verified tyre rolling geometry and nominal pressure data are required.";
+                reason = "Tyre overall diameter, section width and nominal pressure must fit the verified tyre envelope.";
+                return false;
+            }
+
+            if (!IsFinite(record.tyreStaticLoadedRadiusMetres) ||
+                record.tyreStaticLoadedRadiusMetres < 0f)
+            {
+                reason = "Static loaded radius must be a valid measured value when supplied.";
                 return false;
             }
 
