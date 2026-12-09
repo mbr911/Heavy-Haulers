@@ -308,5 +308,28 @@ namespace HeavyHaulers.Tests
 
             Assert.That(profile.IsValid(out _), Is.False);
         }
+        [Test]
+        public void FuelSimulationIgnoresNonFiniteTimeSteps()
+        {
+            var gameObject = new UnityEngine.GameObject("FuelInvalidTimeStepTest");
+            try
+            {
+                var fuel = gameObject.AddComponent<TruckFuelSystem>();
+                Assert.That(fuel.ConfigureSourcedTankCapacity(120f), Is.True);
+                Assert.That(fuel.SetFuelLevel(80f), Is.True);
+
+                fuel.Simulate(100f, float.NaN);
+                fuel.Simulate(100f, float.PositiveInfinity);
+                fuel.Simulate(100f, float.NegativeInfinity);
+
+                Assert.That(fuel.FuelLitres, Is.EqualTo(80f).Within(0.001f));
+                Assert.That(fuel.CanRunEngine, Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
     }
 }

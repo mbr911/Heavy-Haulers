@@ -61,7 +61,8 @@ namespace HeavyHaulers.Vehicle
 
         public void Simulate(float enginePowerKw, float deltaTime)
         {
-            if (!initialized || !IsEnabled || deltaTime <= 0f || fuelLitres <= 0f)
+            if (!initialized || !IsEnabled || !IsFinite(deltaTime) ||
+                deltaTime <= 0f || fuelLitres <= 0f)
                 return;
 
             float idleLitresPerSecond = idleFuelLitresPerHour / 3600f;
