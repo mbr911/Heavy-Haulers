@@ -43,6 +43,7 @@ namespace HeavyHaulers.Vehicle
         public bool requiresFuturePhysicsSystem;
         public bool requiresPowertrainConditionSystem;
         public bool requiresTurbochargedEngine;
+        public bool addsTurbocharger;
 
         [Header("Physical and performance effects")]
         public float enginePowerMultiplier = 1f;
@@ -90,6 +91,7 @@ namespace HeavyHaulers.Vehicle
         public float engineCoolingMultiplier;
         public float chargeAirCoolingMultiplier;
         public float clutchCapacityMultiplier;
+        public bool turbochargerInstalled;
 
         public static TruckWorkshopModifiers Identity => new TruckWorkshopModifiers
         {
@@ -120,6 +122,7 @@ namespace HeavyHaulers.Vehicle
             engineCoolingMultiplier *= SafeMultiplier(part.engineCoolingMultiplier);
             chargeAirCoolingMultiplier *= SafeMultiplier(part.chargeAirCoolingMultiplier);
             clutchCapacityMultiplier *= SafeMultiplier(part.clutchCapacityMultiplier);
+            turbochargerInstalled |= part.addsTurbocharger;
             tyreGripMultiplier *= SafeMultiplier(part.tyreGripMultiplier);
             suspensionSpringMultiplier *= SafeMultiplier(part.suspensionSpringMultiplier);
             suspensionDampingMultiplier *= SafeMultiplier(part.suspensionDampingMultiplier);
@@ -248,8 +251,10 @@ namespace HeavyHaulers.Vehicle
             TruckPowertrainConditionSystem conditionSystem = GetComponent<TruckPowertrainConditionSystem>();
             if (part.requiresPowertrainConditionSystem && conditionSystem == null)
                 return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");
-            if (part.requiresTurbochargedEngine && (conditionSystem == null || !conditionSystem.IsTurbochargedEngine))
-                return Fail(preview, "This intercooler is only compatible with a truck configured with a turbocharged engine.");
+            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;
+            turbochargedBuild |= BuildModifiers(null, null).turbochargerInstalled;
+            if (part.requiresTurbochargedEngine && !turbochargedBuild)
+                return Fail(preview, "This intercooler requires a turbocharged engine or an installed compatible turbocharger kit.");
 
             string replacedId = FindInstalledInSlot(part.slotId);
             TruckWorkshopPart replaced = null;
@@ -431,7 +436,7 @@ namespace HeavyHaulers.Vehicle
                 if (!TryGetPart(partId, out TruckWorkshopPart part) ||
                     part.requiresFuturePhysicsSystem ||
                     (part.requiresPowertrainConditionSystem && GetComponent<TruckPowertrainConditionSystem>() == null) ||
-                    (part.requiresTurbochargedEngine && (GetComponent<TruckPowertrainConditionSystem>() == null || !GetComponent<TruckPowertrainConditionSystem>().IsTurbochargedEngine)) ||
+                    (part.requiresTurbochargedEngine && !((GetComponent<TruckPowertrainConditionSystem>() != null && GetComponent<TruckPowertrainConditionSystem>().IsTurbochargedEngine) || BuildModifiers(null, null).turbochargerInstalled)) ||
                     !IsCompatible(part, out _))
                     continue;
 
@@ -614,7 +619,8 @@ namespace HeavyHaulers.Vehicle
                 Part("engine-stage1", "Engine rebuild - Stage 1", "engine", TruckPartCategory.Engine,
                     "A balanced rebuild package for stronger low-to-mid-range output.", 1.08f, 1.07f, 65f),
                 Part("turbo-upgrade", "Turbocharger upgrade", "forced-induction", TruckPartCategory.Turbocharger,
-                    "Higher air delivery; requires matching fuelling, cooling and engine calibration.", 1.16f, 1.20f, 48f),
+                    "Higher air delivery; requires matching fuelling, cooling and engine calibration.", 1.16f, 1.20f, 48f,
+                    requiresCondition: true, addsTurbo: true),
                 Part("high-flow-air-filter", "Heavy-duty high-flow air filter", "air-intake", TruckPartCategory.Intake,
                     "Reduces intake restriction in this prototype model; filtration efficiency and service interval still require tuning.", 1.02f, 1.01f, 5f),
                 Part("exhaust-brake-upgrade", "Engine exhaust-brake assembly", "engine-brake", TruckPartCategory.Exhaust,
@@ -691,7 +697,7 @@ namespace HeavyHaulers.Vehicle
             float differentialBias = 0f, float antiRoll = 0f,
             float engineCooling = 1f, float chargeAirCooling = 1f, float clutchCapacity = 1f,
             float engineBrake = 1f,
-            bool requiresCondition = false, bool requiresTurbo = false)
+            bool requiresCondition = false, bool requiresTurbo = false, bool addsTurbo = false)
         {
             return new TruckWorkshopPart
             {
@@ -718,6 +724,7 @@ namespace HeavyHaulers.Vehicle
                 clutchCapacityMultiplier = clutchCapacity,
                 requiresPowertrainConditionSystem = requiresCondition,
                 requiresTurbochargedEngine = requiresTurbo,
+                addsTurbocharger = addsTurbo,
                 suspensionSpringMultiplier = spring,
                 suspensionDampingMultiplier = damping,
                 serviceBrakeTorqueMultiplier = brake,
