@@ -25,7 +25,8 @@
 - [ ] Decide geographic coverage, selected cities/regions and compressed travel scale before authoring production geography.
 - [ ] Build connected Khartoum, Omdurman, Bahri, and Atbara-inspired geography with compressed travel distances.
 - [x] Add authorable road sections with curved/elevated geometry, crossfall, potholes, ruts, bumps, broken edges and per-section surface profiles.
-- [ ] Author connected road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
+- [x] Add a data-driven road network catalog with ordered road sections, route metadata, junction connections and geometry/reference validation.
+- [ ] Author production road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
 - [ ] Add fixed loading sites by material category.
 
 ## Milestone 4 — Contracts and company economy
