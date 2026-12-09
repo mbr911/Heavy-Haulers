@@ -1,0 +1,68 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Builds the selectable component list for a garage workshop screen.
+    /// The assigned button prefab must contain a Unity UI Text child.
+    /// </summary>
+    public sealed class TruckWorkshopPartListUI : MonoBehaviour
+    {
+        [SerializeField] private TruckWorkshopSystem workshop;
+        [SerializeField] private TruckWorkshopComparisonPanel comparisonPanel;
+        [SerializeField] private Transform contentRoot;
+        [SerializeField] private Button partButtonPrefab;
+
+        private void OnEnable()
+        {
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            if (workshop == null || comparisonPanel == null || contentRoot == null || partButtonPrefab == null)
+                return;
+
+            for (int i = contentRoot.childCount - 1; i >= 0; i--)
+                Destroy(contentRoot.GetChild(i).gameObject);
+
+            foreach (TruckWorkshopPart part in workshop.Catalogue)
+            {
+                if (part == null || string.IsNullOrWhiteSpace(part.partId)) continue;
+                string partId = part.partId;
+                bool installed = IsInstalled(partId);
+                TruckWorkshopPreview preview = installed
+                    ? workshop.GetRemovalPreview(partId)
+                    : workshop.GetInstallPreview(partId);
+
+                Button button = Instantiate(partButtonPrefab, contentRoot);
+                button.interactable = preview.IsValid;
+                Text label = button.GetComponentInChildren<Text>();
+                if (label != null)
+                {
+                    string state = installed ? "INSTALLED - inspect removal" : "Available";
+                    string availability = preview.IsValid ? string.Empty : " - unavailable";
+                    label.text = $"{part.displayName} | {part.category} | {part.purchaseCost:0} | {state}{availability}";
+                }
+
+                bool removeInstalledPart = installed;
+                button.onClick.AddListener(() =>
+                {
+                    if (removeInstalledPart)
+                        comparisonPanel.ShowRemovalPreview(partId);
+                    else
+                        comparisonPanel.ShowInstallPreview(partId);
+                });
+            }
+        }
+
+        private bool IsInstalled(string partId)
+        {
+            foreach (string installedId in workshop.InstalledPartIds)
+                if (string.Equals(installedId, partId, System.StringComparison.OrdinalIgnoreCase))
+                    return true;
+            return false;
+        }
+    }
+}
