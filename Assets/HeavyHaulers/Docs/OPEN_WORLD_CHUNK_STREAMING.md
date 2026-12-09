@@ -1,0 +1,39 @@
+# Open World Chunk Streaming
+
+## Implemented runtime foundation
+
+The world is authored as independent chunk prefabs and registered in a WorldChunkCatalog asset. WorldChunkStreamer keeps nearby chunks around a moving focus (normally the active truck) and destroys distant chunks. Loading and unloading are spread across frames using a configurable operation budget to avoid large one-frame spikes on Android.
+
+### Runtime files
+
+- Scripts/World/WorldChunkCatalog.cs: data-driven chunk coordinate to prefab mapping, with duplicate-coordinate validation.
+- Scripts/World/WorldChunkCoordinates.cs: world-to-chunk mapping, chunk origin placement and circular radius checks.
+- Scripts/World/WorldChunkStreamer.cs: distance-based loading/unloading with separate load/unload radii and a per-frame operation budget.
+- Scripts/World/SurfaceGrip.cs and SurfaceGripSurface.cs: physical surface profiles attached to terrain colliders.
+- Scripts/World/SurfaceGripPhysics.cs: soft-ground slip and rolling-resistance response consumed by the truck controller.
+
+## Authoring a chunk
+
+1. Create a terrain chunk prefab with its root positioned at the chunk's lower-left world origin.
+2. Set its TerrainData X/Z size to the catalog's chunkSizeMetres. Keep neighboring edge heights aligned to avoid visible gaps.
+3. Keep terrain rendering and collision on the same chunk prefab. Add SurfaceGripSurface to each collider object that should report a physical ground type, then assign its SurfaceGrip profile.
+4. Create an asset using Assets → Create → Heavy Haulers → World → Chunk Catalog.
+5. Set chunkSizeMetres and add one entry per available chunk. Coordinates are integer X/Z grid positions; coordinate (0,0) begins at worldOrigin.
+6. Add WorldChunkStreamer to the world bootstrap object, assign the catalog and active truck transform, and optionally assign a parent for loaded chunk instances.
+7. Start with a load radius of 2 chunks and an unload radius of 3 chunks. Keep the unload radius at least as large as the load radius to prevent boundary thrashing.
+
+The streamer loads only catalog entries that exist. Missing coordinates remain unloaded; it does not fabricate flat terrain or silently substitute another chunk.
+
+## Coordinate and scale rules
+
+- X maps to the first chunk coordinate; Z maps to the second.
+- Negative world positions use floor-based indexing, so positions just west/south of the origin belong to coordinate -1.
+- Chunk prefabs are placed at worldOrigin + (x * chunkSize, 0, z * chunkSize).
+- Radius checks use circular distance in chunk coordinates.
+- A larger unload radius provides hysteresis so small movements near a chunk edge do not repeatedly destroy and recreate neighboring chunks.
+
+## Current limitations
+
+This is the runtime streaming framework, not a completed playable world. The repository still has no authored terrain chunk prefabs, catalog asset, world bootstrap scene, roads, bridges, loading yards or settlement assets. Those must be authored and connected in Unity before the truck can drive through a populated open world. There is no terrain deformation, procedural world generation, saveable world edits, or Addressables/AssetBundle remote content pipeline yet.
+
+The current streamer uses prefab instantiation/destruction. For very large worlds, profile memory and frame time on the target Android device before increasing the active radius; a later pooling or Addressables layer may be justified by measured results rather than assumed necessary.
