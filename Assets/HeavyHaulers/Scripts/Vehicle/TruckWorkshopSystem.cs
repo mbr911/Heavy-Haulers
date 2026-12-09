@@ -551,6 +551,12 @@ namespace HeavyHaulers.Vehicle
             }
 
             string truckId = vehicle.Profile.truckId;
+            if (string.Equals(part.partId, "exhaust-brake-upgrade", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(truckId, "shacman-f3000", StringComparison.OrdinalIgnoreCase))
+            {
+                error = "This Shacman configuration already includes an exhaust brake.";
+                return false;
+            }
             if (part.compatibleTruckIds != null && part.compatibleTruckIds.Length > 0)
             {
                 bool match = false;
