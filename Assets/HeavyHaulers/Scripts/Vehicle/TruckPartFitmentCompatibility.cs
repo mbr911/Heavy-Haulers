@@ -20,6 +20,20 @@ namespace HeavyHaulers.Vehicle
         public string truckMountingInterfaceId;
         public string fabricationAdapterId;
         [TextArea] public string fabricationDescription;
+        [TextArea] public string evidenceSummary;
+
+        [Header("Tyre fitment (when applicable)")]
+        public bool isTyreFitment;
+        public string tyreSize;
+        public string requiredTyreSize;
+        public string wheelRimInterfaceId;
+        public string requiredWheelRimInterfaceId;
+        public int tyreLoadIndex;
+        public int minimumTyreLoadIndex;
+        public float tyreMaximumSpeedKph;
+        public float minimumTyreSpeedKph;
+        public float tyreStaticLoadedRadiusMetres;
+        public float tyreNominalPressureKpa;
 
         [Header("Measured part envelope (metres)")]
         public Vector3 partEnvelopeMetres;
@@ -52,6 +66,9 @@ namespace HeavyHaulers.Vehicle
                 reason = "Fitment is unverified. Measured dimensions and mounting-interface evidence are required.";
                 return false;
             }
+
+            if (record.isTyreFitment)
+                return ValidateTyreFitment(record, out reason);
 
             if (!HasPositiveDimensions(record.partEnvelopeMetres) ||
                 !HasPositiveDimensions(record.availableEnvelopeMetres))
@@ -95,6 +112,54 @@ namespace HeavyHaulers.Vehicle
 
             reason = "Unsupported fitment classification.";
             return false;
+        }
+
+        private static bool ValidateTyreFitment(TruckPartFitmentRecord record, out string reason)
+        {
+            if (record.fitmentType != TruckPartFitmentType.DirectBoltOn)
+            {
+                reason = "Tyre fitment must be classified as a verified direct fit.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(record.tyreSize) ||
+                string.IsNullOrWhiteSpace(record.requiredTyreSize) ||
+                !string.Equals(record.tyreSize, record.requiredTyreSize, StringComparison.OrdinalIgnoreCase))
+            {
+                reason = "Tyre size does not match the truck's verified tyre size.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(record.wheelRimInterfaceId) ||
+                string.IsNullOrWhiteSpace(record.requiredWheelRimInterfaceId) ||
+                !string.Equals(record.wheelRimInterfaceId, record.requiredWheelRimInterfaceId, StringComparison.OrdinalIgnoreCase))
+            {
+                reason = "Tyre bead/rim interface does not match the truck's verified wheel.";
+                return false;
+            }
+
+            if (record.tyreLoadIndex < record.minimumTyreLoadIndex ||
+                record.minimumTyreLoadIndex <= 0 ||
+                record.tyreMaximumSpeedKph < record.minimumTyreSpeedKph ||
+                record.minimumTyreSpeedKph <= 0f)
+            {
+                reason = "Tyre load or speed rating is below the truck's verified minimum.";
+                return false;
+            }
+
+            if (!IsFinite(record.tyreStaticLoadedRadiusMetres) ||
+                record.tyreStaticLoadedRadiusMetres <= 0f ||
+                !IsFinite(record.tyreNominalPressureKpa) ||
+                record.tyreNominalPressureKpa <= 0f)
+            {
+                reason = "Verified tyre rolling geometry and nominal pressure data are required.";
+                return false;
+            }
+
+            reason = "Verified tyre size, wheel interface, load index and speed rating match.";
+            if (!string.IsNullOrWhiteSpace(record.evidenceSummary))
+                reason += " " + record.evidenceSummary;
+            return true;
         }
 
         private static bool HasPositiveDimensions(Vector3 value) =>
