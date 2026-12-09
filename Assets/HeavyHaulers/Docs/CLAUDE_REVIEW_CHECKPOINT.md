@@ -16,13 +16,13 @@ Perform a thorough, evidence-based audit of the current Heavy Haulers project. T
 2. Inspect all runtime C# source, Editor tooling and Editor tests. Do not rely on documentation summaries alone.
 3. Verify the latest branch head and confirm that the review is actually on `chatgpt-edits`.
 4. Audit the recent company/logistics systems in detail:
-   - `CompanySaveSystem`: career save schema v4, v1–v3 migration, backup recovery, owned-truck records, funds, contract state, delivery progress and material stockpiles.
+   - `CompanySaveSystem`: career save schema v5, v1–v4 migration, backup recovery, owned-truck records, embedded vehicle-state JSON, funds, contract state, physical delivery progress and material stockpiles.
    - `CompanyContractBoard`, `DeliveryContractDefinition`, `ContractDeliveryZone`: single active contract, destination matching, physical dump-body discharge events, partial delivery progress, persistence cadence, cancellation and reward completion.
    - `TruckDumpBodyController` and `PayloadMassModel`: material identity preservation, physical discharge accounting, payload mass/centre-of-mass updates and event ordering.
    - `MaterialLoadingStation`: trigger registration, stockpile initialization, material matching, partial loading, payload mass/body-volume checks, inventory rollback and workshop save integration.
    - `TruckFuelStation`: explicit pricing, tank-capacity checks, fund deduction, immediate fuel persistence and rollback paths.
    - `TruckMaintenanceStation` and `TruckPowertrainConditionSystem`: engine/clutch wear, torque degradation, service pricing, repair rollback and persistence.
-   - `TruckWorkshopSystem`: save version 6 compatibility, older-version loading, payload/material persistence, fuel and powertrain condition persistence.
+   - ``TruckWorkshopSystem`: version-6 vehicle-state compatibility, legacy PlayerPrefs migration, career-save injection, payload/material persistence, fuel and powertrain condition persistence.
    - `TruckGarageSpawnService`, `TruckPrefabCatalog` and `CompanySaveSystem`: stable ownership ID assignment before the first runtime frame.
 5. Review all new and existing Editor tests. Check that test fixtures are isolated, clean up temporary files and PlayerPrefs, and do not write to the real career save.
 6. Review all Unity asset metadata. Check for duplicate GUIDs, missing `.meta` files, broken references, invalid assembly definitions and package incompatibilities.
