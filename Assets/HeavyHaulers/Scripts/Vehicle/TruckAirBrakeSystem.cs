@@ -11,8 +11,8 @@ namespace HeavyHaulers.Vehicle
     {
         [Header("Reservoir")]
         [SerializeField, Min(0.1f)] private float maximumPressureBar = 10f;
-        [SerializeField, Min(0f)] private float initialPressureBar = 8f;
-        [SerializeField, Min(0f)] private float compressorChargeBarPerSecond = 0.65f;
+        [SerializeField, Min(0f)] private float initialPressureBar = 10f;
+        [SerializeField, Min(0f)] private float compressorChargeBarPerSecond = 0.08f;
         [SerializeField, Min(0f)] private float systemLeakBarPerSecond = 0.005f;
 
         [Header("Brake thresholds")]
