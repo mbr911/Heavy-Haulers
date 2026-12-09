@@ -49,6 +49,19 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void DumpBodyCannotBeLoweredAboveConfiguredOperatingSpeed()
+        {
+            Rigidbody body = truckObject.GetComponent<Rigidbody>();
+            body.linearVelocity = Vector3.forward * 2f;
+
+            Assert.IsFalse(dumpBody.CanBeginLower(out string movingReason));
+            Assert.That(movingReason, Does.Contain("Stop the truck"));
+
+            body.linearVelocity = Vector3.zero;
+            Assert.IsTrue(dumpBody.CanBeginLower(out string stoppedReason), stoppedReason);
+        }
+
+        [Test]
         public void PhysicalDischargeEmitsActualMaterialAndVolume()
         {
             Assert.IsTrue(dumpBody.SetLoad(new PayloadMassModel
