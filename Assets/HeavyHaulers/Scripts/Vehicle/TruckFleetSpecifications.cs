@@ -161,6 +161,22 @@ namespace HeavyHaulers.Vehicle
                         null,
                         "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant. The ZS-4041 brake leaflet reviewed lists E13C-TL rather than the project E13C-YR; use it for the chassis brake architecture only until an engine/build-matched Hino sheet is available.",
                         new[] { TruckDrivelineFeature.InterAxleDifferentialLock })
+                },
+                {
+                    "ural-next-55571-5121-74",
+                    new TruckFleetSpecification(
+                        "ural-next-55571-5121-74", "Ural NEXT 55571-5121-74", 3, 3, 6, 6, 2, "6x6",
+                        10f, "YaMZ-53613-10 turbo-diesel inline-six", 6.65f, 310f, 1226f, 9,
+                        "ZF 9S1310TO (9 forward); alternate YaMZ-1105 5-speed not selected",
+                        7.49f, "Three driven axles; inter-axle differential lock; inter-wheel locks on middle and rear axles",
+                        null, 480f, null, null,
+                        "Pneumatic service brakes with ABS; pneumatic parking-brake control",
+                        true, false, "Heavy-duty leaf springs",
+                        "Exact dump-truck variant 55571-5121-74. Factory-listed body volumes: 8, 10 and 11.5 m3; standard game default is 10 m3. Factory payload references vary by source/configuration: 10,000 kg on the manufacturer listing and 11,200 kg on dealer technical sheets; do not treat requested 12–17 t as rated payload. Factory-listed fuel tanks are 300+180 L. Hardware locks are documented, but exact cab switch layout is not yet confirmed.",
+                        new[] {
+                            TruckDrivelineFeature.InterAxleDifferentialLock,
+                            TruckDrivelineFeature.RearAxleDifferentialLock
+                        })
                 }
             };
 
