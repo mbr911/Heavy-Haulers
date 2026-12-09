@@ -285,7 +285,11 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
-            return Save(out error);
+            if (Save(out error))
+                return true;
+
+            data = null;
+            return false;
         }
 
         public bool TryPurchaseTruck(
