@@ -33,7 +33,7 @@ namespace HeavyHaulers.World
         private NavigationMinimapMarkerGraphic truckMarker;
         private NavigationMinimapMarkerGraphic destinationMarker;
         private Material fadeMaterial;
-        private readonly List<Vector3> routeWorldPoints = new List<Vector3>();
+        private readonly List<Vector3> routeWorldSegments = new List<Vector3>();
         private string displayedPlanKey;
 
         public Camera MapCamera => mapCamera;
@@ -202,7 +202,7 @@ namespace HeavyHaulers.World
                 snapshot.State == RoadNavigationState.DestinationRouteUnavailable)
             {
                 routeGraphic.Clear();
-                routeWorldPoints.Clear();
+                routeWorldSegments.Clear();
                 displayedPlanKey = null;
                 destinationMarker.gameObject.SetActive(false);
             }
@@ -247,7 +247,7 @@ namespace HeavyHaulers.World
             if (key == displayedPlanKey)
                 return;
 
-            routeWorldPoints.Clear();
+            routeWorldSegments.Clear();
             for (int routeIndex = 0; routeIndex < plan.RouteIds.Count; routeIndex++)
             {
                 RoadRouteDefinition route = catalog.FindRoute(plan.RouteIds[routeIndex]);
@@ -257,9 +257,10 @@ namespace HeavyHaulers.World
                 for (int sectionIndex = 0; sectionIndex < route.Sections.Count; sectionIndex++)
                 {
                     Vector3[] samples = RoadNavigationRouteView.SampleSection(route.Sections[sectionIndex], 8);
-                    for (int i = 0; i < samples.Length; i++)
+                    for (int i = 0; i < samples.Length - 1; i++)
                     {
-                        routeWorldPoints.Add(samples[i]);
+                        routeWorldSegments.Add(samples[i]);
+                        routeWorldSegments.Add(samples[i + 1]);
                     }
                 }
             }
@@ -272,14 +273,18 @@ namespace HeavyHaulers.World
             if (routeGraphic == null || truck == null)
                 return;
 
-            var visiblePoints = new List<Vector2>();
-            for (int i = 0; i < routeWorldPoints.Count; i++)
+            var visibleSegments = new List<Vector2>();
+            for (int i = 0; i + 1 < routeWorldSegments.Count; i += 2)
             {
-                Vector2 point = WorldToMap(routeWorldPoints[i]);
-                if (point.sqrMagnitude <= 1.05f * 1.05f)
-                    visiblePoints.Add(point);
+                Vector2 a = WorldToMap(routeWorldSegments[i]);
+                Vector2 b = WorldToMap(routeWorldSegments[i + 1]);
+                if (TryClipSegmentToMap(a, b, out Vector2 clippedA, out Vector2 clippedB))
+                {
+                    visibleSegments.Add(clippedA);
+                    visibleSegments.Add(clippedB);
+                }
             }
-            routeGraphic.SetPoints(visiblePoints);
+            routeGraphic.SetSegments(visibleSegments);
         }
 
         private void UpdateOffRoadProjection()
@@ -291,15 +296,19 @@ namespace HeavyHaulers.World
                 return;
             }
 
-            var points = new List<Vector2>();
+            var segments = new List<Vector2>();
             IReadOnlyList<Vector3> worldPoints = offRoadPlanner.CurrentRoute.Points;
-            for (int i = 0; i < worldPoints.Count; i++)
+            for (int i = 0; i + 1 < worldPoints.Count; i++)
             {
-                Vector2 point = WorldToMap(worldPoints[i]);
-                if (Mathf.Abs(point.x) <= 1f && Mathf.Abs(point.y) <= 1f)
-                    points.Add(point);
+                Vector2 a = WorldToMap(worldPoints[i]);
+                Vector2 b = WorldToMap(worldPoints[i + 1]);
+                if (TryClipSegmentToMap(a, b, out Vector2 clippedA, out Vector2 clippedB))
+                {
+                    segments.Add(clippedA);
+                    segments.Add(clippedB);
+                }
             }
-            offRoadGraphic.SetPoints(points);
+            offRoadGraphic.SetSegments(segments);
         }
 
         private void UpdateBearing()
@@ -337,6 +346,52 @@ namespace HeavyHaulers.World
                 (worldPosition - truckPosition);
             float range = Mathf.Max(10f, rangeMetres);
             return new Vector2(local.x / range, local.z / range);
+        }
+
+        public static bool TryClipSegmentToMap(Vector2 start, Vector2 end,
+            out Vector2 clippedStart, out Vector2 clippedEnd)
+        {
+            clippedStart = start;
+            clippedEnd = end;
+            if (!IsFinite(start) || !IsFinite(end))
+                return false;
+
+            Vector2 delta = end - start;
+            float tMin = 0f;
+            float tMax = 1f;
+            if (!ClipBoundary(-delta.x, start.x + 1f, ref tMin, ref tMax) ||
+                !ClipBoundary(delta.x, 1f - start.x, ref tMin, ref tMax) ||
+                !ClipBoundary(-delta.y, start.y + 1f, ref tMin, ref tMax) ||
+                !ClipBoundary(delta.y, 1f - start.y, ref tMin, ref tMax))
+                return false;
+
+            clippedStart = start + delta * tMin;
+            clippedEnd = start + delta * tMax;
+            return true;
+        }
+
+        private static bool ClipBoundary(float p, float q, ref float tMin, ref float tMax)
+        {
+            if (Mathf.Abs(p) < 0.000001f)
+                return q >= 0f;
+            float ratio = q / p;
+            if (p < 0f)
+            {
+                if (ratio > tMax) return false;
+                if (ratio > tMin) tMin = ratio;
+            }
+            else
+            {
+                if (ratio < tMin) return false;
+                if (ratio < tMax) tMax = ratio;
+            }
+            return true;
+        }
+
+        private static bool IsFinite(Vector2 value)
+        {
+            return !(float.IsNaN(value.x) || float.IsNaN(value.y) ||
+                float.IsInfinity(value.x) || float.IsInfinity(value.y));
         }
 
         private static void Stretch(RectTransform rect)
@@ -399,11 +454,13 @@ namespace HeavyHaulers.World
     {
         [SerializeField, Min(1f)] private float lineWidth = 4f;
         private readonly List<Vector2> points = new List<Vector2>();
+        private bool disjointSegments;
 
         public float LineWidth { get => lineWidth; set { lineWidth = Mathf.Max(1f, value); SetVerticesDirty(); } }
 
         public void SetPoints(IList<Vector2> values)
         {
+            disjointSegments = false;
             points.Clear();
             if (values != null)
                 for (int i = 0; i < values.Count; i++)
@@ -411,9 +468,23 @@ namespace HeavyHaulers.World
             SetVerticesDirty();
         }
 
+        public void SetSegments(IList<Vector2> endpoints)
+        {
+            disjointSegments = true;
+            points.Clear();
+            if (endpoints != null)
+                for (int i = 0; i + 1 < endpoints.Count; i += 2)
+                {
+                    points.Add(endpoints[i]);
+                    points.Add(endpoints[i + 1]);
+                }
+            SetVerticesDirty();
+        }
+
         public void Clear()
         {
             points.Clear();
+            disjointSegments = false;
             SetVerticesDirty();
         }
 
@@ -424,7 +495,8 @@ namespace HeavyHaulers.World
                 return;
 
             Rect rect = GetPixelAdjustedRect();
-            for (int i = 0; i < points.Count - 1; i++)
+            int step = disjointSegments ? 2 : 1;
+            for (int i = 0; i + 1 < points.Count; i += step)
             {
                 Vector2 a = NormalizedToLocal(points[i], rect);
                 Vector2 b = NormalizedToLocal(points[i + 1], rect);
