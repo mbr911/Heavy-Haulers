@@ -313,6 +313,12 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            if (!vehicle.CanApplyWorkshopModifiers(preview.After, out error))
+            {
+                error = "This build cannot be installed with the current load: " + error;
+                return false;
+            }
+
             TruckWorkshopPart part;
             TryGetPart(partId, out part);
             string replacedId = FindInstalledInSlot(part.slotId);
@@ -330,6 +336,17 @@ namespace HeavyHaulers.Vehicle
             if (!workshopSessionOpen || vehicle == null || vehicle.SpeedKph >= 0.1f)
             {
                 error = "Parts can only be removed while the truck is stopped inside an active workshop.";
+                return false;
+            }
+            TruckWorkshopPreview preview = GetRemovalPreview(partId);
+            if (!preview.IsValid)
+            {
+                error = preview.Error;
+                return false;
+            }
+            if (!vehicle.CanApplyWorkshopModifiers(preview.After, out error))
+            {
+                error = "Unload or reduce the current payload before removing this part: " + error;
                 return false;
             }
             if (!installedPartIds.Remove(partId))
