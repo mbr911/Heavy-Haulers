@@ -55,7 +55,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Add selectable differential-lock, transfer-case and recovery-equipment controls only after each truck's hardware, selectable cab control and runtime physics implementation are confirmed; dump-body and parking-brake gates are implemented at source level.
 - [ ] Add safe transition behaviour so a control does not disappear while being operated; show why an action is unavailable.
 - [x] Add touch-first steering and transmission input bindings alongside the existing independent throttle, brake and clutch pedal bindings.
-- [x] Add runtime HUD position/size/opacity customization, versioned persistence, an in-game editor UI controller and authored-layout reset; production Canvas wiring and Android validation remain pending.
+- [x] Add runtime HUD position/size/opacity customization, versioned persistence, an in-game editor UI controller and authored-layout reset; production Canvas wiring and Android validation remain pending. Focused Edit Mode test source added; execution is pending Unity.
 - [ ] Add driver-facing telemetry and final HUD layout.
 
 ### Garage, ownership and persistence
