@@ -152,6 +152,7 @@ namespace HeavyHaulers.Vehicle
         public float after;
         public float delta;
         public bool higherIsBetter;
+        public bool isTradeoff;
         public string interpretation;
     }
 
@@ -567,17 +568,17 @@ namespace HeavyHaulers.Vehicle
                 Metric("power_to_mass", "Power-to-mass index", "hp/t", beforeAccel * 1000f, afterAccel * 1000f, true, "A higher index generally improves acceleration potential; it is not a measured 0-100 time."),
                 Metric("track_width", "Wheel track width", "m", beforeTrack, afterTrack, true, "Wider track can improve static lateral stability but changes steering scrub and wheel-bearing loads."),
                 Metric("differential_bias", "Differential torque-bias strength", "ratio", before.differentialBiasStrength, after.differentialBiasStrength, true, "Higher bias can improve traction when one driven wheel loses grip; it does not create additional total axle torque."),
-                Metric("anti_roll", "Anti-roll stiffness", "N/m", before.antiRollBarStiffnessNPerMetre, after.antiRollBarStiffnessNPerMetre, true, "More roll stiffness reduces body roll but increases lateral load transfer and can reduce rough-road articulation."),
+                Metric("anti_roll", "Anti-roll stiffness", "N/m", before.antiRollBarStiffnessNPerMetre, after.antiRollBarStiffnessNPerMetre, true, "More roll stiffness reduces body roll but increases lateral load transfer and can reduce rough-road articulation.", true),
                 Metric("engine_cooling", "Engine cooling capacity multiplier", "x", before.engineCoolingMultiplier, after.engineCoolingMultiplier, true, "More radiator capacity improves heat rejection under sustained load."),
                 Metric("charge_air_cooling", "Charge-air cooling multiplier", "x", before.chargeAirCoolingMultiplier, after.chargeAirCoolingMultiplier, true, "Improved charge-air cooling can restore density on turbocharged engines."),
                 Metric("clutch_capacity", "Clutch torque capacity multiplier", "x", before.clutchCapacityMultiplier, after.clutchCapacityMultiplier, true, "Higher capacity reduces clutch slip under high transmitted torque."),
                 Metric("com_height", "Centre-of-mass height", "m", beforeCom, afterCom, false, "Lower centre of mass generally reduces load transfer and rollover tendency."),
                 Metric("stability_index", "Static stability index", "ratio", beforeStability, afterStability, true, "Geometry-only indicator; it is not a certified rollover threshold."),
                 Metric("grip", "Tyre grip multiplier", "x", before.tyreGripMultiplier, after.tyreGripMultiplier, true, "Grip changes affect traction and lateral force limits; terrain and tyre model still matter."),
-                Metric("suspension", "Suspension spring-rate multiplier", "x", before.suspensionSpringMultiplier, after.suspensionSpringMultiplier, false, "Stiffer springs reduce deflection but can worsen rough-road compliance."),
-                Metric("damping", "Suspension damping multiplier", "x", before.suspensionDampingMultiplier, after.suspensionDampingMultiplier, true, "More damping can reduce oscillation until excessive damping harms wheel contact."),
+                Metric("suspension", "Suspension spring-rate multiplier", "x", before.suspensionSpringMultiplier, after.suspensionSpringMultiplier, false, "Stiffer springs reduce deflection but can worsen rough-road compliance.", true),
+                Metric("damping", "Suspension damping multiplier", "x", before.suspensionDampingMultiplier, after.suspensionDampingMultiplier, true, "More damping can reduce oscillation until excessive damping harms wheel contact.", true),
                 Metric("braking", "Service brake torque multiplier", "x", before.serviceBrakeTorqueMultiplier, after.serviceBrakeTorqueMultiplier, true, "Higher brake torque can shorten stops only while tyre grip and brake temperature allow it."),
-                Metric("final_drive", "Wheel tractive-force multiplier", "x", before.finalDriveMultiplier, after.finalDriveMultiplier, true, "Shorter gearing improves wheel tractive force but reduces speed at a given engine RPM."),
+                Metric("final_drive", "Wheel tractive-force multiplier", "x", before.finalDriveMultiplier, after.finalDriveMultiplier, true, "Shorter gearing improves wheel tractive force but reduces speed at a given engine RPM.", true),
                 Metric("cruise_speed_potential", "Same-RPM road-speed potential", "%", 100f / before.finalDriveMultiplier, 100f / after.finalDriveMultiplier, true, "Ratio-only estimate at the same gear and engine RPM; real top speed depends on power, drag, tyre radius and load."),
                 Metric("engine_brake", "Engine-brake torque multiplier", "x", before.engineBrakeMultiplier, after.engineBrakeMultiplier, true, "More engine braking improves downhill speed control without using service brakes as heavily."),
                 Metric("rolling", "Rolling-resistance multiplier", "x", before.rollingResistanceMultiplier, after.rollingResistanceMultiplier, false, "Higher rolling resistance reduces efficiency and road speed."),
@@ -590,7 +591,7 @@ namespace HeavyHaulers.Vehicle
 
         private static TruckWorkshopMetricDelta Metric(
             string id, string label, string unit, float before, float after,
-            bool higherIsBetter, string interpretation)
+            bool higherIsBetter, string interpretation, bool isTradeoff = false)
         {
             return new TruckWorkshopMetricDelta
             {
@@ -601,6 +602,7 @@ namespace HeavyHaulers.Vehicle
                 after = after,
                 delta = after - before,
                 higherIsBetter = higherIsBetter,
+                isTradeoff = isTradeoff,
                 interpretation = interpretation
             };
         }
