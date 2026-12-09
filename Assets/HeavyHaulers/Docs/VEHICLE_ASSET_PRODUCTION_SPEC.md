@@ -305,3 +305,17 @@ Both components are code foundations only until attached and configured on the f
 Tank capacity and starting fuel are per-prefab configuration. The fleet catalog contains some sourced tank capacities, but this component does not silently assign them. Specific fuel consumption, fuel density and idle burn are calibration inputs and must be replaced with verified engine data or deliberately approved gameplay tuning. A zero-capacity tank disables fuel depletion for prototypes.
 
 The system does not yet include fuel return flow, tank reserve/pickup geometry, fuel gauge animation, refuelling stations, engine start/stall sequences, or temperature/altitude corrections. Those require gameplay and prefab integration.
+
+
+## 17. Engine torque curves and transmission controls
+
+`TruckPhysicsProfile` supports an optional measured `EngineTorquePoint` curve. Points are interpolated by RPM and validated for finite, ascending RPM values inside the configured idle/redline range. When no measured curve is supplied, the controller retains the documented generic prototype torque approximation; it is not an engine manufacturer's torque curve.
+
+`TruckVehicleController` now supports:
+- Automatic mode with configurable upshift/downshift RPM fractions.
+- Manual mode with clutch pedal input.
+- Manual gear changes are rejected until the clutch is sufficiently disengaged.
+- Clutch input reduces transmitted wheel torque and allows engine RPM to decouple from road speed.
+- Existing shift interruption, reverse-speed interlock, rev limiter, and configured gear ratios remain active.
+
+Automatic shift thresholds and clutch engagement are gameplay controls, not sourced gearbox calibration. Exact ratios, clutch engagement curves, shift times, engine inertia, gear-dependent torque limits and driveline losses still require measured data and Play Mode tuning. The current model is not a full synchronizer or torque-converter simulation.
