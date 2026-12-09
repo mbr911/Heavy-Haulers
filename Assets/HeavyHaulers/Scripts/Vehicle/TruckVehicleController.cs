@@ -302,6 +302,9 @@ namespace HeavyHaulers.Vehicle
         public bool ValidateProductionSetup(out string report)
         {
             List<string> issues = new List<string>();
+            TruckFuelSystem configuredFuelSystem = fuelSystem != null
+                ? fuelSystem
+                : GetComponent<TruckFuelSystem>();
 
             TruckPhysicsProfile configuredProfile = profile;
             if (configuredProfile == null)
@@ -344,10 +347,6 @@ namespace HeavyHaulers.Vehicle
                         issues.Add($"Fuel tank capacity differs from sourced value ({specification.FuelTankLitres.Value:F0} L).");
                 }
             }
-
-            TruckFuelSystem configuredFuelSystem = fuelSystem != null
-                ? fuelSystem
-                : GetComponent<TruckFuelSystem>();
 
             if (GetComponent<Rigidbody>() == null)
                 issues.Add("Missing Rigidbody.");
