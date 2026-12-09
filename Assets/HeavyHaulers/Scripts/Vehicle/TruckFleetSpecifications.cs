@@ -120,6 +120,7 @@ namespace HeavyHaulers.Vehicle
                         "ZF 16S1830 (16 forward + 2 reverse)", null,
                         "PMR3361 tandem rear axle, 32 t; hub ratio 3.46 / rear axle ratio 1.35",
                         430, null, 660f, 2000f, "Electropneumatic service braking, two independent circuits managed by EBS; drum brakes; spring parking cylinders; APM-controlled air production", true, true,
+                        null,
                         "Published Kerax 380.34 specification sheet also lists a twin-cylinder 636 cm³ compressor, 660 L/min at 2000 rpm, and park brake on three axles. Confirm exact market/build and brake ECU/component variant before setting calibration. Published chassis kerb mass reference: 9152 kg. Do not treat this as the completed dump truck mass. Wheelbase reference: 3850 mm.")
                 },
                 {
