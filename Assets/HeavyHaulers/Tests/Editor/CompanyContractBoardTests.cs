@@ -203,12 +203,17 @@ namespace HeavyHaulers.Tests
             try
             {
                 CompanySaveSystem sharedSave = saveObject.GetComponent<CompanySaveSystem>();
+                Assert.IsTrue(sharedSave.TryPurchaseTruck(
+                    "shacman-f3000", 0L, out string ownershipId, out string purchaseError), purchaseError);
+
                 CompanySaveSystem otherSave = otherSaveObject.AddComponent<CompanySaveSystem>();
                 SetPrivateField(otherSave, "saveDirectoryOverride", otherDirectory);
                 Assert.IsTrue(otherSave.CreateNewCareer(0L, string.Empty, out string otherError), otherError);
 
                 TruckVehicleController truck = truckObject.GetComponent<TruckVehicleController>();
                 TruckWorkshopSystem workshop = truckObject.GetComponent<TruckWorkshopSystem>();
+                TruckInstanceIdentity identity = truckObject.AddComponent<TruckInstanceIdentity>();
+                Assert.IsTrue(identity.InitializePersistentId(ownershipId));
                 workshop.ConfigureCareerSaveSystem(sharedSave);
                 Assert.IsTrue(board.RegisterTruckAtDeliverySite(truck, first.DeliverySiteId, out string registerError), registerError);
 
