@@ -621,6 +621,9 @@ namespace HeavyHaulers.Vehicle.Tests
                     "currentGear", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(truck, 3);
                 truck.SetTransmissionMode(true);
+                dumpBody.SetRaiseCommand(true);
+                Assert.That(dumpBody.IsRaisedOrRaising, Is.False,
+                    "Hydraulic lifting must not start while a drive gear is selected.");
                 Assert.That(truck.TrySetGear(0), Is.True);
                 dumpBody.SetRaiseCommand(true);
 
@@ -661,6 +664,9 @@ namespace HeavyHaulers.Vehicle.Tests
                 typeof(TruckVehicleController).GetField(
                     "currentGear", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(truck, 3);
+                dumpBody.SetRaiseCommand(true);
+                Assert.That(dumpBody.IsRaisedOrRaising, Is.False,
+                    "Manual transmission must also be in neutral before hydraulic lifting.");
                 Assert.That(truck.TrySetGear(0), Is.True);
                 dumpBody.SetRaiseCommand(true);
 
