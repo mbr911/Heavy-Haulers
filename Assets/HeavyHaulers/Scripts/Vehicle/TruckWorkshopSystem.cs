@@ -565,7 +565,7 @@ namespace HeavyHaulers.Vehicle
                 Metric("suspension", "Suspension spring-rate multiplier", "x", before.suspensionSpringMultiplier, after.suspensionSpringMultiplier, false, "Stiffer springs reduce deflection but can worsen rough-road compliance."),
                 Metric("damping", "Suspension damping multiplier", "x", before.suspensionDampingMultiplier, after.suspensionDampingMultiplier, true, "More damping can reduce oscillation until excessive damping harms wheel contact."),
                 Metric("braking", "Service brake torque multiplier", "x", before.serviceBrakeTorqueMultiplier, after.serviceBrakeTorqueMultiplier, true, "Higher brake torque can shorten stops only while tyre grip and brake temperature allow it."),
-                Metric("final_drive", "Final-drive multiplier", "x", before.finalDriveMultiplier, after.finalDriveMultiplier, true, "Shorter gearing improves wheel tractive force but reduces speed at a given engine RPM."),
+                Metric("final_drive", "Wheel tractive-force multiplier", "x", before.finalDriveMultiplier, after.finalDriveMultiplier, true, "Shorter gearing improves wheel tractive force but reduces speed at a given engine RPM."),
                 Metric("cruise_speed_potential", "Same-RPM road-speed potential", "%", 100f / before.finalDriveMultiplier, 100f / after.finalDriveMultiplier, true, "Ratio-only estimate at the same gear and engine RPM; real top speed depends on power, drag, tyre radius and load."),
                 Metric("engine_brake", "Engine-brake torque multiplier", "x", before.engineBrakeMultiplier, after.engineBrakeMultiplier, true, "More engine braking improves downhill speed control without using service brakes as heavily."),
                 Metric("rolling", "Rolling-resistance multiplier", "x", before.rollingResistanceMultiplier, after.rollingResistanceMultiplier, false, "Higher rolling resistance reduces efficiency and road speed."),
@@ -683,6 +683,10 @@ namespace HeavyHaulers.Vehicle
             {
                 partId = id,
                 displayName = name,
+                purchaseCost = Mathf.Max(0f, 500f + Mathf.Abs(mass) * 4f +
+                    Mathf.Max(0f, power - 1f) * 20000f + Mathf.Max(0f, torque - 1f) * 12000f +
+                    Mathf.Max(0f, brake - 1f) * 4000f + Mathf.Abs(grip - 1f) * 2500f +
+                    Mathf.Abs(finalDrive - 1f) * 2500f + body * 1500f + fuel * 8f + antiRoll * 0.05f),
                 slotId = slot,
                 category = category,
                 description = description,
