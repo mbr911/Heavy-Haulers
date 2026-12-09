@@ -719,12 +719,8 @@ namespace HeavyHaulers.Vehicle
                 SurfaceGripSurface surface = null;
                 if (wheel.GetGroundHit(out WheelHit hit))
                     surface = hit.collider.GetComponent<SurfaceGripSurface>();
-                WheelFrictionCurve forward = surface == null
-                    ? defaultForwardFriction[i]
-                    : wheel.forwardFriction;
-                WheelFrictionCurve sideways = surface == null
-                    ? defaultSidewaysFriction[i]
-                    : wheel.sidewaysFriction;
+                WheelFrictionCurve forward = defaultForwardFriction[i];
+                WheelFrictionCurve sideways = defaultSidewaysFriction[i];
                 if (surface != null && surface.Profile != null)
                 {
                     forward.stiffness = surface.Profile.forwardGrip;
@@ -900,8 +896,8 @@ namespace HeavyHaulers.Vehicle
 
                 activeSurfaces[i] = surface;
                 SurfaceGrip profile = surface == null ? null : surface.Profile;
-                WheelFrictionCurve forward = profile == null ? defaultForwardFriction[i] : wheel.forwardFriction;
-                WheelFrictionCurve sideways = profile == null ? defaultSidewaysFriction[i] : wheel.sidewaysFriction;
+                WheelFrictionCurve forward = defaultForwardFriction[i];
+                WheelFrictionCurve sideways = defaultSidewaysFriction[i];
                 if (profile != null)
                 {
                     forward.stiffness = profile.forwardGrip;
@@ -1163,9 +1159,11 @@ namespace HeavyHaulers.Vehicle
 
             foreach (TruckAxlePhysicsGroup axle in axleGroups)
             {
-                if (axle == null || !axle.IsDriven || axle.wheelColliders == null ||
-                    !System.Array.Exists(axle.wheelColliders, wheel => wheel == targetWheel))
-                    continue;
+                if (axle == null || !axle.IsDriven || axle.wheelColliders == null) continue;
+                bool containsWheel = false;
+                for (int wheelIndex = 0; wheelIndex < axle.wheelColliders.Length; wheelIndex++)
+                    if (axle.wheelColliders[wheelIndex] == targetWheel) { containsWheel = true; break; }
+                if (!containsWheel) continue;
 
                 float leftRpm = 0f;
                 float rightRpm = 0f;
@@ -1219,7 +1217,7 @@ namespace HeavyHaulers.Vehicle
                     if (wheel == null) continue;
                     wheel.GetWorldPose(out Vector3 wheelPosition, out _);
                     float suspensionDistance = Mathf.Max(0.01f, wheel.suspensionDistance);
-                    float travel = Mathf.Clamp01(Vector3.Dot(wheel.transform.position - wheelPosition, transform.up) / suspensionDistance);
+                    float travel = Vector3.Dot(wheel.transform.position - wheelPosition, transform.up);
                     if (transform.InverseTransformPoint(wheel.transform.position).x < 0f)
                     {
                         leftTravel += travel;
@@ -1240,8 +1238,9 @@ namespace HeavyHaulers.Vehicle
                 leftPosition /= leftCount;
                 rightPosition /= rightCount;
                 float antiRollForce = (leftTravel - rightTravel) * workshopAntiRollBarStiffnessNPerMetre;
-                body.AddForceAtPosition(transform.up * antiRollForce, leftPosition, ForceMode.Force);
-                body.AddForceAtPosition(-transform.up * antiRollForce, rightPosition, ForceMode.Force);
+                // A more-extended side is higher; push it down and the opposite side up.
+                body.AddForceAtPosition(-transform.up * antiRollForce, leftPosition, ForceMode.Force);
+                body.AddForceAtPosition(transform.up * antiRollForce, rightPosition, ForceMode.Force);
             }
         }
 
