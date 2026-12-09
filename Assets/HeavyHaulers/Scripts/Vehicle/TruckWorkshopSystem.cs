@@ -444,28 +444,27 @@ namespace HeavyHaulers.Vehicle
 
         private string GetSaveKey()
         {
-            string identity = !string.IsNullOrWhiteSpace(truckInstanceId)
-                ? truckInstanceId
-                : vehicle != null && vehicle.Profile != null
-                    ? vehicle.Profile.truckId
-                    : gameObject.name;
-            return "HeavyHaulers.WorkshopBuild." + identity;
+            if (string.IsNullOrWhiteSpace(truckInstanceId))
+                return null;
+            return "HeavyHaulers.WorkshopBuild." + truckInstanceId;
         }
 
         private void SaveInstalledPartIds()
         {
+            string key = GetSaveKey();
+            if (string.IsNullOrEmpty(key)) return;
             string json = JsonUtility.ToJson(new WorkshopBuildSave
             {
                 partIds = installedPartIds.ToArray()
             });
-            PlayerPrefs.SetString(GetSaveKey(), json);
+            PlayerPrefs.SetString(key, json);
             PlayerPrefs.Save();
         }
 
         private void LoadInstalledPartIds()
         {
             string key = GetSaveKey();
-            if (!PlayerPrefs.HasKey(key)) return;
+            if (string.IsNullOrEmpty(key) || !PlayerPrefs.HasKey(key)) return;
             WorkshopBuildSave save = JsonUtility.FromJson<WorkshopBuildSave>(PlayerPrefs.GetString(key));
             if (save == null || save.partIds == null) return;
 
