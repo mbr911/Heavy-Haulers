@@ -26,7 +26,9 @@ namespace HeavyHaulers.Vehicle
             return new PayloadMassModel
             {
                 volumeCubicMetres = Mathf.Max(0f, volumeCubicMetres),
-                densityKgPerCubicMetre = bulkDensityKgPerCubicMetre
+                densityKgPerCubicMetre = bulkDensityKgPerCubicMetre,
+                materialType = materialType,
+                hasMaterialType = true
             };
         }
     }
