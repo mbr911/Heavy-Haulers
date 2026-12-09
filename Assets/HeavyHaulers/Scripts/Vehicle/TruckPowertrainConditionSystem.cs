@@ -22,7 +22,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private float intakeAirTemperatureC = 30f;
         [SerializeField, Min(0.1f)] private float chargeAirThermalCapacityKjPerC = 8f;
         [SerializeField, Min(0f)] private float intercoolerCoolingCapacityKw = 35f;
-        [SerializeField, Min(0f)] private float boostAirHeatKwAtFullLoad = 8f;
+        [SerializeField, Min(0f)] private float boostAirHeatKwAtFullLoad = 32f;
 
         [Header("Clutch capacity and wear")]
         [SerializeField, Min(1f)] private float clutchTorqueCapacityNm = 2400f;
