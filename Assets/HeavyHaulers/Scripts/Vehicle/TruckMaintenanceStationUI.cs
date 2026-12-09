@@ -60,6 +60,8 @@ namespace HeavyHaulers.Vehicle
                 SetButtonEnabled(false);
                 SetToggleEnabled(repairEngineToggle, false);
                 SetToggleEnabled(repairClutchToggle, false);
+                if (repairEngineToggle != null) repairEngineToggle.SetIsOnWithoutNotify(false);
+                if (repairClutchToggle != null) repairClutchToggle.SetIsOnWithoutNotify(false);
                 return;
             }
 
