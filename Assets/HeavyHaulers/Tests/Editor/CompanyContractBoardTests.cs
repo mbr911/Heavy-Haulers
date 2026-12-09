@@ -11,6 +11,7 @@ namespace HeavyHaulers.Tests
         private CompanyContractBoard board;
         private DeliveryContractDefinition first;
         private DeliveryContractDefinition second;
+        private DeliveryContractDefinition duplicate;
 
         [SetUp]
         public void SetUp()
@@ -31,6 +32,8 @@ namespace HeavyHaulers.Tests
                 Object.DestroyImmediate(first);
             if (second != null)
                 Object.DestroyImmediate(second);
+            if (duplicate != null)
+                Object.DestroyImmediate(duplicate);
         }
 
         [Test]
@@ -86,7 +89,8 @@ namespace HeavyHaulers.Tests
 
         private DeliveryContractDefinition CreateDuplicate()
         {
-            return CreateContract(first.ContractId, "Duplicate", PayloadMaterialType.Sand, 1f, 1L);
+            duplicate = CreateContract(first.ContractId, "Duplicate", PayloadMaterialType.Sand, 1f, 1L);
+            return duplicate;
         }
 
         private static DeliveryContractDefinition CreateContract(
