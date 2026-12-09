@@ -1,0 +1,189 @@
+using UnityEngine;
+
+namespace HeavyHaulers.Vehicle
+{
+    [DisallowMultipleComponent]
+    public sealed class MaterialLoadingStation : MonoBehaviour
+    {
+        [Header("Inventory")]
+        [SerializeField] private CompanySaveSystem companySave;
+        [SerializeField] private PayloadMaterialDefinition material;
+        [SerializeField] private string stockpileId;
+        [SerializeField, Min(0f)] private float startingStockVolumeCubicMetres;
+
+        [Header("Loading constraints")]
+        [SerializeField, Min(0f)] private float maximumLoadingSpeedKph = 0.5f;
+        [SerializeField] private float loadedMaterialLongitudinalCenterMetres;
+        [SerializeField, Min(0f)] private float loadedMaterialVerticalCenterMetres = 0.8f;
+
+        public string StockpileId => stockpileId;
+        public PayloadMaterialDefinition Material => material;
+        public bool IsInitialized { get; private set; }
+
+        public float AvailableVolumeCubicMetres
+        {
+            get
+            {
+                return companySave != null &&
+                       companySave.TryGetMaterialStockpile(stockpileId, out MaterialStockpileSaveData stockpile)
+                    ? stockpile.availableVolumeCubicMetres
+                    : 0f;
+            }
+        }
+
+        public bool InitializeStockpile(out string error)
+        {
+            error = string.Empty;
+            IsInitialized = false;
+            if (companySave == null || !companySave.IsInitialized)
+            {
+                error = "The company career save must be initialized before loading-site inventory.";
+                return false;
+            }
+
+            if (material == null || string.IsNullOrWhiteSpace(stockpileId) ||
+                !PayloadMassModel.IsFinite(startingStockVolumeCubicMetres) ||
+                startingStockVolumeCubicMetres < 0f)
+            {
+                error = "Loading-site material, stockpile ID or starting volume is invalid.";
+                return false;
+            }
+
+            if (companySave.TryGetMaterialStockpile(stockpileId, out MaterialStockpileSaveData existing))
+            {
+                if (existing.materialType != material.MaterialType)
+                {
+                    error = "The saved stockpile ID belongs to a different material category.";
+                    return false;
+                }
+            }
+            else if (!companySave.TryAdjustMaterialStockpile(
+                stockpileId, material.MaterialType, startingStockVolumeCubicMetres, out error))
+            {
+                return false;
+            }
+
+            IsInitialized = true;
+            return true;
+        }
+
+        public bool TryLoad(
+            TruckVehicleController truck,
+            TruckDumpBodyController dumpBody,
+            float requestedVolumeCubicMetres,
+            out float loadedVolumeCubicMetres,
+            out string error)
+        {
+            loadedVolumeCubicMetres = 0f;
+            error = string.Empty;
+
+            if (!IsInitialized || companySave == null || !companySave.IsInitialized)
+            {
+                error = "Initialize the loading site after loading the company career.";
+                return false;
+            }
+
+            if (material == null || truck == null || dumpBody == null ||
+                dumpBody.GetComponent<TruckVehicleController>() != truck)
+            {
+                error = "A valid material, truck and matching dump-body controller are required.";
+                return false;
+            }
+
+            if (!PayloadMassModel.IsFinite(requestedVolumeCubicMetres) || requestedVolumeCubicMetres <= 0f)
+            {
+                error = "Requested loading volume must be finite and greater than zero.";
+                return false;
+            }
+
+            if (truck.SpeedKph > maximumLoadingSpeedKph || !dumpBody.IsLowered)
+            {
+                error = "Stop the truck and fully lower the dump body before loading.";
+                return false;
+            }
+
+            TruckPhysicsProfile profile = truck.Profile;
+            if (profile == null)
+            {
+                error = "Truck physics profile is unavailable.";
+                return false;
+            }
+
+            PayloadMassModel current = truck.CurrentPayload;
+            if (current != null && (!current.hasMaterialType || current.materialType != material.MaterialType))
+            {
+                error = "Different material categories cannot be mixed in one dump body.";
+                return false;
+            }
+
+            float density = material.BulkDensityKgPerCubicMetre;
+            if (!PayloadMassModel.IsFinite(density) || density <= 0f)
+            {
+                error = "The material bulk density is invalid.";
+                return false;
+            }
+
+            float currentVolume = current == null ? 0f : current.volumeCubicMetres;
+            float currentMass = current == null ? 0f : current.MassKg;
+            float bodyCapacity = Mathf.Max(0f, profile.bodyCapacityCubicMetres * profile.bodyFillFactor);
+            float remainingBodyVolume = Mathf.Max(0f, bodyCapacity - currentVolume);
+            float remainingPayloadMass = Mathf.Max(0f, profile.maxPayloadMassKg - currentMass);
+            float maximumByMass = remainingPayloadMass / density;
+            float availableStock = AvailableVolumeCubicMetres;
+
+            float loadVolume = Mathf.Min(
+                requestedVolumeCubicMetres,
+                availableStock,
+                remainingBodyVolume,
+                maximumByMass);
+
+            if (!PayloadMassModel.IsFinite(loadVolume) || loadVolume <= 0.0001f)
+            {
+                error = "No material can be loaded: the stockpile may be empty or the truck may be at capacity.";
+                return false;
+            }
+
+            float addedMass = loadVolume * density;
+            float totalVolume = currentVolume + loadVolume;
+            float totalMass = currentMass + addedMass;
+            var combinedPayload = new PayloadMassModel
+            {
+                volumeCubicMetres = totalVolume,
+                densityKgPerCubicMetre = density,
+                materialType = material.MaterialType,
+                hasMaterialType = true,
+                longitudinalCenterMetres = totalMass <= Mathf.Epsilon
+                    ? loadedMaterialLongitudinalCenterMetres
+                    : ((current == null ? 0f : current.LocalCenterOfMass.z * currentMass) +
+                       loadedMaterialLongitudinalCenterMetres * addedMass) / totalMass,
+                verticalCenterMetres = totalMass <= Mathf.Epsilon
+                    ? loadedMaterialVerticalCenterMetres
+                    : ((current == null ? 0f : current.LocalCenterOfMass.y * currentMass) +
+                       loadedMaterialVerticalCenterMetres * addedMass) / totalMass
+            };
+
+            if (!TruckVehicleController.TryValidatePayload(profile, combinedPayload, out string payloadError))
+            {
+                error = "Truck payload limits rejected the load: " + payloadError;
+                return false;
+            }
+
+            if (!companySave.TryAdjustMaterialStockpile(
+                stockpileId, material.MaterialType, -loadVolume, out error))
+                return false;
+
+            if (!dumpBody.SetLoad(combinedPayload))
+            {
+                if (!companySave.TryAdjustMaterialStockpile(
+                    stockpileId, material.MaterialType, loadVolume, out string restoreError))
+                    error += " Stockpile rollback failed: " + restoreError;
+                else
+                    error = "The truck rejected the load; stockpile inventory was restored.";
+                return false;
+            }
+
+            loadedVolumeCubicMetres = loadVolume;
+            return true;
+        }
+    }
+}
