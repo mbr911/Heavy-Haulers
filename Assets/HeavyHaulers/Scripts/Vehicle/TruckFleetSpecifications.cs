@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace HeavyHaulers.Vehicle
 {
+    public enum TruckSelectableFeature
+    {
+        InterAxleDifferentialLock,
+        FrontAxleDifferentialLock,
+        RearAxleDifferentialLock,
+        SelectableFourWheelDrive
+    }
+
     /// <summary>
     /// Source-backed fleet data. Unknown values stay null instead of being replaced
     /// with guessed values or runtime tuning defaults.
@@ -35,6 +43,14 @@ namespace HeavyHaulers.Vehicle
         public bool SpringBrakeOnFrontAxle { get; }
         public string Suspension { get; }
         public string Notes { get; }
+        private readonly HashSet<TruckSelectableFeature> confirmedSelectableFeatures;
+
+        /// <summary>
+        /// Returns true only for controls explicitly confirmed on this exact fleet variant.
+        /// Unknown fitment is intentionally treated as unavailable to the HUD.
+        /// </summary>
+        public bool HasConfirmedSelectableFeature(TruckSelectableFeature feature) =>
+            confirmedSelectableFeatures.Contains(feature);
 
         public TruckFleetSpecification(
             string truckId, string displayName, int? totalAxles, int? drivenAxles,
@@ -44,7 +60,8 @@ namespace HeavyHaulers.Vehicle
             int? forwardGears, string gearbox, float? differentialRatio, string rearAxle,
             int? clutchDiameterMm, float? fuelTankLitres,
             float? compressorFlowLitresPerMinute, float? compressorRatedRpm, string brakes,
-            bool brakeArchitectureConfirmed, bool springBrakeOnFrontAxle, string suspension, string notes)
+            bool brakeArchitectureConfirmed, bool springBrakeOnFrontAxle, string suspension, string notes,
+            params TruckSelectableFeature[] confirmedSelectableFeatures)
         {
             TruckId = truckId;
             DisplayName = displayName;
@@ -72,6 +89,8 @@ namespace HeavyHaulers.Vehicle
             SpringBrakeOnFrontAxle = springBrakeOnFrontAxle;
             Suspension = suspension;
             Notes = notes;
+            this.confirmedSelectableFeatures = new HashSet<TruckSelectableFeature>(
+                confirmedSelectableFeatures ?? Array.Empty<TruckSelectableFeature>());
         }
     }
 
@@ -132,7 +151,8 @@ namespace HeavyHaulers.Vehicle
                         "Tandem double-drive rear axles with inter-axle diff lock and hub reduction",
                         430, 330f, null, null, "Full-air dual-circuit S-cam drum service brakes; rear spring parking/emergency brakes; ABS and air dryer", true, false,
                         null,
-                        "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant. The ZS-4041 brake leaflet reviewed lists E13C-TL rather than the project E13C-YR; use it for the chassis brake architecture only until an engine/build-matched Hino sheet is available.")
+                        "Torque conversion: 165 kgf·m ≈ 1618 Nm. Do not substitute the different 2022 E13C-WH 420 PS variant. The ZS-4041 brake leaflet reviewed lists E13C-TL rather than the project E13C-YR; use it for the chassis brake architecture only until an engine/build-matched Hino sheet is available.",
+                        TruckSelectableFeature.InterAxleDifferentialLock)
                 }
             };
 
