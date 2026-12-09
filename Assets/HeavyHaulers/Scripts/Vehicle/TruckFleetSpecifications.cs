@@ -7,6 +7,7 @@ namespace HeavyHaulers.Vehicle
     {
         InterAxleDifferentialLock,
         FrontAxleDifferentialLock,
+        MiddleAxleDifferentialLock,
         RearAxleDifferentialLock,
         SelectableFourWheelDrive
     }
@@ -175,6 +176,7 @@ namespace HeavyHaulers.Vehicle
                         "Exact dump-truck variant 55571-5121-74. Factory-listed body volumes: 8, 10 and 11.5 m3; standard game default is 10 m3. Factory payload references vary by source/configuration: 10,000 kg on the manufacturer listing and 11,200 kg on dealer technical sheets; do not treat requested 12–17 t as rated payload. Factory-listed fuel tanks are 300+180 L. Hardware locks are documented, but exact cab switch layout is not yet confirmed.",
                         new[] {
                             TruckDrivelineFeature.InterAxleDifferentialLock,
+                            TruckDrivelineFeature.MiddleAxleDifferentialLock,
                             TruckDrivelineFeature.RearAxleDifferentialLock
                         })
                 }
