@@ -57,19 +57,31 @@ namespace HeavyHaulers.Vehicle
                 reason = "Truck ID is required.";
                 return false;
             }
-            if (ratedPowerHp <= 0f || peakTorqueNm <= 0f)
+            if (!IsFinite(ratedPowerHp) || !IsFinite(peakTorqueNm) ||
+                ratedPowerHp <= 0f || peakTorqueNm <= 0f)
             {
-                reason = "Engine power and torque must be positive.";
+                reason = "Engine power and torque must be finite and positive.";
                 return false;
             }
-            if (kerbMassKg <= 0f || maxPayloadMassKg < 0f || bodyCapacityCubicMetres < 0f || bodyFillFactor <= 0f)
+            if (!IsFinite(kerbMassKg) || !IsFinite(maxPayloadMassKg) ||
+                !IsFinite(bodyCapacityCubicMetres) || !IsFinite(bodyFillFactor) ||
+                kerbMassKg <= 0f || maxPayloadMassKg < 0f ||
+                bodyCapacityCubicMetres < 0f || bodyFillFactor <= 0f)
             {
-                reason = "Vehicle and payload masses/capacities are invalid.";
+                reason = "Vehicle and payload masses/capacities must be finite and valid.";
                 return false;
             }
-            if (forwardGears < 1 || finalDriveRatio <= 0f || wheelRadiusMetres <= 0f)
+            if (forwardGears < 1 || !IsFinite(finalDriveRatio) ||
+                !IsFinite(reverseGearRatio) || !IsFinite(wheelRadiusMetres) ||
+                finalDriveRatio <= 0f || reverseGearRatio <= 0f || wheelRadiusMetres <= 0f)
             {
-                reason = "Gear count, final drive and wheel radius must be positive.";
+                reason = "Gear count, final drive, reverse ratio and wheel radius must be finite and positive.";
+                return false;
+            }
+            if (!IsFinite(idleRpm) || !IsFinite(peakTorqueRpm) || !IsFinite(redlineRpm) ||
+                idleRpm <= 0f || peakTorqueRpm < idleRpm || redlineRpm <= peakTorqueRpm)
+            {
+                reason = "Engine RPM limits must be finite and satisfy idle < peak torque < redline.";
                 return false;
             }
             if (idleRpm <= 0f || peakTorqueRpm < idleRpm || redlineRpm <= peakTorqueRpm)
@@ -91,7 +103,8 @@ namespace HeavyHaulers.Vehicle
                 }
                 for (int i = 0; i < forwardGearRatios.Length; i++)
                 {
-                    if (forwardGearRatios[i] <= 0f || (i > 0 && forwardGearRatios[i] >= forwardGearRatios[i - 1]))
+                    if (!IsFinite(forwardGearRatios[i]) || forwardGearRatios[i] <= 0f ||
+                        (i > 0 && forwardGearRatios[i] >= forwardGearRatios[i - 1]))
                     {
                         reason = "Forward gear ratios must be positive and strictly descending.";
                         return false;
