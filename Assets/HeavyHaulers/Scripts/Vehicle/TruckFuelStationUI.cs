@@ -56,6 +56,7 @@ namespace HeavyHaulers.Vehicle
             {
                 SetText(tankStatusText, "Fuel station or active truck is unavailable.");
                 SetText(priceText, string.Empty);
+                SetText(estimatedCostText, "Estimated cost: unavailable");
                 if (refuelButton != null)
                     refuelButton.interactable = false;
                 if (requestedLitresSlider != null)
@@ -67,6 +68,7 @@ namespace HeavyHaulers.Vehicle
             if (fuel == null || !fuel.IsEnabled)
             {
                 SetText(tankStatusText, "This truck has no configured fuel tank.");
+                SetText(estimatedCostText, "Estimated cost: unavailable");
                 if (refuelButton != null)
                     refuelButton.interactable = false;
                 if (requestedLitresSlider != null)
