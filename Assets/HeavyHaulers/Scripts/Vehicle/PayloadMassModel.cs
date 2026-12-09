@@ -33,7 +33,8 @@ namespace HeavyHaulers.Vehicle
             IsFinite(volumeCubicMetres) && volumeCubicMetres >= 0f &&
             IsFinite(densityKgPerCubicMetre) && densityKgPerCubicMetre >= 0f &&
             IsFinite(verticalCenterMetres) && IsFinite(longitudinalCenterMetres) &&
-            (volumeCubicMetres <= Mathf.Epsilon || densityKgPerCubicMetre > 0f);
+            (volumeCubicMetres <= Mathf.Epsilon || densityKgPerCubicMetre > 0f) &&
+            (volumeCubicMetres <= Mathf.Epsilon || IsFinite(volumeCubicMetres * densityKgPerCubicMetre));
 
         public Vector3 CalculateCombinedCenterOfMass(float truckMassKg, Vector3 truckCenterOfMass)
         {
