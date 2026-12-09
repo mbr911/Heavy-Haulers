@@ -55,6 +55,8 @@ namespace HeavyHaulers.World
         [SerializeField, Min(0.1f)] private float slopeCostMultiplier = 2.5f;
         [SerializeField, Min(0.1f)] private float softGroundCostMultiplier = 3f;
         [SerializeField, Min(0.1f)] private float lowGripCostMultiplier = 2f;
+        [SerializeField] private bool smoothSuggestedPath = true;
+        [SerializeField, Range(0.1f, 1f)] private float smoothingSampleSpacingFactor = 0.5f;
 
         private readonly Dictionary<Vector2Int, TerrainSample> samples = new Dictionary<Vector2Int, TerrainSample>();
         private float sampleReferenceHeight;
@@ -257,7 +259,66 @@ namespace HeavyHaulers.World
                 reversed[0] = start;
                 reversed[reversed.Count - 1] = destination;
             }
-            return new OffRoadRouteResult(OffRoadPlanStatus.Success, reversed, goal.G, expanded);
+            List<Vector3> output = smoothSuggestedPath ? SmoothPath(reversed, spacing) : reversed;
+            return new OffRoadRouteResult(OffRoadPlanStatus.Success, output, goal.G, expanded);
+        }
+
+
+        private List<Vector3> SmoothPath(List<Vector3> source, float spacing)
+        {
+            if (source == null || source.Count < 3)
+                return source ?? new List<Vector3>();
+
+            var smoothed = new List<Vector3> { source[0] };
+            int anchor = 0;
+            float sampleSpacing = Mathf.Max(0.5f, spacing * smoothingSampleSpacingFactor);
+            while (anchor < source.Count - 1)
+            {
+                int furthest = anchor + 1;
+                for (int candidate = source.Count - 1; candidate > anchor + 1; candidate--)
+                {
+                    if (HasClearTerrainLine(source[anchor], source[candidate], sampleSpacing, spacing))
+                    {
+                        furthest = candidate;
+                        break;
+                    }
+                }
+                smoothed.Add(source[furthest]);
+                anchor = furthest;
+            }
+            return smoothed;
+        }
+
+        private bool HasClearTerrainLine(Vector3 start, Vector3 end, float sampleSpacing, float gridSpacing)
+        {
+            float distance = Vector2.Distance(new Vector2(start.x, start.z), new Vector2(end.x, end.z));
+            int count = Mathf.Max(1, Mathf.CeilToInt(distance / sampleSpacing));
+            var walkable = new List<bool>(count + 1);
+            var heights = new List<float>(count + 1);
+            for (int i = 0; i <= count; i++)
+            {
+                Vector3 point = Vector3.Lerp(start, end, i / (float)count);
+                TerrainSample sample = Sample(ToCell(point, gridSpacing), gridSpacing);
+                walkable.Add(sample.Walkable);
+                heights.Add(sample.Position.y);
+            }
+            return CanSmoothSegment(walkable, heights, maximumStepHeightMetres);
+        }
+
+        public static bool CanSmoothSegment(IList<bool> walkableSamples,
+            IList<float> heightSamples, float maximumStep)
+        {
+            if (walkableSamples == null || heightSamples == null || walkableSamples.Count == 0 ||
+                walkableSamples.Count != heightSamples.Count || maximumStep < 0f)
+                return false;
+            for (int i = 0; i < walkableSamples.Count; i++)
+            {
+                if (!walkableSamples[i] || float.IsNaN(heightSamples[i]) || float.IsInfinity(heightSamples[i]))
+                    return false;
+                if (i > 0 && Mathf.Abs(heightSamples[i] - heightSamples[i - 1]) > maximumStep)
+                    return false;
+            }
+            return true;
         }
 
         private static Vector2Int ToCell(Vector3 point, float spacing)
@@ -294,6 +355,7 @@ namespace HeavyHaulers.World
             maximumExpandedNodes = Mathf.Max(100, maximumExpandedNodes);
             maximumSlopeDegrees = Mathf.Clamp(maximumSlopeDegrees, 1f, 89f);
             automaticRefreshSeconds = Mathf.Max(0.25f, automaticRefreshSeconds);
+            smoothingSampleSpacingFactor = Mathf.Clamp(smoothingSampleSpacingFactor, 0.1f, 1f);
         }
     }
 }

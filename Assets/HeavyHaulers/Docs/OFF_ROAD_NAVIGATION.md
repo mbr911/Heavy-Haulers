@@ -10,7 +10,10 @@ limit, an overhead/forward clearance probe finds an obstruction, or the elevatio
 step between adjacent cells exceeds the configured step limit. Diagonal grid moves
 are allowed only when both adjacent cardinal cells are traversable, preventing the
 planner from cutting diagonally through the corner of a blocked cell. The A* heuristic
-uses an octile-distance lower bound scaled to the configured grid spacing. Traversal cost rises
+uses an octile-distance lower bound scaled to the configured grid spacing. The
+resulting waypoint chain is greedily simplified only when intermediate terrain
+samples remain walkable and adjacent sampled height changes stay within the step
+limit. The smoothing sample spacing is configurable. Traversal cost rises
 for low forward grip, rolling resistance, sink factor and slope. Missing surface
 profiles use conservative fallback penalties.
 
@@ -26,6 +29,8 @@ profiles use conservative fallback penalties.
 ## Behaviour and limitations
 - The planner only proposes a route. It never blocks or steers the truck.
 - A successful result contains world-space points and an estimated relative cost.
+- Waypoint smoothing changes only the proposed geometry; reported cost remains the
+  A* grid-path cost. Smoothing does not bypass sampled blocked cells or height-step limits.
 - A failed result means no path was found within the sampled corridor/search budget;
   it does not prove that the entire world is impassable.
 - The physics world must contain loaded terrain colliders along the search corridor.

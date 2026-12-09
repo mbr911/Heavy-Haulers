@@ -16,6 +16,27 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void SmoothingRejectsSegmentCrossingUnwalkableSample()
+        {
+            Assert.That(OffRoadTerrainRoutePlanner.CanSmoothSegment(
+                new[] { true, true, false, true }, new[] { 0f, 0f, 0f, 0f }, 1f), Is.False);
+        }
+
+        [Test]
+        public void SmoothingRejectsSegmentWithExcessiveHeightStep()
+        {
+            Assert.That(OffRoadTerrainRoutePlanner.CanSmoothSegment(
+                new[] { true, true, true }, new[] { 0f, 0.2f, 2f }, 1f), Is.False);
+        }
+
+        [Test]
+        public void SmoothingAcceptsClearWalkableSegment()
+        {
+            Assert.That(OffRoadTerrainRoutePlanner.CanSmoothSegment(
+                new[] { true, true, true }, new[] { 0f, 0.2f, 0.4f }, 1f), Is.True);
+        }
+
+        [Test]
         public void RejectsRouteWhenDestinationHasNoGroundCollider()
         {
             GameObject plannerObject = new GameObject("OffRoadPlanner");

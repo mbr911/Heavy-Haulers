@@ -38,7 +38,8 @@
 - [x] Recalculate off-road suggestions periodically and expose the resulting path to the minimap as a separate highlighted line.
 - [ ] Validate route quality around steep slopes, soft ground, cliffs and dynamic obstacles in Unity; tune truck capability limits from verified vehicle data.
 - [x] Add robust per-segment minimap clipping for road and off-road paths; keep disconnected road sections as separate line segments to prevent false joins.
-- [ ] Add route smoothing and validate path readability at minimap edges in Unity.
+- [x] Add conservative off-road waypoint smoothing that rechecks terrain walkability and height-step limits.
+- [ ] Validate smoothed route readability and terrain clearance in Unity, including narrow passages and minimap edges.
 - [ ] Add route cost inputs based on authored distance, surface condition, slope, obstacles and truck capability after those systems provide validated data.
 - [ ] Author production road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
 - [ ] Validate junction-to-road mouth alignment and author final non-convex/complex junction layouts in Unity.
