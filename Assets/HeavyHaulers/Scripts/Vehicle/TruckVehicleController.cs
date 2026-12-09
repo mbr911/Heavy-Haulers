@@ -1244,13 +1244,32 @@ namespace HeavyHaulers.Vehicle
             }
         }
 
+        private bool IsFrontBrakeCircuitWheel(WheelCollider targetWheel)
+        {
+            if (axleGroups != null)
+            {
+                foreach (TruckAxlePhysicsGroup axle in axleGroups)
+                {
+                    if (axle == null || axle.wheelColliders == null) continue;
+                    for (int i = 0; i < axle.wheelColliders.Length; i++)
+                    {
+                        if (axle.wheelColliders[i] != targetWheel) continue;
+                        if (axle.hasExplicitBrakeCircuit) return axle.usesFrontBrakeCircuit;
+                        break;
+                    }
+                }
+            }
+            // Legacy fallback until each production axle is explicitly assigned in its prefab.
+            return transform.InverseTransformPoint(targetWheel.transform.position).z >= 0f;
+        }
+
         private void ApplyBrakes()
         {
             if (allWheels == null) return;
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
-                bool frontCircuit = transform.InverseTransformPoint(wheel.transform.position).z >= 0f;
+                bool frontCircuit = IsFrontBrakeCircuitWheel(wheel);
                 float serviceTorque;
                 if (airBrakeSystem != null)
                 {
