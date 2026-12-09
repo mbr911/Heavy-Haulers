@@ -41,6 +41,10 @@ namespace HeavyHaulers.Vehicle
         [Min(0f)] public float purchaseCost;
         public bool prototypeGameplayPart = true;
         public bool requiresFuturePhysicsSystem;
+        public bool requiresPowertrainConditionSystem;
+        public float engineCoolingMultiplier = 1f;
+        public float chargeAirCoolingMultiplier = 1f;
+        public float clutchCapacityMultiplier = 1f;
 
         [Header("Physical and performance effects")]
         public float enginePowerMultiplier = 1f;
@@ -50,6 +54,9 @@ namespace HeavyHaulers.Vehicle
         public float trackWidthDeltaMetres;
         public float differentialBiasStrength;
         public float antiRollBarStiffnessNPerMetre;
+        public float engineCoolingMultiplier;
+        public float chargeAirCoolingMultiplier;
+        public float clutchCapacityMultiplier;
         public float tyreGripMultiplier = 1f;
         public float suspensionSpringMultiplier = 1f;
         public float suspensionDampingMultiplier = 1f;
@@ -104,6 +111,9 @@ namespace HeavyHaulers.Vehicle
             trackWidthDeltaMetres += Safe(part.trackWidthDeltaMetres);
             differentialBiasStrength = Mathf.Clamp01(Mathf.Max(differentialBiasStrength, Safe(part.differentialBiasStrength)));
             antiRollBarStiffnessNPerMetre += Mathf.Max(0f, Safe(part.antiRollBarStiffnessNPerMetre));
+            engineCoolingMultiplier *= SafeMultiplier(part.engineCoolingMultiplier);
+            chargeAirCoolingMultiplier *= SafeMultiplier(part.chargeAirCoolingMultiplier);
+            clutchCapacityMultiplier *= SafeMultiplier(part.clutchCapacityMultiplier);
             tyreGripMultiplier *= SafeMultiplier(part.tyreGripMultiplier);
             suspensionSpringMultiplier *= SafeMultiplier(part.suspensionSpringMultiplier);
             suspensionDampingMultiplier *= SafeMultiplier(part.suspensionDampingMultiplier);
@@ -228,6 +238,8 @@ namespace HeavyHaulers.Vehicle
                 return Fail(preview, compatibilityError);
             if (part.requiresFuturePhysicsSystem)
                 return Fail(preview, "This upgrade is listed for the full workshop catalogue, but its dedicated physics subsystem is not connected yet. It cannot be installed in this build.");
+            if (part.requiresPowertrainConditionSystem && GetComponent<TruckPowertrainConditionSystem>() == null)
+                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");
 
             string replacedId = FindInstalledInSlot(part.slotId);
             TruckWorkshopPart replaced = null;
@@ -377,6 +389,7 @@ namespace HeavyHaulers.Vehicle
             {
                 if (!TryGetPart(partId, out TruckWorkshopPart part) ||
                     part.requiresFuturePhysicsSystem ||
+                    (part.requiresPowertrainConditionSystem && GetComponent<TruckPowertrainConditionSystem>() == null) ||
                     !IsCompatible(part, out _))
                     continue;
 
@@ -514,6 +527,9 @@ namespace HeavyHaulers.Vehicle
                 Metric("track_width", "Wheel track width", "m", beforeTrack, afterTrack, true, "Wider track can improve static lateral stability but changes steering scrub and wheel-bearing loads."),
                 Metric("differential_bias", "Differential torque-bias strength", "ratio", before.differentialBiasStrength, after.differentialBiasStrength, true, "Higher bias can improve traction when one driven wheel loses grip; it does not create additional total axle torque."),
                 Metric("anti_roll", "Anti-roll stiffness", "N/m", before.antiRollBarStiffnessNPerMetre, after.antiRollBarStiffnessNPerMetre, true, "More roll stiffness reduces body roll but increases lateral load transfer and can reduce rough-road articulation."),
+                Metric("engine_cooling", "Engine cooling capacity multiplier", "x", before.engineCoolingMultiplier, after.engineCoolingMultiplier, true, "More radiator capacity improves heat rejection under sustained load."),
+                Metric("charge_air_cooling", "Charge-air cooling multiplier", "x", before.chargeAirCoolingMultiplier, after.chargeAirCoolingMultiplier, true, "Improved charge-air cooling can restore density on turbocharged engines."),
+                Metric("clutch_capacity", "Clutch torque capacity multiplier", "x", before.clutchCapacityMultiplier, after.clutchCapacityMultiplier, true, "Higher capacity reduces clutch slip under high transmitted torque.")
                 Metric("com_height", "Centre-of-mass height", "m", beforeCom, afterCom, false, "Lower centre of mass generally reduces load transfer and rollover tendency."),
                 Metric("stability_index", "Static stability index", "ratio", beforeStability, afterStability, true, "Geometry-only indicator; it is not a certified rollover threshold."),
                 Metric("grip", "Tyre grip multiplier", "x", before.tyreGripMultiplier, after.tyreGripMultiplier, true, "Grip changes affect traction and lateral force limits; terrain and tyre model still matter."),
@@ -555,9 +571,11 @@ namespace HeavyHaulers.Vehicle
                 Part("turbo-upgrade", "Turbocharger upgrade", "forced-induction", TruckPartCategory.Turbocharger,
                     "Higher air delivery; requires matching fuelling, cooling and engine calibration.", 1.16f, 1.20f, 48f),
                 Part("intercooler-upgrade", "Charge-air cooler upgrade", "charge-air-cooling", TruckPartCategory.Cooling,
-                    "Reduces intake-air temperature under sustained boost; cooling system capacity is not simulated yet.", 1f, 1f, 32f, futureSystem: true),
+                    "Reduces intake-air temperature under sustained boost and restores charge density on turbocharged engines.", 1f, 1f, 32f,
+                    chargeAirCooling: 1.25f, requiresCondition: true),
                 Part("heavy-duty-radiator", "Heavy-duty radiator", "radiator", TruckPartCategory.Cooling,
-                    "Adds cooling headroom for long pulls; requires the thermal model before a performance benefit is enabled.", 1f, 1f, 28f, futureSystem: true),
+                    "Adds engine heat-rejection capacity for sustained heavy pulls.", 1f, 1f, 28f,
+                    engineCooling: 1.3f, requiresCondition: true),
                 Part("gearbox-wide-ratio", "Wide-ratio gearbox", "gearbox", TruckPartCategory.Gearbox,
                     "A lower overall final-drive setting trades road speed for tractive effort.", 1f, 1f, 85f,
                     finalDrive: 1.10f),
@@ -565,7 +583,8 @@ namespace HeavyHaulers.Vehicle
                     "A taller overall ratio trades launch and hill-climb force for lower cruise RPM.", 1f, 1f, 70f,
                     finalDrive: 0.90f),
                 Part("heavy-duty-clutch", "Heavy-duty clutch assembly", "clutch", TruckPartCategory.Clutch,
-                    "Improves torque-handling reserve; clutch temperature and wear are not yet modelled.", 1f, 1f, 24f, futureSystem: true),
+                    "Raises clutch torque capacity and provides more thermal reserve under slip.", 1f, 1f, 24f,
+                    clutchCapacity: 1.3f, requiresCondition: true),
                 Part("limited-slip-diff", "Limited-slip differential", "differential", TruckPartCategory.Differential,
                     "Biases torque toward the slower driven wheel when opposite wheel speeds diverge.", 1f, 1f, 38f,
                     differentialBias: 0.45f),
@@ -619,7 +638,9 @@ namespace HeavyHaulers.Vehicle
             float spring = 1f, float damping = 1f, float brake = 1f, float grip = 1f,
             float finalDrive = 1f, float rolling = 1f, float com = 0f,
             float body = 0f, float fuel = 0f, bool futureSystem = false, float trackWidth = 0f,
-            float differentialBias = 0f, float antiRoll = 0f)
+            float differentialBias = 0f, float antiRoll = 0f,
+            float engineCooling = 1f, float chargeAirCooling = 1f, float clutchCapacity = 1f,
+            bool requiresCondition = false)
         {
             return new TruckWorkshopPart
             {
@@ -636,6 +657,10 @@ namespace HeavyHaulers.Vehicle
                 trackWidthDeltaMetres = trackWidth,
                 differentialBiasStrength = differentialBias,
                 antiRollBarStiffnessNPerMetre = antiRoll,
+                engineCoolingMultiplier = engineCooling,
+                chargeAirCoolingMultiplier = chargeAirCooling,
+                clutchCapacityMultiplier = clutchCapacity,
+                requiresPowertrainConditionSystem = requiresCondition,
                 suspensionSpringMultiplier = spring,
                 suspensionDampingMultiplier = damping,
                 serviceBrakeTorqueMultiplier = brake,
