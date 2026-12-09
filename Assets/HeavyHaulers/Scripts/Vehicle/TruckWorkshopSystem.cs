@@ -88,6 +88,11 @@ namespace HeavyHaulers.Vehicle
         public float payloadCapacityDeltaKg;
         public float bodyCapacityDeltaCubicMetres;
         public float fuelCapacityDeltaLitres;
+        public float differentialBiasStrength;
+        public float antiRollBarStiffnessNPerMetre;
+        public float engineCoolingMultiplier;
+        public float chargeAirCoolingMultiplier;
+        public float clutchCapacityMultiplier;
 
         public static TruckWorkshopModifiers Identity => new TruckWorkshopModifiers
         {
@@ -558,7 +563,7 @@ namespace HeavyHaulers.Vehicle
                 Metric("anti_roll", "Anti-roll stiffness", "N/m", before.antiRollBarStiffnessNPerMetre, after.antiRollBarStiffnessNPerMetre, true, "More roll stiffness reduces body roll but increases lateral load transfer and can reduce rough-road articulation."),
                 Metric("engine_cooling", "Engine cooling capacity multiplier", "x", before.engineCoolingMultiplier, after.engineCoolingMultiplier, true, "More radiator capacity improves heat rejection under sustained load."),
                 Metric("charge_air_cooling", "Charge-air cooling multiplier", "x", before.chargeAirCoolingMultiplier, after.chargeAirCoolingMultiplier, true, "Improved charge-air cooling can restore density on turbocharged engines."),
-                Metric("clutch_capacity", "Clutch torque capacity multiplier", "x", before.clutchCapacityMultiplier, after.clutchCapacityMultiplier, true, "Higher capacity reduces clutch slip under high transmitted torque.")
+                Metric("clutch_capacity", "Clutch torque capacity multiplier", "x", before.clutchCapacityMultiplier, after.clutchCapacityMultiplier, true, "Higher capacity reduces clutch slip under high transmitted torque."),
                 Metric("com_height", "Centre-of-mass height", "m", beforeCom, afterCom, false, "Lower centre of mass generally reduces load transfer and rollover tendency."),
                 Metric("stability_index", "Static stability index", "ratio", beforeStability, afterStability, true, "Geometry-only indicator; it is not a certified rollover threshold."),
                 Metric("grip", "Tyre grip multiplier", "x", before.tyreGripMultiplier, after.tyreGripMultiplier, true, "Grip changes affect traction and lateral force limits; terrain and tyre model still matter."),
