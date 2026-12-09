@@ -99,9 +99,10 @@ namespace HeavyHaulers.Vehicle
             }
 
             TruckFuelSystem fuelSystem = truck.GetComponent<TruckFuelSystem>();
-            if (fuelSystem == null || !fuelSystem.IsEnabled)
+            TruckWorkshopSystem workshop = truck.GetComponent<TruckWorkshopSystem>();
+            if (fuelSystem == null || !fuelSystem.IsEnabled || workshop == null)
             {
-                error = "This truck has no configured fuel tank.";
+                error = "This truck requires a configured fuel tank and workshop vehicle persistence.";
                 return false;
             }
 
@@ -131,6 +132,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             long cost = (long)calculatedCost;
+            float previousFuelLitres = fuelSystem.FuelLitres;
             if (!companySave.TryAdjustFunds(-cost, out error))
                 return false;
 
@@ -140,6 +142,19 @@ namespace HeavyHaulers.Vehicle
                     error = "Fuel could not be dispensed and the payment refund failed: " + refundError;
                 else
                     error = "Fuel could not be dispensed; the company payment was refunded.";
+                return false;
+            }
+
+            if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
+            {
+                fuelSystem.SetFuelLevel(previousFuelLitres);
+                bool fuelRollbackSaved = workshop.SaveVehicleStateNow(out string rollbackError);
+                bool paymentRefunded = companySave.TryAdjustFunds(cost, out string refundError);
+                error = "Fuel state could not be saved: " + vehicleSaveError;
+                if (!fuelRollbackSaved)
+                    error += " Previous fuel level could not be saved: " + rollbackError;
+                if (!paymentRefunded)
+                    error += " Company payment refund failed: " + refundError;
                 return false;
             }
 
