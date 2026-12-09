@@ -22,7 +22,7 @@ namespace HeavyHaulers.Vehicle
         public bool TryGetOffer(string truckId, out TruckGarageOffer offer)
         {
             offer = null;
-            if (string.IsNullOrWhiteSpace(truckId) || offers == null)
+            if (!TruckFleetSpecifications.IsApprovedLaunchTruck(truckId) || offers == null)
                 return false;
 
             for (int i = 0; i < offers.Length; i++)
@@ -58,7 +58,12 @@ namespace HeavyHaulers.Vehicle
                 if (!ids.Add(offer.truckId))
                     errors.Add("Duplicate garage offer: " + offer.truckId);
                 if (!TruckFleetSpecifications.TryGet(offer.truckId, out _))
-                    errors.Add("Garage offer references an unknown fleet truck: " + offer.truckId);
+                {
+                    if (TruckFleetSpecifications.TryGetResearchSpecification(offer.truckId, out _))
+                        errors.Add("Garage offer references a research-only truck, not an approved launch truck: " + offer.truckId);
+                    else
+                        errors.Add("Garage offer references an unknown fleet truck: " + offer.truckId);
+                }
                 if (offer.purchasePrice < 0L)
                     errors.Add("Garage purchase price cannot be negative: " + offer.truckId);
             }
