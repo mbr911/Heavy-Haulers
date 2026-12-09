@@ -10,6 +10,7 @@
 - `ContextAwareVehicleHUD`
 - `TruckTouchDrivingInput`
 - `TruckPedalInput`
+- Optional `TruckFuelStationUI` and `TruckMaintenanceStationUI` panels, preserving their assigned station references while rebinding the active truck
 
 The binder also checks the current active vehicle while enabled so it handles a truck that was already spawned before the HUD binder initialized.
 
