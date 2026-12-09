@@ -79,6 +79,7 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             ValidateFleetSpecification();
+            ConfigureFuelTankFromFleetSpecification();
             ValidateAxleGroups();
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
@@ -141,6 +142,21 @@ namespace HeavyHaulers.Vehicle
             {
                 Debug.LogWarning(
                     $"[Powertrain] {name}: {specification.DisplayName} is using the provisional prototype gear-ratio spread. Exact ratios must be sourced before production calibration.",
+                    this);
+            }
+        }
+
+        private void ConfigureFuelTankFromFleetSpecification()
+        {
+            if (fuelSystem == null || profile == null ||
+                !TruckFleetSpecifications.TryGet(profile.truckId, out TruckFleetSpecification specification) ||
+                !specification.FuelTankLitres.HasValue)
+                return;
+
+            if (!fuelSystem.ConfigureSourcedTankCapacity(specification.FuelTankLitres.Value))
+            {
+                Debug.LogWarning(
+                    $"[Fuel] {name}: configured tank capacity ({fuelSystem.TankCapacityLitres:F1} L) differs from the sourced {specification.DisplayName} capacity ({specification.FuelTankLitres.Value:F1} L).",
                     this);
             }
         }
