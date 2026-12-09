@@ -125,6 +125,8 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             HashSet<WheelCollider> groupedWheels = new HashSet<WheelCollider>();
+            HashSet<WheelCollider> expectedDrivenWheels = new HashSet<WheelCollider>();
+            HashSet<WheelCollider> expectedSteerableWheels = new HashSet<WheelCollider>();
             HashSet<string> axleIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             int drivenAxleCount = 0;
             int steerableAxleCount = 0;
@@ -161,6 +163,9 @@ namespace HeavyHaulers.Vehicle
                     if (!groupedWheels.Add(wheel))
                         Debug.LogWarning($"[AxleSetup] {name}/{axle.axleId}: WheelCollider {wheel.name} is assigned to more than one axle.", wheel);
 
+                    if (axle.IsDriven) expectedDrivenWheels.Add(wheel);
+                    if (axle.IsSteerable) expectedSteerableWheels.Add(wheel);
+
                     if (allWheels == null || !System.Array.Exists(allWheels, candidate => candidate == wheel))
                         Debug.LogWarning($"[AxleSetup] {name}/{axle.axleId}: WheelCollider {wheel.name} is not present in allWheels.", wheel);
                 }
@@ -180,6 +185,9 @@ namespace HeavyHaulers.Vehicle
                     this);
             }
 
+            ValidateWheelRoleMembership("driven", drivenWheels, expectedDrivenWheels);
+            ValidateWheelRoleMembership("steerable", steerableWheels, expectedSteerableWheels);
+
             if (profile != null && TruckFleetSpecifications.TryGet(profile.truckId, out TruckFleetSpecification specification))
             {
                 if (specification.TotalAxles.HasValue && axleGroups.Length != specification.TotalAxles.Value)
@@ -192,6 +200,25 @@ namespace HeavyHaulers.Vehicle
                     steerableAxleCount == 0)
                     Debug.LogWarning($"[AxleSetup] {name}: {specification.DisplayName} has no axle marked as steerable.", this);
             }
+        }
+
+        private void ValidateWheelRoleMembership(
+            string wheelRole,
+            WheelCollider[] configuredWheels,
+            HashSet<WheelCollider> expectedWheels)
+        {
+            HashSet<WheelCollider> actualWheels = new HashSet<WheelCollider>();
+            if (configuredWheels != null)
+            {
+                foreach (WheelCollider wheel in configuredWheels)
+                {
+                    if (wheel != null && !actualWheels.Add(wheel))
+                        Debug.LogWarning($"[AxleSetup] {name}: {wheelRole} wheel list contains duplicate WheelCollider {wheel.name}.", wheel);
+                }
+            }
+
+            if (!actualWheels.SetEquals(expectedWheels))
+                Debug.LogWarning($"[AxleSetup] {name}: {wheelRole} WheelCollider list does not match the wheel membership declared by axle roles.", this);
         }
 
         public bool TryGetAxleSprungMassKg(string axleId, out float sprungMassKg)
