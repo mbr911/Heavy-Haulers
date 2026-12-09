@@ -205,8 +205,13 @@ namespace HeavyHaulers.Vehicle
             if (vehicle == null) vehicle = GetComponent<TruckVehicleController>();
             if (catalogue == null) catalogue = new List<TruckWorkshopPart>();
             if (installedPartIds == null) installedPartIds = new List<string>();
-            if (useStarterPrototypeCatalogue && catalogue.Count == 0)
-                catalogue.AddRange(CreateStarterPrototypeCatalogue());
+            if (useStarterPrototypeCatalogue)
+            {
+                TruckWorkshopPart[] starterParts = CreateStarterPrototypeCatalogue();
+                foreach (TruckWorkshopPart starterPart in starterParts)
+                    if (!TryGetPart(starterPart.partId, out _))
+                        catalogue.Add(starterPart);
+            }
             RemoveDuplicateInstalledIds();
             LoadInstalledPartIds();
         }
