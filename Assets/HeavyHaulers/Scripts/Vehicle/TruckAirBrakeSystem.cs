@@ -51,6 +51,7 @@ namespace HeavyHaulers.Vehicle
         private bool governorLoading;
         private bool dryerPurgeActive;
         private bool parkingCommand;
+        private bool springBrakeLatched;
         private bool initialized;
 
         public float AirPressureBar => Mathf.Min(primaryPressureBar, secondaryPressureBar);
@@ -63,8 +64,7 @@ namespace HeavyHaulers.Vehicle
         public bool AirDryerPurging => dryerPurgeActive;
         public bool LowPressureWarning => initialized &&
             (primaryPressureBar <= lowPressureWarningBar || secondaryPressureBar <= lowPressureWarningBar);
-        public bool SpringParkingBrakeApplied => initialized &&
-            (parkingCommand || supplyPressureBar <= springBrakeApplyBar);
+        public bool SpringParkingBrakeApplied => initialized && springBrakeLatched;
         public bool FrontCircuitAvailable => primaryPressureBar > 0.1f;
         public bool RearCircuitAvailable => secondaryPressureBar > 0.1f;
         public float ServiceBrakeAvailability => initialized
@@ -140,12 +140,13 @@ namespace HeavyHaulers.Vehicle
             frontDeliveryPressureBar = MoveTowardsPressure(frontDeliveryPressureBar, frontTarget, dt);
             rearDeliveryPressureBar = MoveTowardsPressure(rearDeliveryPressureBar, rearTarget, dt);
 
-            // Spring brakes are fail-safe: loss of control air applies them; release consumes stored air.
+            // Spring brakes latch on low control pressure and release only after recovery above the release threshold.
             if (parkingCommand || supplyPressureBar <= springBrakeApplyBar)
-            {
-                frontDeliveryPressureBar = Mathf.MoveTowards(frontDeliveryPressureBar, 0f, dt * fullPedalDeliveryPressureBar / relayReleaseTimeSeconds);
-            }
-            else if (supplyPressureBar >= springBrakeReleaseBar && !parkingCommand)
+                springBrakeLatched = true;
+            else if (springBrakeLatched && supplyPressureBar >= springBrakeReleaseBar && !parkingCommand)
+                springBrakeLatched = false;
+
+            if (springBrakeLatched && !parkingCommand && supplyPressureBar >= springBrakeReleaseBar)
             {
                 float releaseDemand = springReleaseAirLitres / supplyReservoirLitres * dt;
                 supplyPressureBar = Mathf.Max(0f, supplyPressureBar - releaseDemand);
