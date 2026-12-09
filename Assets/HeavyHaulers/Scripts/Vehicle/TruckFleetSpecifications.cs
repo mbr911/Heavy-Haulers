@@ -78,7 +78,7 @@ namespace HeavyHaulers.Vehicle
                 {
                     "daf-1600-f218",
                     new TruckFleetSpecification(
-                        "daf-1600-f218", "DAF 1600 F218", 2, null, 4, null, 2, "Not confirmed",
+                        "daf-1600-f218", "DAF 1600 F218", 2, null, 4, null, null, "Not confirmed",
                         6f, "DAF 615: DF615 naturally aspirated or DT615 turbo; variant not selected",
                         6.17f, null, null, 5, "S5-35/2 or AK5-35/2; exact gearbox not selected",
                         null, "DAF 1635", 330, 120f, null, "Leaf springs",
