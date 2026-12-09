@@ -3,10 +3,10 @@
 ## Included
 
 - `DeliveryContractDefinition` is a ScriptableObject containing a stable contract ID, display text, destination site ID, required material category, required volume in cubic metres and reward in integer company-fund units.
-- `CompanyContractBoard` validates the configured catalog, accepts one contract at a time, permits cancellation, and validates a delivery before payment.
-- `ContractDeliveryZone` detects a truck entering a configured trigger and asks the board to complete the active contract.
+- `CompanyContractBoard` validates the configured catalog, accepts one contract at a time, permits cancellation, and listens for actual material discharge while the truck is inside the assigned destination site.
+- `ContractDeliveryZone` registers trucks inside a destination trigger. The board counts only material physically discharged by the dump-body controller, and only the contract's required material at its assigned site.
 - Payloads created by `PayloadMaterialDefinition` now retain their material category through dump-body discharge and payload copies. Legacy payloads without a category are deliberately rejected for contract delivery.
-- Delivery requires the truck to be stopped, the dump body to be fully lowered, and the payload material and volume to meet the contract definition.
+- Delivery completes only after the required material volume has physically discharged at the assigned site, the truck has stopped, and the dump body is fully lowered. Material still in the truck is not counted as delivered.
 - Payment and completion history are committed together through `CompanySaveSystem.TryCompleteActiveContract`. If the save fails after the payload is cleared, the board attempts to restore the payload and reports a restoration failure explicitly.
 
 ## Unity setup
@@ -19,10 +19,11 @@
 
 ## Explicit limitations
 
-- Accepted contract ID, acceptance timestamp and completed contract IDs are stored in career save schema version 2. Version 1 career files migrate in memory without discarding funds or owned trucks; the next save writes schema 2. Completion updates funds and contract history in one save transaction.
+- Accepted contract ID, acceptance timestamp, completed contract IDs and physical delivery progress are stored in career save schema version 4. Version 1–3 career files migrate in memory without discarding funds, owned trucks, contract history or stockpiles; the next save writes schema 4. Completion updates funds and contract history in one save transaction.
 - There is no material stockpile, purchase/sourcing, loader, loading interaction, partial delivery, destination-specific capacity, contract expiry, reputation, penalties or customer scheduling yet.
-- Delivery currently requires the complete required volume in one load. Excess material is not separately credited.
-- Each contract is bound to one configured destination site ID; delivery zones must use the matching ID. A different site cannot complete the active contract.
+- Partial deliveries can accumulate across visits and trucks as long as the material category and destination match. Excess material is not separately credited.
+- Each contract is bound to one configured destination site ID; delivery zones must use the matching ID. A different site cannot add delivery progress or complete the active contract.
+- Progress is saved periodically and on normal application pause/quit. A force-stop or power loss between the per-truck payload save and career progress save can still leave a small cross-store mismatch.
 - A configured reward is a data value in the game's integer fund units; the game currency display and actual economy balance remain unapproved.
 - Trigger entry is the delivery-site signal. Final collider sizing, truck stopping tolerance and body interlocks must be validated in Unity Play Mode.
 - No Unity compilation or Edit Mode tests have been run in the current environment.
