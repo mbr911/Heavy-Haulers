@@ -32,7 +32,8 @@ namespace HeavyHaulers.Vehicle
             persistentId = id.Trim();
             runtimeOnlyIdentity = false;
             TruckWorkshopSystem workshop = GetComponent<TruckWorkshopSystem>();
-            if (workshop != null)
+            // Inactive prefab instances are configured before activation; their workshop reads this ID in Start.
+            if (workshop != null && workshop.isActiveAndEnabled)
                 workshop.ConfigureTruckInstanceId(persistentId);
             return true;
         }
