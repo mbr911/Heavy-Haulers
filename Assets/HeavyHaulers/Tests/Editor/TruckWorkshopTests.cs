@@ -434,8 +434,8 @@ namespace HeavyHaulers.Vehicle.Tests
                 isTyreFitment = true,
                 tyreSize = "425/85R21",
                 requiredTyreSize = "425/85R21",
-                wheelRimInterfaceId = "533-310-ET100",
-                requiredWheelRimInterfaceId = "533-310-ET100",
+                wheelRimSizeId = "310-533",
+                requiredWheelRimSizeId = "310-533",
                 tyreLoadIndex = 156,
                 minimumTyreLoadIndex = 156,
                 tyreMaximumSpeedKph = 90f,
@@ -458,8 +458,8 @@ namespace HeavyHaulers.Vehicle.Tests
                 isTyreFitment = true,
                 tyreSize = "425/85R21",
                 requiredTyreSize = "425/85R21",
-                wheelRimInterfaceId = "533-310-ET100",
-                requiredWheelRimInterfaceId = "533-310-ET100",
+                wheelRimSizeId = "310-533",
+                requiredWheelRimSizeId = "310-533",
                 tyreLoadIndex = 156,
                 minimumTyreLoadIndex = 156,
                 tyreMaximumSpeedKph = 100f,
@@ -472,9 +472,9 @@ namespace HeavyHaulers.Vehicle.Tests
             tyre.tyreSize = "12.00R20";
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
             tyre.tyreSize = "425/85R21";
-            tyre.wheelRimInterfaceId = "254-508";
+            tyre.wheelRimSizeId = "254-508";
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
-            tyre.wheelRimInterfaceId = "533-310-ET100";
+            tyre.wheelRimSizeId = "310-533";
             tyre.tyreLoadIndex = 149;
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre, out _), Is.False);
             tyre.tyreLoadIndex = 156;
