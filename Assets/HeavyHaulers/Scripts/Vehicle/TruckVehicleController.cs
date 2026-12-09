@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using HeavyHaulers.World;
 
@@ -17,6 +18,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private WheelCollider[] drivenWheels = new WheelCollider[0];
         [SerializeField] private WheelCollider[] allWheels = new WheelCollider[0];
         [SerializeField] private WheelCollider[] steerableWheels = new WheelCollider[0];
+        [SerializeField] private TruckAxlePhysicsGroup[] axleGroups = new TruckAxlePhysicsGroup[0];
         [SerializeField] private PayloadMassModel startingPayload;
         [SerializeField, Range(0f, 1f)] private float throttle;
         [SerializeField, Range(0f, 1f)] private float brake;
@@ -50,6 +52,7 @@ namespace HeavyHaulers.Vehicle
         public float SpeedKph => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
         public TruckPhysicsProfile Profile => profile;
         public float PayloadMassKg => currentPayload == null ? 0f : currentPayload.MassKg;
+        public int AxleGroupCount => axleGroups == null ? 0 : axleGroups.Length;
 
         private void Awake()
         {
@@ -58,6 +61,7 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             ValidateFleetSpecification();
+            ValidateAxleGroups();
             body.mass = Mathf.Max(100f, profile.kerbMassKg);
             body.centerOfMass = new Vector3(0f, -profile.centerOfMassHeightMetres, 0f);
             engineRpm = profile.idleRpm;
@@ -113,6 +117,147 @@ namespace HeavyHaulers.Vehicle
                     $"[FleetSpec] {name}: {wheelRole} WheelCollider count is {actualCount}; {profile.displayName} expects {expectedCount.Value} using one collider per wheel end.",
                     this);
             }
+        }
+
+        private void ValidateAxleGroups()
+        {
+            if (axleGroups == null || axleGroups.Length == 0)
+                return;
+
+            HashSet<WheelCollider> groupedWheels = new HashSet<WheelCollider>();
+            HashSet<string> axleIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            int drivenAxleCount = 0;
+            int steerableAxleCount = 0;
+
+            for (int axleIndex = 0; axleIndex < axleGroups.Length; axleIndex++)
+            {
+                TruckAxlePhysicsGroup axle = axleGroups[axleIndex];
+                if (axle == null)
+                {
+                    Debug.LogWarning($"[AxleSetup] {name}: axle group at index {axleIndex} is null.", this);
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(axle.axleId) || !axleIds.Add(axle.axleId))
+                    Debug.LogWarning($"[AxleSetup] {name}: axle group {axleIndex} has an empty or duplicate axle ID.", this);
+
+                if (axle.IsDriven) drivenAxleCount++;
+                if (axle.IsSteerable) steerableAxleCount++;
+
+                if (axle.wheelColliders == null || axle.wheelColliders.Length == 0)
+                {
+                    Debug.LogWarning($"[AxleSetup] {name}/{axle.axleId}: axle has no WheelColliders.", this);
+                    continue;
+                }
+
+                foreach (WheelCollider wheel in axle.wheelColliders)
+                {
+                    if (wheel == null)
+                    {
+                        Debug.LogWarning($"[AxleSetup] {name}/{axle.axleId}: axle contains a null WheelCollider.", this);
+                        continue;
+                    }
+
+                    if (!groupedWheels.Add(wheel))
+                        Debug.LogWarning($"[AxleSetup] {name}/{axle.axleId}: WheelCollider {wheel.name} is assigned to more than one axle.", wheel);
+
+                    if (allWheels == null || !System.Array.Exists(allWheels, candidate => candidate == wheel))
+                        Debug.LogWarning($"[AxleSetup] {name}/{axle.axleId}: WheelCollider {wheel.name} is not present in allWheels.", wheel);
+                }
+            }
+
+            int configuredWheelCount = 0;
+            if (allWheels != null)
+            {
+                foreach (WheelCollider wheel in allWheels)
+                    if (wheel != null) configuredWheelCount++;
+            }
+
+            if (groupedWheels.Count != configuredWheelCount)
+            {
+                Debug.LogWarning(
+                    $"[AxleSetup] {name}: axle groups cover {groupedWheels.Count} unique wheel colliders, but allWheels contains {configuredWheelCount}. Every physics wheel must belong to exactly one axle group.",
+                    this);
+            }
+
+            if (profile != null && TruckFleetSpecifications.TryGet(profile.truckId, out TruckFleetSpecification specification))
+            {
+                if (specification.TotalAxles.HasValue && axleGroups.Length != specification.TotalAxles.Value)
+                    Debug.LogWarning($"[AxleSetup] {name}: configured axle groups ({axleGroups.Length}) do not match {specification.DisplayName} ({specification.TotalAxles.Value} axles).", this);
+
+                if (specification.DrivenAxles.HasValue && drivenAxleCount != specification.DrivenAxles.Value)
+                    Debug.LogWarning($"[AxleSetup] {name}: driven axle groups ({drivenAxleCount}) do not match {specification.DisplayName} ({specification.DrivenAxles.Value} driven axles).", this);
+
+                if (specification.TotalAxles.HasValue && specification.SteerableWheelColliderCount.HasValue &&
+                    steerableAxleCount == 0)
+                    Debug.LogWarning($"[AxleSetup] {name}: {specification.DisplayName} has no axle marked as steerable.", this);
+            }
+        }
+
+        public bool TryGetAxleSprungMassKg(string axleId, out float sprungMassKg)
+        {
+            sprungMassKg = 0f;
+            if (string.IsNullOrWhiteSpace(axleId) || axleGroups == null)
+                return false;
+
+            foreach (TruckAxlePhysicsGroup axle in axleGroups)
+            {
+                if (axle == null || !string.Equals(axle.axleId, axleId, System.StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                sprungMassKg = axle.TotalSprungMassKg;
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool TryGetAxleLoadShare(string axleId, out float loadShare)
+        {
+            loadShare = 0f;
+            if (!TryGetAxleSprungMassKg(axleId, out float axleMass))
+                return false;
+
+            float totalSprungMass = 0f;
+            if (axleGroups != null)
+            {
+                foreach (TruckAxlePhysicsGroup axle in axleGroups)
+                    if (axle != null) totalSprungMass += axle.TotalSprungMassKg;
+            }
+
+            if (totalSprungMass <= Mathf.Epsilon)
+                return false;
+
+            loadShare = axleMass / totalSprungMass;
+            return true;
+        }
+
+        private bool TryGetAxleSettings(WheelCollider wheel, out float targetDeflection, out float springMultiplier, out float dampingRatio)
+        {
+            if (axleGroups != null)
+            {
+                foreach (TruckAxlePhysicsGroup axle in axleGroups)
+                {
+                    if (axle == null || axle.wheelColliders == null)
+                        continue;
+
+                    foreach (WheelCollider axleWheel in axle.wheelColliders)
+                    {
+                        if (axleWheel != wheel)
+                            continue;
+
+                        targetDeflection = Mathf.Max(0.02f, axle.targetStaticDeflectionMetres);
+                        springMultiplier = Mathf.Max(0.1f, axle.springRateMultiplier);
+                        dampingRatio = Mathf.Clamp(axle.dampingRatio, 0.1f, 2f);
+                        return true;
+                    }
+                }
+            }
+
+            targetDeflection = 0.12f;
+            springMultiplier = 1f;
+            dampingRatio = 0.7f;
+            return false;
         }
 
         private void FixedUpdate()
@@ -308,14 +453,16 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
-            const float targetStaticDeflectionMetres = 0.12f;
             foreach (WheelCollider wheel in allWheels)
             {
                 if (wheel == null) continue;
+
+                TryGetAxleSettings(wheel, out float targetDeflection, out float springMultiplier, out float dampingRatio);
                 float sprungMass = wheel.sprungMass;
                 JointSpring spring = wheel.suspensionSpring;
-                spring.spring = sprungMass * Physics.gravity.magnitude / targetStaticDeflectionMetres;
-                spring.damper = 2f * Mathf.Sqrt(spring.spring * sprungMass) * 0.7f;
+                spring.spring = sprungMass * Physics.gravity.magnitude /
+                                targetDeflection * springMultiplier;
+                spring.damper = 2f * Mathf.Sqrt(spring.spring * sprungMass) * dampingRatio;
                 spring.targetPosition = suspensionTargetPosition;
                 wheel.suspensionSpring = spring;
             }
@@ -348,6 +495,18 @@ namespace HeavyHaulers.Vehicle
             report.Append($" | sum={totalSprungMass:F1} kg | delta={totalSprungMass - body.mass:+0.0;-0.0;0.0} kg");
             if (validWheelCount > 0)
                 report.Append($" | rear={rearSprungMass:F1} kg");
+
+            if (axleGroups != null)
+            {
+                foreach (TruckAxlePhysicsGroup axle in axleGroups)
+                {
+                    if (axle == null) continue;
+                    float axleMass = axle.TotalSprungMassKg;
+                    float share = totalSprungMass > Mathf.Epsilon ? axleMass / totalSprungMass : 0f;
+                    report.Append($" | axle[{axle.axleId}:{axle.role}]={axleMass:F1} kg ({share:P1})");
+                }
+            }
+
             Debug.Log(report.ToString(), this);
         }
 
