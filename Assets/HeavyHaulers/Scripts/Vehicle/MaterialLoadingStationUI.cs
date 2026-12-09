@@ -1,0 +1,168 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.Vehicle
+{
+    /// <summary>
+    /// Presents the available material volume and requests a safe partial/full truck load.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class MaterialLoadingStationUI : MonoBehaviour
+    {
+        [SerializeField] private MaterialLoadingStation loadingStation;
+        [SerializeField] private TruckVehicleController activeTruck;
+        [SerializeField] private TruckDumpBodyController dumpBody;
+        [SerializeField] private Slider requestedVolumeSlider;
+        [SerializeField] private Button loadButton;
+        [SerializeField] private Text materialStatusText;
+        [SerializeField] private Text truckCapacityText;
+        [SerializeField] private Text requestedVolumeText;
+        [SerializeField] private Text feedbackText;
+
+        private float maximumLoadableVolume;
+        private bool interactionReady;
+
+        private void OnEnable()
+        {
+            if (requestedVolumeSlider != null)
+                requestedVolumeSlider.onValueChanged.AddListener(UpdateRequestedLabel);
+            if (loadButton != null)
+                loadButton.onClick.AddListener(LoadMaterial);
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (requestedVolumeSlider != null)
+                requestedVolumeSlider.onValueChanged.RemoveListener(UpdateRequestedLabel);
+            if (loadButton != null)
+                loadButton.onClick.RemoveListener(LoadMaterial);
+        }
+
+        public void Configure(MaterialLoadingStation station, TruckVehicleController truck)
+        {
+            loadingStation = station;
+            activeTruck = truck;
+            dumpBody = truck == null ? null : truck.GetComponent<TruckDumpBodyController>();
+            Refresh();
+        }
+
+        public void ConfigureTruck(TruckVehicleController truck)
+        {
+            activeTruck = truck;
+            dumpBody = truck == null ? null : truck.GetComponent<TruckDumpBodyController>();
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            maximumLoadableVolume = 0f;
+            interactionReady = false;
+
+            if (loadingStation == null || activeTruck == null || dumpBody == null ||
+                loadingStation.Material == null || activeTruck.Profile == null)
+            {
+                SetText(materialStatusText, "Loading station, material or truck setup is unavailable.");
+                SetText(truckCapacityText, string.Empty);
+                SetSliderMaximum(0f);
+                return;
+            }
+
+            PayloadMaterialDefinition material = loadingStation.Material;
+            PayloadMassModel current = activeTruck.CurrentPayload;
+            float currentVolume = current == null ? 0f : current.volumeCubicMetres;
+            float currentMass = current == null ? 0f : current.MassKg;
+            float density = material.BulkDensityKgPerCubicMetre;
+            bool payloadCompatible = current == null ||
+                (current.HasValidPhysicalValues && current.hasMaterialType &&
+                 current.materialType == material.MaterialType);
+
+            TruckPhysicsProfile profile = activeTruck.Profile;
+            float bodyCapacity = Mathf.Max(0f, profile.bodyCapacityCubicMetres * profile.bodyFillFactor);
+            float remainingBodyVolume = Mathf.Max(0f, bodyCapacity - currentVolume);
+            float remainingPayloadMass = Mathf.Max(0f, profile.maxPayloadMassKg - currentMass);
+            float maximumByMass = density > 0f ? remainingPayloadMass / density : 0f;
+
+            maximumLoadableVolume = payloadCompatible
+                ? Mathf.Min(
+                    loadingStation.AvailableVolumeCubicMetres,
+                    remainingBodyVolume,
+                    maximumByMass)
+                : 0f;
+
+            interactionReady = loadingStation.IsTruckInsideZone(activeTruck) &&
+                activeTruck.SpeedKph <= loadingStation.MaximumLoadingSpeedKph &&
+                dumpBody.IsLowered && maximumLoadableVolume > 0.0001f;
+
+            string reason = string.Empty;
+            if (!payloadCompatible)
+                reason = "Unload the different/invalid material before loading this material.";
+            else if (!loadingStation.IsTruckInsideZone(activeTruck))
+                reason = "Move the truck into the loading area.";
+            else if (activeTruck.SpeedKph > loadingStation.MaximumLoadingSpeedKph)
+                reason = "Stop the truck before loading.";
+            else if (!dumpBody.IsLowered)
+                reason = "Lower the dump body before loading.";
+            else if (maximumLoadableVolume <= 0.0001f)
+                reason = "No load available: stockpile empty or truck at capacity.";
+
+            SetText(materialStatusText,
+                material.MaterialType + " | Stock: " +
+                loadingStation.AvailableVolumeCubicMetres.ToString("0.00") + " m3" +
+                (string.IsNullOrEmpty(reason) ? string.Empty : "\n" + reason));
+            SetText(truckCapacityText,
+                "Truck payload: " + currentMass.ToString("N0") + " / " +
+                profile.maxPayloadMassKg.ToString("N0") + " kg | Body: " +
+                currentVolume.ToString("0.00") + " / " + bodyCapacity.ToString("0.00") + " m3");
+
+            SetSliderMaximum(maximumLoadableVolume);
+        }
+
+        public void LoadMaterial()
+        {
+            if (!interactionReady || loadingStation == null ||
+                activeTruck == null || dumpBody == null || requestedVolumeSlider == null)
+                return;
+
+            if (loadingStation.TryLoad(
+                activeTruck, dumpBody, requestedVolumeSlider.value,
+                out float loadedVolume, out string error))
+            {
+                SetText(feedbackText, "Loaded " + loadedVolume.ToString("0.00") + " m3 of " +
+                    loadingStation.Material.MaterialType + ".");
+            }
+            else
+            {
+                SetText(feedbackText, error);
+            }
+
+            Refresh();
+        }
+
+        private void SetSliderMaximum(float maximum)
+        {
+            if (requestedVolumeSlider == null)
+                return;
+
+            requestedVolumeSlider.minValue = 0f;
+            requestedVolumeSlider.maxValue = Mathf.Max(0f, maximum);
+            requestedVolumeSlider.SetValueWithoutNotify(Mathf.Max(0f, maximum));
+            requestedVolumeSlider.interactable = interactionReady && maximum > 0.0001f;
+            UpdateRequestedLabel(requestedVolumeSlider.value);
+        }
+
+        private void UpdateRequestedLabel(float volume)
+        {
+            SetText(requestedVolumeText, "Requested: " + Mathf.Max(0f, volume).ToString("0.00") + " m3");
+            if (loadButton != null)
+                loadButton.interactable = interactionReady && volume > 0.0001f &&
+                    volume <= maximumLoadableVolume + 0.0001f;
+        }
+
+        private static void SetText(Text target, string value)
+        {
+            if (target != null)
+                target.text = value ?? string.Empty;
+        }
+    }
+}
