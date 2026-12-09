@@ -44,4 +44,6 @@ The HUD has not yet been wired into a production scene or tested in Unity/Androi
 - `ResetLayout` removes the saved profile. Set a distinct `profileId` if separate HUD layouts are needed.
 - Disable customization when the player exits layout mode. Normal control visibility and safety gates remain owned by `ContextAwareVehicleHUD` and the vehicle controllers.
 
-This is the runtime persistence/controller layer, not a finished layout-editor screen. The production Canvas still needs to provide the edit-mode buttons/sliders and connect their Unity UI events to these public methods. No production scene or device validation is present yet.
+`HudLayoutEditorUI` now provides the in-game screen controller for the layout profile. Assign a legacy UI Dropdown for control selection, Sliders for width/height/opacity, Buttons for edit mode, four-way nudging, save and reset, plus optional feedback Text fields. The dropdown is populated from the unique registered control IDs. The customizer captures the authored scene layout on Awake, so Reset restores the original positions, sizes and opacity instead of merely deleting the saved profile.
+
+This completes the reusable UI controller source, but not the production Canvas itself: the scene must still supply and wire the actual controls/prefabs, and the sliders should be configured with ranges appropriate for the chosen Canvas scale. No production scene or device validation is present yet.
