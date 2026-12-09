@@ -27,6 +27,8 @@ namespace HeavyHaulers.Vehicle
         public float FuelLitres => fuelLitres;
         public float FuelLevel01 => tankCapacityLitres <= 0f ? 0f : Mathf.Clamp01(fuelLitres / tankCapacityLitres);
         public float TankCapacityLitres => tankCapacityLitres;
+        public float FactoryTankCapacityLitres => factoryTankCapacityLitres;
+        public float FuelMassKg => fuelLitres * fuelDensityKgPerLitre;
         public bool IsEnabled => tankCapacityLitres > 0f;
         public bool CanRunEngine => !IsEnabled || fuelLitres > 0.0001f;
 
