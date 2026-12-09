@@ -54,12 +54,11 @@ namespace HeavyHaulers.Editor
             if (canvas == null)
                 canvas = CreateCanvas();
 
-            GameObject root = new GameObject("Navigation Minimap",
-                typeof(RectTransform), typeof(NavigationMinimapHUD));
+            GameObject root = new GameObject("Navigation Minimap", typeof(RectTransform));
             Undo.RegisterCreatedObjectUndo(root, "Create Navigation Minimap");
             root.transform.SetParent(canvas.transform, false);
 
-            NavigationMinimapHUD hud = root.GetComponent<NavigationMinimapHUD>();
+            NavigationMinimapHUD hud = Undo.AddComponent<NavigationMinimapHUD>(root);
             hud.Configure(tracker, catalog, truck);
 
             Selection.activeGameObject = root;
