@@ -126,6 +126,132 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void EngineTorqueCurveInterpolatesBetweenMeasuredPoints()
+        {
+            var profile = new TruckPhysicsProfile
+            {
+                truckId = "test",
+                ratedPowerHp = 200f,
+                peakTorqueNm = 500f,
+                idleRpm = 600f,
+                peakTorqueRpm = 1400f,
+                redlineRpm = 2400f,
+                engineTorqueCurve = new[]
+                {
+                    new EngineTorquePoint { rpm = 600f, torqueNm = 300f },
+                    new EngineTorquePoint { rpm = 1400f, torqueNm = 500f },
+                    new EngineTorquePoint { rpm = 2400f, torqueNm = 350f }
+                }
+            };
+
+            Assert.That(profile.IsValid(out _), Is.True);
+            Assert.That(profile.EvaluateEngineTorqueNm(1000f), Is.EqualTo(400f).Within(0.001f));
+            Assert.That(profile.EvaluateEngineTorqueNm(1900f), Is.EqualTo(425f).Within(0.001f));
+        }
+
+        [Test]
+        public void TruckProfileRejectsUnorderedTorqueCurve()
+        {
+            var profile = new TruckPhysicsProfile
+            {
+                truckId = "test",
+                engineTorqueCurve = new[]
+                {
+                    new EngineTorquePoint { rpm = 1400f, torqueNm = 500f },
+                    new EngineTorquePoint { rpm = 1000f, torqueNm = 450f }
+                }
+            };
+
+            Assert.That(profile.IsValid(out _), Is.False);
+        }
+
+        [Test]
+        public void TruckProfileRejectsNonFiniteGearRatio()
+        {
+            var profile = new TruckPhysicsProfile
+            {
+                truckId = "test",
+                forwardGears = 2,
+                forwardGearRatios = new[] { 4f, float.NaN }
+            };
+
+            Assert.That(profile.IsValid(out _), Is.False);
+        }
+
+        [Test]
+        public void PayloadRejectsNonFiniteAndOverflowedPhysicalValues()
+        {
+            var nanPayload = new PayloadMassModel
+            {
+                volumeCubicMetres = float.NaN,
+                densityKgPerCubicMetre = 1000f
+            };
+            var overflowPayload = new PayloadMassModel
+            {
+                volumeCubicMetres = float.MaxValue,
+                densityKgPerCubicMetre = float.MaxValue
+            };
+
+            Assert.That(nanPayload.HasValidPhysicalValues, Is.False);
+            Assert.That(overflowPayload.HasValidPhysicalValues, Is.False);
+        }
+
+        [Test]
+        public void SignedPayloadCenterOffsetsRemainValid()
+        {
+            var payload = new PayloadMassModel
+            {
+                volumeCubicMetres = 1f,
+                densityKgPerCubicMetre = 1000f,
+                longitudinalCenterMetres = -1f,
+                verticalCenterMetres = -0.2f
+            };
+
+            Assert.That(payload.HasValidPhysicalValues, Is.True);
+            Assert.That(payload.LocalCenterOfMass.z, Is.EqualTo(-1f));
+            Assert.That(payload.LocalCenterOfMass.y, Is.EqualTo(-0.2f));
+        }
+
+        [Test]
+        public void AirBrakeReservoirPressureFallsUnderSustainedBraking()
+        {
+            var gameObject = new GameObject("AirBrakeTest");
+            try
+            {
+                var brakes = gameObject.AddComponent<TruckAirBrakeSystem>();
+                float initialPressure = brakes.AirPressureBar;
+
+                brakes.Simulate(1f, false, 1f);
+
+                Assert.That(brakes.AirPressureBar, Is.LessThan(initialPressure));
+                Assert.That(brakes.ServiceBrakeAvailability, Is.GreaterThan(0f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
+        public void AirBrakeLowPressureAppliesSpringParkingBrake()
+        {
+            var gameObject = new GameObject("AirBrakeLowPressureTest");
+            try
+            {
+                var brakes = gameObject.AddComponent<TruckAirBrakeSystem>();
+                brakes.SetReservoirPressureForTesting(3f);
+
+                Assert.That(brakes.LowPressureWarning, Is.True);
+                Assert.That(brakes.SpringParkingBrakeApplied, Is.True);
+                Assert.That(brakes.ServiceBrakeAvailability, Is.EqualTo(0f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
         public void TruckProfileRejectsDrivenAxlesAboveTotalAxles()
         {
             var profile = new TruckPhysicsProfile
