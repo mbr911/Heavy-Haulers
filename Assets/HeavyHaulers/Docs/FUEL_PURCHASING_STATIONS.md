@@ -8,6 +8,7 @@
 - Refuelling is limited by the truck's configured tank capacity and the requested volume.
 - Cost is rounded up to the next integer company-fund unit using decimal arithmetic, with overflow checks.
 - Company funds are deducted before fuel is dispensed. If the fuel system rejects dispensing, the station attempts to refund the payment.
+- The updated fuel level is immediately saved through `TruckWorkshopSystem`. If vehicle-state saving fails, the station restores the previous fuel level and attempts to refund the company payment.
 - Trucks without a configured fuel tank cannot purchase fuel.
 
 ## Unity setup
@@ -22,7 +23,7 @@
 
 - Fuel price, station availability, diesel grade/quality and regional price differences require economy design and approved data.
 - Fuel-station UI, nozzle/animation, sound, payment feedback and station placement are not wired into a production scene.
-- Fuel and company funds are persisted by their respective systems, but the purchase is not a cross-system crash-atomic transaction. A unified vehicle/career transaction is still required before release.
+- Fuel and company funds are persisted by their respective systems, but the purchase is not a cross-system crash-atomic transaction. A process interruption between the career-fund write and the per-truck workshop write can still produce a mismatch. A unified vehicle/career transaction is still required before release.
 - Validate tank mass changes, fuel consumption and refuelling lifecycle in Unity Play Mode.
 
 ## Verification
