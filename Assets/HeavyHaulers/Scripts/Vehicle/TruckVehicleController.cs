@@ -41,7 +41,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float steeringAngle = 28f;
         [SerializeField, Min(0f)] private float shiftDuration = 0.35f;
         [SerializeField, Min(0f)] private float reverseEngageSpeedKph = 1.5f;
-        [SerializeField, Min(0f)] private float rollingResistanceForce = 120f;
+        [SerializeField, Range(0f, 0.03f)] private float rollingResistanceCoefficient = 0.008f;
         [SerializeField] private bool handbrake;
         [SerializeField] private bool logSuspensionDiagnostics = true;
         [SerializeField, Range(0f, 1f)] private float suspensionTargetPosition = 0.5f;
@@ -1299,7 +1299,22 @@ namespace HeavyHaulers.Vehicle
             Vector3 velocity = body.linearVelocity;
             if (velocity.sqrMagnitude < 0.01f) return;
 
-            Vector3 drag = -velocity.normalized * rollingResistanceForce * workshopRollingResistanceMultiplier;
+            float surfaceResistance = rollingResistanceCoefficient;
+            if (activeSurfaces != null)
+            {
+                float resistanceTotal = 0f;
+                int resistanceCount = 0;
+                for (int i = 0; i < activeSurfaces.Length; i++)
+                {
+                    if (activeSurfaces[i] == null || activeSurfaces[i].Profile == null) continue;
+                    resistanceTotal += Mathf.Clamp(activeSurfaces[i].Profile.rollingResistance, 0f, 0.3f);
+                    resistanceCount++;
+                }
+                if (resistanceCount > 0) surfaceResistance = resistanceTotal / resistanceCount;
+            }
+            float rollingForce = body.mass * Physics.gravity.magnitude *
+                                 Mathf.Max(0f, surfaceResistance) * workshopRollingResistanceMultiplier;
+            Vector3 drag = -velocity.normalized * rollingForce;
             const float airDensity = 1.225f;
             float speed = velocity.magnitude;
             float aeroMagnitude = 0.5f * airDensity * profile.aerodynamicDragCoefficient *
