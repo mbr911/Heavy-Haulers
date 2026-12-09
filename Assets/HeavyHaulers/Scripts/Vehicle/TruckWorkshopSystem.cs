@@ -40,6 +40,7 @@ namespace HeavyHaulers.Vehicle
         public string[] compatibleTruckIds = Array.Empty<string>();
         public string[] requiredPartIds = Array.Empty<string>();
         public string[] incompatiblePartIds = Array.Empty<string>();
+        public TruckPartFitmentRecord[] fitmentRecords = Array.Empty<TruckPartFitmentRecord>();
         [Min(0f)] public float purchaseCost;
         public bool prototypeGameplayPart = true;
         public bool requiresFuturePhysicsSystem;
@@ -397,8 +398,7 @@ namespace HeavyHaulers.Vehicle
                 return Fail(preview, "This upgrade is listed for the full workshop catalogue, but its dedicated physics subsystem is not connected yet. It cannot be installed in this build.");
             TruckPowertrainConditionSystem conditionSystem = GetComponent<TruckPowertrainConditionSystem>();
             if (part.requiresPowertrainConditionSystem && conditionSystem == null)
-                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");
-            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;
+                return Fail(preview, "This part requires TruckPowertrainConditionSystem on the truck prefab before it can be installed.");            bool turbochargedBuild = conditionSystem != null && conditionSystem.IsTurbochargedEngine;
             turbochargedBuild |= BuildModifiers(null, null).turbochargerInstalled;
             if (part.requiresTurbochargedEngine && !turbochargedBuild)
                 return Fail(preview, "This intercooler requires a turbocharged engine or an installed compatible turbocharger kit.");
@@ -765,7 +765,26 @@ namespace HeavyHaulers.Vehicle
                 error = "This Shacman configuration already includes an exhaust brake.";
                 return false;
             }
-            if (part.compatibleTruckIds != null && part.compatibleTruckIds.Length > 0)
+            if (part.fitmentRecords != null && part.fitmentRecords.Length > 0)
+            {
+                TruckPartFitmentRecord record = null;
+                foreach (TruckPartFitmentRecord candidate in part.fitmentRecords)
+                {
+                    if (candidate != null && string.Equals(candidate.truckId, truckId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        record = candidate;
+                        break;
+                    }
+                }
+                if (record == null)
+                {
+                    error = "No engineering fitment record exists for this part on the selected truck.";
+                    return false;
+                }
+                if (!TruckPartFitmentCompatibility.IsCompatible(record, out error))
+                    return false;
+            }
+            else if (part.compatibleTruckIds != null && part.compatibleTruckIds.Length > 0)
             {
                 bool match = false;
                 foreach (string compatibleId in part.compatibleTruckIds)
@@ -797,8 +816,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (installedParts == null || string.IsNullOrWhiteSpace(partId)) return false;
             foreach (TruckWorkshopPart installed in installedParts)
-            {
-                if (installed == null || installed.requiredPartIds == null) continue;
+            {                if (installed == null || installed.requiredPartIds == null) continue;
                 foreach (string requiredId in installed.requiredPartIds)
                     if (string.Equals(requiredId, partId, StringComparison.OrdinalIgnoreCase))
                         return true;
