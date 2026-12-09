@@ -13,6 +13,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Transform rowsRoot;
         [SerializeField] private TruckWorkshopMetricRowUI metricRowPrefab;
         [SerializeField] private Text partTitle;
+        [SerializeField] private Text partDetails;
         [SerializeField] private Text statusText;
         [SerializeField] private Button installButton;
         [SerializeField] private Button removeButton;
@@ -65,6 +66,12 @@ namespace HeavyHaulers.Vehicle
                 partTitle.text = action + preview.PartName;
                 if (!pendingRemoval && preview.ReplacesInstalledPart)
                     partTitle.text += $"\nReplacing: {preview.ReplacedPartName}";
+            }
+
+            if (partDetails != null)
+            {
+                string prototypeLabel = preview.IsPrototypePart ? "PROTOTYPE FITMENT - verify exact truck compatibility" : "Verified fitment";
+                partDetails.text = $"{preview.Description}\\n{prototypeLabel}: {preview.FitmentNote}\\nPart cost: {preview.PurchaseCost:0} currency units";
             }
 
             if (rowsRoot != null)
