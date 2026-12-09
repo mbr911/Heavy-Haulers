@@ -382,9 +382,18 @@ namespace HeavyHaulers.Vehicle
         public void ConfigureTruckInstanceId(string instanceId)
         {
             if (string.IsNullOrWhiteSpace(instanceId)) return;
+            List<string> prefabBuild = new List<string>(installedPartIds);
             truckInstanceId = instanceId.Trim();
-            installedPartIds.Clear();
-            LoadInstalledPartIds();
+            if (PlayerPrefs.HasKey(GetSaveKey()))
+            {
+                installedPartIds.Clear();
+                LoadInstalledPartIds();
+            }
+            else
+            {
+                installedPartIds.Clear();
+                installedPartIds.AddRange(prefabBuild);
+            }
             ApplyInstalledBuild();
         }
 
