@@ -515,6 +515,12 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(kama.prototypeGameplayPart, Is.False);
             Assert.That(o184.prototypeGameplayPart, Is.False);
             Assert.That(hilo.prototypeGameplayPart, Is.False);
+            Assert.That(kama.configurationOnly, Is.True);
+            Assert.That(o184.configurationOnly, Is.True);
+            Assert.That(hilo.configurationOnly, Is.True);
+            Assert.That(kama.priceRequiresQuote, Is.True);
+            Assert.That(o184.priceRequiresQuote, Is.True);
+            Assert.That(hilo.priceRequiresQuote, Is.True);
             Assert.That(kama.fitmentRecords.Length, Is.EqualTo(1));
             Assert.That(o184.fitmentRecords.Length, Is.EqualTo(1));
             Assert.That(hilo.fitmentRecords.Length, Is.EqualTo(1));
