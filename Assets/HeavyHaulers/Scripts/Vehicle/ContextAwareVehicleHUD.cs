@@ -63,6 +63,13 @@ namespace HeavyHaulers.Vehicle
                 parkingBrakeButton.onClick.RemoveListener(ToggleParkingBrake);
         }
 
+        public void Configure(TruckVehicleController target)
+        {
+            vehicle = target;
+            dumpBody = vehicle == null ? null : vehicle.GetComponent<TruckDumpBodyController>();
+            RefreshControls();
+        }
+
         public void RefreshControls()
         {
             if (vehicle == null)
