@@ -252,6 +252,13 @@ namespace HeavyHaulers.Vehicle
                 Finite(item.quantity) && item.quantity + 0.0001f >= requiredQuantity;
         }
 
+        public static bool CanConsumeStock(CompanyInventoryRecord item, float requiredQuantity)
+        {
+            return HasStockForRequirement(item, requiredQuantity) &&
+                Finite(item.totalConsumedQuantity) &&
+                item.totalConsumedQuantity <= float.MaxValue - requiredQuantity;
+        }
+
         public static bool CanReceiveStock(CompanyInventoryRecord item, float receivedQuantity)
         {
             return item != null && Finite(receivedQuantity) && receivedQuantity > 0f &&
@@ -279,7 +286,7 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
             availableQuantity = item.quantity;
-            canConsume = HasStockForRequirement(item, requiredQuantity);
+            canConsume = CanConsumeStock(item, requiredQuantity);
             if (!Finite(requiredQuantity) || requiredQuantity <= 0f)
             {
                 error = "Required stock quantity must be finite and positive.";
@@ -293,7 +300,7 @@ namespace HeavyHaulers.Vehicle
             error = string.Empty;
             if (!EnsureReady(out error)) return false;
             CompanyInventoryRecord item = FindInventory(productId);
-            if (item == null || !Finite(quantity) || quantity <= 0f || item.quantity + 0.0001f < quantity)
+            if (!CanConsumeStock(item, quantity))
             { error = "Inventory item is missing or stock is insufficient."; return false; }
             float previous = item.quantity;
             item.quantity = Mathf.Max(0f, item.quantity - quantity);
