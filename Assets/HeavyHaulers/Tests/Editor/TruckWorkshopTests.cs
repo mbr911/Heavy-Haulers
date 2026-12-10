@@ -337,12 +337,16 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(ural.RatedPayloadMassKg, Is.EqualTo(10000f));
             Assert.That(ural.ReinforcedSuspensionPayloadMassKg, Is.Null);
             Assert.That(ural.DifferentialRatio, Is.Null, "7.49 is the drive axle ratio, not a differential ratio.");
-            Assert.That(ural.DumpBodyOptions.Count, Is.EqualTo(4));
+            Assert.That(ural.DumpBodyOptions.Count, Is.EqualTo(5));
             Assert.That(ural.DumpBodyOptions[0].ConfigurationId, Is.EqualTo("bucket-8-tailgate"));
             Assert.That(ural.DumpBodyOptions[0].BodyType, Is.EqualTo(TruckDumpBodyType.Bucket));
             Assert.That(ural.DumpBodyOptions[0].CapacityCubicMetres, Is.EqualTo(8f));
             Assert.That(ural.DumpBodyOptions[0].HasTailgate, Is.True);
             Assert.That(ural.DumpBodyOptions[0].MaximumTippingAngleDegrees, Is.EqualTo(55f));
+            Assert.That(ural.DumpBodyOptions[1].ConfigurationId, Is.EqualTo("bucket-8-no-tailgate"));
+            Assert.That(ural.DumpBodyOptions[1].CapacityCubicMetres, Is.EqualTo(8f));
+            Assert.That(ural.DumpBodyOptions[1].HasTailgate, Is.False);
+            Assert.That(ural.DumpBodyOptions[1].MaximumTippingAngleDegrees, Is.Null);
             Assert.That(ural.DumpBodyOptions[1].ConfigurationId, Is.EqualTo("bucket-10-tailgate"));
             Assert.That(ural.DumpBodyOptions[1].CapacityCubicMetres, Is.EqualTo(10f));
             Assert.That(ural.DumpBodyOptions[1].BodyType, Is.EqualTo(TruckDumpBodyType.Bucket));
