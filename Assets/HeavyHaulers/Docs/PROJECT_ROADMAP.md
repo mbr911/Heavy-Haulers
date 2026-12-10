@@ -88,7 +88,8 @@
 - [x] Record stock opening balances, purchases and issues as quantity-aware ledger entries.
 - [x] Add recent-quote and exchange-rate freshness checks to procurement advice; carry outstanding wages for employees after dismissal.
 - [x] Add a company management dashboard script for funds, staff, payroll liabilities, inventory cover, reorder alerts and recent transactions.
-- [ ] Place and wire the dashboard in a production Canvas; author real employee wages, stock records and market quote IDs.
+- [x] Add company-dashboard controller actions and summary display for supplier order placement, pending/partial/received orders, partial delivery receipt and pre-delivery cancellation.
+- [ ] Place and wire the dashboard and supplier-order controls in a production Canvas; author real employee wages, stock records, supplier records and market quote IDs.
 - [x] Add a separate versioned company business save for employees, roles, wages, wage arrears, stock records, supplier lead time/reliability and a bounded accounting ledger.
 - [x] Add business-day payroll charged against company funds, with unpaid wage liabilities and rollback if business records cannot be saved.
 - [x] Add accountant/procurement staff experience progression and quote-aware stock/reorder advice based on stock cover, supplier lead time/reliability and recent market movement.
