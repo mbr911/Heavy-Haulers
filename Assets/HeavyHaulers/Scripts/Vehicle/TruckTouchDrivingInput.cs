@@ -49,6 +49,31 @@ namespace HeavyHaulers.Vehicle
             RefreshFeedback();
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                ResetTouchInputs();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                ResetTouchInputs();
+        }
+
+        private void OnDisable()
+        {
+            ResetTouchInputs();
+        }
+
+        private void ResetTouchInputs()
+        {
+            if (steeringSlider != null)
+                steeringSlider.SetValueWithoutNotify(0f);
+            if (vehicle != null)
+                vehicle.SetSteering(0f);
+        }
+
         private void OnDestroy()
         {
             if (steeringSlider != null) steeringSlider.onValueChanged.RemoveListener(ApplySteering);
