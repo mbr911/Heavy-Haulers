@@ -28,7 +28,8 @@ namespace HeavyHaulers.Editor
             var prefabSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             var deliveryZoneSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             var suppliedMaterialTypes = new HashSet<PayloadMaterialType>();
-            var stockpileIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            var prefabStockpileIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            var sceneStockpileIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             int prefabCount = 0;
             int missingDeliveryIdentity = 0;
             int missingSupplierIdentity = 0;
@@ -93,7 +94,7 @@ namespace HeavyHaulers.Editor
                                     "' is attached to non-supplier work-site kind " + station.WorkSiteIdentity.Kind + ".");
                             if (station.Material != null)
                                 suppliedMaterialTypes.Add(station.Material.MaterialType);
-                            if (string.IsNullOrWhiteSpace(station.StockpileId) || !stockpileIds.Add(station.StockpileId))
+                            if (string.IsNullOrWhiteSpace(station.StockpileId) || !prefabStockpileIds.Add(station.StockpileId))
                                 report.AppendLine("- [!] Loading station '" + station.name +
                                     "' has an empty or duplicate stockpile ID: " + station.StockpileId + ".");
                         }
@@ -148,7 +149,9 @@ namespace HeavyHaulers.Editor
                     foreach (ContractDeliveryZone zone in sceneDeliveryZones)
                     {
                         WorldWorkSiteIdentity identity = zone.WorkSiteIdentity;
-                        if (identity != null && identity.AcceptsContractDeliveries)
+                        if (identity == null)
+                            missingDeliveryIdentity++;
+                        else if (identity.AcceptsContractDeliveries)
                             deliveryZoneSiteIds.Add(identity.SiteId);
                         if (zone.ContractBoard == null)
                             deliveryZonesWithoutDirectBoard++;
@@ -157,10 +160,14 @@ namespace HeavyHaulers.Editor
                     MaterialLoadingStation[] sceneLoadingStations = root.GetComponentsInChildren<MaterialLoadingStation>(true);
                     foreach (MaterialLoadingStation station in sceneLoadingStations)
                     {
-                        if (station.WorkSiteIdentity == null) continue;
+                        if (station.WorkSiteIdentity == null)
+                        {
+                            missingSupplierIdentity++;
+                            continue;
+                        }
                         if (station.Material != null)
                             suppliedMaterialTypes.Add(station.Material.MaterialType);
-                        if (!string.IsNullOrWhiteSpace(station.StockpileId) && !stockpileIds.Add(station.StockpileId))
+                        if (!string.IsNullOrWhiteSpace(station.StockpileId) && !sceneStockpileIds.Add(station.StockpileId))
                             report.AppendLine("- [!] Duplicate supplier stockpile ID in loaded scene: " + station.StockpileId + ".");
                     }
                 }
@@ -194,7 +201,9 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- [!] Contract '" + contract.ContractId + "' is not assigned to any inspected company contract board.");
             report.AppendLine("- Linked delivery destination zones: " + deliveryZoneSiteIds.Count + ".");
             report.AppendLine("- Linked supplier material categories: " + suppliedMaterialTypes.Count + ".");
-            report.AppendLine("- Unique supplier stockpile IDs inspected: " + stockpileIds.Count + ".");
+            report.AppendLine("- Unique supplier stockpile IDs inspected: " +
+                (prefabStockpileIds.Count + sceneStockpileIds.Count) +
+                " (prefab templates and placed scene instances are audited separately).");
 
             if (issues.Count == 0)
                 report.AppendLine("- [x] Cross-system catalog and site links passed validation.");
