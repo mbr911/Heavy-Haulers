@@ -68,10 +68,10 @@ namespace HeavyHaulers.Vehicle
 
             float speed = IsFinite(vehicle.SpeedKph) ? Mathf.Max(0f, vehicle.SpeedKph) : 0f;
             float rpm = IsFinite(vehicle.EngineRpm) ? Mathf.Max(0f, vehicle.EngineRpm) : 0f;
-            SetText(speedText, speed.ToString("0.0") + " km/h");
-            SetText(engineRpmText, rpm.ToString("0") + " rpm");
-            SetText(gearText, FormatGear(vehicle.CurrentGear) +
-                (vehicle.IsAutomaticTransmission ? " | AUTO" : " | MANUAL"));
+            if (speedText != null) speedText.text = speed.ToString("0.0") + " km/h";
+            if (engineRpmText != null) engineRpmText.text = rpm.ToString("0") + " rpm";
+            if (gearText != null) gearText.text = FormatGear(vehicle.CurrentGear) +
+                (vehicle.IsAutomaticTransmission ? " | AUTO" : " | MANUAL");
 
             if (fuelSystem != null)
             {
