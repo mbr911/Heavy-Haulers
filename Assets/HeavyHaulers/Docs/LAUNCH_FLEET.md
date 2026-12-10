@@ -24,11 +24,12 @@ The factory supplement DE 137-1 (2016) illustrates the following pairings for th
 | Configuration ID | Body type | Capacity | Tailgate | Maximum unloaded lift angle |
 |---|---|---:|---|---:|
 | bucket-8-tailgate | Bucket | 8 m³ | Yes | 55° |
+| bucket-8-no-tailgate | Bucket | 8 m³ | No | Not specified in the extracted factory table |
 | box-8_5-tailgate | Box | 8.5 m³ | Yes | 50° |
 | bucket-10-tailgate | Bucket | 10 m³ | Yes | 55° |
 | box-11_5-tailgate | Box | 11.5 m³ | Yes | 50° |
 
-The factory supplement also shows an 8 m³ bucket without a tailgate. It is not exposed as a selectable option because the current option record does not model its distinct rear-gate hardware. The current selector changes capacity and maximum lift angle only; it does not swap a 3D body mesh or change body tare mass. Those remain production integration tasks, not completed features.
+The 8 m³ bucket without a tailgate is now represented as a separate selectable workshop configuration. The source table does not state a maximum unloaded tipping angle for that no-tailgate variant, so the game returns to the prefab's game-tuned default angle instead of reusing the 55° value documented for the tailgate version. The selector records body type, capacity, tailgate and exhaust-heating configuration, but it does not yet swap a 3D body mesh or change body tare mass. Those remain production integration tasks, not completed features.
 
 ### Ural driveline and equipment boundary
 
@@ -52,5 +53,6 @@ The factory supplement also shows an 8 m³ bucket without a tailgate. It is not 
 
 - Ural factory model page: https://uralaz.ru/models/ural-next/ural-next-samosval/?modif=9937
 - Ural authorized dealer listing for the exact 55571-5121-74 model and YaMZ-53613-10 / gearbox alternatives: https://www.ural.apksouz.ru/products/avtomobili-ural/ural-next/ural-next-samosval-55571-5121-74
+- Ural factory supplement DE 137-1, RDR No. 1184 (19 April 2016), including body configurations and hydraulic/PTO equipment: https://shop.uralaz.ru/upload/iblock/985/3skztedw7utmmev2gg255sri0g2kmwqq.pdf
 - Ural factory technical document, RDR No. 505 (20 February 2018): https://shop.uralaz.ru/upload/iblock/206/8rdllnfd5nirsqqcfghn5q249yl1tmxv.pdf
 
