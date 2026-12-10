@@ -49,6 +49,9 @@ namespace HeavyHaulers.World
             for (int i = 0; i < generatedObjects.Count; i++)
                 if (generatedObjects[i] != null) Destroy(generatedObjects[i]);
             generatedObjects.Clear();
+            for (int i = 0; i < generatedMeshes.Count; i++)
+                if (generatedMeshes[i] != null) Destroy(generatedMeshes[i]);
+            generatedMeshes.Clear();
         }
         private void GenerateTrack(UnmappedTrackDefinition d, int index)
         {
