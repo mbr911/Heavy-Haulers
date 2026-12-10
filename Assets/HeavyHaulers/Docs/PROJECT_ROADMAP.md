@@ -94,7 +94,9 @@
 - [x] Add accountant/procurement staff experience progression and quote-aware stock/reorder advice based on stock cover, supplier lead time/reliability and recent market movement.
 - [x] Add verified-market-quote inventory purchases with company-fund deduction and rollback; stock receipt and purchase ledger are persisted.
 - [ ] Connect the game calendar to `TryAdvanceBusinessDay`, author actual staff/salary/stock records and build the accounting/inventory UI.
-- [ ] Add employee drivers, wages and offline job simulation.
+- [ ] Add employee drivers, wages and offline job simulation while preserving the player's own active truck-driving role at every company size.
+- [x] Allow workshop parts to declare optional company-stock requirements; validate availability and issue configured spare-part quantities to the company inventory ledger on installation.
+- [ ] Author verified spare-part-to-inventory mappings and quantities for each launch truck; connect supplier orders/receipts and durable cross-save transaction recovery.
 
 ## Milestone 4.5 — Context-aware vehicle controls
 - [x] Add a reusable contextual HUD controller for dump-body raise/lower and parking-brake controls.
