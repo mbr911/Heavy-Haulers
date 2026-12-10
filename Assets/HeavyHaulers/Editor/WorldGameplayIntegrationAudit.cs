@@ -60,8 +60,10 @@ namespace HeavyHaulers.Editor
                         contractBoardCount++;
                         if (!prefabBoards[j].ValidateCatalog(out string boardError))
                             report.AppendLine("- [!] Contract board '" + prefabBoards[j].name + "': " + boardError);
-                        foreach (DeliveryContractDefinition definition in prefabBoards[j].AvailableContracts)
-                            if (definition != null) configuredContractIds.Add(definition.ContractId);
+                        IReadOnlyList<DeliveryContractDefinition> prefabDefinitions = prefabBoards[j].AvailableContracts;
+                        if (prefabDefinitions != null)
+                            foreach (DeliveryContractDefinition definition in prefabDefinitions)
+                                if (definition != null) configuredContractIds.Add(definition.ContractId);
                     }
 
                     ContractDeliveryZone[] deliveryZones = root.GetComponentsInChildren<ContractDeliveryZone>(true);
@@ -136,8 +138,10 @@ namespace HeavyHaulers.Editor
                         sceneContractBoardCount++;
                         if (!sceneBoards[i].ValidateCatalog(out string boardError))
                             report.AppendLine("- [!] Scene contract board '" + sceneBoards[i].name + "': " + boardError);
-                        foreach (DeliveryContractDefinition definition in sceneBoards[i].AvailableContracts)
-                            if (definition != null) configuredContractIds.Add(definition.ContractId);
+                        IReadOnlyList<DeliveryContractDefinition> sceneDefinitions = sceneBoards[i].AvailableContracts;
+                        if (sceneDefinitions != null)
+                            foreach (DeliveryContractDefinition definition in sceneDefinitions)
+                                if (definition != null) configuredContractIds.Add(definition.ContractId);
                     }
 
                     ContractDeliveryZone[] sceneDeliveryZones = root.GetComponentsInChildren<ContractDeliveryZone>(true);
