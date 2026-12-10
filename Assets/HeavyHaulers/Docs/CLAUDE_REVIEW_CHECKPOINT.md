@@ -103,3 +103,28 @@ The audit must add a short **Product-scope alignment** section to its report:
 3. Which still lack scene/prefab/asset wiring?
 4. Which gaps are genuine first-release blockers versus deliberately deferred future concepts?
 5. Any current architecture that would make the agreed future direction unnecessarily difficult (report only; do not refactor).
+
+
+## Company identity and persistence additions
+
+Also inspect the company identity implementation:
+
+- `Assets/HeavyHaulers/Scripts/Vehicle/CompanyBrandingProfile.cs`
+- `Assets/HeavyHaulers/Tests/Editor/CompanyBrandingProfileTests.cs`
+- `Assets/HeavyHaulers/Docs/COMPANY_BRANDING_PROFILE.md`
+
+Verify validation of company name, local logo key and hexadecimal brand colors; JSON save/load; temporary-file handling; backup recovery; and test cleanup. This profile is currently a separate local profile file, not yet embedded in the career save and not yet connected to a company-creation UI or live truck/site/document branding. Treat those as integration gaps, not as evidence of a completed identity feature.
+
+## Review package and branch baseline
+
+- Review branch: `chatgpt-edits`.
+- The package must contain the complete repository source at the exact reviewed branch head, including `Assets`, `Packages`, `ProjectSettings`, documentation, Editor tooling, tests and all committed `.meta` files.
+- Record the exact commit SHA and archive SHA-256 in the package manifest.
+- Exclude Git internals and generated local caches/build outputs.
+- Do not include credentials, local user data, Unity Library/Temp/Obj folders, or machine-specific settings.
+- The owner will upload the ZIP and this checkpoint to Claude. No repository URL is required for the review.
+- The reviewer must report the exact commit SHA found in the package before starting. If it differs from the manifest, stop and report the mismatch.
+
+## Review boundary
+
+This checkpoint requests findings only. Claude must not edit the project, create commits, alter game-design decisions, invent prices/specifications, or mark unexecuted Unity/device tests as passed. The owner will decide which findings become the next implementation batch.
