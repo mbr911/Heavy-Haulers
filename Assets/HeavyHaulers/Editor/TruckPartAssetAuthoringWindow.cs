@@ -36,9 +36,10 @@ namespace HeavyHaulers.Editor
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 TruckPartAssetDefinition asset = AssetDatabase.LoadAssetAtPath<TruckPartAssetDefinition>(path);
-                if (asset != null && asset.ValidateForProduction(out string error))
+                if (asset == null) continue;
+                if (asset.ValidateForProduction(out string error))
                     passed++;
-                else if (asset != null)
+                else
                     failures.Add(path + ": " + error);
             }
 
