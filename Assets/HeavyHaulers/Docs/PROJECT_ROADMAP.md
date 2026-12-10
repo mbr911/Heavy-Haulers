@@ -112,6 +112,7 @@
 
 ## Non-negotiable design rules
 - Keep the world feeling continuous; stream content internally without city transition screens.
-- Preserve the five approved launch trucks and their model-specific compatible powertrains. Keep Ural NEXT 55571-5121-74 as a research-only reference unless it is explicitly approved for a later roster expansion.
+- Preserve the six approved launch trucks and their model-specific compatible powertrains, including Ural NEXT 55571-5121-74 as a launch vehicle.
+- The player remains the active dump-truck driver at every company size. Hired staff and fleet growth support additional company operations; they never replace or force the player out of personally driving and completing jobs.
 - Do not simulate every grain or stone as an independent rigidbody.
 - Keep all economy, truck, and payload values data-driven and testable.
