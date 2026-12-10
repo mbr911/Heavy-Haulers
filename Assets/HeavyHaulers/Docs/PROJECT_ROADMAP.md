@@ -156,7 +156,7 @@
 - [x] Generate the deterministic 5×5 prototype terrain automatically on first open only when its world catalog is missing; keep manual regeneration confirmation-gated.
 - [x] Add explicit menu actions to rerun preparation, refresh readiness diagnostics and invoke the existing 5x5 prototype terrain generator.
 - [ ] Open the project in Unity 6000.6.0f1, verify compilation and automatic setup, then run the Editor test suite.
-- [ ] Import and audit the original DAF FBX, produce a separate cleaned working model and mobile LODs, then validate the first truck prefab.
+- [ ] Import the reconstructed 24-part DAF LOD0 pack, build the first DAF vehicle prefab and mobile test-drive scene, then validate them in Unity. The original FBX, material reconstruction and LOD1/LOD2 remain art follow-up.
 - [ ] Run the prototype terrain generator and validate seams, surfaces, colliders and chunk streaming in the Editor.
 
 The first-open workflow deliberately does not fetch unverified third-party models or mutate imported meshes. Automatic external retrieval will be enabled only after a trusted source/licence/checksum manifest exists. The editor setup code is committed but has not yet been executed in Unity.
@@ -181,3 +181,13 @@ The first-open workflow deliberately does not fetch unverified third-party model
 - Added a Unity Editor window to create canonical work-site prefab shells with shared site/region identity, road-route access point, and the appropriate supplier/quarry loading trigger and/or delivery trigger.
 - The utility creates reusable authoring shells only. Material definitions, verified densities/prices, contract records, site visuals/colliders and final entrance placement remain explicit authoring tasks; no economic or geographic values are invented.
 - Added Editor tests for supplier and delivery shell composition and invalid input rejection. Unity execution and compilation remain pending.
+
+
+## DAF first playable truck batch — 2026-12-10
+
+- Recovered the 92,071-triangle DAF mobile OBJ and reconstructed its original 24-part separation from the matching optimization-report face counts.
+- Prepared the LOD0 OBJ pack with source-axis metadata and a manifest. The model analysis identifies front wheel ends, rear dual-wheel visual groups, cab shell, chassis/frame and dump-body shell candidates.
+- Replaced the geometry-only DAF prefab wizard with a production-truck authoring flow: four wheel ends, steering/front and driven/rear axle groups, WheelCollider and visual sync, Rigidbody/chassis collision, dump-body hinge, fuel/powertrain/workshop/identity systems, and one-truck prefab catalog.
+- Added a DAF mobile test-drive scene generator with chase camera, touch steering/pedals/transmission/dump controls, telemetry and keyboard input; the scene is added to Build Settings and generated without replacing the currently open scene.
+- DAF engine/brake/build variants are not fully identified. The wizard labels the DF615 baseline and the scale, mass, payload, fuel and brake tuning as prototype assumptions; it does not claim a factory-correct F218 build.
+- Evidence boundary: the 24-part pack and authoring source are prepared, but Unity has not imported the pack or executed the builder. No generated prefab, scene, Play Mode result or APK is claimed until the first Unity run.
