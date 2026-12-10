@@ -162,7 +162,7 @@ namespace HeavyHaulers.Vehicle
                 {
                     string pattern = "^" + Regex.Replace(
                         Regex.Escape(candidate.English),
-                        @"\\\\\{\\\\d+\\\\\}",
+                        @"\\\{\d+\\\}",
                         "(.+?)") + "$";
                     match = Regex.Match(source, pattern, RegexOptions.CultureInvariant);
                 }
