@@ -197,3 +197,11 @@ Also inspect:
 This checkpoint requests findings only. Claude must not edit the project, create commits, alter game-design decisions, invent prices/specifications, or mark unexecuted Unity/device tests as passed. The owner will decide which findings become the next implementation batch.
 
 The packaged ZIP is also committed under `ReviewPackages/` with a matching SHA-256 sidecar and a manifest naming the exact source commit included in the archive.
+
+## 3D asset production tooling — 2026-12-10
+
+- Added `TruckPartAssetDefinition` ScriptableObject as a truck-specific authoring record for workshop part prefabs, provenance, measured envelope, mounting interface, dependencies, fitment evidence and Android LOD/material targets.
+- Added Unity Editor commands to create/validate part definitions and to analyze selected FBX/OBJ/prefab assets into a Markdown report (mesh/triangle/material/texture/bounds/LOD inventory).
+- Added editor tests for missing production visuals, missing source provenance and unverified fitment.
+- Added the mobile-first production workflow guide at `3D_ASSET_PRODUCTION_PIPELINE.md`.
+- This is tooling and data-structure progress only. It does not create truck or part geometry, convert the supplied DAF FBX, generate LODs, or prove Android performance. Unity compilation and Editor tests remain unexecuted in this environment.
