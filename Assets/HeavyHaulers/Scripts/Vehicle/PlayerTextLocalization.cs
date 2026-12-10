@@ -27,6 +27,7 @@ namespace HeavyHaulers.Vehicle
         private static readonly Dictionary<char, List<Entry>> TemplateEntriesByFirstCharacter = new Dictionary<char, List<Entry>>();
         private static readonly List<Entry> UnprefixedTemplateEntries = new List<Entry>();
         private static bool loaded;
+        private static int setCount;
         private static PlayerInterfaceLanguage savedLanguage;
         private static PlayerInterfaceLanguage initialLanguage = PlayerInterfaceLanguage.Unselected;
         private static readonly Dictionary<Text, TextBinding> Bindings = new Dictionary<Text, TextBinding>();
@@ -156,6 +157,9 @@ namespace HeavyHaulers.Vehicle
                 Arguments = arguments == null ? Array.Empty<object>() : (object[])arguments.Clone()
             };
             target.text = Resolve(key, arguments);
+            setCount++;
+            if ((setCount & 31) == 0)
+                RemoveStaleBindings();
         }
 
 
@@ -218,6 +222,23 @@ namespace HeavyHaulers.Vehicle
                 bestEntry = candidate;
                 bestMatch = match;
             }
+        }
+
+
+        private static void RemoveStaleBindings()
+        {
+            List<Text> stale = null;
+            foreach (KeyValuePair<Text, TextBinding> binding in Bindings)
+            {
+                if (binding.Key != null)
+                    continue;
+                if (stale == null) stale = new List<Text>();
+                stale.Add(binding.Key);
+            }
+
+            if (stale != null)
+                foreach (Text target in stale)
+                    Bindings.Remove(target);
         }
 
         private static void RefreshBoundTexts()
