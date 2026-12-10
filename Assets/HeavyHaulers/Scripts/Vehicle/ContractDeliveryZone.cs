@@ -14,7 +14,8 @@ namespace HeavyHaulers.Vehicle
 
         public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity != null ? workSiteIdentity : GetComponentInParent<WorldWorkSiteIdentity>();
         public string DeliverySiteId => WorkSiteIdentity != null ? WorkSiteIdentity.SiteId : deliverySiteId;
-        public CompanyContractBoard ContractBoard => contractBoard != null ? contractBoard : GetComponentInParent<CompanyContractBoard>();
+        public CompanyContractBoard ContractBoard => contractBoard != null ? contractBoard :
+            (GetComponentInParent<CompanyContractBoard>() != null ? GetComponentInParent<CompanyContractBoard>() : CompanyCareerRuntimeServices.ContractBoard);
 
         public void ConfigureContractBoard(CompanyContractBoard board)
         {
@@ -23,6 +24,20 @@ namespace HeavyHaulers.Vehicle
 
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
+
+        private void OnEnable()
+        {
+            CompanyCareerRuntimeServices.ServicesChanged -= HandleCareerServicesChanged;
+            CompanyCareerRuntimeServices.ServicesChanged += HandleCareerServicesChanged;
+            if (contractBoard == null)
+                contractBoard = CompanyCareerRuntimeServices.ContractBoard;
+        }
+
+        private void HandleCareerServicesChanged()
+        {
+            if (contractBoard == null)
+                contractBoard = CompanyCareerRuntimeServices.ContractBoard;
+        }
 
         private void Awake()
         {
@@ -90,6 +105,7 @@ namespace HeavyHaulers.Vehicle
 
         private void OnDisable()
         {
+            CompanyCareerRuntimeServices.ServicesChanged -= HandleCareerServicesChanged;
             if (contractBoard != null)
             {
                 foreach (TruckVehicleController truck in trucksInZone.Keys)
