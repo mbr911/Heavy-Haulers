@@ -326,14 +326,4 @@ namespace HeavyHaulers.Vehicle
         }
     }
 
-    /// <summary>Scene-level configuration for the owner-selected first-launch language.</summary>
-    public sealed class PlayerLocalizationBootstrap : MonoBehaviour
-    {
-        [SerializeField] private PlayerInterfaceLanguage initialLanguage = PlayerInterfaceLanguage.Unselected;
-
-        private void Awake()
-        {
-            PlayerTextLocalization.ConfigureInitialLanguage(initialLanguage);
-        }
-    }
 }
