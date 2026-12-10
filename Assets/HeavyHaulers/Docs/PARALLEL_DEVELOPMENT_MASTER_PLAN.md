@@ -321,3 +321,20 @@ Work in parallel, but respect hard dependencies:
 5. Expand content and polish only after the first complete playable loop is proven.
 
 This ordering is not a waterfall: streams continue in parallel, with the first drivable loop acting as the shared integration target.
+
+
+## Latest implementation batch — 2026-12-10
+
+Source-level improvements completed:
+- `WorldChunkCatalog.Validate` now checks chunk size, empty catalogs, null entries, duplicate coordinates and missing prefab references.
+- Editor tests cover valid catalogs and invalid/missing chunk entries.
+- First Unity open and the manual first-session preparation action generate the 5×5 terrain prototype only when its catalog is absent.
+- The generated-world readiness report now audits catalog entries, Terrain/TerrainCollider/SurfaceGripSurface components, region catalog presence/validation, road catalog presence/validation and the physics test-scene asset.
+- The DAF prefab wizard defaults now match the prepared asset pipeline: LOD OBJ parts under `Vehicles/DAF1600F218/Models/LOD*_Parts`, assembled prefab under `Vehicles/DAF1600F218/Prefabs`.
+- First-open workspace preparation now includes per-truck materials, textures, prefabs and workshop-parts folders for all six launch identities.
+
+Evidence boundary:
+- These are committed source, test and documentation changes.
+- The latest GitHub Actions success is the repository's Claude review ZIP packaging workflow; it is not a Unity compile or test run.
+- Unity compilation, Editor tests, terrain asset generation, Play Mode integration and Android profiling remain pending until Unity is opened on the project.
+- No authored city, connected road network, production worksite placement or playable world bootstrap is claimed.
