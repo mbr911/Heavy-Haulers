@@ -77,6 +77,21 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void BoardCanCancelSavedContractWhenItsCatalogEntryIsMissing()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            SetPrivateField(board, "availableContracts", Array.Empty<DeliveryContractDefinition>());
+
+            Assert.IsFalse(board.ValidateCatalog(out _),
+                "The test must represent a saved contract whose catalog is unavailable.");
+            Assert.IsTrue(board.CancelActiveContract(out string cancelError), cancelError);
+            Assert.IsFalse(board.HasActiveContract,
+                "Cancelling a missing catalog entry must clear the saved active contract.");
+            Assert.IsTrue(string.IsNullOrEmpty(saveObject.GetComponent<CompanySaveSystem>().ActiveContractId),
+                "The active contract ID must be cleared from the career save.");
+        }
+
+        [Test]
         public void CatalogRejectsDuplicateIds()
         {
             SetPrivateField(board, "availableContracts", new[] { first, CreateDuplicate() });
