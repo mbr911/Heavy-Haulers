@@ -11,7 +11,7 @@
 
 ## Dashboard
 
-`CompanyManagementDashboardUI` displays company funds, active staff, daily payroll, unpaid wage liabilities, stock cover, reorder alerts, supplier lead times, recent market-aware procurement advice and recent ledger movements. It exposes inspector-wirable controls for hiring employees, assigning roles and daily wages, registering inventory with stock thresholds and supplier lead times, mapping market quote IDs, purchasing stock through a procurement officer, and reconciling books. Wire the matching Unity UI InputFields, Dropdown and Buttons. The script is ready, but the actual Canvas/panel still needs to be placed and wired in a production scene.
+`CompanyManagementDashboardUI` displays company funds, active staff, daily payroll, unpaid wage liabilities, stock cover, reorder alerts, supplier lead times, recent market-aware procurement advice and recent ledger movements. It exposes inspector-wirable controls for hiring employees, assigning roles and daily wages, registering inventory with stock thresholds and supplier lead times, mapping market quote IDs, purchasing stock through a procurement officer, and reconciling books. Wire the matching Unity UI InputFields, Dropdown and Buttons. Configure the employee-role Dropdown in enum order (Accountant, ProcurementOfficer, Storekeeper, Mechanic, Driver); numeric fields use invariant decimal notation (for example 0.75 for supplier reliability). The script is ready, but the actual Canvas/panel still needs to be placed and wired in a production scene.
 
 ## Integration boundary
 
