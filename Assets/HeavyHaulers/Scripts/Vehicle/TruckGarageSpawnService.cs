@@ -157,11 +157,12 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            // Assign the owned identity before loading any per-truck career data.
-            workshop.ConfigureCareerSaveSystem(companySave);
-
+            // Activate first so Awake initializes the vehicle components before career data is applied.
             if (!instance.activeSelf)
                 instance.SetActive(true);
+
+            // The stable owned identity is already assigned, and Start has not run yet.
+            workshop.ConfigureCareerSaveSystem(companySave);
 
             spawnedTruck = instance;
             return true;
