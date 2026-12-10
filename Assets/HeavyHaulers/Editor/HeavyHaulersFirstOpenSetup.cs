@@ -89,14 +89,18 @@ namespace HeavyHaulers.Editor
 
         private static void RunFirstOpenSetup()
         {
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating)\n            {\n                EditorApplication.delayCall += RunFirstOpenSetup;\n                return;\n            }
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                EditorApplication.delayCall += RunFirstOpenSetup;
+                return;
+            }
+
             EnsureProjectLayout();
             if (!SessionState.GetBool(SessionKey, false))
             {
                 if (AssetDatabase.LoadAssetAtPath<WorldChunkCatalog>("Assets/HeavyHaulers/GeneratedWorld/WorldChunkCatalog.asset") == null)
-                {
                     WorldTerrainPrototypeGenerator.GenerateForFirstOpen();
-                }
+
                 WriteReadinessReport();
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
