@@ -104,7 +104,11 @@ namespace HeavyHaulers.Vehicle
             string template = key;
             Entry entry;
             if (!Entries.TryGetValue(key, out entry))
+            {
                 entry = FindTemplateMatch(key, out arguments);
+                if (entry == null && key.IndexOf('\n') >= 0)
+                    return ResolveMultiline(key);
+            }
 
             if (entry != null)
             {
@@ -151,6 +155,15 @@ namespace HeavyHaulers.Vehicle
         }
 
 
+
+
+        private static string ResolveMultiline(string source)
+        {
+            string[] lines = source.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+                lines[i] = Resolve(lines[i]);
+            return string.Join("\n", lines);
+        }
 
         private static Entry FindTemplateMatch(string source, out object[] arguments)
         {
