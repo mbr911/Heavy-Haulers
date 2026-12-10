@@ -7,12 +7,22 @@ namespace HeavyHaulers.Vehicle
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void EnsureCompanyBusinessService()
         {
-            if (CompanyBusinessSystem.Instance != null)
-                return;
+            CompanyBusinessSystem businessSystem = CompanyBusinessSystem.Instance;
+            GameObject serviceRoot;
 
-            var serviceRoot = new GameObject("HeavyHaulers Company Business");
-            Object.DontDestroyOnLoad(serviceRoot);
-            serviceRoot.AddComponent<CompanyBusinessSystem>();
+            if (businessSystem == null)
+            {
+                serviceRoot = new GameObject("HeavyHaulers Company Business");
+                Object.DontDestroyOnLoad(serviceRoot);
+                businessSystem = serviceRoot.AddComponent<CompanyBusinessSystem>();
+            }
+            else
+            {
+                serviceRoot = businessSystem.gameObject;
+            }
+
+            if (serviceRoot.GetComponent<CompanyBusinessCalendar>() == null)
+                serviceRoot.AddComponent<CompanyBusinessCalendar>();
         }
     }
 }
