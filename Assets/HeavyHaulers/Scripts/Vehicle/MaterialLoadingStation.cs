@@ -318,53 +318,24 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (workshop.UsesCareerSaveSystem(companySave))
+            if (!workshop.UsesCareerSaveSystem(companySave))
             {
-                if (!dumpBody.SetLoad(combinedPayload))
-                {
-                    error = "The truck rejected the load.";
-                    return false;
-                }
-
-                if (!workshop.TryCommitStockpileDelta(
-                    stockpileId, material.MaterialType, -loadVolume, out error))
-                {
-                    if (!dumpBody.SetLoad(current))
-                        error += " Previous truck payload could not be restored in memory.";
-                    return false;
-                }
+                error = "The truck must be owned by this career and use the same central save as the supplier inventory.";
+                return false;
             }
-            else
+
+            if (!dumpBody.SetLoad(combinedPayload))
             {
-                if (!companySave.TryAdjustMaterialStockpile(
-                    stockpileId, material.MaterialType, -loadVolume, out error))
-                    return false;
+                error = "The truck rejected the load.";
+                return false;
+            }
 
-                if (!dumpBody.SetLoad(combinedPayload))
-                {
-                    if (!companySave.TryAdjustMaterialStockpile(
-                        stockpileId, material.MaterialType, loadVolume, out string restoreError))
-                        error += " Stockpile rollback failed: " + restoreError;
-                    else
-                        error = "The truck rejected the load; stockpile inventory was restored.";
-                    return false;
-                }
-
-                if (!workshop.SaveVehicleStateNow(out string vehicleSaveError))
-                {
-                    bool payloadRestored = dumpBody.SetLoad(current);
-                    bool inventoryRestored = companySave.TryAdjustMaterialStockpile(
-                        stockpileId, material.MaterialType, loadVolume, out string inventoryError);
-                    error = "Truck payload persistence failed: " + vehicleSaveError;
-                    if (!payloadRestored)
-                        error += " Previous truck payload could not be restored.";
-                    if (!inventoryRestored)
-                        error += " Stockpile rollback failed: " + inventoryError;
-                    if (payloadRestored &&
-                        !workshop.SaveVehicleStateNow(out string rollbackSaveError))
-                        error += " Previous truck payload rollback could not be saved: " + rollbackSaveError;
-                    return false;
-                }
+            if (!workshop.TryCommitStockpileDelta(
+                stockpileId, material.MaterialType, -loadVolume, out error))
+            {
+                if (!dumpBody.SetLoad(current))
+                    error += " Previous truck payload could not be restored in memory.";
+                return false;
             }
 
             loadedVolumeCubicMetres = loadVolume;
