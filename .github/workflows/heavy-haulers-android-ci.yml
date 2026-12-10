@@ -1,0 +1,61 @@
+name: Heavy Haulers Android CI
+
+on:
+  push:
+    branches:
+      - chatgpt-edits
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  editmode-and-android:
+    name: Edit Mode tests and DAF Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Unity metadata, GUIDs and assembly definitions
+        run: python3 Tools/validate_unity_metadata.py
+
+      - name: Run Unity Edit Mode tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.6.0f1
+          testMode: EditMode
+          artifactsPath: artifacts/test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build DAF Android development APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.6.0f1
+          targetPlatform: Android
+          buildMethod: HeavyHaulers.Editor.AndroidBuildPipeline.BuildDevelopmentApk
+          buildsPath: builds
+          allowDirtyBuild: true
+          androidAppBundle: false
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload test reports and APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: heavy-haulers-ci-output
+          path: |
+            artifacts/test-results
+            builds
+          if-no-files-found: warn
+          retention-days: 14
