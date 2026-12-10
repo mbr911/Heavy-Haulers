@@ -121,3 +121,6 @@ Key,Arabic,English
 "Vehicle physics modifiers are applied by the workshop system.","يطبق نظام الورشة تعديلات فيزياء الشاحنة.","Vehicle physics modifiers are applied by the workshop system."
 "Configuration selection. No physical part purchase is charged.","اختيار إعداد فقط؛ لا يتم احتساب شراء قطعة فعلية.","Configuration selection. No physical part purchase is charged."
 "Removal selected. No replacement purchase is charged.","تم اختيار الإزالة؛ لا توجد تكلفة شراء بديل.","Removal selected. No replacement purchase is charged."
+"{0} | {1} | {2} m3 | Reward {3} SDG | {4}","{0} | {1} | {2} م³ | المكافأة {3} | {4}","{0} | {1} | {2} m3 | Reward {3} SDG | {4}"
+"contract.active.details","{0}\nالوجهة: {1}\nالمادة: {2}\nالمسلّم: {3} / {4} م³\nالمتبقي: {5} م³","{0}\nDestination: {1}\nMaterial: {2}\nDelivered: {3} / {4} m3\nRemaining: {5} m3"
+"workshop.details","{0}\n{1}: {2}\n{3}\n{4}","{0}\n{1}: {2}\n{3}\n{4}"
