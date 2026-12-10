@@ -122,7 +122,7 @@ Verify validation of company name, local logo key and hexadecimal brand colors; 
 - Record the exact commit SHA and archive SHA-256 in the package manifest.
 - Exclude Git internals and generated local caches/build outputs.
 - Do not include credentials, local user data, Unity Library/Temp/Obj folders, or machine-specific settings.
-- The owner will upload the ZIP and this checkpoint to Claude. No repository URL is required for the review.
+- The owner will upload the ZIP to Claude. This checkpoint file is included inside the ZIP, so no separate checkpoint upload or repository URL is required.
 - The reviewer must report the exact commit SHA found in the package before starting. If it differs from the manifest, stop and report the mismatch.
 
 ## Review boundary
