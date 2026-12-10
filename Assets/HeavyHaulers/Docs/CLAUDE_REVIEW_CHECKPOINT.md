@@ -159,6 +159,7 @@ Also inspect the offline-first market pricing implementation:
 ## Company accounting, inventory and unmapped side tracks
 
 Also inspect:
+- `Assets/HeavyHaulers/Scripts/Vehicle/CompanyBusinessRuntimeBootstrap.cs` and `CompanyBusinessSystem.cs`: persistent runtime bootstrap and scene-aware dependency binding; inspect duplicate-instance handling and scene lifecycle.
 - `Assets/HeavyHaulers/Scripts/Vehicle/CompanyBusinessSystem.cs`: separate versioned business save, employee/role/wage records, wage arrears, payroll transaction rollback, inventory validation, verified-quote purchasing, supplier receipts, ledger bounds, accountant/procurement XP and procurement advice. Verify save recovery and all cross-file funds rollback paths.
 - `Assets/HeavyHaulers/Tests/Editor/CompanyBusinessAndUnmappedRoadTests.cs`: business save validation and deterministic track-curve tests. These are authored source tests, not executed unless Unity test-run evidence exists.
 - `Assets/HeavyHaulers/Scripts/World/UnmappedTrackGenerator.cs`: deterministic curved dirt-track meshes between authored anchors, terrain raycasts, collision and mesh cleanup. Confirm that it does not register paths in `RoadNetworkCatalog` or navigation graph.
