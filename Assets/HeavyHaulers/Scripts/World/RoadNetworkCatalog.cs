@@ -91,6 +91,12 @@ namespace HeavyHaulers.World
                     else if (!routeIds.Add(route.RouteId))
                         issues.Add($"Duplicate route ID: {route.RouteId}.");
 
+
+                    if (string.IsNullOrWhiteSpace(route.StartRegionId))
+                        issues.Add($"Route '{route.RouteId}' has no start region ID.");
+                    if (string.IsNullOrWhiteSpace(route.EndRegionId))
+                        issues.Add($"Route '{route.RouteId}' has no end region ID.");
+
                     if (route.Sections.Count == 0)
                         issues.Add($"Route '{route.RouteId}' has no road sections.");
 
