@@ -16,6 +16,11 @@ namespace HeavyHaulers.Vehicle
         public string DeliverySiteId => WorkSiteIdentity != null ? WorkSiteIdentity.SiteId : deliverySiteId;
         public CompanyContractBoard ContractBoard => contractBoard;
 
+        public void ConfigureContractBoard(CompanyContractBoard board)
+        {
+            contractBoard = board;
+        }
+
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 
