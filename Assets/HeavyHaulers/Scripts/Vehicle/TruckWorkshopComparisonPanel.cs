@@ -67,7 +67,7 @@ namespace HeavyHaulers.Vehicle
             if (partTitle != null)
             {
                 string action = pendingRemoval ? "Remove: " : preview.ReplacesInstalledPart ? "Replace with: " : "Install: ";
-                partTitle.text = action + preview.PartName;
+                partTitle.text = PlayerTextLocalization.Resolve(action + preview.PartName);
                 if (!pendingRemoval && preview.ReplacesInstalledPart)
                     partTitle.text += $"\nReplacing: {preview.ReplacedPartName}";
             }
@@ -85,7 +85,7 @@ namespace HeavyHaulers.Vehicle
                 string effectLabel = preview.IsConfigurationOnly
                     ? "Configuration saved only; tyre visuals, WheelCollider radius, CTIS pressure profile and vehicle physics are not changed yet."
                     : "Vehicle physics modifiers are applied by the workshop system.";
-                partDetails.text = $"{preview.Description}\n{prototypeLabel}: {preview.FitmentNote}\n{priceLabel}\n{effectLabel}";
+                partDetails.text = PlayerTextLocalization.Resolve($"{preview.Description}\n{prototypeLabel}: {preview.FitmentNote}\n{priceLabel}\n{effectLabel}");
             }
 
             if (rowsRoot != null)
@@ -104,7 +104,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (statusText != null)
-                statusText.text = "Green = improvement   Red = downside   Grey = balanced trade-off or unchanged";
+                statusText.text = PlayerTextLocalization.Resolve("Green = improvement   Red = downside   Grey = balanced trade-off or unchanged");
         }
 
         private void ConfirmPendingChange()
@@ -116,11 +116,11 @@ namespace HeavyHaulers.Vehicle
                 : workshop.TryInstallPart(pendingPartId, out error);
 
             if (statusText != null)
-                statusText.text = success
+                statusText.text = PlayerTextLocalization.Resolve(success
                     ? (pendingConfigurationOnly
                         ? (pendingRemoval ? "Configuration removed. Tyre visuals, CTIS pressure profile and physics remain unchanged." : "Tyre configuration saved. Tyre visuals, CTIS pressure profile and physics remain unchanged.")
                         : (pendingRemoval ? "Part removed. Truck physics updated." : "Part installed. Truck physics updated."))
-                    : error;
+                    : error);
 
             if (success)
             {
@@ -133,7 +133,7 @@ namespace HeavyHaulers.Vehicle
         private bool ShowError(string message)
         {
             pendingPartId = null;
-            if (statusText != null) statusText.text = message;
+            if (statusText != null) statusText.text = PlayerTextLocalization.Resolve(message);
             SetButtons(false, false);
             return false;
         }
