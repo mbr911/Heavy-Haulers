@@ -21,6 +21,8 @@ namespace HeavyHaulers.Editor
             var prefabSites = new List<WorldWorkSiteIdentity>();
             var sceneSites = new List<WorldWorkSiteIdentity>();
             var contracts = new List<DeliveryContractDefinition>();
+            var configuredContractIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            int contractBoardCount = 0;
             var prefabSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             var deliveryZoneSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             var suppliedMaterialTypes = new HashSet<PayloadMaterialType>();
@@ -48,6 +50,16 @@ namespace HeavyHaulers.Editor
                         if (!prefabSiteIds.Add(identity.SiteId))
                             report.AppendLine("- [!] Duplicate work-site identity in prefab assets: " + identity.SiteId + ".");
                         prefabSites.Add(identity);
+                    }
+
+                    CompanyContractBoard[] prefabBoards = root.GetComponentsInChildren<CompanyContractBoard>(true);
+                    for (int j = 0; j < prefabBoards.Length; j++)
+                    {
+                        contractBoardCount++;
+                        if (!prefabBoards[j].ValidateCatalog(out string boardError))
+                            report.AppendLine("- [!] Contract board '" + prefabBoards[j].name + "': " + boardError);
+                        foreach (DeliveryContractDefinition definition in prefabBoards[j].AvailableContracts)
+                            if (definition != null) configuredContractIds.Add(definition.ContractId);
                     }
 
                     ContractDeliveryZone[] deliveryZones = root.GetComponentsInChildren<ContractDeliveryZone>(true);
@@ -115,6 +127,16 @@ namespace HeavyHaulers.Editor
                         sceneSiteCount++;
                     }
 
+                    CompanyContractBoard[] sceneBoards = root.GetComponentsInChildren<CompanyContractBoard>(true);
+                    for (int i = 0; i < sceneBoards.Length; i++)
+                    {
+                        contractBoardCount++;
+                        if (!sceneBoards[i].ValidateCatalog(out string boardError))
+                            report.AppendLine("- [!] Scene contract board '" + sceneBoards[i].name + "': " + boardError);
+                        foreach (DeliveryContractDefinition definition in sceneBoards[i].AvailableContracts)
+                            if (definition != null) configuredContractIds.Add(definition.ContractId);
+                    }
+
                     ContractDeliveryZone[] sceneDeliveryZones = root.GetComponentsInChildren<ContractDeliveryZone>(true);
                     foreach (ContractDeliveryZone zone in sceneDeliveryZones)
                     {
@@ -149,6 +171,11 @@ namespace HeavyHaulers.Editor
                 "Work-site identities in the currently open scene: " + sceneSiteCount + ".");
             report.AppendLine("- " + (contracts.Count > 0 ? "[x] " : "[ ] ") +
                 "Delivery contract definitions found: " + contracts.Count + ".");
+            report.AppendLine("- " + (contractBoardCount > 0 ? "[x] " : "[ ] ") +
+                "Company contract boards inspected: " + contractBoardCount + ".");
+            foreach (DeliveryContractDefinition contract in contracts)
+                if (!configuredContractIds.Contains(contract.ContractId))
+                    report.AppendLine("- [!] Contract '" + contract.ContractId + "' is not assigned to any inspected company contract board.");
             report.AppendLine("- Linked delivery destination zones: " + deliveryZoneSiteIds.Count + ".");
             report.AppendLine("- Linked supplier material categories: " + suppliedMaterialTypes.Count + ".");
             report.AppendLine("- Unique supplier stockpile IDs inspected: " + stockpileIds.Count + ".");
