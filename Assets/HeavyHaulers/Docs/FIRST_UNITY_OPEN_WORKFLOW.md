@@ -37,7 +37,7 @@ No FBX is silently modified, decimated, rescaled or assigned guessed mount point
 
 ## Expected result
 
-The first Unity open prepares the workspace and produces a readiness report without requiring manual folder creation. The owner then performs only the import/visual approval steps that require the actual model and desktop editor. The project already contains the terrain generator, truck/part authoring tools, model analyzer and cross-system world/gameplay link audit; this setup connects them into a discoverable first-session workflow.
+The first Unity open prepares the workspace and produces a readiness report without requiring manual folder creation. The owner then performs only the import/visual approval steps that require the actual model and desktop editor. The project already contains the terrain generator, truck/part authoring tools, model analyzer and cross-system world/gameplay link audit; this setup connects them into a discoverable first-session workflow. At runtime, the career bootstrap publishes one authoritative save and contract board so later streamed suppliers and delivery triggers join the same service graph.
 
 ## Validation status
 

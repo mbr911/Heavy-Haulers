@@ -72,7 +72,9 @@
 - [ ] Wire the contract board controller into the production Canvas and validate its touch layout.
 - [x] Add configurable destination-bound delivery contracts, single-active-contract acceptance/cancellation, physical dump-body discharge tracking, persisted partial-delivery progress (career schema v5) and atomic reward/completion-history payment.
 - [x] Add a runtime contract-board UI controller for available/completed contract rows, accept/cancel actions and persisted delivery progress; production Canvas wiring remains pending.
-- [ ] Add Unity validation of schema-v1 migration, contract restoration, delivery trigger behaviour and payment rollback.
+- [x] Add shared work-site identity and cross-system source validation for contract destinations, physical delivery zones, supplier materials and region references.
+- [x] Add career runtime service registration so supplier stations and delivery triggers spawned by world streaming bind to the active career save and contract board.
+- [ ] Add Unity validation of schema-v1 migration, contract restoration, streamed delivery trigger behaviour and payment rollback.
 - [x] Add persistent material stockpiles (career schema v3) and trigger-bound loading stations with truck mass/volume checks and partial loading.
 - [x] Add a material loading station UI for stock display, remaining payload/body capacity and safe partial-load requests.
 - [x] Add atomic material restock purchases: configured integer-unit pricing, rounded-up total cost, funds/inventory saved together, and stopped-truck supplier-zone validation.
@@ -162,7 +164,7 @@ The first-open workflow deliberately does not fetch unverified third-party model
 - Added canonical `WorldWorkSiteIdentity` linking supplier stations and delivery zones to region IDs; contract destinations must resolve to an explicitly delivery-capable site.
 - Added cross-system validation that checks road endpoints against region catalogs, contract destination IDs against placed site identities, destination trigger presence, and contract materials against linked supplier stations.
 - Added an Editor audit of prefab/scene work sites, supplier stockpile IDs, contract-board definitions and first-open readiness reporting.
-- Career bootstrap now discovers scene services and all material stations, enforces one central career save/contract board, and wires delivery triggers to the shared board.
+- Career bootstrap now discovers scene services and all material stations, enforces one central career save/contract board, and wires delivery triggers to the shared board. A persistent registry configures stations and zones spawned by later world streaming, and clears stale service references before a new scene can bind.
 - Loading now rejects trucks attached to a different career save; stockpile reduction and truck payload persistence use the same atomic career transaction.
 - Added explicit validation for world chunk catalogs and Editor test coverage for empty catalogs, missing prefabs and duplicate chunk entries.
 - Region catalog validation now rejects empty catalogs, and road catalog validation requires start/end region identifiers on every route.

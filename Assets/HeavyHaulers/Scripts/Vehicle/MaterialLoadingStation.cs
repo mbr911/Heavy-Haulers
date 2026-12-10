@@ -77,7 +77,8 @@ namespace HeavyHaulers.Vehicle
 
         private void TryInitializeFromCareerServices()
         {
-            if (IsInitialized || companySave == null || !companySave.IsInitialized)
+            if (IsInitialized || companySave == null ||
+                companySave != CompanyCareerRuntimeServices.CareerSave || !companySave.IsInitialized)
                 return;
             if (!InitializeStockpile(out string error) && !string.IsNullOrEmpty(error))
                 Debug.LogWarning("[MaterialLoadingStation] " + name + ": " + error, this);

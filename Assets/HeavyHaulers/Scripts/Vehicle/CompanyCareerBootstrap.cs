@@ -30,6 +30,12 @@ namespace HeavyHaulers.Vehicle
 
         public bool IsInitialized { get; private set; }
 
+        private void Awake()
+        {
+            // Prevent streamed stations from binding to a previous scene's career before this scene loads its save.
+            CompanyCareerRuntimeServices.Configure(null, null);
+        }
+
         private void Start()
         {
             if (!InitializeCareer(out string error) && !string.IsNullOrEmpty(error))
