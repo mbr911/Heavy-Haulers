@@ -77,10 +77,17 @@ namespace HeavyHaulers.Vehicle
             {
                 string direction = changePercent > 0.0001d ? "up" :
                     changePercent < -0.0001d ? "down" : "unchanged";
+                string sourceLabel = marketFeed.TryGetProductQuote(selectedProductId, out MarketProductQuote quote)
+                    ? " | Source: " + quote.sourceName + " (" + quote.sourceLocation + ")"
+                    : string.Empty;
+                string observedLabel = marketFeed.TryGetProductQuote(selectedProductId, out quote)
+                    ? " | Observed: " + DateTimeOffset.FromUnixTimeSeconds(quote.observedAtUnixSeconds)
+                        .ToLocalTime().ToString("dd MMM yyyy")
+                    : string.Empty;
                 SetText(selectedPriceText,
                     "Current: " + historyPrice.ToString("N0") + " SDG | Previous: " +
                     previousPrice.ToString("N0") + " SDG | " + direction + " " +
-                    Math.Abs(changePercent).ToString("0.0") + "%");
+                    Math.Abs(changePercent).ToString("0.0") + "%" + sourceLabel + observedLabel);
             }
             else
             {
