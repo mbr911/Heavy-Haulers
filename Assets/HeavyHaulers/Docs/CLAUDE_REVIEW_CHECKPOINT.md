@@ -144,6 +144,7 @@ Verify validation of company name, local logo key and hexadecimal brand colors; 
 Also inspect the offline-first market pricing implementation:
 - `Assets/HeavyHaulers/Scripts/Vehicle/MarketPriceSystem.cs`: currency conversion, landed-cost calculation, explicit exchange-rate lanes, timestamped quote provenance, HTTPS feed refresh, snapshot freshness/validation, daily product price movement cap, offline cache recovery and local price history.
 - `Assets/HeavyHaulers/Scripts/Vehicle/RateSudanCsvAdapter.cs`: public Rate Sudan parallel-market and bank CSV adapter; inspect CSV header parsing, timestamps, rate-lane separation and stale-row handling.
+- `MarketPriceRuntimeBootstrap.cs` creates a persistent service before scene load. Fuel, maintenance, material restock, garage and workshop systems auto-connect to it; verify singleton/scene lifecycle.
 - `Assets/HeavyHaulers/Scripts/Vehicle/MarketPriceStatusUI.cs`: cached/online status, snapshot timestamp, current price and latest price movement display.
 - `Assets/HeavyHaulers/Data/MarketPriceFeedContract.json` and `Assets/HeavyHaulers/Docs/DYNAMIC_MARKET_PRICING.md`: feed payload contract, currency/fund denomination and activation boundary.
 - `TruckFuelStation`, `TruckMaintenanceStation` and `MaterialLoadingStation` can resolve product IDs from a market feed, retaining serialized configured values as fallback.
