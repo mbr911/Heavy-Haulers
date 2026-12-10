@@ -86,6 +86,20 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void InventoryReceiptsRejectOverflowAndWrongMarketProductMapping()
+        {
+            var item = new CompanyInventoryRecord {
+                productId = "oil-filter", marketProductId = "supplier-oil-filter", quantity = 4f
+            };
+            Assert.That(CompanyBusinessSystem.CanReceiveStock(item, 2f), Is.True);
+            Assert.That(CompanyBusinessSystem.CanReceiveStock(item, float.PositiveInfinity), Is.False);
+            Assert.That(CompanyBusinessSystem.CanReceiveStock(item, float.MaxValue), Is.False);
+            Assert.That(CompanyBusinessSystem.IsMappedMarketProduct(item, "supplier-oil-filter"), Is.True);
+            Assert.That(CompanyBusinessSystem.IsMappedMarketProduct(item, "other-product"), Is.False);
+            Assert.That(CompanyBusinessSystem.IsMappedMarketProduct(item, ""), Is.False);
+        }
+
+        [Test]
         public void UnmappedTrackCurveBeginsAndEndsAtAuthoredWorldAnchors()
         {
             Vector3 start = new Vector3(2f, 3f, 4f);
