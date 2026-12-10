@@ -118,17 +118,18 @@ namespace HeavyHaulers.Vehicle
         public bool InitializeStockpile(out string error)
         {
             error = string.Empty;
-            if (workSiteIdentity == null)
+            WorldWorkSiteIdentity siteIdentity = WorkSiteIdentity;
+            if (siteIdentity == null)
             {
                 error = "Assign a shared world work-site identity before initializing supplier inventory.";
                 return false;
             }
-            if (!workSiteIdentity.Validate(out string siteError))
+            if (!siteIdentity.Validate(out string siteError))
             {
                 error = "The supplier work-site identity is invalid: " + siteError;
                 return false;
             }
-            if (workSiteIdentity.Kind != WorldWorkSiteKind.Supplier && workSiteIdentity.Kind != WorldWorkSiteKind.Quarry)
+            if (siteIdentity.Kind != WorldWorkSiteKind.Supplier && siteIdentity.Kind != WorldWorkSiteKind.Quarry)
             {
                 error = "Material loading stations must belong to a supplier or quarry work site.";
                 return false;
