@@ -98,6 +98,8 @@ namespace HeavyHaulers.Editor
                 throw new System.ArgumentException("A region ID is required.", nameof(regionId));
             if (string.IsNullOrWhiteSpace(routeId) || routeId != routeId.Trim())
                 throw new System.ArgumentException("A road route ID is required.", nameof(routeId));
+            if (!System.Enum.IsDefined(typeof(WorldWorkSiteKind), kind))
+                throw new System.ArgumentOutOfRangeException(nameof(kind));
             if (float.IsNaN(maximumRoadAccessDistance) ||
                 float.IsInfinity(maximumRoadAccessDistance) || maximumRoadAccessDistance < 0f)
                 throw new System.ArgumentOutOfRangeException(nameof(maximumRoadAccessDistance));
@@ -163,7 +165,7 @@ namespace HeavyHaulers.Editor
         {
             foreach (char invalid in System.IO.Path.GetInvalidFileNameChars())
                 value = value.Replace(invalid, '-');
-            return value.Replace('/', '-').Replace('\\\\', '-');
+            return value.Replace('/', '-').Replace('\\', '-');
         }
 
         private static void EnsureFolder(string path)
