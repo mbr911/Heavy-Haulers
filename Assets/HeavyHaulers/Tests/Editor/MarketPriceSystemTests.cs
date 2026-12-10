@@ -1,3 +1,4 @@
+using System;
 using HeavyHaulers.Vehicle;
 using NUnit.Framework;
 
@@ -5,6 +6,58 @@ namespace HeavyHaulers.Tests
 {
     public sealed class MarketPriceSystemTests
     {
+        [Test]
+        public void RateSudanCsvProducesSeparateBuyAndSellRateLanes()
+        {
+            string localDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(2)).ToString("yyyy-MM-dd");
+            string csv = "date,currency code,buy,sell\\n" +
+                         localDate + ",USD,11000.0,12000.0\\n";
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
+                csv, "parallel-market", "https://www.ratesudan.com/data/parallel.csv",
+                now, out MarketCurrencyRate[] rates, out string error), Is.True, error);
+            Assert.That(rates.Length, Is.EqualTo(2));
+            Assert.That(rates[0].rateType, Is.EqualTo("parallel-market-buy"));
+            Assert.That(rates[1].rateType, Is.EqualTo("parallel-market-sell"));
+            Assert.That(rates[0].localUnitsPerCurrencyUnit, Is.EqualTo(11000d));
+            Assert.That(rates[1].localUnitsPerCurrencyUnit, Is.EqualTo(12000d));
+            Assert.That(rates[0].sourceName, Does.Contain("Rate Sudan"));
+        }
+
+        [Test]
+        public void RateSudanCsvRejectsStaleOrMalformedObservations()
+        {
+            const string staleCsv = "date,currency code,buy,sell\\n2020-01-01,USD,100,110\\n";
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
+                staleCsv, "parallel-market", "https://www.ratesudan.com/data/parallel.csv",
+                now, out _, out string staleError), Is.False);
+            Assert.That(staleError, Does.Contain("72-hour"));
+
+            const string malformedCsv = "date,currency code,buy,sell\\n2026-12-10,USD,not-a-number,12000\\n";
+            Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
+                malformedCsv, "parallel-market", "https://www.ratesudan.com/data/parallel.csv",
+                now, out _, out _), Is.False);
+        }
+
+        [Test]
+        public void RateSudanCsvHandlesQuotedThousandsSeparators()
+        {
+            string localDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(2)).ToString("yyyy-MM-dd");
+            string csv = "date,currency code,buy,sell\\n" +
+                         localDate + ",USD,\\"11,000.5\\",\\"12,000.5\\"\\n";
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
+                csv, "bank", "https://www.ratesudan.com/data/banks.csv",
+                now, out MarketCurrencyRate[] rates, out string error), Is.True, error);
+            Assert.That(rates.Length, Is.EqualTo(2));
+            Assert.That(rates[0].localUnitsPerCurrencyUnit, Is.EqualTo(11000.5d));
+            Assert.That(rates[1].localUnitsPerCurrencyUnit, Is.EqualTo(12000.5d));
+        }
+
         [Test]
         public void ImportedProductPriceIncludesExchangeRateAndLandedCosts()
         {
