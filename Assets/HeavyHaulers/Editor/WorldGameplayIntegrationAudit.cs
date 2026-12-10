@@ -23,6 +23,8 @@ namespace HeavyHaulers.Editor
             var contracts = new List<DeliveryContractDefinition>();
             var configuredContractIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             int contractBoardCount = 0;
+            int sceneContractBoardCount = 0;
+            int deliveryZonesWithoutDirectBoard = 0;
             var prefabSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             var deliveryZoneSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             var suppliedMaterialTypes = new HashSet<PayloadMaterialType>();
@@ -72,7 +74,7 @@ namespace HeavyHaulers.Editor
                         else if (identity.AcceptsContractDeliveries)
                             deliveryZoneSiteIds.Add(identity.SiteId);
                         if (zone.ContractBoard == null)
-                            report.AppendLine("- [!] Delivery zone '" + zone.name + "' has no company contract board reference.");
+                            deliveryZonesWithoutDirectBoard++;
                     }
 
                     MaterialLoadingStation[] loadingStations = root.GetComponentsInChildren<MaterialLoadingStation>(true);
@@ -131,6 +133,7 @@ namespace HeavyHaulers.Editor
                     for (int i = 0; i < sceneBoards.Length; i++)
                     {
                         contractBoardCount++;
+                        sceneContractBoardCount++;
                         if (!sceneBoards[i].ValidateCatalog(out string boardError))
                             report.AppendLine("- [!] Scene contract board '" + sceneBoards[i].name + "': " + boardError);
                         foreach (DeliveryContractDefinition definition in sceneBoards[i].AvailableContracts)
@@ -144,7 +147,7 @@ namespace HeavyHaulers.Editor
                         if (identity != null && identity.AcceptsContractDeliveries)
                             deliveryZoneSiteIds.Add(identity.SiteId);
                         if (zone.ContractBoard == null)
-                            report.AppendLine("- [!] Scene delivery zone '" + zone.name + "' has no company contract board reference.");
+                            deliveryZonesWithoutDirectBoard++;
                     }
 
                     MaterialLoadingStation[] sceneLoadingStations = root.GetComponentsInChildren<MaterialLoadingStation>(true);
@@ -173,6 +176,15 @@ namespace HeavyHaulers.Editor
                 "Delivery contract definitions found: " + contracts.Count + ".");
             report.AppendLine("- " + (contractBoardCount > 0 ? "[x] " : "[ ] ") +
                 "Company contract boards inspected: " + contractBoardCount + ".");
+            if (deliveryZonesWithoutDirectBoard > 0)
+            {
+                if (sceneContractBoardCount == 1)
+                    report.AppendLine("- [x] " + deliveryZonesWithoutDirectBoard +
+                        " delivery zones will be connected to the single scene contract board by career bootstrap.");
+                else
+                    report.AppendLine("- [!] " + deliveryZonesWithoutDirectBoard +
+                        " delivery zones have no local board reference and no single scene board is available for automatic wiring.");
+            }
             foreach (DeliveryContractDefinition contract in contracts)
                 if (!configuredContractIds.Contains(contract.ContractId))
                     report.AppendLine("- [!] Contract '" + contract.ContractId + "' is not assigned to any inspected company contract board.");
