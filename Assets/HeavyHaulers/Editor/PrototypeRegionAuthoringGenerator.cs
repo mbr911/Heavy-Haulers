@@ -1,9 +1,12 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using System.IO;
 using HeavyHaulers.World;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HeavyHaulers.Editor
 {
@@ -21,6 +24,9 @@ namespace HeavyHaulers.Editor
         private const string RoadCatalogPath = "Assets/HeavyHaulers/World/Roads/RoadNetworkCatalog.asset";
         private const string RoadPrefabPath = RoadPrefabFolder + "/PrototypeMainRoad.prefab";
         private const string RoadMaterialPath = MaterialFolder + "/PrototypeRoadSurface.mat";
+        private const string PreviewSceneFolder = "Assets/HeavyHaulers/Scenes/Prototype";
+        private const string PreviewScenePath = PreviewSceneFolder + "/PrototypeRegionPreview.unity";
+        private const string GeneratedSceneRootName = "__GENERATED_PROTOTYPE_REGION__";
         private const string PrototypeRegionId = "prototype-central";
         private const float ChunkSize = 256f;
         private const float TerrainHeight = 72f;
@@ -107,10 +113,10 @@ namespace HeavyHaulers.Editor
             if (roadIssues.Count > 0)
                 throw new InvalidOperationException("Prototype road network is invalid: " + string.Join("; ", roadIssues));
 
-            Debug.Log("[Heavy Haulers] Integrated prototype region generated: 25 terrain chunks, one region, and a three-surface road route. Road and surface tuning remains prototype-only.");
+            Debug.Log("[Heavy Haulers] Integrated prototype region generated: 25 terrain chunks, one region, a three-surface road route and a non-playable preview scene. Road and surface tuning remains prototype-only.");
             EditorUtility.DisplayDialog(
                 "Prototype region generated",
-                "The 5x5 terrain catalog, one region catalog, and a connected three-section road route are authored. This is a technical prototype, not the final city or a playable scene.",
+                "The 5x5 terrain catalog, one region catalog, a connected three-section road route and a terrain-streaming preview scene are authored. The preview has no truck or career bootstrap; it is not the final city or a playable scene.",
                 "OK");
         }
 
@@ -136,6 +142,101 @@ namespace HeavyHaulers.Editor
             if (catalog.Connections.Count > 0 || catalog.Junctions.Count > 0)
                 throw new InvalidOperationException(
                     "The road catalog contains authored junctions or connections. Refusing to overwrite road-network data.");
+        }
+
+        private static void GeneratePreviewScene(
+            WorldChunkCatalog terrainCatalog, WorldRegionCatalog regionCatalog)
+        {
+            EnsureFolder("Assets/HeavyHaulers/Scenes");
+            EnsureFolder(PreviewSceneFolder);
+
+            Scene previousActiveScene = SceneManager.GetActiveScene();
+            Scene previewScene = SceneManager.GetSceneByPath(PreviewScenePath);
+            bool openedForGeneration = !previewScene.IsValid() || !previewScene.isLoaded;
+            if (openedForGeneration)
+            {
+                previewScene = File.Exists(PreviewScenePath)
+                    ? EditorSceneManager.OpenScene(PreviewScenePath, OpenSceneMode.Additive)
+                    : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            }
+
+            try
+            {
+                GameObject existingGeneratedRoot = null;
+                foreach (GameObject rootObject in previewScene.GetRootGameObjects())
+                {
+                    if (string.Equals(rootObject.name, GeneratedSceneRootName, StringComparison.Ordinal))
+                    {
+                        existingGeneratedRoot = rootObject;
+                        break;
+                    }
+                }
+
+                if (File.Exists(PreviewScenePath) && existingGeneratedRoot == null)
+                    throw new InvalidOperationException(
+                        "The preview scene path already contains a scene not created by this generator. Refusing to replace it.");
+
+                if (existingGeneratedRoot != null)
+                    UnityEngine.Object.DestroyImmediate(existingGeneratedRoot);
+
+                EditorSceneManager.SetActiveScene(previewScene);
+                GameObject generatedRoot = new GameObject(GeneratedSceneRootName);
+
+                GameObject runtimeRoot = new GameObject("WorldRuntime");
+                runtimeRoot.transform.SetParent(generatedRoot.transform, false);
+                GameObject chunkParentObject = new GameObject("StreamedChunks");
+                chunkParentObject.transform.SetParent(runtimeRoot.transform, false);
+                GameObject focusObject = new GameObject("FutureTruckFocus");
+                focusObject.transform.SetParent(generatedRoot.transform, false);
+                focusObject.transform.position = new Vector3(
+                    0f, SampleTerrainHeight(0f, -40f) + 0.5f, -40f);
+
+                WorldChunkStreamer streamer = runtimeRoot.AddComponent<WorldChunkStreamer>();
+                SerializedObject streamerSerialized = new SerializedObject(streamer);
+                streamerSerialized.FindProperty("catalog").objectReferenceValue = terrainCatalog;
+                streamerSerialized.FindProperty("regionCatalog").objectReferenceValue = regionCatalog;
+                streamerSerialized.FindProperty("focus").objectReferenceValue = focusObject.transform;
+                streamerSerialized.FindProperty("chunkParent").objectReferenceValue = chunkParentObject.transform;
+                streamerSerialized.FindProperty("worldOrigin").vector3Value = Vector3.zero;
+                streamerSerialized.FindProperty("loadRadiusChunks").intValue = 2;
+                streamerSerialized.FindProperty("unloadRadiusChunks").intValue = 3;
+                streamerSerialized.FindProperty("maximumChunkOperationsPerFrame").intValue = 1;
+                streamerSerialized.FindProperty("maximumRouteCorridorChunks").intValue = 128;
+                streamerSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+                GameObject roadPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RoadPrefabPath);
+                if (roadPrefab == null)
+                    throw new InvalidOperationException("The prototype road prefab is missing while creating the preview scene.");
+                GameObject roadContainer = new GameObject("AuthoredRoadNetwork");
+                roadContainer.transform.SetParent(generatedRoot.transform, false);
+                GameObject roadInstance = PrefabUtility.InstantiatePrefab(
+                    roadPrefab, roadContainer.transform) as GameObject;
+                if (roadInstance == null)
+                    throw new InvalidOperationException("Could not place the prototype road prefab in the preview scene.");
+
+                GameObject spawnMarker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                spawnMarker.name = "FutureTruckSpawnMarker_NotAVehicle";
+                spawnMarker.transform.SetParent(generatedRoot.transform, false);
+                spawnMarker.transform.position = new Vector3(
+                    0f, SampleTerrainHeight(0f, -40f) + 0.5f, -40f);
+                spawnMarker.transform.localScale = new Vector3(0.45f, 0.5f, 0.45f);
+                Collider markerCollider = spawnMarker.GetComponent<Collider>();
+                if (markerCollider != null)
+                    UnityEngine.Object.DestroyImmediate(markerCollider);
+
+                EditorSceneManager.MarkSceneDirty(previewScene);
+                if (!EditorSceneManager.SaveScene(previewScene, PreviewScenePath))
+                    throw new InvalidOperationException("Unity could not save the generated prototype preview scene.");
+            }
+            finally
+            {
+                if (previousActiveScene.IsValid() && previousActiveScene.isLoaded &&
+                    previousActiveScene != previewScene)
+                    EditorSceneManager.SetActiveScene(previousActiveScene);
+
+                if (openedForGeneration && previewScene.IsValid() && previewScene.isLoaded)
+                    EditorSceneManager.CloseScene(previewScene, true);
+            }
         }
 
         private static void ConfigureRegionCatalog(WorldRegionCatalog catalog)
