@@ -71,10 +71,12 @@ namespace HeavyHaulers.Editor
                 WorldTerrainPrototypeGenerator.GenerateForFirstOpen();
 
             WorldChunkCatalog terrainCatalog = AssetDatabase.LoadAssetAtPath<WorldChunkCatalog>(terrainCatalogPath);
-            if (terrainCatalog == null || !terrainCatalog.Validate(out List<string> terrainIssues))
+            if (terrainCatalog == null)
+                throw new InvalidOperationException("The terrain prototype must be generated before the region can be authored.");
+            if (!terrainCatalog.Validate(out List<string> terrainIssues))
                 throw new InvalidOperationException(
-                    "The terrain prototype must be generated and valid before the region can be authored: " +
-                    string.Join("; ", terrainIssues ?? new List<string>()));
+                    "The terrain prototype must be valid before the region can be authored: " +
+                    string.Join("; ", terrainIssues));
 
             WorldRegionCatalog regionCatalog = LoadOrCreate<WorldRegionCatalog>(RegionCatalogPath);
             ConfigureRegionCatalog(regionCatalog);
