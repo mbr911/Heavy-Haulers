@@ -79,7 +79,7 @@ namespace HeavyHaulers.Vehicle
             float remaining = Mathf.Max(0f, fuel.TankCapacityLitres - fuel.FuelLitres);
             SetText(tankStatusText, "Tank: " + fuel.FuelLitres.ToString("0.0") + " / " +
                 fuel.TankCapacityLitres.ToString("0.0") + " L");
-            SetText(priceText, "Price: " + fuelStation.PricePerLitreFundUnits.ToString("N0") + " fund units / L");
+            SetText(priceText, "Price: " + fuelStation.PricePerLitreFundUnits.ToString("N0") + " SDG / L");
 
             if (requestedLitresSlider != null)
             {
@@ -102,7 +102,7 @@ namespace HeavyHaulers.Vehicle
                 out float refuelled, out long totalCost, out string error))
             {
                 SetText(feedbackText,
-                    "Refuelled " + refuelled.ToString("0.0") + " L. Cost: " + totalCost.ToString("N0"));
+                    "Refuelled " + refuelled.ToString("0.0") + " L. Cost: " + totalCost.ToString("N0") + " SDG");
             }
             else
             {
@@ -133,7 +133,7 @@ namespace HeavyHaulers.Vehicle
                             (decimal)litres * fuelStation.PricePerLitreFundUnits);
                         estimatedCostText.text = estimate > long.MaxValue
                             ? "Estimated cost: out of range"
-                            : "Estimated cost: " + ((long)estimate).ToString("N0");
+                            : "Estimated cost: " + ((long)estimate).ToString("N0") + " SDG";
                     }
                     catch (OverflowException)
                     {
