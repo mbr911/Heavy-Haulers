@@ -75,9 +75,13 @@ namespace HeavyHaulers.Vehicle
             if (partDetails != null)
             {
                 string prototypeLabel = preview.IsPrototypePart ? "PROTOTYPE FITMENT - verify exact truck compatibility" : "Verified fitment";
-                string priceLabel = preview.PriceRequiresQuote
-                    ? "Price on request (supplier quote required)"
-                    : $"Estimated part cost: {preview.PurchaseCost:0} currency units (economy transaction not connected)";
+                string priceLabel = pendingRemoval
+                    ? "Removal selected. No replacement purchase is charged."
+                    : preview.IsConfigurationOnly
+                        ? "Configuration selection. No physical part purchase is charged."
+                        : preview.PriceRequiresQuote
+                            ? "Price on request (supplier quote required)"
+                            : $"Verified market price: {preview.PurchasePriceFundUnits:N0} SDG";
                 string effectLabel = preview.IsConfigurationOnly
                     ? "Configuration saved only; tyre visuals, WheelCollider radius, CTIS pressure profile and vehicle physics are not changed yet."
                     : "Vehicle physics modifiers are applied by the workshop system.";
