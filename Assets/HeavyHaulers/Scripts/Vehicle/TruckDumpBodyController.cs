@@ -185,6 +185,14 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public void ResetMaximumDumpAngleToPrefabDefault()
+        {
+            maximumDumpAngleDegrees = prefabDefaultMaximumDumpAngleDegrees;
+            dischargeStartAngleDegrees = Mathf.Clamp(
+                dischargeStartAngleDegrees, 0f, maximumDumpAngleDegrees - 0.1f);
+            raiseCommand = false;
+        }
+
         public void StopHydraulics()
         {
             raiseCommand = false;
