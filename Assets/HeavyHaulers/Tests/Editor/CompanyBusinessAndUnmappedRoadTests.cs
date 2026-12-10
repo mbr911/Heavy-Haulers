@@ -111,6 +111,47 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void PurchaseOrderSaveAcceptsPartialReceiptAndRejectsOverDelivery()
+        {
+            var data = new CompanyBusinessSaveData();
+            data.purchaseOrders.Add(new CompanyPurchaseOrderRecord {
+                orderId = "order-1", productId = "oil-filter", supplierName = "Supplier A",
+                marketProductId = "oil-filter-market", procurementEmployeeId = "buyer-1",
+                orderedQuantity = 10f, receivedQuantity = 4f, unitPriceFundUnits = 100,
+                totalCostFundUnits = 1000, placedBusinessDay = 2, expectedDeliveryBusinessDay = 5,
+                deliveryReferences = new System.Collections.Generic.List<string> { "delivery-001" }
+            });
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out string error), Is.True, error);
+
+            data.purchaseOrders[0].receivedQuantity = 11f;
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out _), Is.False);
+        }
+
+        [Test]
+        public void PurchaseOrderSaveRejectsDuplicateOrderIdsAndCancelledPartialOrders()
+        {
+            var data = new CompanyBusinessSaveData();
+            data.purchaseOrders.Add(new CompanyPurchaseOrderRecord {
+                orderId = "order-1", productId = "oil-filter", supplierName = "Supplier A",
+                marketProductId = "oil-filter-market", procurementEmployeeId = "buyer-1",
+                orderedQuantity = 10f, unitPriceFundUnits = 100, totalCostFundUnits = 1000,
+                placedBusinessDay = 2, expectedDeliveryBusinessDay = 5
+            });
+            data.purchaseOrders.Add(new CompanyPurchaseOrderRecord {
+                orderId = "ORDER-1", productId = "brake-pad", supplierName = "Supplier B",
+                marketProductId = "brake-pad-market", procurementEmployeeId = "buyer-1",
+                orderedQuantity = 2f, unitPriceFundUnits = 50, totalCostFundUnits = 100,
+                placedBusinessDay = 2, expectedDeliveryBusinessDay = 3
+            });
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out _), Is.False);
+
+            data.purchaseOrders.RemoveAt(1);
+            data.purchaseOrders[0].receivedQuantity = 1f;
+            data.purchaseOrders[0].cancelled = true;
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out _), Is.False);
+        }
+
+        [Test]
         public void UnmappedTrackCurveBeginsAndEndsAtAuthoredWorldAnchors()
         {
             Vector3 start = new Vector3(2f, 3f, 4f);
