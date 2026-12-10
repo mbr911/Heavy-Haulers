@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HeavyHaulers.World;
 using UnityEngine;
 
 namespace HeavyHaulers.Vehicle
@@ -11,6 +12,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private CompanySaveSystem companySave;
         [SerializeField] private PayloadMaterialDefinition material;
         [SerializeField] private string stockpileId;
+        [SerializeField] private WorldWorkSiteIdentity workSiteIdentity;
         [SerializeField, Min(0f)] private float startingStockVolumeCubicMetres;
         [SerializeField, Min(0)] private long restockPricePerCubicMetreFundUnits;
         [SerializeField] private MarketPriceFeedClient marketPriceFeed;
@@ -22,6 +24,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float loadedMaterialVerticalCenterMetres = 0.8f;
 
         public string StockpileId => stockpileId;
+        public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity;
         public PayloadMaterialDefinition Material => material;
         public float MaximumLoadingSpeedKph => maximumLoadingSpeedKph;
         public long RestockPricePerCubicMetreFundUnits
@@ -52,6 +55,8 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
+            if (workSiteIdentity == null)
+                workSiteIdentity = GetComponentInParent<WorldWorkSiteIdentity>();
             if (marketPriceFeed == null)
                 marketPriceFeed = MarketPriceFeedClient.Instance;
             Collider zoneCollider = GetComponent<Collider>();
@@ -81,6 +86,8 @@ namespace HeavyHaulers.Vehicle
 
         private void Reset()
         {
+            if (workSiteIdentity == null)
+                workSiteIdentity = GetComponentInParent<WorldWorkSiteIdentity>();
             Collider zoneCollider = GetComponent<Collider>();
             if (zoneCollider != null)
                 zoneCollider.isTrigger = true;
@@ -111,6 +118,16 @@ namespace HeavyHaulers.Vehicle
         public bool InitializeStockpile(out string error)
         {
             error = string.Empty;
+            if (workSiteIdentity == null || !workSiteIdentity.Validate(out string siteError))
+            {
+                error = "Assign a valid shared world work-site identity before initializing supplier inventory. " + siteError;
+                return false;
+            }
+            if (workSiteIdentity.Kind != WorldWorkSiteKind.Supplier && workSiteIdentity.Kind != WorldWorkSiteKind.Quarry)
+            {
+                error = "Material loading stations must belong to a supplier or quarry work site.";
+                return false;
+            }
             IsInitialized = false;
             if (companySave == null || !companySave.IsInitialized)
             {
