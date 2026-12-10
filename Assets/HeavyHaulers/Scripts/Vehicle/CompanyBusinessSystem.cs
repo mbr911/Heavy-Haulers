@@ -252,6 +252,19 @@ namespace HeavyHaulers.Vehicle
                 Finite(item.quantity) && item.quantity + 0.0001f >= requiredQuantity;
         }
 
+        public static bool CanReceiveStock(CompanyInventoryRecord item, float receivedQuantity)
+        {
+            return item != null && Finite(receivedQuantity) && receivedQuantity > 0f &&
+                Finite(item.quantity) && item.quantity <= float.MaxValue - receivedQuantity;
+        }
+
+        public static bool IsMappedMarketProduct(CompanyInventoryRecord item, string marketProductId)
+        {
+            return item != null && !string.IsNullOrWhiteSpace(item.marketProductId) &&
+                !string.IsNullOrWhiteSpace(marketProductId) &&
+                string.Equals(item.marketProductId.Trim(), marketProductId.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
         public bool TryCanConsumeStock(string productId, float requiredQuantity,
             out bool canConsume, out float availableQuantity, out string error)
         {
@@ -304,7 +317,7 @@ namespace HeavyHaulers.Vehicle
             CompanyInventoryRecord item = FindInventory(productId);
             CompanyEmployeeRecord buyer = FindEmployee(procurementEmployeeId);
             if (item == null || buyer == null || buyer.role != CompanyEmployeeRole.ProcurementOfficer ||
-                !Finite(quantity) || quantity <= 0f || marketFeed == null ||
+                !CanReceiveStock(item, quantity) || !IsMappedMarketProduct(item, marketProductId) || marketFeed == null ||
                 !TryGetUsableMarketPrice(marketProductId, out long unitPrice) || unitPrice <= 0L)
             { error = "A valid inventory item, procurement officer, quantity and verified market quote are required."; return false; }
 
@@ -350,7 +363,7 @@ namespace HeavyHaulers.Vehicle
             if (!EnsureReady(out error)) return false;
             CompanyInventoryRecord item = FindInventory(productId);
             if (item == null) { error = "Inventory item was not found."; return false; }
-            if (marketFeed == null || string.IsNullOrWhiteSpace(marketProductId) ||
+            if (!IsMappedMarketProduct(item, marketProductId) || marketFeed == null ||
                 !TryGetUsableMarketPrice(marketProductId, out long unitPrice))
             { error = "A recent verified product quote and current exchange-rate observation are required for procurement advice."; return false; }
 
