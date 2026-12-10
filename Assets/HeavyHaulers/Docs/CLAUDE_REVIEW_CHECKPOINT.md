@@ -156,6 +156,16 @@ Also inspect the offline-first market pricing implementation:
 - Workshop per-part purchase transactions and invoice/history wiring remain incomplete. A market quote never overrides mechanical fitment validation.
 - Editor tests for pricing arithmetic and snapshot freshness are authored, not executed unless Unity test-run evidence is available.
 
+## Accounting integration follow-up
+
+- `CompanySaveSystem.FundsTransactionCommitted` now emits successful committed cash movements for truck purchases/sales, workshop/service changes, material restocks, contract rewards and direct balance changes. Event listeners are isolated so their exceptions cannot make a completed career-save transaction appear to fail.
+- `CompanyBusinessSystem` subscribes to the active career save and records those transactions; its own payroll and inventory-purchase operations suppress the generic callback and create detailed ledger rows to avoid duplicates.
+- Inventory ledger rows include quantity deltas for opening stock, purchases and stock issues. Inventory records may be mapped to market quote IDs; procurement advice rejects product quotes older than 30 days and imported FX observations older than 72 hours.
+- Dismissed employees stop accruing new wages, but remaining arrears continue to be paid on subsequent business days.
+- `CompanyManagementDashboardUI.cs` provides inspector-wirable hiring, inventory registration, quote mapping, purchase and reconciliation controls plus live summary/list panels. Actual Canvas construction and scene wiring remain outstanding.
+- Inspect cross-save failure handling carefully: career funds are committed before the business ledger callback saves its entry. The callback logs a hard error if the secondary accounting save fails; consider a durable outbox/transaction journal if this risk needs stronger crash consistency.
+- No game-time/calendar source or Unity scenes/prefabs currently exist in the repository. Payroll day advancement and world anchor placement remain unimplemented scene/game-time integration, not completed gameplay behavior.
+
 ## Company accounting, inventory and unmapped side tracks
 
 Also inspect:
