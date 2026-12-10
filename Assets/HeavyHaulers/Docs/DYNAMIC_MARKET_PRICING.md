@@ -9,6 +9,7 @@ The market is offline-first. The game can be played without an internet connecti
 ## Runtime implementation
 
 - `MarketPriceSystem.cs` contains the quote model, price calculation engine and `MarketPriceFeedClient`.
+- `RateSudanCsvAdapter.cs` downloads and normalizes Rate Sudan parallel-market and bank CSV rates into separate rate lanes.
 - `Assets/Plugins/Android/AndroidManifest.xml` explicitly declares Android `INTERNET` and `ACCESS_NETWORK_STATE` permissions. The Unity Player Settings / merged Android manifest still need verification in a Unity Android build.
 - Refresh cadence defaults to 24 hours.
 - A cached snapshot is accepted for up to 72 hours.
@@ -32,11 +33,12 @@ The machine-readable contract is `Assets/HeavyHaulers/Data/MarketPriceFeedContra
 - `productQuotes[]`: stable product ID, source currency, required exchange-rate lane for imported items, supplier identity/URL/location, item condition, price unit, observation timestamp, supplier price in minor units, freight/customs/local cost uplifts, availability factor and retail margin.
 
 The feed is deliberately not pointed at a raw provider endpoint because providers do not return this game's normalized snapshot schema. Candidate exchange-rate sources have now been identified:
-- Rate Sudan publishes daily indicative parallel-market and Sudanese bank rates, exposes read-only JSON endpoints, and makes its open daily data available under CC BY 4.0. Its methodology says parallel rates are reviewed before publication and aims for daily updates; it also warns that rates are indicative, may vary by office and may lag. It is the candidate for a distinct parallel-market lane, not a guaranteed transaction price.
+- Rate Sudan publishes daily indicative parallel-market and Sudanese bank rates, exposes read-only JSON endpoints and CSV downloads, and makes its open daily data available under CC BY 4.0. Its methodology says parallel rates are reviewed before publication and aims for daily updates; it also warns that rates are indicative, may vary by office and may lag. It is the candidate for a distinct parallel-market lane, not a guaranteed transaction price.
+- `RateSudanCsvAdapter.cs` now downloads `https://www.ratesudan.com/data/parallel.csv` and `https://www.ratesudan.com/data/banks.csv`, parses date/currency/buy/sell columns, and publishes separate `parallel-market-buy/sell` and `bank-buy/sell` rate lanes into the local market snapshot. It accepts only HTTPS, positive values and observations within 72 hours.
 - The Central Bank of Sudan publishes official bank/exchange reference information and statistical bulletins. It is a separate official-reference lane and must not be blended with the parallel-market lane.
 - Product-level tyre, truck, fuel, parts and labour prices still require timestamped supplier/retailer listings or quotes. FX data alone cannot establish a real retail price.
 
-A normalized HTTPS adapter endpoint is still required to transform the sources into the game's snapshot schema. No provider is activated until the raw response schema, rate definition, timestamps, reliability, Sudan market coverage, license/attribution and product quote provenance are verified. The client has no embedded API key or secret.
+Rate Sudan exchange rates are now normalized directly by the in-game CSV adapter. A separate normalized HTTPS product-quote feed is still required for real supplier prices. No provider is activated until the raw response schema, rate definition, timestamps, reliability, Sudan market coverage, license/attribution and product quote provenance are verified. The client has no embedded API key or secret.
 
 ## Exchange-rate source candidates
 
@@ -88,6 +90,7 @@ The garage now supports quote-based purchase prices for configured truck offers,
 - Source implementation: market quote model with explicit FX lanes and source provenance, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, recoverable offline cache, bounded product price movement, fuel and maintenance station quote hooks, garage truck-offer quote resolution, and atomic quote-based workshop part purchases.
 - Tests authored: currency conversion, landed-cost arithmetic, missing-rate rejection, invalid-factor rejection, daily movement bounds and snapshot freshness.
 - Unity compilation and Edit Mode execution: not run in this environment.
-- Live provider: not configured; therefore online refresh has no real feed until a verified normalized HTTPS endpoint is supplied.
+- Rate Sudan FX: source adapter and public CSV URLs configured; live response parsing and Android network execution remain unverified until Unity testing.
+- Product quotes: normalized supplier-price feed not configured; no real tyre/truck/part/fuel/labour prices are seeded.
 - Android permissions: explicit manifest declarations added; merged manifest and Player Settings not verified because Unity Editor/build tooling is not available in this session.
 - Scene wiring: the market feed client and status UI are source components; they still need to be placed and assigned in the production bootstrap/Canvas.
