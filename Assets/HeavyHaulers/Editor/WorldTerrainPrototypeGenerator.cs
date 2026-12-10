@@ -24,7 +24,16 @@ namespace HeavyHaulers.Editor
             if (!EditorUtility.DisplayDialog("Generate prototype terrain?",
                 "Regenerate the 5x5 terrain, prefabs, surface profiles and catalog inside GeneratedWorld?", "Generate", "Cancel"))
                 return;
+            GenerateInternal();
+        }
 
+        public static void GenerateForFirstOpen()
+        {
+            GenerateInternal();
+        }
+
+        private static void GenerateInternal()
+        {
             EnsureFolder(Root);
             EnsureFolder(DataFolder);
             EnsureFolder(PrefabFolder);
