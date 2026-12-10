@@ -1,26 +1,30 @@
 # Company Accounting, Inventory and Staff Development
 
-- `CompanyBusinessRuntimeBootstrap` creates the persistent service before scene load; `CompanyBusinessSystem` rebinds to the active scene's career save and market feed when scenes load.
-- `CompanyBusinessSystem` stores employee records, inventory, supplier lead time/reliability, business-day payroll, unpaid wage liabilities, employee experience and an auditable ledger in a separate versioned save with backup recovery.
-- Company funds remain authoritative in `CompanySaveSystem`. Payroll debits use its persisted transaction API; if business records cannot be saved, the debit is rolled back.
-- Business days advance only when the game-time controller calls `TryAdvanceBusinessDay`; device wall-clock time never charges wages while the player is offline.
-- Employees have roles, daily wages and experience. Accountants gain experience from successful reconciliations; procurement officers gain experience from recorded supplier deliveries. Skill level is derived from XP and adjusts stock safety coverage and price-movement thresholds. It improves decision support, not guaranteed profits or magical discounts.
-- Inventory stores product ID, quantity, reorder point, target stock, average daily usage, supplier lead time and supplier reliability. Consumption and supplier receipts are validated and persisted.
-- Procurement advice requires a current verified market quote. It weighs days of stock, lead time adjusted for supplier reliability, accountant experience and recent price movement. It recommends urgent reorder, buy now, wait or stock adequate; it does not order automatically.
-- Payroll pays current wages and arrears when funds permit. Unpaid wages remain liabilities. Actual staff and wages must be authored; no salary is invented.
+- `CompanyBusinessRuntimeBootstrap` creates the persistent service before scene load; `CompanyCareerBootstrap` connects it to the loaded career save before spawning the active truck.
+- The business service stores employee records, roles, wages, wage arrears, stock records, supplier lead time/reliability, experience and a bounded accounting ledger in a separate versioned save with backup recovery.
+- `CompanySaveSystem.FundsTransactionCommitted` publishes successful cash movements from truck purchases/sales, fuel/maintenance/workshop charges, material restocking, contract rewards and direct fund adjustments. The business service records these movements with the committed balance. Its own payroll and inventory purchases suppress this callback and write their own detailed entries to prevent duplicates.
+- Inventory ledger entries also track quantities, not just money: opening stock, purchases and stock issues are distinct movements. Each item can be mapped to a verified market quote ID.
+- Procurement advice requires a recent product quote (maximum 30 days) and, for imported goods, a recent matching exchange-rate observation (maximum 72 hours). It considers stock cover, supplier lead time adjusted by reliability, accountant skill and recent price movement. It never places orders automatically.
+- Accountants gain experience from successful reconciliations; procurement officers gain experience from recorded purchases. Skill level is derived from XP and adjusts safety-stock planning and decision thresholds; it does not guarantee profits or discounts.
+- Payroll is based on business days, not device wall-clock time. A dismissed employee stops accruing new daily wages but any outstanding wage liability remains payable on subsequent business-day payroll runs.
+- If funds are insufficient, the system pays what it can and carries the remaining wages as liabilities. Company funds remain authoritative in `CompanySaveSystem`.
+
+## Dashboard
+
+`CompanyManagementDashboardUI` displays company funds, active staff, daily payroll, unpaid wage liabilities, stock cover, reorder alerts, supplier lead times, recent market-aware procurement advice and recent ledger movements. It can be connected to Unity UI Text fields, refresh/reconciliation buttons and an accountant-ID InputField. The script is ready, but the actual Canvas/panel still needs to be placed and wired in a production scene.
 
 ## Integration boundary
 
-The persistent service auto-discovers `CompanySaveSystem` and the market singleton after each scene loads, but the career save must be initialized before business transactions. The game-day controller must call `TryAdvanceBusinessDay` once per in-game day. Product IDs must match verified quote IDs. A production UI is still needed for staff, stock, accounts, supplier comparisons and reorder approval.
+There is no authoritative in-game clock/calendar in the current project source. The business service exposes `TryAdvanceBusinessDay`, but it must only be called once by a future game-calendar day transition. Do not call it from wall-clock timers or each scene load. Actual employees, wages, supplier records, market quote IDs and inventory quantities must be authored; no salaries or supplier prices are invented.
 
 # Unmapped Side Tracks and Informal Roads
 
 - `UnmappedTrackGenerator` creates deterministic but varied unpaved track geometry between authored world anchors. Width, wandering, sample count and surface relief are configurable.
-- These tracks have physical mesh geometry and optional collision but do not create road-route definitions, route connections, junction graph nodes or route-planner edges.
-- They can branch from a known road shoulder and rejoin the same/another road or a worksite, or terminate at a site. A track can be useful even when invisible to navigation.
+- Tracks have physical mesh geometry and optional collision but do not create road-route definitions, route connections, junction graph nodes or route-planner edges. They remain invisible to the navigation road graph and map.
+- They can branch from a known road shoulder and rejoin the same/another road or a worksite, or terminate at a site. Multiple definitions can share anchors to create informal alternatives and branch networks.
+- Generation is seeded and bounded for mobile. Scene authors position start/end anchors at road shoulders, informal path entrances and destinations; randomized control points create non-identical paths.
 - The route planner and minimap continue to show only the authored road network and off-road destination bearing. Existing road proximity tracking can recognize a mapped road when the truck rejoins it.
-- Generation is seeded and bounded for mobile. Scene authors position start/end anchors at road shoulders and destinations; randomized control points prevent every track from looking identical.
 
 ## Integration boundary
 
-The source component is implemented, but anchors, material, ground mask and production world scene still need authoring and Play Mode checks. Do not claim that the production map already contains generated side tracks until anchors are placed.
+The repository currently has no authored Unity scenes or prefabs, so no production-world anchors or Canvas objects could be placed in this source-only pass. The generator and dashboard scripts are implemented; scene placement, material assignment, ground mask, UI wiring, terrain clearance and Play Mode validation remain Unity-editor tasks.
