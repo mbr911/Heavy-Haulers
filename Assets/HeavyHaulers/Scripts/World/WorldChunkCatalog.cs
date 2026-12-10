@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HeavyHaulers.World
@@ -55,6 +56,38 @@ namespace HeavyHaulers.World
             }
 
             return true;
+        }
+
+
+        public bool Validate(out List<string> errors)
+        {
+            errors = new List<string>();
+            if (float.IsNaN(chunkSizeMetres) || float.IsInfinity(chunkSizeMetres) || chunkSizeMetres <= 0f)
+                errors.Add("Chunk size must be finite and greater than zero.");
+
+            if (chunks == null || chunks.Length == 0)
+            {
+                errors.Add("The world chunk catalog contains no chunks.");
+                return false;
+            }
+
+            var coordinates = new HashSet<Vector2Int>();
+            for (int i = 0; i < chunks.Length; i++)
+            {
+                WorldChunkEntry entry = chunks[i];
+                if (entry == null)
+                {
+                    errors.Add("Chunk entry at index " + i + " is null.");
+                    continue;
+                }
+
+                if (!coordinates.Add(entry.coordinate))
+                    errors.Add("Duplicate chunk coordinate: " + entry.coordinate + ".");
+                if (entry.prefab == null)
+                    errors.Add("Chunk " + entry.coordinate + " has no prefab assigned.");
+            }
+
+            return errors.Count == 0;
         }
 
         private void OnValidate()
