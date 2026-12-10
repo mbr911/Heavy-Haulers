@@ -706,15 +706,18 @@ namespace HeavyHaulers.Tests
                 Assert.That(system.CreateNewCareer(500, string.Empty, out string createError), Is.True, createError);
 
                 bool callbackInvoked = false;
+                long fundsObservedBeforeMutation = -1;
                 system.BeforeSaveRequested += () =>
                 {
                     callbackInvoked = true;
+                    fundsObservedBeforeMutation = system.CompanyFunds;
                     return false;
                 };
 
                 Assert.That(system.TryAdjustFunds(100, out string transactionError), Is.False);
                 Assert.That(transactionError, Does.Contain("pending gameplay transaction"));
                 Assert.That(callbackInvoked, Is.True);
+                Assert.That(fundsObservedBeforeMutation, Is.EqualTo(500));
                 Assert.That(system.CompanyFunds, Is.EqualTo(500));
 
                 CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
