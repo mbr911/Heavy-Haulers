@@ -451,10 +451,13 @@ namespace HeavyHaulers.Vehicle
             error = string.Empty;
             string path = GetCachePath();
             string temporaryPath = path + ".tmp";
+            string backupPath = path + ".bak";
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(temporaryPath, JsonUtility.ToJson(snapshot, true));
+                if (File.Exists(path))
+                    File.Copy(path, backupPath, true);
                 if (File.Exists(path))
                     File.Delete(path);
                 File.Move(temporaryPath, path);
@@ -465,12 +468,14 @@ namespace HeavyHaulers.Vehicle
                 error = exception.Message;
                 try
                 {
+                    if (!File.Exists(path) && File.Exists(backupPath))
+                        File.Copy(backupPath, path, true);
                     if (File.Exists(temporaryPath))
                         File.Delete(temporaryPath);
                 }
-                catch (Exception)
+                catch (Exception recoveryException)
                 {
-                    // Keep the cache recoverable on the next launch.
+                    error += " Cache recovery failed: " + recoveryException.Message;
                 }
                 return false;
             }
