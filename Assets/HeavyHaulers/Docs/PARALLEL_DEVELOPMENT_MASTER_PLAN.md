@@ -348,7 +348,7 @@ Source-level improvements completed:
 - Editor tests cover valid catalogs, empty catalogs, invalid/missing chunk entries and missing route region endpoints.
 - First Unity open and the manual first-session preparation action generate the 5×5 terrain prototype only when its catalog is absent.
 - The generated-world readiness report now audits catalog entries, Terrain/TerrainCollider/SurfaceGripSurface components, region/road catalog validation, road-region endpoints, canonical work-site links, physical delivery triggers, supplier material coverage, contract-board assignments and the physics test-scene asset.
-- The DAF prefab wizard defaults now match the prepared asset pipeline: LOD OBJ parts under `Vehicles/DAF1600F218/Models/LOD*_Parts`, assembled prefab under `Vehicles/DAF1600F218/Prefabs`.
+- The DAF authoring flow now consumes a reconstructed 24-part LOD0 OBJ pack, creates a physics-configured DAF prefab and one-truck catalog, and can generate a mobile test-drive scene. LOD1/LOD2 remain optional art follow-up.
 - First-open workspace preparation now includes per-truck materials, textures, prefabs, workshop-parts and LOD0/LOD1/LOD2 part-export folders for all six launch identities.
 
 Evidence boundary:
@@ -367,3 +367,12 @@ Evidence boundary:
 - Added `WORK_SITE_PREFAB_AUTHORING.md` with the completion requirements. The tool deliberately leaves material definitions, verified densities/prices, contract definitions, art, collision layout and final site placement to explicit authoring; it does not fabricate a playable site.
 - This is an authoring accelerator that prepares the next world-content step without changing the project architecture or choosing the deferred city geography/economy decisions.
 - Evidence boundary: source and documentation are committed; no prefab was generated because Unity has not been opened in this environment. Unity compilation, Editor tests, Play Mode and Android validation remain pending.
+
+
+## First playable vehicle — DAF 1600 F218 — 2026-12-10
+
+- The existing DAF mobile OBJ was restored as 24 separate OBJ part files using the exact per-part triangle counts in its optimization report; the reconstructed pack totals 92,071 triangles.
+- The mesh-derived part mapping is used to assemble actual wheel visuals and wheel-end colliders, group the rear dual tyres per wheel end, and place the dump-body shell on a rear pivot. No generic substitute truck is used.
+- The Editor builder creates the DAF prefab, a single-entry truck prefab catalog and an optional DAF test-drive scene with touch controls, telemetry, chase camera, keyboard input and dump-body raise/lower controls.
+- The DAF test baseline uses a DF615 naturally aspirated engine reference and explicit prototype tuning for unresolved chassis/build values. The exact brake architecture remains unselected, so the builder does not attach an unverified air or hydraulic brake system. The generic starter workshop parts catalogue is disabled for this truck.
+- This remains source/asset preparation until the user imports the 24 OBJ files and runs the builder in Unity. No prefab, generated scene, Unity compile, Play Mode test or Android APK is claimed before that checkpoint.
