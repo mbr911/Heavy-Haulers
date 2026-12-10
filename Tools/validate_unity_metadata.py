@@ -9,13 +9,23 @@ ASSETS = ROOT / "Assets"
 errors = []
 guid_owners = {}
 
+# Every Unity asset and folder must have a sibling metadata file.
+for asset in ASSETS.rglob("*"):
+    if asset.name.endswith(".meta"):
+        continue
+    if not asset.is_file() and not asset.is_dir():
+        continue
+    meta = Path(str(asset) + ".meta")
+    if not meta.is_file():
+        errors.append(f"Missing .meta: {asset}")
+
 for meta in ASSETS.rglob("*.meta"):
     try:
         content = meta.read_text(encoding="utf-8")
     except Exception as exc:
         errors.append(f"Cannot read {meta}: {exc}")
         continue
-    match = re.search(r"^guid:\s*([0-9a-fA-F]{32})\s*$", content, re.MULTILINE)
+    match = re.search(r"^guid:\\s*([0-9a-fA-F]{32})\\s*$", content, re.MULTILINE)
     if not match:
         errors.append(f"Missing or malformed GUID: {meta}")
         continue
@@ -26,10 +36,8 @@ for meta in ASSETS.rglob("*.meta"):
         guid_owners[guid] = meta
 
 asmdefs = {}
+asmdef_data = {}
 for asmdef in ASSETS.rglob("*.asmdef"):
-    meta = Path(str(asmdef) + ".meta")
-    if not meta.is_file():
-        errors.append(f"Assembly definition has no .meta: {asmdef}")
     try:
         data = json.loads(asmdef.read_text(encoding="utf-8"))
     except Exception as exc:
@@ -42,18 +50,51 @@ for asmdef in ASSETS.rglob("*.asmdef"):
     if name in asmdefs:
         errors.append(f"Duplicate assembly name {name}: {asmdefs[name]} and {asmdef}")
     asmdefs[name] = asmdef
+    asmdef_data[asmdef] = data
 
-for asmdef in ASSETS.rglob("*.asmdef"):
-    try:
-        data = json.loads(asmdef.read_text(encoding="utf-8"))
-    except Exception:
-        continue
+for asmdef, data in asmdef_data.items():
     for reference in data.get("references", []):
         if reference in asmdefs or reference.startswith("Unity."):
             continue
         if re.fullmatch(r"[0-9a-fA-F]{32}", reference) and reference.lower() in guid_owners:
             continue
         errors.append(f"Unresolved asmdef reference '{reference}' in {asmdef}")
+
+# Validate known package namespaces against the assembly owning each C# file.
+namespace_assemblies = {
+    "UnityEngine.UI": "Unity.ugui",
+    "UnityEngine.EventSystems": "Unity.ugui",
+    "UnityEngine.InputSystem": "Unity.InputSystem",
+    "UnityEngine.InputSystem.UI": "Unity.InputSystem",
+}
+for source in ASSETS.rglob("*.cs"):
+    owning_asmdef = None
+    for parent in (source.parent, *source.parents):
+        candidate = parent / (parent.name + ".asmdef")
+        if candidate in asmdef_data:
+            owning_asmdef = candidate
+            break
+    if owning_asmdef is None:
+        continue
+
+    data = asmdef_data[owning_asmdef]
+    references = set(data.get("references", []))
+    optional_references = set(data.get("optionalUnityReferences", []))
+    try:
+        source_text = source.read_text(encoding="utf-8")
+    except Exception as exc:
+        errors.append(f"Cannot read C# source {source}: {exc}")
+        continue
+
+    for namespace, assembly in namespace_assemblies.items():
+        if not re.search(r"^\\s*using\\s+" + re.escape(namespace) + r"(?:\\s*;|\\.)", source_text, re.MULTILINE):
+            continue
+        if assembly not in references:
+            errors.append(f"{source} uses {namespace}, but {owning_asmdef} does not reference {assembly}")
+
+    if re.search(r"^\\s*using\\s+NUnit\\.Framework(?:\\s*;|\\.)", source_text, re.MULTILINE):
+        if "TestAssemblies" not in optional_references and "nunit.framework.dll" not in data.get("precompiledReferences", []):
+            errors.append(f"{source} uses NUnit.Framework, but {owning_asmdef} does not enable TestAssemblies")
 
 for required in (ASSETS / "Plugins.meta", ASSETS / "Plugins" / "Android.meta"):
     if not required.is_file():
