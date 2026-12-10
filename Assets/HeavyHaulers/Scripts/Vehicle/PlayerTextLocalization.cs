@@ -300,7 +300,7 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
-            values.Add(value.ToString());
+            values.Add(value.ToString().Replace("\\n", "\n"));
             return values;
         }
     }
