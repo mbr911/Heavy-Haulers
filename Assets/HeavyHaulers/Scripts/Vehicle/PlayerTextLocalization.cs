@@ -24,6 +24,7 @@ namespace HeavyHaulers.Vehicle
         private const string ResourcePath = "HeavyHaulers/PlayerText";
         private const string SettingsFileName = "player-language.json";
         private static readonly Dictionary<string, Entry> Entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
+        private static readonly Dictionary<char, List<Entry>> TemplateEntriesByFirstCharacter = new Dictionary<char, List<Entry>>();
         private static bool loaded;
         private static PlayerInterfaceLanguage savedLanguage;
         private static PlayerInterfaceLanguage initialLanguage = PlayerInterfaceLanguage.Unselected;
@@ -41,6 +42,8 @@ namespace HeavyHaulers.Vehicle
         {
             public string Arabic;
             public string English;
+            public string Prefix;
+            public Regex Pattern;
         }
 
         [Serializable]
@@ -172,26 +175,16 @@ namespace HeavyHaulers.Vehicle
             Match bestMatch = null;
             int bestSpecificity = -1;
 
-            foreach (Entry candidate in Entries.Values)
+            if (string.IsNullOrEmpty(source) ||
+                !TemplateEntriesByFirstCharacter.TryGetValue(source[0], out List<Entry> candidates))
+                return null;
+
+            foreach (Entry candidate in candidates)
             {
-                if (string.IsNullOrWhiteSpace(candidate.English) ||
-                    !candidate.English.Contains("{"))
+                if (!source.StartsWith(candidate.Prefix, StringComparison.Ordinal) || candidate.Pattern == null)
                     continue;
 
-                Match match;
-                try
-                {
-                    string pattern = "^" + Regex.Replace(
-                        Regex.Escape(candidate.English),
-                        @"\\\{\d+\\\}",
-                        "(.+?)") + "$";
-                    match = Regex.Match(source, pattern, RegexOptions.CultureInvariant | RegexOptions.Singleline);
-                }
-                catch (ArgumentException)
-                {
-                    continue;
-                }
-
+                Match match = candidate.Pattern.Match(source);
                 if (!match.Success)
                     continue;
 
@@ -268,6 +261,7 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             loaded = true;
+            TemplateEntriesByFirstCharacter.Clear();
             TextAsset asset = Resources.Load<TextAsset>(ResourcePath);
             if (asset == null)
                 return;
@@ -282,11 +276,31 @@ namespace HeavyHaulers.Vehicle
                 if (columns.Count < 3 || string.IsNullOrWhiteSpace(columns[0]))
                     continue;
 
-                Entries[columns[0]] = new Entry
+                Entry entry = new Entry
                 {
                     Arabic = columns[1],
                     English = columns[2]
                 };
+                Entries[columns[0]] = entry;
+
+                int placeholderIndex = entry.English.IndexOf('{');
+                if (placeholderIndex > 0)
+                {
+                    entry.Prefix = entry.English.Substring(0, placeholderIndex);
+                    string pattern = "^" + Regex.Replace(
+                        Regex.Escape(entry.English),
+                        @"\\\{\d+\\\}",
+                        "(.+?)") + "$";
+                    entry.Pattern = new Regex(pattern, RegexOptions.CultureInvariant |
+                        RegexOptions.Singleline | RegexOptions.Compiled);
+                    char firstCharacter = entry.Prefix[0];
+                    if (!TemplateEntriesByFirstCharacter.TryGetValue(firstCharacter, out List<Entry> candidates))
+                    {
+                        candidates = new List<Entry>();
+                        TemplateEntriesByFirstCharacter.Add(firstCharacter, candidates);
+                    }
+                    candidates.Add(entry);
+                }
             }
         }
 
