@@ -559,7 +559,11 @@ public sealed class DAF1600F218Setup : EditorWindow
     private static void BuildDrivingHud(Canvas canvas, GameObject truck, TruckVehicleController vehicle)
     {
         Transform ui = canvas.transform;
-        Font font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        if (font == null)
+            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        if (font == null)
+            throw new Exception("Unity's built-in UI font could not be loaded.");
 
         GameObject telemetryPanel = new GameObject("TelemetryPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         telemetryPanel.transform.SetParent(ui, false);
