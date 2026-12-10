@@ -14,6 +14,14 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text selectedPriceText;
         [SerializeField] private Button refreshButton;
 
+        private void Awake()
+        {
+            if (marketFeed == null)
+                marketFeed = MarketPriceFeedClient.Instance;
+            if (rateSudanAdapter == null)
+                rateSudanAdapter = RateSudanCsvAdapter.Instance;
+        }
+
         private void OnEnable()
         {
             if (marketFeed != null)
