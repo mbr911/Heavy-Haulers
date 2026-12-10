@@ -143,7 +143,7 @@ namespace HeavyHaulers.Editor
             {
                 bool valid = chunkCatalog.Validate(out List<string> issues);
                 report.AppendLine("- " + (valid ? "[x] " : "[!] ") +
-                    "World chunk catalog: " + chunkCatalog.chunks.Length + " entries, " +
+                    "World chunk catalog: " + (chunkCatalog.chunks == null ? 0 : chunkCatalog.chunks.Length) + " entries, " +
                     chunkCatalog.chunkSizeMetres.ToString("0.##") + " m chunks.");
                 for (int i = 0; i < issues.Count; i++)
                     report.AppendLine("  - " + issues[i]);
