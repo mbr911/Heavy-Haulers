@@ -337,15 +337,19 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
-        public bool TryAdvanceBusinessDay(out long payrollPaid, out long payrollOutstanding, out string error)
+        public bool TryAdvanceBusinessDay(long calendarDayIndex, out long payrollPaid, out long payrollOutstanding, out string error)
         {
             payrollPaid = 0L; payrollOutstanding = 0L; error = string.Empty;
             if (!EnsureReady(out error)) return false;
+            if (calendarDayIndex < 1L) { error = "The game calendar must provide a positive, one-based day index."; return false; }
+            if (calendarDayIndex <= data.businessDay) return true;
             if (data.businessDay == long.MaxValue) { error = "Business day counter is exhausted."; return false; }
+            if (calendarDayIndex != data.businessDay + 1L)
+            { error = "A business-day transition was skipped. Process each game-calendar day in order."; return false; }
             long previousDay = data.businessDay;
             int previousLedgerCount = data.ledger.Count;
             long previousNextLedgerId = data.nextLedgerEntryId;
-            data.businessDay++;
+            data.businessDay = calendarDayIndex;
             var changed = new List<CompanyEmployeeRecord>();
             var oldArrears = new List<long>();
             for (int i = 0; i < data.employees.Count; i++)
