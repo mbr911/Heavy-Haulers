@@ -28,7 +28,18 @@ namespace HeavyHaulers.Vehicle
             if (reconcileBooksButton != null) reconcileBooksButton.onClick.AddListener(ReconcileBooks);
         }
 
-        private void OnEnable() { Refresh(); }
+        private bool hasRefreshedReadyState;
+
+        private void OnEnable() { hasRefreshedReadyState = false; Refresh(); }
+        private void Start() { Refresh(); }
+        private void LateUpdate()
+        {
+            if (hasRefreshedReadyState) return;
+            if (businessSystem == null) businessSystem = CompanyBusinessSystem.Instance;
+            if (careerSave == null) careerSave = FindObjectOfType<CompanySaveSystem>();
+            if (businessSystem != null && businessSystem.IsInitialized && careerSave != null && careerSave.IsInitialized)
+                Refresh();
+        }
 
         private void OnDestroy()
         {
@@ -43,6 +54,7 @@ namespace HeavyHaulers.Vehicle
             if (businessSystem == null || !businessSystem.IsInitialized ||
                 careerSave == null || !careerSave.IsInitialized)
             {
+                hasRefreshedReadyState = false;
                 SetText(companySummaryText, "Company accounts are waiting for an initialized career save.");
                 SetText(employeeListText, string.Empty);
                 SetText(inventoryListText, string.Empty);
@@ -50,6 +62,7 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
+            hasRefreshedReadyState = true;
             long dailyPayroll = 0L, arrears = 0L;
             int employed = 0, reorderAlerts = 0;
             var employees = new StringBuilder();
@@ -119,10 +132,15 @@ namespace HeavyHaulers.Vehicle
         {
             if (businessSystem == null) businessSystem = CompanyBusinessSystem.Instance;
             string employeeId = accountantEmployeeIdInput == null ? string.Empty : accountantEmployeeIdInput.text;
-            if (businessSystem != null && businessSystem.TryReconcileBooks(employeeId, out string error))
+            if (businessSystem == null)
+            {
+                SetText(feedbackText, "Company accounting service is unavailable.");
+                return;
+            }
+            if (businessSystem.TryReconcileBooks(employeeId, out string error))
                 SetText(feedbackText, "Books reconciled. Accountant experience updated.");
             else
-                SetText(feedbackText, businessSystem == null ? "Company accounting service is unavailable." : error);
+                SetText(feedbackText, error);
             Refresh();
         }
 
