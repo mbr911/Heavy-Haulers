@@ -348,7 +348,7 @@ namespace HeavyHaulers.Vehicle
                     if (quote != null && MarketPriceEngine.IsSnapshotFresh(
                         new MarketPriceSnapshot { capturedAtUnixSeconds = quote.observedAtUnixSeconds },
                         now, MaximumProductQuoteAgeSeconds))
-                        freshQuotes.Add(quote);
+                        freshQuotes.Add(CloneProductQuote(quote));
                 }
             }
 
@@ -829,6 +829,29 @@ namespace HeavyHaulers.Vehicle
                 }
                 return false;
             }
+        }
+
+        private static MarketProductQuote CloneProductQuote(MarketProductQuote source)
+        {
+            return new MarketProductQuote
+            {
+                productId = source.productId,
+                sourceCurrencyCode = source.sourceCurrencyCode,
+                exchangeRateType = source.exchangeRateType,
+                sourceName = source.sourceName,
+                sourceUrl = source.sourceUrl,
+                sourceLocation = source.sourceLocation,
+                itemCondition = source.itemCondition,
+                priceUnit = source.priceUnit,
+                observedAtUnixSeconds = source.observedAtUnixSeconds,
+                sourceUnitPriceMinor = source.sourceUnitPriceMinor,
+                sourceMinorUnitsPerMajor = source.sourceMinorUnitsPerMajor,
+                shippingPercent = source.shippingPercent,
+                customsPercent = source.customsPercent,
+                localFeesPercent = source.localFeesPercent,
+                availabilityFactor = source.availabilityFactor,
+                retailMarginPercent = source.retailMarginPercent
+            };
         }
 
         private static bool IsSecureSourceUrl(string value)
