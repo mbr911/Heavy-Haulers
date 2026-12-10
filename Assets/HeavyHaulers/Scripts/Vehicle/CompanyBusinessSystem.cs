@@ -360,7 +360,7 @@ namespace HeavyHaulers.Vehicle
         private bool Save(out string error)
         {
             error = string.Empty;
-            if (!Validate(data, out error)) return false;
+            if (!ValidateBusinessData(data, out error)) return false;
             string temp = SavePath + ".tmp", backup = SavePath + ".bak";
             try {
                 string directory = Path.GetDirectoryName(SavePath);
@@ -383,14 +383,14 @@ namespace HeavyHaulers.Vehicle
                 if (!File.Exists(paths[i])) continue;
                 try {
                     CompanyBusinessSaveData candidate = JsonUtility.FromJson<CompanyBusinessSaveData>(File.ReadAllText(paths[i]));
-                    if (!Validate(candidate, out error)) continue;
+                    if (!ValidateBusinessData(candidate, out error)) continue;
                     loaded = candidate; return true;
                 } catch (Exception ex) { error = ex.Message; }
             }
             if (!File.Exists(SavePath) && !File.Exists(SavePath + ".bak")) error = "No business save exists yet.";
             return false;
         }
-        private static bool Validate(CompanyBusinessSaveData value, out string error)
+        public static bool ValidateBusinessData(CompanyBusinessSaveData value, out string error)
         {
             error = string.Empty;
             if (value == null || value.schemaVersion != 1 || value.businessDay < 0 || value.nextLedgerEntryId < 1 ||
