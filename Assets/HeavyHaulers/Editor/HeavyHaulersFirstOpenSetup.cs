@@ -92,6 +92,10 @@ namespace HeavyHaulers.Editor
             EnsureProjectLayout();
             if (!SessionState.GetBool(SessionKey, false))
             {
+                if (AssetDatabase.LoadAssetAtPath<WorldChunkCatalog>("Assets/HeavyHaulers/GeneratedWorld/WorldChunkCatalog.asset") == null)
+                {
+                    WorldTerrainPrototypeGenerator.GenerateForFirstOpen();
+                }
                 WriteReadinessReport();
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
