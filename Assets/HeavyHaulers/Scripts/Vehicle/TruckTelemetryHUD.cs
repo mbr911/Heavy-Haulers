@@ -154,7 +154,7 @@ namespace HeavyHaulers.Vehicle
         private static void SetText(Text target, string value)
         {
             if (target != null && target.text != value)
-                target.text = value ?? string.Empty;
+                PlayerTextLocalization.Set(target, value);
         }
 
         private static void SetFill(Image target, float value)
