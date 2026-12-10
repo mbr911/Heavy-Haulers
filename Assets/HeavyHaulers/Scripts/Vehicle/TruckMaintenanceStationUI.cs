@@ -99,7 +99,7 @@ namespace HeavyHaulers.Vehicle
             estimated = decimal.Ceiling(estimated);
             bool validCost = estimated > 0m && estimated <= long.MaxValue;
             SetText(estimatedCostText, validCost
-                ? "Estimated cost: " + ((long)estimated).ToString("N0") + " fund units"
+                ? "Estimated cost: " + ((long)estimated).ToString("N0") + " SDG"
                 : "Select a worn system with configured pricing.");
             SetButtonEnabled((repairEngine || repairClutch) && validCost);
         }
@@ -115,7 +115,7 @@ namespace HeavyHaulers.Vehicle
                 activeTruck, repairEngine, repairClutch,
                 out long totalCost, out string error))
             {
-                SetText(feedbackText, "Service completed. Cost: " + totalCost.ToString("N0"));
+                SetText(feedbackText, "Service completed. Cost: " + totalCost.ToString("N0") + " SDG");
             }
             else
             {
