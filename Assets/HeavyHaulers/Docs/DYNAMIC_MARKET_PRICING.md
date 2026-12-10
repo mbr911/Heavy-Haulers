@@ -15,7 +15,7 @@ The market is offline-first. The game can be played without an internet connecti
 - Product prices are bounded to a maximum 20% daily move after an initial valid baseline.
 - Invalid, stale, future-dated, duplicate or incomplete data is rejected. Failed refreshes preserve the previous cached snapshot.
 - The price engine keeps source currency, source minor units, exchange rate, shipping, customs, local fees, availability and retail margin as separate inputs.
-- Fuel stations can resolve a per-litre quote by product ID; maintenance stations can resolve engine and clutch service quotes by product ID. Their existing serialized prices remain fallback values until a feed is configured.
+- Fuel stations can resolve a per-litre quote by product ID; maintenance stations can resolve engine and clutch service quotes by product ID. Their existing serialized prices remain fallback values until a feed is configured. Garage truck offers can also opt into a product quote by setting `marketProductId`; a missing configured quote blocks purchase instead of silently using a stale static value.
 - Workshop fitment and market price are independent: a price quote never makes an incompatible or unverified part installable.
 
 ## Feed contract
@@ -60,11 +60,11 @@ A product record must identify its source, location/market, condition (new/used/
 
 The runtime feed client and calculation contract are implemented, but the online source is intentionally unconfigured. The repository does not yet contain an approved live SDG exchange-rate provider plus a reliable, licensed supplier-price feed for Sudanese truck parts, fuel, labour and used vehicles. No production truck/part/fuel prices are seeded from guesses. Existing inspector-configured station prices remain the fallback until market product IDs and verified snapshots are connected.
 
-The garage's full new/used truck valuation and the workshop's per-part purchase transactions still need their own price-ID wiring. Unity Editor tests are authored but must be executed in a Unity 6.6 Editor before claiming runtime/build verification.
+The garage now supports quote-based purchase prices for configured truck offers, but its offer catalogue still needs sourced product IDs and market observations for each new/used vehicle. The workshop's per-part purchase transaction and invoice/history wiring remain outstanding; installation previews are not a completed paid-purchase flow. Unity Editor tests are authored but must be executed in a Unity 6.6 Editor before claiming runtime/build verification.
 
 ## Verification status
 
-- Source implementation: market quote model, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, offline cache, bounded product price movement, fuel and maintenance station quote hooks.
+- Source implementation: market quote model, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, recoverable offline cache, bounded product price movement, fuel and maintenance station quote hooks, and garage truck-offer quote resolution.
 - Tests authored: currency conversion, landed-cost arithmetic, missing-rate rejection, invalid-factor rejection, daily movement bounds and snapshot freshness.
 - Unity compilation and Edit Mode execution: not run in this environment.
 - Live provider: not configured; therefore online refresh has no real feed until a verified HTTPS endpoint is supplied.
