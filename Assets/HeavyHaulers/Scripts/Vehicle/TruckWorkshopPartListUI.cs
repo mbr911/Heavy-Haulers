@@ -48,7 +48,11 @@ namespace HeavyHaulers.Vehicle
                         ? "SELECTED - current gearbox"
                         : installed ? "INSTALLED - inspect removal" : "Available";
                     string availability = preview.IsValid ? string.Empty : " - unavailable";
-                    string price = part.priceRequiresQuote ? "Price on request" : part.purchaseCost.ToString("0");
+                    string price = part.configurationOnly
+                        ? "Configuration option"
+                        : preview.IsValid
+                            ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
+                            : "Price / fitment unavailable";
                     label.text = $"{part.displayName} | {part.category} | {price} | {state}{availability}";
                 }
 
