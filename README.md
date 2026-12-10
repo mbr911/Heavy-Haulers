@@ -89,3 +89,5 @@ Selectable drivetrain controls are not shared across the fleet. The source-backe
 ## Claude review handoff
 
 The current branch `chatgpt-edits` maintains a ready-to-upload review archive at `ReviewPackages/Heavy-Haulers-Claude-Review.zip`. The archive contains the read-only review checkpoint and a complete committed source snapshot; see `ReviewPackages/REVIEW_PACKAGE_INFO.txt` and the adjacent SHA-256 sidecar for the included source commit and integrity hash.
+
+The ZIP itself includes `REVIEW_PACKAGE_INFO.txt` at its root so Claude can confirm the exact source commit without needing a separate file.
