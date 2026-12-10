@@ -53,7 +53,7 @@ namespace HeavyHaulers.Vehicle
                         : preview.IsValid
                             ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
                             : "Price / fitment unavailable";
-                    label.text = $"{part.displayName} | {part.category} | {price} | {state}{availability}";
+                    label.text = PlayerTextLocalization.Resolve($"{part.displayName} | {part.category} | {price} | {state}{availability}");
                 }
 
                 bool removeInstalledPart = installed;
