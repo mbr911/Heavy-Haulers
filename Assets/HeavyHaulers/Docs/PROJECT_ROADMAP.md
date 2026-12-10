@@ -23,7 +23,8 @@
 - [x] Terrain collider surface profiles connected to wheel grip and soft-ground resistance.
 - [x] Add a deterministic Unity Editor generator for a 5×5 terrain prototype, chunk prefabs, provisional SurfaceGrip profiles and catalog.
 - [x] Implement a data-driven region catalog with explicit chunk membership, connection validation and runtime region-change events.
-- [ ] Run the terrain generator in Unity, inspect terrain seams/material assignment, and author a world bootstrap scene.
+- [x] Add an Editor generator for one integrated prototype region and a connected three-section mixed-surface road route, including prototype road damage geometry.
+- [ ] Run the terrain and integrated region generators in Unity; inspect terrain seams, road joins, mesh colliders and surface assignment, then author a world bootstrap scene.
 - [ ] Decide geographic coverage, selected cities/regions and compressed travel scale before authoring production geography.
 - [ ] Build connected Khartoum, Omdurman, Bahri, and Atbara-inspired geography with compressed travel distances.
 - [x] Add authorable road sections with curved/elevated geometry, crossfall, potholes, ruts, bumps, broken edges and per-section surface profiles.
