@@ -1,0 +1,31 @@
+name: Claude review ZIP
+on:
+  push:
+    branches:
+      - chatgpt-edits
+    paths-ignore:
+      - ".github/workflows/claude-review-zip.yml"
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out reviewed branch
+        uses: actions/checkout@v4
+        with:
+          ref: chatgpt-edits
+          fetch-depth: 0
+      - name: Create review archive
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=Heavy-Haulers/ HEAD -o dist/Heavy-Haulers-Claude-Review.zip
+          sha256sum dist/Heavy-Haulers-Claude-Review.zip > dist/Heavy-Haulers-Claude-Review.zip.sha256
+          printf 'Branch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > dist/REVIEW_PACKAGE_INFO.txt
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Heavy-Haulers-Claude-Review
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
