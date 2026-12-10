@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using HeavyHaulers.Vehicle;
 using HeavyHaulers.World;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -23,6 +22,9 @@ namespace HeavyHaulers.Editor
             var sceneSites = new List<WorldWorkSiteIdentity>();
             var contracts = new List<DeliveryContractDefinition>();
             var prefabSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            var deliveryZoneSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            var suppliedMaterialTypes = new HashSet<PayloadMaterialType>();
+            var stockpileIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             int prefabCount = 0;
             int missingDeliveryIdentity = 0;
             int missingSupplierIdentity = 0;
@@ -50,8 +52,16 @@ namespace HeavyHaulers.Editor
 
                     ContractDeliveryZone[] deliveryZones = root.GetComponentsInChildren<ContractDeliveryZone>(true);
                     for (int j = 0; j < deliveryZones.Length; j++)
-                        if (deliveryZones[j].WorkSiteIdentity == null)
+                    {
+                        ContractDeliveryZone zone = deliveryZones[j];
+                        WorldWorkSiteIdentity identity = zone.WorkSiteIdentity;
+                        if (identity == null)
                             missingDeliveryIdentity++;
+                        else if (identity.AcceptsContractDeliveries)
+                            deliveryZoneSiteIds.Add(identity.SiteId);
+                        if (zone.ContractBoard == null)
+                            report.AppendLine("- [!] Delivery zone '" + zone.name + "' has no company contract board reference.");
+                    }
 
                     MaterialLoadingStation[] loadingStations = root.GetComponentsInChildren<MaterialLoadingStation>(true);
                     for (int j = 0; j < loadingStations.Length; j++)
@@ -59,10 +69,18 @@ namespace HeavyHaulers.Editor
                         MaterialLoadingStation station = loadingStations[j];
                         if (station.WorkSiteIdentity == null)
                             missingSupplierIdentity++;
-                        else if (station.WorkSiteIdentity.Kind != WorldWorkSiteKind.Supplier &&
-                                 station.WorkSiteIdentity.Kind != WorldWorkSiteKind.Quarry)
-                            report.AppendLine("- [!] Loading station '" + station.name +
-                                "' is attached to non-supplier work-site kind " + station.WorkSiteIdentity.Kind + ".");
+                        else
+                        {
+                            if (station.WorkSiteIdentity.Kind != WorldWorkSiteKind.Supplier &&
+                                station.WorkSiteIdentity.Kind != WorldWorkSiteKind.Quarry)
+                                report.AppendLine("- [!] Loading station '" + station.name +
+                                    "' is attached to non-supplier work-site kind " + station.WorkSiteIdentity.Kind + ".");
+                            if (station.Material != null)
+                                suppliedMaterialTypes.Add(station.Material.MaterialType);
+                            if (string.IsNullOrWhiteSpace(station.StockpileId) || !stockpileIds.Add(station.StockpileId))
+                                report.AppendLine("- [!] Loading station '" + station.name +
+                                    "' has an empty or duplicate stockpile ID: " + station.StockpileId + ".");
+                        }
                     }
                 }
                 catch (System.Exception exception)
@@ -96,11 +114,32 @@ namespace HeavyHaulers.Editor
                         sceneSites.Add(identities[i]);
                         sceneSiteCount++;
                     }
+
+                    ContractDeliveryZone[] sceneDeliveryZones = root.GetComponentsInChildren<ContractDeliveryZone>(true);
+                    foreach (ContractDeliveryZone zone in sceneDeliveryZones)
+                    {
+                        WorldWorkSiteIdentity identity = zone.WorkSiteIdentity;
+                        if (identity != null && identity.AcceptsContractDeliveries)
+                            deliveryZoneSiteIds.Add(identity.SiteId);
+                        if (zone.ContractBoard == null)
+                            report.AppendLine("- [!] Scene delivery zone '" + zone.name + "' has no company contract board reference.");
+                    }
+
+                    MaterialLoadingStation[] sceneLoadingStations = root.GetComponentsInChildren<MaterialLoadingStation>(true);
+                    foreach (MaterialLoadingStation station in sceneLoadingStations)
+                    {
+                        if (station.WorkSiteIdentity == null) continue;
+                        if (station.Material != null)
+                            suppliedMaterialTypes.Add(station.Material.MaterialType);
+                        if (!string.IsNullOrWhiteSpace(station.StockpileId) && !stockpileIds.Add(station.StockpileId))
+                            report.AppendLine("- [!] Duplicate supplier stockpile ID in loaded scene: " + station.StockpileId + ".");
+                    }
                 }
             }
 
             IReadOnlyList<WorldWorkSiteIdentity> sitesForValidation = sceneSiteCount > 0 ? sceneSites : prefabSites;
-            List<string> issues = WorldGameplayLinkValidator.Validate(chunks, regions, roads, sitesForValidation, contracts);
+            List<string> issues = WorldGameplayLinkValidator.Validate(
+                chunks, regions, roads, sitesForValidation, contracts, deliveryZoneSiteIds, suppliedMaterialTypes);
             report.AppendLine("- " + (prefabCount > 0 ? "[x] " : "[ ] ") + "Inspected " + prefabCount + " Heavy Haulers prefabs.");
             report.AppendLine("- " + (missingDeliveryIdentity == 0 ? "[x] " : "[!] ") +
                 "Delivery zones missing shared work-site identity: " + missingDeliveryIdentity + ".");
@@ -110,6 +149,9 @@ namespace HeavyHaulers.Editor
                 "Work-site identities in the currently open scene: " + sceneSiteCount + ".");
             report.AppendLine("- " + (contracts.Count > 0 ? "[x] " : "[ ] ") +
                 "Delivery contract definitions found: " + contracts.Count + ".");
+            report.AppendLine("- Linked delivery destination zones: " + deliveryZoneSiteIds.Count + ".");
+            report.AppendLine("- Linked supplier material categories: " + suppliedMaterialTypes.Count + ".");
+            report.AppendLine("- Unique supplier stockpile IDs inspected: " + stockpileIds.Count + ".");
 
             if (issues.Count == 0)
                 report.AppendLine("- [x] Cross-system catalog and site links passed validation.");
