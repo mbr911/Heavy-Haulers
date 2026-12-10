@@ -64,8 +64,8 @@ namespace HeavyHaulers.Vehicle
                 row.interactable = !active && prefabAvailable && spawnService != null && spawnPoint != null;
                 Text label = row.GetComponentInChildren<Text>();
                 if (label != null)
-                    label.text = displayName + " | OWNED | " +
-                                 (active ? "ACTIVE" : prefabAvailable ? "Select truck" : "Prefab unavailable");
+                    label.text = PlayerTextLocalization.Resolve(displayName + " | OWNED | " +
+                                 (active ? "ACTIVE" : prefabAvailable ? "Select truck" : "Prefab unavailable"));
 
                 string ownershipId = owned.ownershipId;
                 row.onClick.AddListener(() => SelectOwnedTruck(ownershipId));
@@ -107,8 +107,8 @@ namespace HeavyHaulers.Vehicle
                         else
                             availability = "Purchase";
 
-                        label.text = GetTruckDisplayName(offer.truckId) + " | " +
-                                     price + " | " + availability;
+                        label.text = PlayerTextLocalization.Resolve(GetTruckDisplayName(offer.truckId) + " | " +
+                                     price + " | " + availability);
                     }
 
                     string truckId = offer.truckId;
@@ -240,7 +240,7 @@ namespace HeavyHaulers.Vehicle
         private static void SetText(Text target, string value)
         {
             if (target != null)
-                target.text = value ?? string.Empty;
+                PlayerTextLocalization.Set(target, value);
         }
     }
 }
