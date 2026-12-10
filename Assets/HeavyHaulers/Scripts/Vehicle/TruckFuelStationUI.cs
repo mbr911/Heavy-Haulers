@@ -123,7 +123,7 @@ namespace HeavyHaulers.Vehicle
             {
                 if (fuelStation == null || fuelStation.PricePerLitreFundUnits <= 0L || litres <= 0f)
                 {
-                    estimatedCostText.text = "Estimated cost: unavailable";
+                    estimatedCostText.text = PlayerTextLocalization.Resolve("Estimated cost: unavailable");
                 }
                 else
                 {
@@ -131,13 +131,13 @@ namespace HeavyHaulers.Vehicle
                     {
                         decimal estimate = decimal.Ceiling(
                             (decimal)litres * fuelStation.PricePerLitreFundUnits);
-                        estimatedCostText.text = estimate > long.MaxValue
+                        estimatedCostText.text = PlayerTextLocalization.Resolve(estimate > long.MaxValue
                             ? "Estimated cost: out of range"
-                            : "Estimated cost: " + ((long)estimate).ToString("N0") + " SDG";
+                            : "Estimated cost: " + ((long)estimate).ToString("N0") + " SDG");
                     }
                     catch (OverflowException)
                     {
-                        estimatedCostText.text = "Estimated cost: out of range";
+                        estimatedCostText.text = PlayerTextLocalization.Resolve("Estimated cost: out of range");
                     }
                 }
             }
@@ -146,7 +146,7 @@ namespace HeavyHaulers.Vehicle
         private static void SetText(Text target, string value)
         {
             if (target != null)
-                target.text = value ?? string.Empty;
+                PlayerTextLocalization.Set(target, value);
         }
     }
 }
