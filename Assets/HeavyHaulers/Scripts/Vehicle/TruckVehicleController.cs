@@ -812,6 +812,53 @@ namespace HeavyHaulers.Vehicle
                 clutchInput = 0f;
         }
 
+        public bool TryConfigureTransmission(int forwardGearCount, float[] sourcedForwardRatios, out string error)
+        {
+            error = string.Empty;
+            if (profile == null)
+            {
+                error = "Truck powertrain profile is unavailable.";
+                return false;
+            }
+            if (SpeedKph >= 0.1f)
+            {
+                error = "Transmission configuration can only change while the truck is fully stopped.";
+                return false;
+            }
+            if (forwardGearCount < 1 || forwardGearCount > 16)
+            {
+                error = "Forward gear count is outside the supported range.";
+                return false;
+            }
+
+            float[] ratios = sourcedForwardRatios == null
+                ? System.Array.Empty<float>()
+                : (float[])sourcedForwardRatios.Clone();
+            if (ratios.Length != 0)
+            {
+                if (ratios.Length != forwardGearCount)
+                {
+                    error = "Sourced forward ratio count must match the selected gearbox.";
+                    return false;
+                }
+                for (int i = 0; i < ratios.Length; i++)
+                {
+                    if (!PayloadMassModel.IsFinite(ratios[i]) || ratios[i] <= 0f ||
+                        (i > 0 && ratios[i] >= ratios[i - 1]))
+                    {
+                        error = "Sourced gearbox ratios must be positive and strictly descending.";
+                        return false;
+                    }
+                }
+            }
+
+            profile.forwardGears = forwardGearCount;
+            profile.forwardGearRatios = ratios;
+            currentGear = 0;
+            shiftTimer = 0f;
+            return true;
+        }
+
         public bool TrySetGear(int gear)
         {
             if (profile == null || gear < -1 || gear > profile.forwardGears)
