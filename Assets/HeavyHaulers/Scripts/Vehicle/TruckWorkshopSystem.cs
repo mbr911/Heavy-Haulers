@@ -23,7 +23,8 @@ namespace HeavyHaulers.Vehicle
         Wheels,
         Chassis,
         FuelTank,
-        DumpBody
+        DumpBody,
+        MountingAdapter
     }
 
     [Serializable]
@@ -1132,8 +1133,39 @@ namespace HeavyHaulers.Vehicle
                 if (part.requiresTurbochargedEngine && !hasTurbo) { error = part.displayName + " requires a turbocharged engine."; return false; }
                 foreach (string required in part.requiredPartIds ?? Array.Empty<string>()) if (!ids.Contains(required)) { error = part.displayName + " requires " + required; return false; }
                 foreach (string conflict in part.incompatiblePartIds ?? Array.Empty<string>()) if (ids.Contains(conflict)) { error = part.displayName + " conflicts with " + conflict; return false; }
+
+                TruckPartFitmentRecord fitment = FindFitmentRecord(part, vehicle.Profile.truckId);
+                if (fitment != null && fitment.fitmentType == TruckPartFitmentType.RequiresFabrication)
+                {
+                    string adapterId = fitment.requiredAdapterPartId;
+                    if (string.IsNullOrWhiteSpace(adapterId) || !ids.Contains(adapterId))
+                    {
+                        error = part.displayName + " requires workshop adapter " + (string.IsNullOrWhiteSpace(adapterId) ? "(undefined)" : adapterId) + ".";
+                        return false;
+                    }
+                    if (!TryGetPart(adapterId, out TruckWorkshopPart adapter) ||
+                        adapter.category != TruckPartCategory.MountingAdapter)
+                    {
+                        error = part.displayName + " references a missing or invalid mounting-adapter part: " + adapterId;
+                        return false;
+                    }
+                    if (!IsCompatible(adapter, out string adapterError))
+                    {
+                        error = "Required adapter " + adapter.displayName + " is not compatible: " + adapterError;
+                        return false;
+                    }
+                }
             }
             return true;
+        }
+
+        private static TruckPartFitmentRecord FindFitmentRecord(TruckWorkshopPart part, string truckId)
+        {
+            if (part == null || part.fitmentRecords == null) return null;
+            foreach (TruckPartFitmentRecord record in part.fitmentRecords)
+                if (record != null && string.Equals(record.truckId, truckId, StringComparison.OrdinalIgnoreCase))
+                    return record;
+            return null;
         }
 
         private string BuildFitmentNote(TruckWorkshopPart part)
@@ -1170,7 +1202,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             string truckId = vehicle.Profile.truckId;
-            if (part.configurationOnly)
+            if (part.configurationOnly && part.category == TruckPartCategory.Gearbox)
             {
                 bool exactUral = string.Equals(truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase);
                 bool knownGearboxOption =
@@ -1180,13 +1212,18 @@ namespace HeavyHaulers.Vehicle
                     (string.Equals(part.partId, "ural-gearbox-kp-1105", StringComparison.OrdinalIgnoreCase) &&
                      string.Equals(part.configuredGearboxModel, "KP-1105", StringComparison.Ordinal) &&
                      part.configuredForwardGearCount == 5);
-                if (part.category != TruckPartCategory.Gearbox || !exactUral ||
-                    !knownGearboxOption || part.prototypeGameplayPart)
+                if (!exactUral || !knownGearboxOption || part.prototypeGameplayPart)
                 {
                     error = "This configuration-only gearbox option is not approved for the selected truck.";
                     return false;
                 }
                 return true;
+            }
+
+            if (part.configurationOnly && part.prototypeGameplayPart)
+            {
+                error = "Configuration-only production parts cannot be marked as gameplay prototypes.";
+                return false;
             }
 
             if (part.prototypeGameplayPart)
