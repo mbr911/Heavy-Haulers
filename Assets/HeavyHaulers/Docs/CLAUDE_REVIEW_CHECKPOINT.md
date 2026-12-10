@@ -46,6 +46,17 @@ The approved launch fleet now contains six vehicles. Ural NEXT 55571-5121-74 is 
 - Keep the 10,000 kg factory payload reference. Some dealer/build pages publish 11,200 kg for variant-dependent configurations; do not silently substitute that value.
 - Do not invent a full torque curve from the 1,300–1,600 rpm peak-torque band or infer cab switch layout from the existence of lock hardware. The current 5/9-speed workshop switch changes the real gear count but uses provisional evenly-spread ratios until exact manufacturer ratios are sourced; do not claim gearbox performance is factory-calibrated.
 
+## Player-first identity, delegated operations and workshop asset fidelity
+
+- The owner reaffirmed that Heavy Haulers remains a truck-driving game at every company size. The player always personally drives their own truck and can take/complete jobs; company administration is optional support, not the primary gameplay loop.
+- Default intended company operation is delegated/automatic after staff are assigned. Accountants, procurement, stores, mechanics and employee drivers act within player-approved permissions, budgets, cash reserves, supplier rules and job policies. The player can inspect, override, pause or manually do the work. No mandatory daily office-management chores.
+- This is a design target, not a completed autonomous simulation. Current purchase orders are initiated by dashboard actions; payroll still needs a game-calendar advancement call; automated staff scheduling, delegation settings and exception notifications remain unimplemented.
+- TruckWorkshopPart already has a visualPrefab and visualMountPath; installed visuals are instantiated onto the truck when a build is applied. However, the workshop system skips parts whose visualPrefab is null, and no production part asset catalogue/inspection viewer has been authored yet.
+- New TruckPartVisualFidelity metadata distinguishes GameplayPrototype, ReferenceBased and ManufacturerVerified. Production parts can require a visual prefab, and non-prototype fidelity requires a traceable source reference. ValidateBuild now enforces these requirements for installed parts.
+- Editor tests were authored for visual-prefab/source requirements. They have not been executed in Unity. Do not claim any part is manufacturer-verified merely because its metadata field exists; evidence and actual model review are still required.
+- Production workshop parts must be actual recognizable component meshes with correct truck-specific geometry, dimensions, materials, connectors and mount points; required adapters/brackets/hoses should be visible where relevant. Mobile LOD optimization is allowed but must preserve component identity. Do not substitute primitives or icons for production part models.
+- Literal 100% dimensional accuracy can only be claimed when authoritative dimensions and mounting interfaces are verified. Reference-based assets must disclose remaining assumptions; prototype assets must not be presented as exact real components.
+
 ## Recent implementation additions to include in this audit
 
 - Company/garage/contract UI source controllers, fuel/loading/restock/maintenance UI controllers, and active-truck gameplay HUD rebinding have been added. Their production Canvas wiring remains pending.
