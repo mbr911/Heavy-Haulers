@@ -38,6 +38,8 @@ Every road route has explicit start and end region IDs. The cross-system validat
 
 ## Automated audit
 
+Canonical authoring locations are `Assets/HeavyHaulers/World/WorkSites`, `World/Regions`, `World/Roads` and `World/Contracts`. Keep world content in these folders so the audit can inspect it without loading unrelated truck and terrain prefabs.
+
 The first-Unity-open readiness report scans:
 - the chunk, region and road catalogs;
 - road route endpoint references;

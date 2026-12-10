@@ -14,9 +14,12 @@ namespace HeavyHaulers.Editor
         {
             report.AppendLine("## Cross-system world and gameplay links");
 
-            WorldChunkCatalog chunks = LoadSingleAsset<WorldChunkCatalog>("t:WorldChunkCatalog", report);
-            WorldRegionCatalog regions = LoadSingleAsset<WorldRegionCatalog>("t:WorldRegionCatalog", report);
-            RoadNetworkCatalog roads = LoadSingleAsset<RoadNetworkCatalog>("t:RoadNetworkCatalog", report);
+            WorldChunkCatalog chunks = LoadSingleAsset<WorldChunkCatalog>(
+                "t:WorldChunkCatalog", "Assets/HeavyHaulers/GeneratedWorld", report);
+            WorldRegionCatalog regions = LoadSingleAsset<WorldRegionCatalog>(
+                "t:WorldRegionCatalog", "Assets/HeavyHaulers/World/Regions", report);
+            RoadNetworkCatalog roads = LoadSingleAsset<RoadNetworkCatalog>(
+                "t:RoadNetworkCatalog", "Assets/HeavyHaulers/World/Roads", report);
 
             var prefabSites = new List<WorldWorkSiteIdentity>();
             var sceneSites = new List<WorldWorkSiteIdentity>();
@@ -35,7 +38,7 @@ namespace HeavyHaulers.Editor
             int missingDeliveryIdentity = 0;
             int missingSupplierIdentity = 0;
 
-            string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/HeavyHaulers" });
+            string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/HeavyHaulers/World/WorkSites" });
             for (int i = 0; i < prefabGuids.Length; i++)
             {
                 string path = AssetDatabase.GUIDToAssetPath(prefabGuids[i]);
@@ -111,7 +114,7 @@ namespace HeavyHaulers.Editor
                 }
             }
 
-            string[] contractGuids = AssetDatabase.FindAssets("t:DeliveryContractDefinition", new[] { "Assets/HeavyHaulers" });
+            string[] contractGuids = AssetDatabase.FindAssets("t:DeliveryContractDefinition", new[] { "Assets/HeavyHaulers/World/Contracts" });
             for (int i = 0; i < contractGuids.Length; i++)
             {
                 string path = AssetDatabase.GUIDToAssetPath(contractGuids[i]);
@@ -249,10 +252,10 @@ namespace HeavyHaulers.Editor
             report.AppendLine("- Prefab inspection does not prove scene placement, trigger behaviour, route traversal or runtime persistence; those require Unity integration tests.");
         }
 
-        private static T LoadSingleAsset<T>(string filter, System.Text.StringBuilder report)
+        private static T LoadSingleAsset<T>(string filter, string searchFolder, System.Text.StringBuilder report)
             where T : ScriptableObject
         {
-            string[] guids = AssetDatabase.FindAssets(filter, new[] { "Assets/HeavyHaulers" });
+            string[] guids = AssetDatabase.FindAssets(filter, new[] { searchFolder });
             if (guids.Length == 0)
             {
                 report.AppendLine("- [ ] Missing asset: " + filter + ".");

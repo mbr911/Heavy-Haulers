@@ -8,14 +8,15 @@ On the first editor load in a session, `HeavyHaulersFirstOpenSetup` creates a no
 - original model intake, working copies, references and source documents;
 - the six approved truck identities;
 - shared visual resources and truck-specific workshop definitions;
-- generated reports, prototypes, LODs and prefabs.
+- generated reports, prototypes, LODs and prefabs;
+- canonical world-authoring folders for work sites, regions, roads and contracts.
 
 It writes `Assets/HeavyHaulers/Generated/Setup/UNITY_FIRST_OPEN_REPORT.md` with the Unity version, imported model inventory, generated-world catalog checks, terrain prefab component checks, road-to-region references, shared work-site identity links, supplier material coverage, delivery-trigger presence, contract-board assignments and the remaining first-session gates. The setup is idempotent: it creates missing folders and does not delete, rename, overwrite or reimport existing source assets.
 
 ## Unity menu actions
 
 - **Heavy Haulers → Project → Prepare First Unity Session** — prepares folders, generates the 5×5 world only if its catalog is missing, and refreshes the report.
-- **Heavy Haulers → Project → Run Project Readiness Check** — refreshes the report and selects it. The report validates chunk entries/prefab references and checks terrain components, region/road catalogs and endpoints, shared work-site identities, supplier materials/stockpile IDs, contract-board assignments, physical delivery triggers and the physics test-scene asset.
+- **Heavy Haulers → Project → Run Project Readiness Check** — refreshes the report and selects it. The report validates chunk entries/prefab references and checks terrain components, region/road catalogs and endpoints, shared work-site identities, supplier materials/stockpile IDs, contract-board assignments, physical delivery triggers and the physics test-scene asset. It scans only the dedicated WorkSites, Regions, Roads and Contracts folders, not every vehicle/terrain prefab in the project.
 - **Heavy Haulers → Project → Generate Approved Prototype World** — manually regenerates the deterministic 5×5 terrain after confirmation. First-open setup creates it automatically only when the chunk catalog is missing.
 
 ## First-session sequence
