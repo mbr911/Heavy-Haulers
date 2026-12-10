@@ -69,7 +69,7 @@ namespace HeavyHaulers.Vehicle
                 string action = pendingRemoval ? "Remove: " : preview.ReplacesInstalledPart ? "Replace with: " : "Install: ";
                 PlayerTextLocalization.Set(partTitle, action + preview.PartName);
                 if (!pendingRemoval && preview.ReplacesInstalledPart)
-                    partTitle.text += $"\nReplacing: {preview.ReplacedPartName}";
+                    PlayerTextLocalization.Set(partTitle, "workshop.title.replacing", action + preview.PartName, preview.ReplacedPartName);
             }
 
             if (partDetails != null)
