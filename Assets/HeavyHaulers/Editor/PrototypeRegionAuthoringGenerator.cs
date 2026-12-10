@@ -80,6 +80,7 @@ namespace HeavyHaulers.Editor
                     string.Join("; ", terrainIssues));
 
             WorldRegionCatalog regionCatalog = LoadOrCreate<WorldRegionCatalog>(RegionCatalogPath);
+            EnsurePrototypeRegionCatalog(regionCatalog);
             ConfigureRegionCatalog(regionCatalog);
 
             Material roadMaterial = LoadOrCreateRoadMaterial();
@@ -92,6 +93,7 @@ namespace HeavyHaulers.Editor
 
             RoadSurfaceSection[] sections = BuildRoadPrefab(roadMaterial, asphalt, dirt);
             RoadNetworkCatalog roadCatalog = LoadOrCreate<RoadNetworkCatalog>(RoadCatalogPath);
+            EnsurePrototypeRoadCatalog(roadCatalog);
             ConfigureRoadCatalog(roadCatalog, sections);
 
             AssetDatabase.SaveAssets();
@@ -110,6 +112,30 @@ namespace HeavyHaulers.Editor
                 "Prototype region generated",
                 "The 5x5 terrain catalog, one region catalog, and a connected three-section road route are authored. This is a technical prototype, not the final city or a playable scene.",
                 "OK");
+        }
+
+        private static void EnsurePrototypeRegionCatalog(WorldRegionCatalog catalog)
+        {
+            foreach (WorldRegionEntry region in catalog.Regions)
+            {
+                if (region != null && !string.Equals(region.RegionId, PrototypeRegionId, StringComparison.Ordinal))
+                    throw new InvalidOperationException(
+                        "The prototype region catalog contains a non-prototype region. Refusing to overwrite authored region data.");
+            }
+        }
+
+        private static void EnsurePrototypeRoadCatalog(RoadNetworkCatalog catalog)
+        {
+            foreach (RoadRouteDefinition route in catalog.Routes)
+            {
+                if (route != null && !string.Equals(route.RouteId, "prototype-main-route", StringComparison.Ordinal))
+                    throw new InvalidOperationException(
+                        "The road catalog contains a non-prototype route. Refusing to overwrite authored road data.");
+            }
+
+            if (catalog.Connections.Count > 0 || catalog.Junctions.Count > 0)
+                throw new InvalidOperationException(
+                    "The road catalog contains authored junctions or connections. Refusing to overwrite road-network data.");
         }
 
         private static void ConfigureRegionCatalog(WorldRegionCatalog catalog)
