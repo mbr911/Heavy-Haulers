@@ -35,6 +35,15 @@ The feed is deliberately not pointed at a raw provider endpoint because provider
 
 A normalized HTTPS adapter endpoint is still required to transform the sources into the game's snapshot schema. No provider is activated until the raw response schema, rate definition, timestamps, reliability, Sudan market coverage, license/attribution and product quote provenance are verified. The client has no embedded API key or secret.
 
+## Exchange-rate source candidates
+
+- Rate Sudan open daily data: https://ratesudan.com/data — daily parallel-market and bank rates, read-only JSON endpoints, CC BY 4.0 attribution required. The published methodology says parallel rates are reviewed before publication and aims for daily updates, while warning that values are indicative and may vary by office.
+- Rate Sudan methodology: https://www.ratesudan.com/en/methodology — describes collection/review and update practices.
+- Central Bank of Sudan: https://cbos.gov.sd/en — official exchange-rate information and statistical bulletins. Keep this official reference separate from the parallel-market series.
+- Example Central Bank statistical bulletin (October 2026): https://cbos.gov.sd/sites/default/files/Ocb26_EN_261202_110825.pdf — publishes bank and exchange-bureau average buy/sell rates as a dated official statistical observation.
+
+The current public Rate Sudan page displays parallel-market and bank rates as different lanes. Never average them together or silently use the official bank rate as the parallel-market replacement-cost rate. The raw Rate Sudan JSON response must still be mapped and schema-verified by a normalized adapter before the game consumes it.
+
 ## Pricing provenance and category coverage
 
 The planned catalogue covers:
@@ -60,6 +69,10 @@ A product record must identify its source, location/market, condition (new/used/
 6. A failed feed refresh never resets a valid cached price or blocks driving, contracts, saves or offline play.
 7. Initial market baselines must be source-backed. Daily change caps prevent sudden swings after a baseline exists; they are not a substitute for credible source data.
 8. Market price changes never bypass truck/part compatibility, rated payload, axle, tyre, brake or fitment checks.
+
+## Historical price behaviour
+
+Every accepted snapshot contributes a timestamped price observation per product. The runtime exposes per-product history and the latest percentage movement. History is local to the device and is not uploaded. A first observation establishes the baseline; later snapshots are limited to a 20% maximum daily move by default. Historical purchases and invoices are not repriced.
 
 ## Current activation boundary
 
