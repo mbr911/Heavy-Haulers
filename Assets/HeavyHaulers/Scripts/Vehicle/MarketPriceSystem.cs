@@ -374,6 +374,26 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public bool TryGetProductQuote(string productId, out MarketProductQuote quote)
+        {
+            quote = null;
+            if (CurrentSnapshot == null || string.IsNullOrWhiteSpace(productId) ||
+                CurrentSnapshot.productQuotes == null)
+                return false;
+
+            for (int i = 0; i < CurrentSnapshot.productQuotes.Length; i++)
+            {
+                MarketProductQuote candidate = CurrentSnapshot.productQuotes[i];
+                if (candidate != null && string.Equals(candidate.productId, productId, StringComparison.Ordinal))
+                {
+                    quote = candidate;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool TryGetProductPrice(string productId, out long priceFundUnits)
         {
             priceFundUnits = 0L;
