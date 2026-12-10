@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Collections.Generic;
 using HeavyHaulers.World;
 using UnityEditor;
 using UnityEngine;
@@ -53,6 +54,8 @@ namespace HeavyHaulers.Editor
         public static void PrepareFromMenu()
         {
             EnsureProjectLayout();
+            if (AssetDatabase.LoadAssetAtPath<WorldChunkCatalog>("Assets/HeavyHaulers/GeneratedWorld/WorldChunkCatalog.asset") == null)
+                WorldTerrainPrototypeGenerator.GenerateForFirstOpen();
             WriteReadinessReport();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -125,6 +128,81 @@ namespace HeavyHaulers.Editor
                 AssetDatabase.CreateFolder(parent, path.Substring(separator + 1));
         }
 
+
+        private static void AppendGeneratedWorldReadiness(StringBuilder report)
+        {
+            report.AppendLine("## Generated world and integration assets");
+
+            const string chunkCatalogPath = "Assets/HeavyHaulers/GeneratedWorld/WorldChunkCatalog.asset";
+            WorldChunkCatalog chunkCatalog = AssetDatabase.LoadAssetAtPath<WorldChunkCatalog>(chunkCatalogPath);
+            if (chunkCatalog == null)
+            {
+                report.AppendLine("- [ ] World chunk catalog is missing: " + chunkCatalogPath);
+            }
+            else
+            {
+                bool valid = chunkCatalog.Validate(out List<string> issues);
+                report.AppendLine("- " + (valid ? "[x] " : "[!] ") +
+                    "World chunk catalog: " + chunkCatalog.chunks.Length + " entries, " +
+                    chunkCatalog.chunkSizeMetres.ToString("0.##") + " m chunks.");
+                for (int i = 0; i < issues.Count; i++)
+                    report.AppendLine("  - " + issues[i]);
+
+                int terrainPrefabs = 0;
+                int missingTerrainComponents = 0;
+                if (chunkCatalog.chunks != null)
+                {
+                    foreach (WorldChunkEntry entry in chunkCatalog.chunks)
+                    {
+                        if (entry == null || entry.prefab == null) continue;
+                        terrainPrefabs++;
+                        if (entry.prefab.GetComponent<Terrain>() == null ||
+                            entry.prefab.GetComponent<TerrainCollider>() == null ||
+                            entry.prefab.GetComponent<SurfaceGripSurface>() == null)
+                            missingTerrainComponents++;
+                    }
+                }
+                report.AppendLine("- " + (terrainPrefabs > 0 && missingTerrainComponents == 0 ? "[x] " : "[!] ") +
+                    "Terrain prefab component audit: " + terrainPrefabs +
+                    " assigned prefabs; " + missingTerrainComponents + " missing Terrain/TerrainCollider/SurfaceGripSurface.");
+            }
+
+            string[] regionGuids = AssetDatabase.FindAssets("t:WorldRegionCatalog", new[] { Root });
+            report.AppendLine("- " + (regionGuids.Length > 0 ? "[x] " : "[ ] ") +
+                "World region catalogs: " + regionGuids.Length +
+                (regionGuids.Length == 0 ? " (region authoring still pending)." : "."));
+            foreach (string guid in regionGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                WorldRegionCatalog regions = AssetDatabase.LoadAssetAtPath<WorldRegionCatalog>(path);
+                if (regions != null && !regions.Validate(out List<string> regionIssues))
+                {
+                    report.AppendLine("  - [!] " + path);
+                    foreach (string issue in regionIssues) report.AppendLine("    - " + issue);
+                }
+                else report.AppendLine("  - [x] " + path + " validates.");
+            }
+
+            string[] roadGuids = AssetDatabase.FindAssets("t:RoadNetworkCatalog", new[] { Root });
+            report.AppendLine("- " + (roadGuids.Length > 0 ? "[x] " : "[ ] ") +
+                "Road network catalogs: " + roadGuids.Length +
+                (roadGuids.Length == 0 ? " (connected road authoring still pending)." : "."));
+            foreach (string guid in roadGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                RoadNetworkCatalog roads = AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(path);
+                if (roads == null) continue;
+                List<string> roadIssues = roads.Validate();
+                report.AppendLine("- " + (roadIssues.Count == 0 ? "[x] " : "[!] ") + path);
+                foreach (string issue in roadIssues) report.AppendLine("  - " + issue);
+            }
+
+            const string testScenePath = "Assets/HeavyHaulers/Scenes/VehiclePhysicsTest.unity";
+            report.AppendLine("- " + (AssetDatabase.LoadAssetAtPath<SceneAsset>(testScenePath) != null ? "[x] " : "[ ] ") +
+                "Vehicle physics test scene asset: " + testScenePath);
+            report.AppendLine("- This audit checks authored assets and references only; it does not run Unity Play Mode or prove runtime behaviour.");
+        }
+
         private static void WriteReadinessReport()
         {
             StringBuilder report = new StringBuilder();
@@ -147,6 +225,8 @@ namespace HeavyHaulers.Editor
                 report.AppendLine("- " + path);
             }
             report.AppendLine();
+            AppendGeneratedWorldReadiness(report);
+            report.AppendLine();
             report.AppendLine("## Existing project integration gates");
             report.AppendLine("- [ ] Open and resolve all Unity Console compile errors.");
             report.AppendLine("- [ ] Run Heavy Haulers Editor tests once compilation is clean.");
@@ -158,10 +238,10 @@ namespace HeavyHaulers.Editor
             report.AppendLine("- [ ] Create the first playable test scene only after a validated truck prefab and input bindings exist.");
             report.AppendLine();
             report.AppendLine("## Safety and provenance");
-            report.AppendLine("- First-open setup creates folders and this report only; it never overwrites source assets.");
+            report.AppendLine("- First-open setup creates workspace folders, a readiness report, and a 5x5 terrain prototype only when its catalog is absent; it never modifies source models.");
             report.AppendLine("- It does not download models, textures, packages or manufacturer documents automatically.");
             report.AppendLine("- External assets must have a known source, licence/usage permission and truck identity before import.");
-            report.AppendLine("- Prototype generation is a separate explicit action because it creates/updates terrain assets.");
+            report.AppendLine("- The first-open terrain generator is idempotent while the catalog exists; deliberate regeneration remains confirmation-gated in the Unity menu.");
             report.AppendLine("- Missing production models, measurements and manufacturer references remain visible blockers; no geometry or fitment is fabricated.");
             report.AppendLine();
             report.AppendLine("This report is an editor-side preparation checklist, not proof that the project compiles or runs.");
