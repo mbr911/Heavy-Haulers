@@ -185,9 +185,13 @@ namespace HeavyHaulers.Editor
             else
             {
                 bool valid = chunkCatalog.Validate(out List<string> issues);
-                report.AppendLine("- " + (valid ? "[x] " : "[!] ") +
-                    "World chunk catalog: " + (chunkCatalog.chunks == null ? 0 : chunkCatalog.chunks.Length) + " entries, " +
+                int chunkCount = chunkCatalog.chunks == null ? 0 : chunkCatalog.chunks.Length;
+                bool expectedPrototypeSize = chunkCount == 25;
+                report.AppendLine("- " + (valid && expectedPrototypeSize ? "[x] " : "[!] ") +
+                    "World chunk catalog: " + chunkCount + " entries, " +
                     chunkCatalog.chunkSizeMetres.ToString("0.##") + " m chunks.");
+                if (!expectedPrototypeSize)
+                    report.AppendLine("  - The first-open 5x5 prototype is expected to contain exactly 25 chunks.");
                 for (int i = 0; i < issues.Count; i++)
                     report.AppendLine("  - " + issues[i]);
 
