@@ -147,6 +147,7 @@ Also inspect the offline-first market pricing implementation:
 - `MarketPriceRuntimeBootstrap.cs` creates a persistent service before scene load. Fuel, maintenance, material restock, garage and workshop systems auto-connect to it; verify singleton/scene lifecycle.
 - `Assets/HeavyHaulers/Scripts/Vehicle/MarketPriceStatusUI.cs`: cached/online status, snapshot timestamp, current price and latest price movement display.
 - `Assets/HeavyHaulers/Data/MarketPriceFeedContract.json` and `Assets/HeavyHaulers/Docs/DYNAMIC_MARKET_PRICING.md`: feed payload contract, currency/fund denomination and activation boundary.
+- `Assets/HeavyHaulers/Docs/MARKET_PRICE_SOURCE_RESEARCH.md`: benchmark listings for launch trucks and tyres; verify that no unmatched listing is treated as a production Sudan price.
 - `TruckFuelStation`, `TruckMaintenanceStation` and `MaterialLoadingStation` can resolve product IDs from a market feed, retaining serialized configured values as fallback.
 - `TruckWorkshopSystem` requires a current market quote for every physical replacement part and atomically commits the price with the installed build; configuration-only selectors do not charge. Review rollback and persistence boundaries. `TruckGarageUI` revalidates the same resolved market quote immediately before purchase.
 - `TruckGarageOffer` can specify a `marketProductId`; a configured but missing quote blocks the offer purchase. Verify that the resolved price is the same price revalidated at purchase time.
