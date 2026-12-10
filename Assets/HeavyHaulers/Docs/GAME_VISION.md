@@ -26,6 +26,7 @@ The experience combines:
 The intended main loop is:
 
 1. Find available work through the in-game contract system and/or by visiting work sites. The exact first-release contract-entry interface is deliberately undecided.
+   **Owner decision (2026-12-10; supersedes the undecided wording above):** first-release contracts are accessed through the existing in-game `CompanyContractBoardUI` list only; no physical company office. See [`Docs/OWNER_DECISIONS.md`](../../../Docs/OWNER_DECISIONS.md).
 2. Select a job that matches the truck, body, material, capacity and route.
 3. Travel to the supplier, quarry, stockpile, demolition site or other loading point.
 4. Position the truck and load the correct material using the site's loading process.
