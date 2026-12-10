@@ -185,6 +185,8 @@ namespace HeavyHaulers.Vehicle
         public event Action<MarketPriceSnapshot> SnapshotUpdated;
 
         private Coroutine refreshRoutine;
+        private bool refreshInProgress;
+        private bool refreshRequested;
 
         private void OnEnable()
         {
@@ -204,9 +206,8 @@ namespace HeavyHaulers.Vehicle
 
         public void RefreshNow()
         {
-            if (!isActiveAndEnabled || refreshRoutine != null)
-                return;
-            refreshRoutine = StartCoroutine(RefreshOnce());
+            if (isActiveAndEnabled)
+                refreshRequested = true;
         }
 
         public bool TryGetProductPrice(string productId, out long priceFundUnits)
@@ -233,94 +234,108 @@ namespace HeavyHaulers.Vehicle
         {
             while (true)
             {
-                yield return RefreshOnce();
+                if (!refreshInProgress)
+                    yield return RefreshOnce();
+
                 float interval = Mathf.Max(1f, refreshIntervalHours) * 3600f;
-                yield return new WaitForSecondsRealtime(interval);
+                float elapsed = 0f;
+                while (elapsed < interval)
+                {
+                    if (refreshRequested)
+                    {
+                        refreshRequested = false;
+                        break;
+                    }
+
+                    elapsed += Time.unscaledDeltaTime;
+                    yield return null;
+                }
             }
         }
 
         private IEnumerator RefreshOnce()
         {
-            if (string.IsNullOrWhiteSpace(snapshotEndpointUrl) ||
-                !Uri.TryCreate(snapshotEndpointUrl, UriKind.Absolute, out Uri endpoint) ||
-                endpoint.Scheme != Uri.UriSchemeHttps)
-            {
-                LastRefreshMessage = "Online market feed is not configured with a valid HTTPS endpoint; cached prices remain active.";
-                refreshRoutine = null;
+            if (refreshInProgress)
                 yield break;
-            }
 
-            using (UnityWebRequest request = UnityWebRequest.Get(endpoint.AbsoluteUri))
+            refreshInProgress = true;
+            try
             {
-                request.timeout = Mathf.Clamp(requestTimeoutSeconds, 1, 60);
-                request.downloadHandler = new DownloadHandlerBuffer();
-                yield return request.SendWebRequest();
-
-                if (request.result != UnityWebRequest.Result.Success)
+                if (string.IsNullOrWhiteSpace(snapshotEndpointUrl) ||
+                    !Uri.TryCreate(snapshotEndpointUrl, UriKind.Absolute, out Uri endpoint) ||
+                    endpoint.Scheme != Uri.UriSchemeHttps)
                 {
-                    LastRefreshMessage = "Market feed unavailable; cached prices remain active. " + request.error;
-                    refreshRoutine = null;
+                    LastRefreshMessage = "Online market feed is not configured with a valid HTTPS endpoint; cached prices remain active.";
                     yield break;
                 }
 
-                if (request.downloadedBytes > MaximumPayloadBytes)
+                using (UnityWebRequest request = UnityWebRequest.Get(endpoint.AbsoluteUri))
                 {
-                    LastRefreshMessage = "Market feed response exceeded the permitted size; cached prices remain active.";
-                    refreshRoutine = null;
-                    yield break;
-                }
+                    request.timeout = Mathf.Clamp(requestTimeoutSeconds, 1, 60);
+                    request.downloadHandler = new DownloadHandlerBuffer();
+                    yield return request.SendWebRequest();
 
-                MarketPriceSnapshot incoming = null;
-                try
-                {
-                    incoming = JsonUtility.FromJson<MarketPriceSnapshot>(request.downloadHandler.text);
-                }
-                catch (Exception exception)
-                {
-                    LastRefreshMessage = "Market feed response could not be parsed: " + exception.Message;
-                    refreshRoutine = null;
-                    yield break;
-                }
+                    if (request.result != UnityWebRequest.Result.Success)
+                    {
+                        LastRefreshMessage = "Market feed unavailable; cached prices remain active. " + request.error;
+                        yield break;
+                    }
 
-                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                if (!MarketPriceEngine.IsSnapshotFresh(incoming, now, MaximumSnapshotAgeSeconds))
-                {
-                    LastRefreshMessage = "Market feed snapshot is stale or has an invalid timestamp; cached prices remain active.";
-                    refreshRoutine = null;
-                    yield break;
+                    if (request.downloadedBytes > MaximumPayloadBytes)
+                    {
+                        LastRefreshMessage = "Market feed response exceeded the permitted size; cached prices remain active.";
+                        yield break;
+                    }
+
+                    MarketPriceSnapshot incoming = null;
+                    try
+                    {
+                        incoming = JsonUtility.FromJson<MarketPriceSnapshot>(request.downloadHandler.text);
+                    }
+                    catch (Exception exception)
+                    {
+                        LastRefreshMessage = "Market feed response could not be parsed: " + exception.Message;
+                        yield break;
+                    }
+
+                    long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    if (!MarketPriceEngine.IsSnapshotFresh(incoming, now, MaximumSnapshotAgeSeconds))
+                    {
+                        LastRefreshMessage = "Market feed snapshot is stale or has an invalid timestamp; cached prices remain active.";
+                        yield break;
+                    }
+
+                    if (CurrentSnapshot != null && incoming.capturedAtUnixSeconds <= CurrentSnapshot.capturedAtUnixSeconds)
+                    {
+                        LastRefreshMessage = "Market feed did not provide a newer snapshot; cached prices remain active.";
+                        yield break;
+                    }
+
+                    if (!ValidateSnapshot(incoming, out string validationError))
+                    {
+                        LastRefreshMessage = "Market feed snapshot rejected: " + validationError;
+                        yield break;
+                    }
+
+                    if (CurrentSnapshot != null)
+                        ApplyDailyCaps(CurrentSnapshot, incoming);
+
+                    if (!TrySaveSnapshot(incoming, out string saveError))
+                    {
+                        LastRefreshMessage = "New market snapshot could not be cached: " + saveError;
+                        yield break;
+                    }
+
+                    CurrentSnapshot = incoming;
+                    IsUsingCachedSnapshot = false;
+                    LastRefreshMessage = "Market prices updated from the configured online source.";
+                    SnapshotUpdated?.Invoke(CurrentSnapshot);
                 }
-
-                if (CurrentSnapshot != null && incoming.capturedAtUnixSeconds <= CurrentSnapshot.capturedAtUnixSeconds)
-                {
-                    LastRefreshMessage = "Market feed did not provide a newer snapshot; cached prices remain active.";
-                    refreshRoutine = null;
-                    yield break;
-                }
-
-                if (!ValidateSnapshot(incoming, out string validationError))
-                {
-                    LastRefreshMessage = "Market feed snapshot rejected: " + validationError;
-                    refreshRoutine = null;
-                    yield break;
-                }
-
-                if (CurrentSnapshot != null)
-                    ApplyDailyCaps(CurrentSnapshot, incoming);
-
-                if (!TrySaveSnapshot(incoming, out string saveError))
-                {
-                    LastRefreshMessage = "New market snapshot could not be cached: " + saveError;
-                    refreshRoutine = null;
-                    yield break;
-                }
-
-                CurrentSnapshot = incoming;
-                IsUsingCachedSnapshot = false;
-                LastRefreshMessage = "Market prices updated from the configured online source.";
-                SnapshotUpdated?.Invoke(CurrentSnapshot);
             }
-
-            refreshRoutine = null;
+            finally
+            {
+                refreshInProgress = false;
+            }
         }
 
         private void LoadCachedSnapshot()
