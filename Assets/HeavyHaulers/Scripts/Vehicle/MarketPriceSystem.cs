@@ -288,13 +288,19 @@ namespace HeavyHaulers.Vehicle
                     }
 
                     MarketPriceSnapshot incoming = null;
+                    string parseError = string.Empty;
                     try
                     {
                         incoming = JsonUtility.FromJson<MarketPriceSnapshot>(request.downloadHandler.text);
                     }
                     catch (Exception exception)
                     {
-                        LastRefreshMessage = "Market feed response could not be parsed: " + exception.Message;
+                        parseError = exception.Message;
+                    }
+
+                    if (!string.IsNullOrEmpty(parseError) || incoming == null)
+                    {
+                        LastRefreshMessage = "Market feed response could not be parsed: " + parseError;
                         yield break;
                     }
 
