@@ -27,6 +27,11 @@ namespace HeavyHaulers.Tests
 
                 CompanyCareerRuntimeServices.Configure(save, board);
                 Assert.That(notifications, Is.EqualTo(1), "Unchanged service references should not trigger duplicate initialization.");
+
+                CompanyCareerRuntimeServices.Configure(null, null);
+                Assert.That(CompanyCareerRuntimeServices.CareerSave, Is.Null);
+                Assert.That(CompanyCareerRuntimeServices.ContractBoard, Is.Null);
+                Assert.That(notifications, Is.EqualTo(2), "Clearing a career must notify streamed services to drop stale references.");
             }
             finally
             {
