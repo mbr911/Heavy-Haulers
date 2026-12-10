@@ -12,8 +12,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private string deliverySiteId;
         [SerializeField] private WorldWorkSiteIdentity workSiteIdentity;
 
-        public string DeliverySiteId => workSiteIdentity != null ? workSiteIdentity.SiteId : deliverySiteId;
-        public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity;
+        public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity != null ? workSiteIdentity : GetComponentInParent<WorldWorkSiteIdentity>();
+        public string DeliverySiteId => WorkSiteIdentity != null ? WorkSiteIdentity.SiteId : deliverySiteId;
 
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
