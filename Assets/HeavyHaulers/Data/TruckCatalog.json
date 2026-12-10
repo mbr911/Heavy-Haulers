@@ -53,8 +53,10 @@
         "loadedBrakeDistance100To0M": null,
         "gradeabilityPercent": null
       },
-      "confidence": "engine family and approximate variant power retained from project reference; exact gearbox, axle, torque curve and chassis variant require source verification",
-      "sources": []
+      "confidence": "engine family and approximate variant power retained from project reference; exact gearbox, axle, torque curve and chassis variant require source verification The May 1971 F1600 DF/DTD factory instruction book lists AK S-35/2 with fifth direct or overdrive, 310 mm DF / 350 mm DTD clutch diameters and three brake architectures; exact F218 chassis/engine/gearbox variant remains unresolved.",
+      "sources": [
+        "https://www.oudedaftechniek.nl/wp-content/uploads/2021/05/Daf-F-1600-DF-DTD-Instructieboekje.pdf"
+      ]
     },
     {
       "id": "toyota-da116-1976",
