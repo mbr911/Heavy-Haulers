@@ -11,6 +11,8 @@ Heavy Haulers is a heavy dump-truck driving and construction-material transport 
 
 This is not a general cargo or parcel-delivery game. Loads must be suitable for dump trucks and their bodies, and their physical properties must matter.
 
+**Player identity rule:** the player remains the primary truck driver throughout the entire progression, regardless of company size. Company growth adds supporting employees, vehicles and background operations; it never turns the core game into an office-management simulator or removes the player's own driving work. The player always retains a personally driven truck and can choose to take and complete their own dump-truck jobs at every company tier.
+
 The experience combines:
 - Truck-driving and interface inspiration from Truckers of Europe 3.
 - Terrain, traction, vehicle-weight and difficult-recovery inspiration from SnowRunner.
