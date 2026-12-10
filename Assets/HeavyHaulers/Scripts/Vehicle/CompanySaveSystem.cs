@@ -1382,7 +1382,16 @@ namespace HeavyHaulers.Vehicle
 
         private void NotifyFundsTransactionCommitted(long amount, string category, string description)
         {
-            FundsTransactionCommitted?.Invoke(amount, category, description);
+            Action<long, string, string> handlers = FundsTransactionCommitted;
+            if (handlers == null) return;
+            foreach (Action<long, string, string> handler in handlers.GetInvocationList())
+            {
+                try { handler(amount, category, description); }
+                catch (Exception exception)
+                {
+                    Debug.LogError("[CompanySave] Accounting listener failed after a committed funds transaction: " + exception);
+                }
+            }
         }
 
         private void OnApplicationPause(bool paused)
