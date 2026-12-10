@@ -96,10 +96,26 @@ namespace HeavyHaulers.Vehicle
                     .Append(" | Qty ").Append(item.quantity.ToString("0.###"))
                     .Append(" | Reorder at ").Append(item.reorderPoint.ToString("0.###"))
                     .Append(" | Target ").Append(item.targetQuantity.ToString("0.###"))
+                    .Append(" | Used total ").Append(item.totalConsumedQuantity.ToString("0.###"))
                     .Append(" | Cover ").Append(float.IsInfinity(cover) ? "unlimited" : cover.ToString("0.0") + " days")
                     .Append(" | Supplier ").Append(string.IsNullOrWhiteSpace(item.supplierName) ? "not set" : item.supplierName)
                     .Append(" | Lead ").Append(item.supplierLeadTimeDays).Append(" days")
-                    .Append(low ? " | REORDER REVIEW" : string.Empty).AppendLine();
+                    .Append(low ? " | REORDER REVIEW" : string.Empty);
+                if (!string.IsNullOrWhiteSpace(item.marketProductId))
+                {
+                    if (businessSystem.TryGetProcurementAdvice(item.productId, item.marketProductId,
+                        out ProcurementAdvice advice, out string adviceError))
+                    {
+                        inventory.Append(" | Quote ").Append(advice.CurrentUnitPriceFundUnits.ToString("N0"))
+                            .Append(" SDG | Advice: ").Append(advice.Decision)
+                            .Append(" | Order ").Append(advice.RecommendedOrderQuantity.ToString("0.###"))
+                            .Append(" | Accountant L").Append(advice.AccountantSkillLevel)
+                            .Append(" | ").Append(advice.Explanation);
+                    }
+                    else inventory.Append(" | Market advice unavailable: ").Append(adviceError);
+                }
+                else inventory.Append(" | No supplier quote ID configured");
+                inventory.AppendLine();
             }
 
             var ledger = new StringBuilder();
