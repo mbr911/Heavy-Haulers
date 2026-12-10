@@ -11,6 +11,12 @@
 - Payroll is based on business days, not device wall-clock time. A dismissed employee stops accruing new daily wages but any outstanding wage liability remains payable on subsequent business-day payroll runs.
 - If funds are insufficient, the system pays what it can and carries the remaining wages as liabilities. Company funds remain authoritative in `CompanySaveSystem`.
 
+## Delegated company operations
+
+Routine accounting, procurement, stock control and assigned maintenance are intended to run automatically under player-approved authority policies. The player remains the active primary truck driver; opening the dashboard or manually placing every order is optional. Automation must respect configured cash reserves, spending limits, approved suppliers, stock thresholds and role permissions. It must pause an action when the required quote, supplier, part mapping, funds or authorization is missing instead of inventing data or silently exceeding policy. The player can inspect, override, pause or manually perform delegated work.
+
+The current implementation is not yet an autonomous staff simulation: purchase orders are currently initiated through dashboard controller actions, and payroll requires a game-day advancement call. Automatic procurement, staff task scheduling, policy settings and unobtrusive exception notifications remain roadmap work.
+
 ## Supplier purchase orders and receipts
 
 - Business save schema 2 adds a purchase-order collection and upgrades schema-1 saves in memory without discarding employees, inventory, or ledger history.
