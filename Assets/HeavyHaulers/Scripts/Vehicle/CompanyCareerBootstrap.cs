@@ -65,31 +65,30 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
-            if (contractBoard == null)
+            CompanyContractBoard[] boards = FindObjectsByType<CompanyContractBoard>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (boards.Length > 1)
             {
-                CompanyContractBoard[] boards = FindObjectsByType<CompanyContractBoard>(
-                    FindObjectsInactive.Include, FindObjectsSortMode.None);
-                if (boards.Length == 1)
-                    contractBoard = boards[0];
-                else if (boards.Length > 1)
-                {
-                    error = "Multiple company contract boards were found; the career requires one authoritative board.";
-                    return false;
-                }
+                error = "Multiple company contract boards were found; the career requires one authoritative board.";
+                return false;
+            }
+            if (contractBoard == null && boards.Length == 1)
+                contractBoard = boards[0];
+            else if (contractBoard != null && boards.Length == 1 && boards[0] != contractBoard)
+            {
+                error = "The assigned contract board is not the single board present in the active scene.";
+                return false;
             }
 
-            if (garageSpawnService == null)
+            TruckGarageSpawnService[] garages = FindObjectsByType<TruckGarageSpawnService>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (spawnActiveTruck && garages.Length > 1)
             {
-                TruckGarageSpawnService[] garages = FindObjectsByType<TruckGarageSpawnService>(
-                    FindObjectsInactive.Include, FindObjectsSortMode.None);
-                if (garages.Length == 1)
-                    garageSpawnService = garages[0];
-                else if (spawnActiveTruck && garages.Length > 1)
-                {
-                    error = "Multiple truck garage spawn services were found; assign the intended service explicitly.";
-                    return false;
-                }
+                error = "Multiple truck garage spawn services were found; the career requires one authoritative fleet service.";
+                return false;
             }
+            if (garageSpawnService == null && garages.Length == 1)
+                garageSpawnService = garages[0];
 
             MaterialLoadingStation[] sceneStations = FindObjectsByType<MaterialLoadingStation>(
                 FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -155,6 +154,17 @@ namespace HeavyHaulers.Vehicle
                 garageSpawnService.ConfigureCareerSaveSystem(companySave);
             if (contractBoard != null)
                 contractBoard.ConfigureCareerSaveSystem(companySave);
+
+            ContractDeliveryZone[] deliveryZones = FindObjectsByType<ContractDeliveryZone>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (deliveryZones.Length > 0 && contractBoard == null)
+            {
+                error = "Physical contract delivery zones exist, but no authoritative CompanyContractBoard is available.";
+                return false;
+            }
+            for (int i = 0; i < deliveryZones.Length; i++)
+                if (deliveryZones[i] != null)
+                    deliveryZones[i].ConfigureContractBoard(contractBoard);
 
             if (initializeMaterialStockpiles && materialLoadingStations != null)
             {
