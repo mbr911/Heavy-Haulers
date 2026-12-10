@@ -1,0 +1,79 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace HeavyHaulers.Editor
+{
+    public static class AndroidBuildPipeline
+    {
+        private const string TestScenePath = "Assets/HeavyHaulers/Scenes/DAF1600F218_TestDrive.unity";
+        private const string OutputPath = "builds/HeavyHaulers-DAF-Android.apk";
+
+        public static void ConfigureAndroidPlayerSettings()
+        {
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+
+            PlayerSettings settingsObject = Resources.FindObjectsOfTypeAll<PlayerSettings>().FirstOrDefault();
+            if (settingsObject == null)
+                throw new InvalidOperationException("Unity PlayerSettings object could not be found.");
+
+            SerializedObject serializedSettings = new SerializedObject(settingsObject);
+            SerializedProperty inputHandler = serializedSettings.FindProperty("activeInputHandler");
+            if (inputHandler == null)
+                throw new InvalidOperationException("PlayerSettings.activeInputHandler was not found.");
+            inputHandler.intValue = 1; // Input System Package (New)
+            serializedSettings.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+
+        public static void BuildDevelopmentApk()
+        {
+            ConfigureAndroidPlayerSettings();
+
+            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new InvalidOperationException("Unity could not switch the active build target to Android.");
+
+            DAF1600F218Setup.BuildForCI();
+
+            if (!File.Exists(TestScenePath))
+                throw new FileNotFoundException("The DAF test scene was not generated.", TestScenePath);
+
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(TestScenePath, true)
+            };
+
+            Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
+            EditorUserBuildSettings.buildAppBundle = false;
+
+            BuildPlayerOptions options = new BuildPlayerOptions
+            {
+                scenes = new[] { TestScenePath },
+                locationPathName = OutputPath,
+                target = BuildTarget.Android,
+                options = BuildOptions.Development | BuildOptions.AllowDebugging
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new InvalidOperationException(
+                    "Android development APK build failed: " + report.summary.result +
+                    ", errors=" + report.summary.totalErrors + ", warnings=" + report.summary.totalWarnings);
+
+            if (!File.Exists(OutputPath) || new FileInfo(OutputPath).Length <= 0)
+                throw new FileNotFoundException("Unity reported a successful build but the APK file is missing or empty.", OutputPath);
+
+            Debug.Log("[HeavyHaulers CI] APK created: " + Path.GetFullPath(OutputPath));
+        }
+    }
+}
