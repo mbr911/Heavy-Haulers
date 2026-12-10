@@ -66,6 +66,7 @@ namespace_assemblies = {
     "UnityEngine.EventSystems": "Unity.ugui",
     "UnityEngine.InputSystem": "Unity.InputSystem",
     "UnityEngine.InputSystem.UI": "Unity.InputSystem",
+    "UnityEditor.UI": "Unity.ugui",
 }
 for source in ASSETS.rglob("*.cs"):
     owning_asmdef = None
@@ -95,6 +96,17 @@ for source in ASSETS.rglob("*.cs"):
     if re.search(r"^\s*using\s+NUnit\.Framework(?:\s*;|\.)", source_text, re.MULTILINE):
         if "TestAssemblies" not in optional_references and "nunit.framework.dll" not in data.get("precompiledReferences", []):
             errors.append(f"{source} uses NUnit.Framework, but {owning_asmdef} does not enable TestAssemblies")
+
+    if re.search(r"^\s*using\s+UnityEngine\.TestTools(?:\s*;|\.)", source_text, re.MULTILINE):
+        if "TestAssemblies" not in optional_references:
+            errors.append(f"{source} uses UnityEngine.TestTools, but {owning_asmdef} does not enable TestAssemblies")
+
+    if data.get("name") != "HeavyHaulers.Runtime":
+        for match in re.finditer(r"^\s*using\s+(HeavyHaulers(?:\.[A-Za-z0-9_.]+)?)\s*;", source_text, re.MULTILINE):
+            namespace = match.group(1)
+            required_assembly = "HeavyHaulers.Editor" if namespace.startswith("HeavyHaulers.Editor") else "HeavyHaulers.Runtime"
+            if required_assembly != data.get("name") and required_assembly not in references:
+                errors.append(f"{source} uses {namespace}, but {owning_asmdef} does not reference {required_assembly}")
 
 for required in (ASSETS / "Plugins.meta", ASSETS / "Plugins" / "Android.meta"):
     if not required.is_file():
