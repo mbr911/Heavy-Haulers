@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.Vehicle
+{
+    public enum PlayerInterfaceLanguage
+    {
+        Unselected = 0,
+        Arabic = 1,
+        English = 2
+    }
+
+    /// <summary>
+    /// Single display gateway for player-facing legacy Unity UI Text.
+    /// Text is loaded from a bilingual Resources table; language settings are stored separately from career saves.
+    /// </summary>
+    public static class PlayerTextLocalization
+    {
+        private const string ResourcePath = "HeavyHaulers/PlayerText";
+        private const string SettingsFileName = "player-language.json";
+        private static readonly Dictionary<string, Entry> Entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
+        private static bool loaded;
+        private static PlayerInterfaceLanguage savedLanguage;
+        private static PlayerInterfaceLanguage initialLanguage = PlayerInterfaceLanguage.Unselected;
+
+        [Serializable]
+        private sealed class Entry
+        {
+            public string Arabic;
+            public string English;
+        }
+
+        [Serializable]
+        private sealed class LanguageSettings
+        {
+            public string language;
+        }
+
+        public static PlayerInterfaceLanguage CurrentLanguage
+        {
+            get
+            {
+                LoadSettings();
+                return savedLanguage != PlayerInterfaceLanguage.Unselected ? savedLanguage : initialLanguage;
+            }
+        }
+
+        /// <summary>Allows a scene bootstrap to supply the owner's still-configurable first-run language.</summary>
+        public static void ConfigureInitialLanguage(PlayerInterfaceLanguage language)
+        {
+            initialLanguage = language;
+        }
+
+        public static bool SetLanguage(PlayerInterfaceLanguage language, out string error)
+        {
+            error = string.Empty;
+            if (language != PlayerInterfaceLanguage.Arabic && language != PlayerInterfaceLanguage.English)
+            {
+                error = "A supported interface language must be selected.";
+                return false;
+            }
+
+            try
+            {
+                string path = GetSettingsPath();
+                string directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(directory))
+                    Directory.CreateDirectory(directory);
+                File.WriteAllText(path, JsonUtility.ToJson(new LanguageSettings
+                {
+                    language = language.ToString()
+                }), System.Text.Encoding.UTF8);
+                savedLanguage = language;
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = "Could not save interface language settings: " + exception.Message;
+                return false;
+            }
+        }
+
+        public static string Resolve(string key, params object[] arguments)
+        {
+            if (string.IsNullOrEmpty(key))
+                return string.Empty;
+
+            LoadTable();
+            string template = key;
+            if (Entries.TryGetValue(key, out Entry entry))
+            {
+                PlayerInterfaceLanguage language = CurrentLanguage;
+                if (language == PlayerInterfaceLanguage.Arabic && !string.IsNullOrWhiteSpace(entry.Arabic))
+                    template = entry.Arabic;
+                else if (!string.IsNullOrWhiteSpace(entry.English))
+                    template = entry.English;
+                else if (!string.IsNullOrWhiteSpace(entry.Arabic))
+                    template = entry.Arabic;
+            }
+
+            if (arguments == null || arguments.Length == 0)
+                return template;
+
+            try
+            {
+                return string.Format(CultureInfo.InvariantCulture, template, arguments);
+            }
+            catch (FormatException)
+            {
+                return template;
+            }
+        }
+
+        public static void Set(Text target, string key, params object[] arguments)
+        {
+            if (target != null)
+                target.text = Resolve(key, arguments);
+        }
+
+        private static void LoadSettings()
+        {
+            if (savedLanguage != PlayerInterfaceLanguage.Unselected)
+                return;
+
+            try
+            {
+                string path = GetSettingsPath();
+                if (!File.Exists(path))
+                    return;
+
+                LanguageSettings settings = JsonUtility.FromJson<LanguageSettings>(
+                    File.ReadAllText(path, System.Text.Encoding.UTF8));
+                if (settings != null && Enum.TryParse(settings.language, true, out PlayerInterfaceLanguage parsed) &&
+                    (parsed == PlayerInterfaceLanguage.Arabic || parsed == PlayerInterfaceLanguage.English))
+                    savedLanguage = parsed;
+            }
+            catch (Exception)
+            {
+                // A damaged settings file leaves the owner-configurable initial language in effect.
+            }
+        }
+
+        private static string GetSettingsPath()
+        {
+            return Path.Combine(Application.persistentDataPath, "HeavyHaulersSettings", SettingsFileName);
+        }
+
+        private static void LoadTable()
+        {
+            if (loaded)
+                return;
+
+            loaded = true;
+            TextAsset asset = Resources.Load<TextAsset>(ResourcePath);
+            if (asset == null)
+                return;
+
+            string[] lines = asset.text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                if (string.IsNullOrWhiteSpace(lines[i]))
+                    continue;
+
+                List<string> columns = ParseCsvLine(lines[i]);
+                if (columns.Count < 3 || string.IsNullOrWhiteSpace(columns[0]))
+                    continue;
+
+                Entries[columns[0]] = new Entry
+                {
+                    Arabic = columns[1],
+                    English = columns[2]
+                };
+            }
+        }
+
+        private static List<string> ParseCsvLine(string line)
+        {
+            List<string> values = new List<string>();
+            System.Text.StringBuilder value = new System.Text.StringBuilder();
+            bool quoted = false;
+            for (int i = 0; i < line.Length; i++)
+            {
+                char character = line[i];
+                if (character == '"')
+                {
+                    if (quoted && i + 1 < line.Length && line[i + 1] == '"')
+                    {
+                        value.Append('"');
+                        i++;
+                    }
+                    else
+                    {
+                        quoted = !quoted;
+                    }
+                }
+                else if (character == ',' && !quoted)
+                {
+                    values.Add(value.ToString());
+                    value.Length = 0;
+                }
+                else
+                {
+                    value.Append(character);
+                }
+            }
+
+            values.Add(value.ToString());
+            return values;
+        }
+    }
+
+    /// <summary>Scene-level configuration for the owner-selected first-launch language.</summary>
+    public sealed class PlayerLocalizationBootstrap : MonoBehaviour
+    {
+        [SerializeField] private PlayerInterfaceLanguage initialLanguage = PlayerInterfaceLanguage.Unselected;
+
+        private void Awake()
+        {
+            PlayerTextLocalization.ConfigureInitialLanguage(initialLanguage);
+        }
+    }
+}
