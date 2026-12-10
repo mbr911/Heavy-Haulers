@@ -9,6 +9,8 @@
 - Road surfaces may be damaged, uneven, sloped, partially missing or change material along a route.
 - Navigation is advisory. It must not force the driver back onto a road or prevent a valid off-road shortcut.
 
+**Owner decision (2026-12-10):** The first region is inspired by Khartoum as a design reference only. This does not set a world boundary, geographic coverage, travel distance, compressed scale or fixed city list. All remaining decisions below stay open. See [`../../../Docs/OWNER_DECISIONS.md`](../../../Docs/OWNER_DECISIONS.md).
+
 ## Geographic decisions still open
 
 The final map boundary, geographic coverage, city list, regional layout and compressed travel scale have not been approved. Khartoum, Omdurman, Bahri and Atbara have been discussed as geographic design references, not as a finalized map specification. Do not convert those references into fixed world bounds or distances without an explicit project decision.
