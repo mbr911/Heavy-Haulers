@@ -135,7 +135,7 @@ Status: engineering inventory and release gate. This document distinguishes a so
 
 ## Adapter and supporting-part policy
 
-The workshop now distinguishes a fabrication description from a real adapter item. A fabricated fitment must reference a concrete part ID in `requiredAdapterPartId`; the candidate build must include that part, the part must use the `MountingAdapter` category, and its own truck fitment record must pass validation. A part cannot be approved merely because a note says "adapter required".
+The workshop now distinguishes a fabrication description from a real adapter item. A fabricated fitment must reference a concrete part ID in `requiredAdapterPartId`; the candidate build must include that part, the part must use the `MountingAdapter` category, expose the same `adapterInterfaceId`, and its own truck fitment record must pass validation. A part cannot be approved merely because a note says "adapter required".
 
 No adapter has been invented for the six trucks in this pass. Candidate supporting systems to investigate once matching drawings/build sheets are available include:
 
