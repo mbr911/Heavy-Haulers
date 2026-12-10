@@ -22,7 +22,6 @@ namespace HeavyHaulers.Editor
         private const string RoadPrefabPath = RoadPrefabFolder + "/PrototypeMainRoad.prefab";
         private const string RoadMaterialPath = MaterialFolder + "/PrototypeRoadSurface.mat";
         private const string PrototypeRegionId = "prototype-central";
-        private const float ChunkSize = 256f;
         private const float TerrainHeight = 72f;
         private const int TerrainSeed = 481516;
 
@@ -184,7 +183,6 @@ namespace HeavyHaulers.Editor
             };
 
             GameObject root = new GameObject("PrototypeMainRoad");
-            var generatedSections = new List<RoadSurfaceSection>(spans.Length);
             try
             {
                 for (int i = 0; i < spans.Length; i++)
@@ -199,7 +197,6 @@ namespace HeavyHaulers.Editor
                     string meshPath = RoadMeshFolder + "/" + span.Name + ".asset";
                     Mesh meshAsset = SaveOrUpdateMesh(meshPath, generatedMesh);
                     section.AssignGeneratedMesh(meshAsset);
-                    generatedSections.Add(section);
                 }
 
                 PrefabUtility.SaveAsPrefabAsset(root, RoadPrefabPath);
