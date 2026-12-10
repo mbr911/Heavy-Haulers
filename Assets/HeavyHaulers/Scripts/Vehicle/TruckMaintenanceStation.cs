@@ -23,9 +23,11 @@ namespace HeavyHaulers.Vehicle
         {
             get
             {
-                if (marketPriceFeed != null && !string.IsNullOrWhiteSpace(engineRepairMarketProductId) &&
-                    marketPriceFeed.TryGetProductPrice(engineRepairMarketProductId, out long marketPrice))
-                    return marketPrice;
+                if (!string.IsNullOrWhiteSpace(engineRepairMarketProductId))
+                    return marketPriceFeed != null &&
+                        marketPriceFeed.TryGetProductPrice(engineRepairMarketProductId, out long marketPrice)
+                        ? marketPrice
+                        : 0L;
                 return engineRepairCostPerFullWearFundUnits;
             }
         }
@@ -34,9 +36,11 @@ namespace HeavyHaulers.Vehicle
         {
             get
             {
-                if (marketPriceFeed != null && !string.IsNullOrWhiteSpace(clutchRepairMarketProductId) &&
-                    marketPriceFeed.TryGetProductPrice(clutchRepairMarketProductId, out long marketPrice))
-                    return marketPrice;
+                if (!string.IsNullOrWhiteSpace(clutchRepairMarketProductId))
+                    return marketPriceFeed != null &&
+                        marketPriceFeed.TryGetProductPrice(clutchRepairMarketProductId, out long marketPrice)
+                        ? marketPrice
+                        : 0L;
                 return clutchRepairCostPerFullWearFundUnits;
             }
         }
