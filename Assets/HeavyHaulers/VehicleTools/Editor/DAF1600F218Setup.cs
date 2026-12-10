@@ -105,7 +105,6 @@ public sealed class DAF1600F218Setup : EditorWindow
             body.mass = 3500f;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-            body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
 
             BoxCollider chassisCollider = root.AddComponent<BoxCollider>();
             chassisCollider.center = new Vector3(0f, -0.57f, 0f);
@@ -188,11 +187,12 @@ public sealed class DAF1600F218Setup : EditorWindow
             SetSerializedFloat(fuel, "initialFillFraction", 0.85f);
 
             root.AddComponent<TruckPowertrainConditionSystem>();
-            root.AddComponent<TruckWorkshopSystem>();
+            TruckWorkshopSystem workshop = root.AddComponent<TruckWorkshopSystem>();
+            SetSerializedBool(workshop, "useStarterPrototypeCatalogue", false);
             root.AddComponent<TruckInstanceIdentity>();
 
             TruckVehicleController controller = root.AddComponent<TruckVehicleController>();
-            ConfigureVehicleController(controller, wheelColliders, wheelSetups, scale, sourceToUnity, sourceBounds);
+            ConfigureVehicleController(controller, wheelColliders, wheelSetups, scale, sourceToUnity);
             WheelVisualSync visualSync = root.AddComponent<WheelVisualSync>();
             ConfigureWheelVisualSync(visualSync, wheelColliders, wheelVisuals);
 
@@ -375,8 +375,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         WheelCollider[] wheels,
         WheelSetup[] wheelSetups,
         float scale,
-        Quaternion sourceToUnity,
-        Bounds sourceBounds)
+        Quaternion sourceToUnity)
     {
         SerializedObject serialized = new SerializedObject(controller);
         SerializedProperty profile = serialized.FindProperty("profile");
@@ -817,6 +816,16 @@ public sealed class DAF1600F218Setup : EditorWindow
         if (property == null)
             throw new Exception("Missing serialized property: " + propertyName);
         property.floatValue = value;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetSerializedBool(Component component, string propertyName, bool value)
+    {
+        SerializedObject serialized = new SerializedObject(component);
+        SerializedProperty property = serialized.FindProperty(propertyName);
+        if (property == null)
+            throw new Exception("Missing serialized property: " + propertyName);
+        property.boolValue = value;
         serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
