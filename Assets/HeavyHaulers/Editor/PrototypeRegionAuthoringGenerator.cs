@@ -22,6 +22,7 @@ namespace HeavyHaulers.Editor
         private const string RoadPrefabPath = RoadPrefabFolder + "/PrototypeMainRoad.prefab";
         private const string RoadMaterialPath = MaterialFolder + "/PrototypeRoadSurface.mat";
         private const string PrototypeRegionId = "prototype-central";
+        private const float ChunkSize = 256f;
         private const float TerrainHeight = 72f;
         private const int TerrainSeed = 481516;
 
@@ -119,7 +120,7 @@ namespace HeavyHaulers.Editor
             SerializedProperty region = regions.GetArrayElementAtIndex(0);
             region.FindPropertyRelative("regionId").stringValue = PrototypeRegionId;
             region.FindPropertyRelative("displayName").stringValue = "Prototype Central Region";
-            region.FindPropertyRelative("category").enumValueIndex = (int)WorldRegionCategory.Urban;
+            region.FindPropertyRelative("category").enumValueIndex = (int)WorldRegionCategory.Rural;
 
             SerializedProperty coordinates = region.FindPropertyRelative("chunkCoordinates");
             coordinates.arraySize = 25;
@@ -284,6 +285,19 @@ namespace HeavyHaulers.Editor
 
         private static float SampleTerrainHeight(float worldX, float worldZ)
         {
+            int chunkX = Mathf.FloorToInt(worldX / ChunkSize);
+            int chunkZ = Mathf.FloorToInt(worldZ / ChunkSize);
+            string terrainPath = "Assets/HeavyHaulers/GeneratedWorld/TerrainData/TerrainData_" +
+                chunkX + "_" + chunkZ + ".asset";
+            TerrainData terrainData = AssetDatabase.LoadAssetAtPath<TerrainData>(terrainPath);
+            if (terrainData != null)
+            {
+                float normalizedX = Mathf.Clamp01((worldX - chunkX * ChunkSize) / ChunkSize);
+                float normalizedZ = Mathf.Clamp01((worldZ - chunkZ * ChunkSize) / ChunkSize);
+                return terrainData.GetInterpolatedHeight(normalizedX, normalizedZ);
+            }
+
+            // Keep a deterministic fallback for a partially generated editor workspace.
             float broad = Mathf.PerlinNoise(
                 (worldX + TerrainSeed * 0.17f) * 0.0018f,
                 (worldZ - TerrainSeed * 0.11f) * 0.0018f);
