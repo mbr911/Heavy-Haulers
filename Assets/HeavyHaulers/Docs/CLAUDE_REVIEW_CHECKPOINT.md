@@ -128,3 +128,5 @@ Verify validation of company name, local logo key and hexadecimal brand colors; 
 ## Review boundary
 
 This checkpoint requests findings only. Claude must not edit the project, create commits, alter game-design decisions, invent prices/specifications, or mark unexecuted Unity/device tests as passed. The owner will decide which findings become the next implementation batch.
+
+The packaged ZIP is also committed under `ReviewPackages/` with a matching SHA-256 sidecar and a manifest naming the exact source commit included in the archive.
