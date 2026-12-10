@@ -18,7 +18,7 @@ It writes `Assets/HeavyHaulers/Generated/Setup/UNITY_FIRST_OPEN_REPORT.md` with 
 - **Heavy Haulers → Project → Prepare First Unity Session** — prepares folders, generates the 5×5 world only if its catalog is missing, and refreshes the report.
 - **Heavy Haulers → Project → Run Project Readiness Check** — refreshes the report and selects it. The report validates chunk entries/prefab references and checks terrain components, region/road catalogs and endpoints, shared work-site identities, supplier materials/stockpile IDs, contract-board assignments, physical delivery triggers and the physics test-scene asset. It scans only the dedicated WorkSites, Regions, Roads and Contracts folders, not every vehicle/terrain prefab in the project.
 - **Heavy Haulers → Project → Generate Approved Prototype World** — manually regenerates the deterministic 5×5 terrain after confirmation. First-open setup creates it automatically only when the chunk catalog is missing.
-- **Heavy Haulers → World → Generate Integrated Prototype Region** — creates/updates one prototype region catalog and a three-section connected road route (asphalt, compacted dirt, asphalt) using the generated terrain surface profiles. It is deliberately separate from first-open automation, refuses to overwrite non-prototype region/road entries, and does not create the final city, work-site economy data or a playable truck scene.
+- **Heavy Haulers → World → Generate Integrated Prototype Region** — creates/updates one prototype region catalog, a three-section connected road route (asphalt, compacted dirt, asphalt), and a terrain-streaming preview scene using the generated terrain surface profiles. It is deliberately separate from first-open automation, refuses to overwrite non-prototype region/road entries, and does not create the final city, work-site economy data, career bootstrap or a playable truck.
 
 ## First-session sequence
 
@@ -29,7 +29,7 @@ It writes `Assets/HeavyHaulers/Generated/Setup/UNITY_FIRST_OPEN_REPORT.md` with 
 5. Review the generated report. Confirm real dimensions against a trusted measurement before changing import scale.
 6. Create a separate working copy for mesh cleanup, separation, material consolidation and LOD authoring.
 7. Confirm the automatically generated 5×5 prototype world exists, then inspect terrain seams, colliders and surface assignments. Use the menu only if you intentionally need to regenerate it.
-8. Run **Heavy Haulers → World → Generate Integrated Prototype Region** to author the technical region and connected mixed-surface road route; inspect joins, terrain clearance, mesh collision and road damage in Unity.
+8. Run **Heavy Haulers → World → Generate Integrated Prototype Region** to author the technical region, connected mixed-surface road route and terrain-streaming preview scene; inspect joins, terrain clearance, mesh collision, road damage and chunk streaming in Unity. The preview uses a fixed focus marker and contains no truck or career services.
 9. Build the first playable test scene only after a production-intent truck prefab and input bindings are validated.
 
 ## What is intentionally not automatic
