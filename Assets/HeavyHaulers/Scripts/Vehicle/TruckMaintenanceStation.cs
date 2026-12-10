@@ -11,13 +11,35 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private CompanySaveSystem companySave;
         [SerializeField, Min(0)] private long engineRepairCostPerFullWearFundUnits;
         [SerializeField, Min(0)] private long clutchRepairCostPerFullWearFundUnits;
+        [SerializeField] private MarketPriceFeedClient marketPriceFeed;
+        [SerializeField] private string engineRepairMarketProductId;
+        [SerializeField] private string clutchRepairMarketProductId;
         [SerializeField, Min(0f)] private float maximumServiceSpeedKph = 0.1f;
 
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 
-        public long EngineRepairCostPerFullWearFundUnits => engineRepairCostPerFullWearFundUnits;
-        public long ClutchRepairCostPerFullWearFundUnits => clutchRepairCostPerFullWearFundUnits;
+        public long EngineRepairCostPerFullWearFundUnits
+        {
+            get
+            {
+                if (marketPriceFeed != null && !string.IsNullOrWhiteSpace(engineRepairMarketProductId) &&
+                    marketPriceFeed.TryGetProductPrice(engineRepairMarketProductId, out long marketPrice))
+                    return marketPrice;
+                return engineRepairCostPerFullWearFundUnits;
+            }
+        }
+
+        public long ClutchRepairCostPerFullWearFundUnits
+        {
+            get
+            {
+                if (marketPriceFeed != null && !string.IsNullOrWhiteSpace(clutchRepairMarketProductId) &&
+                    marketPriceFeed.TryGetProductPrice(clutchRepairMarketProductId, out long marketPrice))
+                    return marketPrice;
+                return clutchRepairCostPerFullWearFundUnits;
+            }
+        }
 
         private void Awake()
         {
@@ -114,22 +136,22 @@ namespace HeavyHaulers.Vehicle
             decimal cost = 0m;
             if (repairEngine)
             {
-                if (engineRepairCostPerFullWearFundUnits <= 0L)
+                if (EngineRepairCostPerFullWearFundUnits <= 0L)
                 {
                     error = "Engine repair pricing is not configured.";
                     return false;
                 }
-                cost += (decimal)previousEngineWear * engineRepairCostPerFullWearFundUnits;
+                cost += (decimal)previousEngineWear * EngineRepairCostPerFullWearFundUnits;
             }
 
             if (repairClutch)
             {
-                if (clutchRepairCostPerFullWearFundUnits <= 0L)
+                if (ClutchRepairCostPerFullWearFundUnits <= 0L)
                 {
                     error = "Clutch repair pricing is not configured.";
                     return false;
                 }
-                cost += (decimal)previousClutchWear * clutchRepairCostPerFullWearFundUnits;
+                cost += (decimal)previousClutchWear * ClutchRepairCostPerFullWearFundUnits;
             }
 
             cost = decimal.Ceiling(cost);
