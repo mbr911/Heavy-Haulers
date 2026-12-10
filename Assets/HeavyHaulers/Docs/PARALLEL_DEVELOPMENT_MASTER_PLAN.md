@@ -357,3 +357,13 @@ Evidence boundary:
 - The prototype-region and preview-scene generator is committed source only. Unity has not executed it; no generated road prefab, mesh, region catalog, preview scene or playable world is claimed.
 - Unity compilation, Editor tests, terrain asset generation, Play Mode integration and Android profiling remain pending until Unity is opened on the project.
 - No authored city, connected road network, production worksite placement or playable world bootstrap is claimed. The identity/link framework is implemented, but it still needs authored site prefabs/scenes and Unity validation.
+
+
+## Latest mobile-capable work-site authoring batch — 2026-12-10
+
+- Added `Heavy Haulers > World > Create Work-Site Prefab`, an Editor utility that creates reusable work-site prefab shells under `Assets/HeavyHaulers/World/WorkSites`.
+- The generated shell carries the canonical site identity, region ID, named road-route access point, and a provisional access envelope. Supplier/quarry shells receive a trigger and `MaterialLoadingStation` with a deterministic site-derived stockpile ID; delivery-enabled shells receive a trigger and `ContractDeliveryZone`.
+- Added Editor test source for supplier shell composition, delivery shell composition and invalid authoring input. The tests have not been executed in Unity.
+- Added `WORK_SITE_PREFAB_AUTHORING.md` with the completion requirements. The tool deliberately leaves material definitions, verified densities/prices, contract definitions, art, collision layout and final site placement to explicit authoring; it does not fabricate a playable site.
+- This is an authoring accelerator that prepares the next world-content step without changing the project architecture or choosing the deferred city geography/economy decisions.
+- Evidence boundary: source and documentation are committed; no prefab was generated because Unity has not been opened in this environment. Unity compilation, Editor tests, Play Mode and Android validation remain pending.
