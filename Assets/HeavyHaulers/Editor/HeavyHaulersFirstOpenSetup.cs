@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
@@ -60,7 +59,7 @@ namespace HeavyHaulers.Editor
             Debug.Log("[Heavy Haulers] Unity workspace folders and first-open report are ready.");
             EditorUtility.DisplayDialog("Heavy Haulers Setup",
                 "Workspace folders and the readiness report are ready. No source models were modified and no external assets were downloaded.",
-                "Open Report");
+                "OK");
             UnityEngine.Object report = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(ReportPath);
             if (report != null) Selection.activeObject = report;
         }
@@ -89,7 +88,7 @@ namespace HeavyHaulers.Editor
 
         private static void RunFirstOpenSetup()
         {
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)\n            {\n                EditorApplication.delayCall += RunFirstOpenSetup;\n                return;\n            }
             EnsureProjectLayout();
             if (!SessionState.GetBool(SessionKey, false))
             {
