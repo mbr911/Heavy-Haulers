@@ -120,7 +120,9 @@
           5
         ],
         "ratios": null,
-        "finalDriveRatio": null
+        "finalDriveRatio": null,
+        "selectedGameConfiguration": "ZF 9S1310TO mechanical 9-speed",
+        "alternativeFactoryConfiguration": "KP-1105 mechanical 5-speed"
       },
       "dimensions": {
         "overallLengthMm": null,
@@ -133,8 +135,45 @@
         "loadedBrakeDistance100To0M": null,
         "gradeabilityPercent": null
       },
-      "confidence": "The approved 55571-5121-74 variant is 6x6 with the YaMZ-53613-10 6.65 L engine rated at 310 hp and 1,226 Nm. Factory-listed 9-speed mechanical and KP-1105 5-speed options remain separate compatible configurations; do not combine their gearing. Factory body options include 8 m3 and 10 m3 buckets plus 8.5 m3 and 11.5 m3 boxes with documented body-specific tipping limits. Exact installed gearbox and body pairing require build-sheet confirmation.",
-      "sources": []
+      "confidence": "Approved sixth launch truck. The game selects the factory-listed ZF 9S1310TO 9-speed option; KP-1105 5-speed remains an alternative. Factory page payload is 10,000 kg for the selected reference; do not replace it with 11,200 kg dealer/build variants. Factory body pairings are 8 m3 and 10 m3 buckets plus 8.5 m3 and 11.5 m3 boxes. Torque peak is 125 kgf.m at 1,300-1,600 rpm; this is not a full torque curve. Transfer case High 1.04 / Low 2.15 and drive axle ratio 7.49 are distinct stages. 300+180 L requires the auxiliary tank. Production model/prefab, body meshes and tare masses, gear ratios, transfer controls, axle geometry and calibrated torque curve remain to be integrated.",
+      "sources": [
+        "https://uralaz.ru/models/ural-next/ural-next-samosval/?modif=9937",
+        "https://www.ural.apksouz.ru/products/avtomobili-ural/ural-next/ural-next-samosval-55571-5121-74",
+        "https://shop.uralaz.ru/upload/iblock/206/8rdllnfd5nirsqqcfghn5q249yl1tmxv.pdf"
+      ],
+      "transferCase": {
+        "type": "Two-speed transfer case with inter-axle differential",
+        "highRangeRatio": 1.04,
+        "lowRangeRatio": 2.15,
+        "driveAxleRatio": 7.49,
+        "ratioNote": "7.49 is the drive axle ratio; it is not the transfer-case ratio."
+      },
+      "factoryPerformance": {
+        "maximumSpeedKmh": 85,
+        "maximumTorqueRpmRange": [
+          1300,
+          1600
+        ],
+        "maximumTorqueKgfm": 125
+      },
+      "differentialLocks": {
+        "interAxle": true,
+        "interWheelMiddleAxle": true,
+        "interWheelRearAxle": true,
+        "frontInterWheel": false
+      },
+      "brakes": {
+        "architecture": "Pneumatic service brakes",
+        "abs": true,
+        "parkingBrake": "Pneumatic control"
+      },
+      "factoryEquipment": [
+        "SCR",
+        "14ТС-10Е4 engine preheater",
+        "heated fuel filters",
+        "heated fuel intake",
+        "auxiliary fuel tank when fitted"
+      ]
     },
     {
       "id": "shacman-f3000",
