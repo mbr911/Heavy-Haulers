@@ -48,6 +48,9 @@ namespace HeavyHaulers.Vehicle
         public bool configurationOnly;
         public bool priceRequiresQuote;
         public string marketProductId;
+        [Header("Company stock requirement")]
+        public string stockInventoryProductId;
+        [Min(0f)] public float stockQuantityRequired;
         public bool requiresFuturePhysicsSystem;
         public bool requiresPowertrainConditionSystem;
         public bool requiresTurbochargedEngine;
@@ -594,6 +597,29 @@ namespace HeavyHaulers.Vehicle
 
             TruckWorkshopPart part;
             TryGetPart(partId, out part);
+            bool requiresCompanyStock = !string.IsNullOrWhiteSpace(part.stockInventoryProductId) || part.stockQuantityRequired > 0f;
+            CompanyBusinessSystem business = CompanyBusinessSystem.Instance;
+            if (requiresCompanyStock)
+            {
+                if (string.IsNullOrWhiteSpace(part.stockInventoryProductId) ||
+                    !PayloadMassModel.IsFinite(part.stockQuantityRequired) || part.stockQuantityRequired <= 0f)
+                {
+                    error = "The workshop part has an invalid company-stock requirement.";
+                    return false;
+                }
+                if (business == null || !business.TryGetInventoryQuantity(part.stockInventoryProductId, out float availableStock, out error))
+                {
+                    if (string.IsNullOrEmpty(error)) error = "Company inventory is unavailable for this workshop part.";
+                    return false;
+                }
+                if (availableStock + 0.0001f < part.stockQuantityRequired)
+                {
+                    error = "Insufficient company stock for " + part.displayName + ". Required: " +
+                        part.stockQuantityRequired.ToString("0.###") + ", available: " + availableStock.ToString("0.###") + ".";
+                    return false;
+                }
+            }
+
             List<string> previousInstalledPartIds = new List<string>(installedPartIds);
             string replacedId = FindInstalledInSlot(part.slotId);
             if (!string.IsNullOrEmpty(replacedId))
@@ -622,6 +648,24 @@ namespace HeavyHaulers.Vehicle
                 installedPartIds.AddRange(previousInstalledPartIds);
                 if (string.IsNullOrEmpty(error))
                     error = "The workshop change could not be saved. The previous installed build has been restored.";
+                return false;
+            }
+
+            if (requiresCompanyStock && !business.TryConsumeStock(part.stockInventoryProductId, part.stockQuantityRequired, out string stockError))
+            {
+                installedPartIds.Clear();
+                installedPartIds.AddRange(previousInstalledPartIds);
+                bool restored;
+                string restoreError;
+                if (UsesCareerSave)
+                    restored = TryCommitFundsDelta(preview.PurchasePriceFundUnits, out restoreError);
+                else
+                {
+                    restored = SaveInstalledPartIds();
+                    restoreError = restored ? string.Empty : "Previous workshop build could not be saved.";
+                }
+                error = "The required company stock could not be issued; the workshop installation was rolled back. " + stockError;
+                if (!restored) error += " Build/funds rollback also failed: " + restoreError;
                 return false;
             }
 
