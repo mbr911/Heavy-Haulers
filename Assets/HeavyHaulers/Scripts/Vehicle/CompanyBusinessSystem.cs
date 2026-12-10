@@ -818,6 +818,7 @@ namespace HeavyHaulers.Vehicle
                     !Finite(item.totalConsumedQuantity) || item.totalConsumedQuantity < 0f)
                 { error = "Inventory record is invalid."; return false; }
             ids.Clear();
+            var allDeliveryReferences = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (CompanyPurchaseOrderRecord order in value.purchaseOrders)
             {
                 if (order == null || string.IsNullOrWhiteSpace(order.orderId) || !ids.Add(order.orderId) ||
@@ -829,9 +830,8 @@ namespace HeavyHaulers.Vehicle
                     order.placedBusinessDay < 0L || order.expectedDeliveryBusinessDay < order.placedBusinessDay ||
                     order.deliveryReferences == null || (order.cancelled && order.receivedQuantity > 0f))
                 { error = "Purchase order record is invalid."; return false; }
-                var references = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (string reference in order.deliveryReferences)
-                    if (string.IsNullOrWhiteSpace(reference) || !references.Add(reference))
+                    if (string.IsNullOrWhiteSpace(reference) || !allDeliveryReferences.Add(reference))
                     { error = "Purchase order delivery reference is invalid or duplicated."; return false; }
             }
             long previous = 0;
