@@ -8,11 +8,11 @@ public class DAF1600F218Setup : EditorWindow
 {
     private const int ExpectedPartCount = 24;
 
-    string lod0Folder = "Assets/HeavyHaulers/Vehicles/DAF1600F218_Source/LOD0_Parts";
-    string lod1Folder = "Assets/HeavyHaulers/Vehicles/DAF1600F218_Source/LOD1_Parts";
-    string lod2Folder = "Assets/HeavyHaulers/Vehicles/DAF1600F218_Source/LOD2_Parts";
+    string lod0Folder = "Assets/HeavyHaulers/Vehicles/DAF1600F218/Models/LOD0_Parts";
+    string lod1Folder = "Assets/HeavyHaulers/Vehicles/DAF1600F218/Models/LOD1_Parts";
+    string lod2Folder = "Assets/HeavyHaulers/Vehicles/DAF1600F218/Models/LOD2_Parts";
     float measuredLengthMeters;
-    string prefabFolder = "Assets/HeavyHaulers/Vehicles/DAF1600F218";
+    string prefabFolder = "Assets/HeavyHaulers/Vehicles/DAF1600F218/Prefabs";
 
     [MenuItem("Heavy Haulers/Vehicle Tools/Build DAF 1600 F218 Prefab")]
     static void Open() => GetWindow<DAF1600F218Setup>("DAF 1600 F218");
