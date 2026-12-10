@@ -10,6 +10,9 @@ on:
       - "Assets/HeavyHaulers/Docs/CLAUDE_REVIEW_PACKAGE_README.md"
 permissions:
   contents: write
+concurrency:
+  group: claude-review-zip-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -34,4 +37,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ReviewPackages/Heavy-Haulers-Claude-Review.zip ReviewPackages/Heavy-Haulers-Claude-Review.zip.sha256 ReviewPackages/REVIEW_PACKAGE_INFO.txt
           git commit -m "Add Claude review ZIP package"
+          git fetch origin chatgpt-edits
+          git rebase origin/chatgpt-edits
           git push origin HEAD:chatgpt-edits
