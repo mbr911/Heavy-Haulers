@@ -47,6 +47,8 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
+            if (marketPriceFeed == null)
+                marketPriceFeed = MarketPriceFeedClient.Instance;
             Collider zoneCollider = GetComponent<Collider>();
             if (zoneCollider != null)
                 zoneCollider.isTrigger = true;
