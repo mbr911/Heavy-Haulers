@@ -51,7 +51,7 @@ namespace HeavyHaulers.Editor
         {
             if (!EditorUtility.DisplayDialog(
                 "Generate integrated prototype region?",
-                "This updates only the generated prototype road, its mesh assets, and the prototype region/road catalogs. It does not alter vehicle source models or create the final city.",
+                "This updates only the generated prototype road, its mesh assets, prototype catalogs and its dedicated preview scene. It does not alter vehicle source models or create the final city.",
                 "Generate", "Cancel"))
                 return;
 
@@ -112,6 +112,10 @@ namespace HeavyHaulers.Editor
             List<string> roadIssues = roadCatalog.Validate();
             if (roadIssues.Count > 0)
                 throw new InvalidOperationException("Prototype road network is invalid: " + string.Join("; ", roadIssues));
+
+            GeneratePreviewScene(terrainCatalog, regionCatalog);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
 
             Debug.Log("[Heavy Haulers] Integrated prototype region generated: 25 terrain chunks, one region, a three-surface road route and a non-playable preview scene. Road and surface tuning remains prototype-only.");
             EditorUtility.DisplayDialog(

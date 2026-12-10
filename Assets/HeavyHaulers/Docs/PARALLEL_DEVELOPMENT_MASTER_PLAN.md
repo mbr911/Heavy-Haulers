@@ -86,7 +86,7 @@ Current foundation:
 - First Unity open setup now creates the prototype world only if its catalog is absent.
 
 Actual status:
-- The generator and first-open automation are source code. Generated TerrainData/prefabs/catalog have not yet been produced by opening Unity.
+- The generator and first-open automation are source code. Generated TerrainData/prefabs/catalog have not yet been produced by opening Unity. The preview-scene generation call is now wired into the manual region action.
 - The 5×5 prototype is generic dryland terrain, not a surveyed city map.
 - Final geographic boundary, city coverage and compressed travel scale remain unapproved.
 - There is no production world bootstrap scene, authored settlement, bridge or populated industrial/construction district yet.
@@ -130,6 +130,7 @@ Parallel dependency: Stream C supplies terrain; Stream E supplies worksite endpo
 
 Current foundation:
 - Payload material definitions and mass/volume/centre-of-mass handling.
+- Work-site-to-road access links with sampled physical route-geometry validation.
 - Material stockpiles and trigger-bound loading stations.
 - Partial loading with truck capacity checks.
 - Delivery zones and physical dump-body discharge tracking.
@@ -137,7 +138,7 @@ Current foundation:
 
 Remaining work:
 - Author site categories and a coherent first-release site network.
-- Create site prefabs/anchors and connect them to region, road and route catalogs.
+- Create site prefabs/anchors with explicit road-access points; validate route geometry before connecting them to region and contract catalogs.
 - Implement visible loading equipment/interaction and discharge presentation.
 - Add stockpile capacities, replenishment and source/destination material compatibility.
 - Populate material densities, prices and quantities only from approved/verified data.

@@ -74,6 +74,19 @@ namespace HeavyHaulers.World
 
                     if (regions != null && regions.FindRegion(site.RegionId) == null)
                         issues.Add("Work site '" + site.SiteId + "' references missing region '" + site.RegionId + "'.");
+                    if (roads != null)
+                    {
+                        WorldWorkSiteRoadAccess roadAccess =
+                            site.GetComponentInChildren<WorldWorkSiteRoadAccess>(true);
+                        if (roadAccess == null)
+                        {
+                            issues.Add("Work site '" + site.SiteId + "' has no road-access link.");
+                        }
+                        else if (!roadAccess.ValidateAgainst(roads, out string roadAccessError))
+                        {
+                            issues.Add("Work site '" + site.SiteId + "' road access: " + roadAccessError);
+                        }
+                    }
                 }
             }
 

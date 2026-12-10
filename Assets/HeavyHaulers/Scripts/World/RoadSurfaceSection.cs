@@ -129,6 +129,53 @@ namespace HeavyHaulers.World
             if (runtimeOwned && mesh != null) mesh.hideFlags = HideFlags.DontSave;
         }
 
+        public bool TryFindClosestPoint(
+            Vector3 worldPosition, out Vector3 closestPoint, out float distanceMetres, out float roadWidthMetres)
+        {
+            closestPoint = Vector3.zero;
+            distanceMetres = float.PositiveInfinity;
+            roadWidthMetres = 0f;
+            if (!IsFinite(worldPosition) || controlPoints == null || controlPoints.Length < 2)
+                return false;
+
+            const int samplesPerSpan = 12;
+            int sampleCount = (controlPoints.Length - 1) * samplesPerSpan;
+            EvaluatePath(0f, out Vector3 previousLocal, out _, out float previousWidth, out _);
+            Vector3 previousWorld = transform.TransformPoint(previousLocal);
+            bool found = false;
+
+            for (int sample = 1; sample <= sampleCount; sample++)
+            {
+                float normalized = sample / (float)sampleCount;
+                EvaluatePath(normalized, out Vector3 currentLocal, out _, out float currentWidth, out _);
+                Vector3 currentWorld = transform.TransformPoint(currentLocal);
+                Vector3 segment = currentWorld - previousWorld;
+                float segmentLengthSquared = segment.sqrMagnitude;
+                float projection = segmentLengthSquared <= 0.000001f
+                    ? 0f
+                    : Mathf.Clamp01(Vector3.Dot(worldPosition - previousWorld, segment) / segmentLengthSquared);
+                Vector3 candidate = previousWorld + segment * projection;
+                float candidateDistance = Vector3.Distance(worldPosition, candidate);
+
+                if (candidateDistance < distanceMetres)
+                {
+                    found = true;
+                    distanceMetres = candidateDistance;
+                    closestPoint = candidate;
+                    roadWidthMetres = Mathf.Lerp(previousWidth, currentWidth, projection);
+                }
+
+                previousWorld = currentWorld;
+                previousWidth = currentWidth;
+            }
+
+            return found;
+        }
+
+        private static bool IsFinite(Vector3 value) =>
+            !float.IsNaN(value.x) && !float.IsNaN(value.y) && !float.IsNaN(value.z) &&
+            !float.IsInfinity(value.x) && !float.IsInfinity(value.y) && !float.IsInfinity(value.z);
+
         private void EvaluatePath(float normalized, out Vector3 position, out Vector3 tangent, out float width, out float crossfall)
         {
             float scaled = Mathf.Clamp01(normalized) * (controlPoints.Length - 1);

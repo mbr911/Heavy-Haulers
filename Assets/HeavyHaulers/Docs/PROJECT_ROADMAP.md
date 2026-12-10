@@ -55,7 +55,8 @@
 - [ ] Validate junction-to-road mouth alignment and author final non-convex/complex junction layouts in Unity.
 - [x] Add a canonical work-site identity linking supplier/delivery components to stable region IDs; require supplier/quarry identity before stockpile initialization.
 - [x] Validate contracts against actual destination identities, physical delivery zones, supplier material categories, and road endpoints in the shared region catalog.
-- [ ] Author fixed supplier and construction sites using the shared identity, then validate streamed placement and road access in Unity.
+- [x] Add a work-site road-access link that checks the entrance against sampled physical route geometry.
+- [ ] Author fixed supplier and construction sites using the shared identity and road-access points, then validate streamed placement and access in Unity.
 
 ## Milestone 3.5 — Touch driving controls
 - [x] Add configurable steering slider binding and gear up/down, reverse, neutral and transmission-mode touch actions.
