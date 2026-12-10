@@ -85,7 +85,7 @@ namespace HeavyHaulers.Vehicle
                 string effectLabel = preview.IsConfigurationOnly
                     ? "Configuration saved only; tyre visuals, WheelCollider radius, CTIS pressure profile and vehicle physics are not changed yet."
                     : "Vehicle physics modifiers are applied by the workshop system.";
-                PlayerTextLocalization.Set(partDetails, "workshop.details", preview.Description, PlayerTextLocalization.Resolve(prototypeLabel), preview.FitmentNote, PlayerTextLocalization.Resolve(priceLabel), PlayerTextLocalization.Resolve(effectLabel));
+                PlayerTextLocalization.Set(partDetails, "workshop.details", preview.Description, prototypeLabel, preview.FitmentNote, priceLabel, effectLabel);
             }
 
             if (rowsRoot != null)
