@@ -76,7 +76,7 @@ namespace HeavyHaulers.Vehicle
                         label.text = definition.DisplayName + " | " +
                                      definition.RequiredMaterial + " | " +
                                      definition.RequiredVolumeCubicMetres.ToString("0.##") + " m3 | Reward " +
-                                     definition.RewardFunds.ToString("N0") + " | " + state;
+                                     definition.RewardFunds.ToString("N0") + " SDG | " + state;
                     }
 
                     row.onClick.AddListener(() => AcceptContract(contractId));
