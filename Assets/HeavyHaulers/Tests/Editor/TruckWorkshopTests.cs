@@ -572,8 +572,40 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(record, out _), Is.False,
                 "A descriptive adapter name is not proof that a workshop adapter part exists.");
 
-            record.requiredAdapterPartId = "adapter-interface-a-to-b";
+            record.requiredAdapterPartId = "adapter-part-a-to-b";
             Assert.That(TruckPartFitmentCompatibility.IsCompatible(record, out string reason), Is.True, reason);
+
+            var adapter = new TruckWorkshopPart
+            {
+                partId = "adapter-part-a-to-b",
+                category = TruckPartCategory.MountingAdapter,
+                adapterInterfaceId = "adapter-interface-a-to-b",
+                prototypeGameplayPart = false,
+                fitmentRecords = new[]
+                {
+                    new TruckPartFitmentRecord
+                    {
+                        truckId = "test-truck",
+                        fitmentType = TruckPartFitmentType.DirectBoltOn,
+                        partMountingInterfaceId = "truck-frame-interface",
+                        truckMountingInterfaceId = "truck-frame-interface",
+                        partEnvelopeMetres = new UnityEngine.Vector3(0.1f, 0.1f, 0.1f),
+                        availableEnvelopeMetres = new UnityEngine.Vector3(0.2f, 0.2f, 0.2f)
+                    }
+                }
+            };
+
+            Assert.That(TruckWorkshopSystem.TryGetRequiredFitmentAdapter(
+                record, new[] { adapter }, out TruckWorkshopPart selectedAdapter, out string adapterError), Is.True, adapterError);
+            Assert.That(selectedAdapter, Is.SameAs(adapter));
+            Assert.That(TruckWorkshopSystem.TryGetRequiredFitmentAdapter(
+                record, System.Array.Empty<TruckWorkshopPart>(), out _, out _), Is.False,
+                "A fabrication note must not allow installation without the actual adapter part.");
+
+            adapter.adapterInterfaceId = "wrong-interface";
+            Assert.That(TruckWorkshopSystem.TryGetRequiredFitmentAdapter(
+                record, new[] { adapter }, out _, out _), Is.False,
+                "An adapter with a different interface must be rejected.");
         }
 
         [Test]
