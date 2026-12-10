@@ -153,3 +153,10 @@
 - [ ] Run the prototype terrain generator and validate seams, surfaces, colliders and chunk streaming in the Editor.
 
 The first-open workflow deliberately does not fetch unverified third-party models or mutate imported meshes. Automatic external retrieval will be enabled only after a trusted source/licence/checksum manifest exists. The editor setup code is committed but has not yet been executed in Unity.
+
+## Latest source preparation batch — 2026-12-10
+
+- Added explicit validation for world chunk catalogs and Editor test coverage for missing/duplicate chunk entries.
+- Expanded first-open readiness reporting to inspect generated terrain prefab components and the presence/validity of region and road catalogs.
+- Aligned the DAF model assembly wizard's default folders with the shared asset pipeline and expanded the six-truck workspace layout.
+- These changes are source-level preparation only. The repository's latest successful Action packages a review ZIP; Unity compilation, Editor tests, generated assets, Play Mode and Android validation have not yet run.
