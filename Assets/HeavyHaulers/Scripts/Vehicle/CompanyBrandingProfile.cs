@@ -144,7 +144,8 @@ namespace HeavyHaulers.Vehicle
                 return true;
 
             string backupPath = path + ".bak";
-            if (File.Exists(backupPath) && TryLoadSingle(backupPath, out profile, out string backupError))
+            string backupError = string.Empty;
+            if (File.Exists(backupPath) && TryLoadSingle(backupPath, out profile, out backupError))
             {
                 error = "Primary branding save was unavailable; recovered the backup. " + primaryError;
                 return true;
