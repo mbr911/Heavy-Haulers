@@ -13,13 +13,16 @@ namespace HeavyHaulers.Tests
                 localCurrencyCode = "SDG",
                 currencyRates = new[]
                 {
-                    new MarketCurrencyRate { currencyCode = "USD", localUnitsPerCurrencyUnit = 12000d }
+                    new MarketCurrencyRate { currencyCode = "USD", rateType = "parallel-market-sell", localUnitsPerCurrencyUnit = 12000d }
                 }
             };
             var quote = new MarketProductQuote
             {
                 productId = "sample-imported-tyre",
                 sourceCurrencyCode = "USD",
+                exchangeRateType = "parallel-market-sell",
+                sourceName = "Test supplier",
+                priceUnit = "tyre",
                 sourceUnitPriceMinor = 10000L,
                 sourceMinorUnitsPerMajor = 100,
                 shippingPercent = 10d,
@@ -41,6 +44,8 @@ namespace HeavyHaulers.Tests
             {
                 productId = "local-service",
                 sourceCurrencyCode = "SDG",
+                sourceName = "Test local supplier",
+                priceUnit = "service",
                 sourceUnitPriceMinor = 2500L,
                 sourceMinorUnitsPerMajor = 1,
                 retailMarginPercent = 0d
@@ -58,6 +63,9 @@ namespace HeavyHaulers.Tests
             {
                 productId = "unknown-currency-part",
                 sourceCurrencyCode = "EUR",
+                exchangeRateType = "parallel-market-sell",
+                sourceName = "Test supplier",
+                priceUnit = "part",
                 sourceUnitPriceMinor = 10000L,
                 sourceMinorUnitsPerMajor = 100
             };
@@ -73,12 +81,15 @@ namespace HeavyHaulers.Tests
             var snapshot = new MarketPriceSnapshot
             {
                 localCurrencyCode = "SDG",
-                currencyRates = new[] { new MarketCurrencyRate { currencyCode = "USD", localUnitsPerCurrencyUnit = 1000d } }
+                currencyRates = new[] { new MarketCurrencyRate { currencyCode = "USD", rateType = "parallel-market-sell", localUnitsPerCurrencyUnit = 1000d } }
             };
             var quote = new MarketProductQuote
             {
                 productId = "invalid-quote",
                 sourceCurrencyCode = "USD",
+                exchangeRateType = "parallel-market-sell",
+                sourceName = "Test supplier",
+                priceUnit = "part",
                 sourceUnitPriceMinor = 100L,
                 shippingPercent = double.NaN
             };
