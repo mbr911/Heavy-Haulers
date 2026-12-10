@@ -103,7 +103,7 @@
 
 ## Milestone 4.25 — Delegated company operations and real workshop assets
 - [ ] Keep the player as the permanently active primary truck driver; all management systems remain optional support layers.
-- [ ] Add configurable delegation policies for accounting/payroll, procurement, stock replenishment, maintenance and employee jobs, including cash reserves, spending limits, approved suppliers and action permissions.
+- [ ] Add always-on baseline automation for routine accounting/payroll and policy-safe company operations; specialist staff improve capacity/skill rather than being mandatory for basic administration. Add configurable delegation policies for procurement, stock replenishment, maintenance and employee jobs, including cash reserves, spending limits, approved suppliers and action permissions.
 - [ ] Run routine staff tasks automatically against the game calendar when the player is away from the dashboard; pause only actions that exceed policy or lack verified data and report them unobtrusively.
 - [ ] Allow the player to inspect, override, pause or manually perform any delegated task without requiring daily office visits or mandatory management chores.
 - [ ] Create a truck-specific 3D asset catalogue for every production workshop part, with source references, dimensions, mount points, material definitions, fidelity status and verified compatibility records.
