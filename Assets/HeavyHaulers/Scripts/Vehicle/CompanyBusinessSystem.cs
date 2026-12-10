@@ -362,7 +362,9 @@ namespace HeavyHaulers.Vehicle
                 { RollbackPayroll(changed, oldArrears, previousDay, payrollPaid, previousLedgerCount, previousNextLedgerId); payrollPaid = 0L; payrollOutstanding = 0L; return false; }
                 changed.Add(employee); oldArrears.Add(employee.unpaidWagesFundUnits);
                 employee.unpaidWagesFundUnits = due - payment;
-                payrollPaid += payment; payrollOutstanding += employee.unpaidWagesFundUnits;
+                payrollPaid += payment;
+                payrollOutstanding = employee.unpaidWagesFundUnits > long.MaxValue - payrollOutstanding
+                    ? long.MaxValue : payrollOutstanding + employee.unpaidWagesFundUnits;
                 if (payment > 0L) AddLedger("payroll", "Daily payroll: " + employee.displayName, employee.employeeId, -payment);
             }
             if (Save(out error)) return true;
@@ -447,7 +449,8 @@ namespace HeavyHaulers.Vehicle
         {
             error = string.Empty;
             if (!EnsureReady(out error)) return false;
-            if (string.IsNullOrWhiteSpace(category) || string.IsNullOrWhiteSpace(description) || amountFundUnits == 0L)
+            if (string.IsNullOrWhiteSpace(category) || string.IsNullOrWhiteSpace(description) ||
+                amountFundUnits == 0L || amountFundUnits == long.MinValue)
             { error = "A category, description and non-zero amount are required."; return false; }
             long previousNextId = data.nextLedgerEntryId;
             if (!TryAdjustCompanyFunds(amountFundUnits, out error)) return false;
