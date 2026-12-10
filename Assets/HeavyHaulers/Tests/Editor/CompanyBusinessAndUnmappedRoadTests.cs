@@ -15,6 +15,33 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void BusinessSchemaOneMigratesWithoutDroppingExistingRecords()
+        {
+            var data = new CompanyBusinessSaveData { schemaVersion = 1, businessDay = 7 };
+            data.employees.Add(new CompanyEmployeeRecord {
+                employeeId = "buyer-1", displayName = "Buyer", role = CompanyEmployeeRole.ProcurementOfficer
+            });
+            data.inventory.Add(new CompanyInventoryRecord {
+                productId = "oil-filter", displayName = "Oil filter", quantity = 3f,
+                reorderPoint = 1f, targetQuantity = 8f, averageDailyUsage = 0.2f,
+                supplierLeadTimeDays = 5, supplierReliability = 0.9f
+            });
+            data.ledger.Add(new CompanyLedgerEntry {
+                entryId = 1, businessDay = 7, timestampUnixSeconds = 1,
+                category = "inventory-opening", description = "Opening stock", quantityDelta = 3f
+            });
+            data.nextLedgerEntryId = 2;
+
+            Assert.That(CompanyBusinessSystem.TryMigrateBusinessData(data, out string error), Is.True, error);
+            Assert.That(data.schemaVersion, Is.EqualTo(2));
+            Assert.That(data.purchaseOrders, Is.Empty);
+            Assert.That(data.employees, Has.Count.EqualTo(1));
+            Assert.That(data.inventory, Has.Count.EqualTo(1));
+            Assert.That(data.ledger, Has.Count.EqualTo(1));
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out error), Is.True, error);
+        }
+
+        [Test]
         public void BusinessSaveRejectsDuplicateEmployeeAndInventoryIds()
         {
             var data = new CompanyBusinessSaveData();
