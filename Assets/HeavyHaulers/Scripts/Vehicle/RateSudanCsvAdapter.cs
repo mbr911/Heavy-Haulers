@@ -20,10 +20,35 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(1)] private int requestTimeoutSeconds = 12;
         [SerializeField, Min(1f)] private float refreshIntervalHours = 24f;
 
+        public static RateSudanCsvAdapter Instance { get; private set; }
         public string LastRefreshMessage { get; private set; } = "Rate Sudan exchange rates have not been loaded.";
         private Coroutine refreshRoutine;
         private bool refreshInProgress;
         private bool refreshRequested;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+
+            Instance = this;
+            if (marketFeed == null)
+                marketFeed = MarketPriceFeedClient.Instance;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+        }
+
+        public void ConfigureMarketFeed(MarketPriceFeedClient feed)
+        {
+            marketFeed = feed;
+        }
 
         private void OnEnable()
         {
