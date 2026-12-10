@@ -10,12 +10,23 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private CompanySaveSystem companySave;
         [SerializeField, Min(0)] private long pricePerLitreFundUnits;
+        [SerializeField] private MarketPriceFeedClient marketPriceFeed;
+        [SerializeField] private string marketProductId;
         [SerializeField, Min(0f)] private float maximumRefuellingSpeedKph = 0.5f;
 
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 
-        public long PricePerLitreFundUnits => pricePerLitreFundUnits;
+        public long PricePerLitreFundUnits
+        {
+            get
+            {
+                if (marketPriceFeed != null && !string.IsNullOrWhiteSpace(marketProductId) &&
+                    marketPriceFeed.TryGetProductPrice(marketProductId, out long marketPrice))
+                    return marketPrice;
+                return pricePerLitreFundUnits;
+            }
+        }
 
         private void Awake()
         {
@@ -74,7 +85,7 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (pricePerLitreFundUnits <= 0L)
+            if (PricePerLitreFundUnits <= 0L)
             {
                 error = "Fuel price is not configured. Fuel cannot be dispensed for free.";
                 return false;
@@ -117,7 +128,7 @@ namespace HeavyHaulers.Vehicle
             decimal calculatedCost;
             try
             {
-                calculatedCost = decimal.Ceiling((decimal)litres * pricePerLitreFundUnits);
+                calculatedCost = decimal.Ceiling((decimal)litres * PricePerLitreFundUnits);
             }
             catch (OverflowException)
             {
