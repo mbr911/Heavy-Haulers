@@ -19,7 +19,8 @@ namespace HeavyHaulers.Editor
             WorldRegionCatalog regions = LoadSingleAsset<WorldRegionCatalog>("t:WorldRegionCatalog", report);
             RoadNetworkCatalog roads = LoadSingleAsset<RoadNetworkCatalog>("t:RoadNetworkCatalog", report);
 
-            var sites = new List<WorldWorkSiteIdentity>();
+            var prefabSites = new List<WorldWorkSiteIdentity>();
+            var sceneSites = new List<WorldWorkSiteIdentity>();
             var contracts = new List<DeliveryContractDefinition>();
             var prefabSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             int prefabCount = 0;
@@ -44,7 +45,7 @@ namespace HeavyHaulers.Editor
                         if (identity == null) continue;
                         if (!prefabSiteIds.Add(identity.SiteId))
                             report.AppendLine("- [!] Duplicate work-site identity in prefab assets: " + identity.SiteId + ".");
-                        sites.Add(identity);
+                        prefabSites.Add(identity);
                     }
 
                     ContractDeliveryZone[] deliveryZones = root.GetComponentsInChildren<ContractDeliveryZone>(true);
@@ -92,13 +93,14 @@ namespace HeavyHaulers.Editor
                     for (int i = 0; i < identities.Length; i++)
                     {
                         if (identities[i] == null) continue;
-                        sites.Add(identities[i]);
+                        sceneSites.Add(identities[i]);
                         sceneSiteCount++;
                     }
                 }
             }
 
-            List<string> issues = WorldGameplayLinkValidator.Validate(chunks, regions, roads, sites, contracts);
+            IReadOnlyList<WorldWorkSiteIdentity> sitesForValidation = sceneSiteCount > 0 ? sceneSites : prefabSites;
+            List<string> issues = WorldGameplayLinkValidator.Validate(chunks, regions, roads, sitesForValidation, contracts);
             report.AppendLine("- " + (prefabCount > 0 ? "[x] " : "[ ] ") + "Inspected " + prefabCount + " Heavy Haulers prefabs.");
             report.AppendLine("- " + (missingDeliveryIdentity == 0 ? "[x] " : "[!] ") +
                 "Delivery zones missing shared work-site identity: " + missingDeliveryIdentity + ".");
