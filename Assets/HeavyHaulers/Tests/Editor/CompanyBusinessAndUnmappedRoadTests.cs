@@ -45,6 +45,36 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void AccountingLedgerAcceptsInventoryMovementWithoutCashAndRejectsEmptyEntries()
+        {
+            var data = new CompanyBusinessSaveData();
+            data.ledger.Add(new CompanyLedgerEntry {
+                entryId = 1, businessDay = 0, timestampUnixSeconds = 1,
+                category = "inventory-usage", description = "Issued spare part",
+                amountFundUnits = 0, quantityDelta = -2.5f
+            });
+            data.nextLedgerEntryId = 2;
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out string error), Is.True, error);
+
+            data.ledger[0].quantityDelta = 0f;
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out _), Is.False);
+        }
+
+        [Test]
+        public void InventoryUsageTotalsMustRemainFiniteAndNonNegative()
+        {
+            var data = new CompanyBusinessSaveData();
+            data.inventory.Add(new CompanyInventoryRecord {
+                productId = "brake-lining", displayName = "Brake lining",
+                quantity = 4f, reorderPoint = 1f, targetQuantity = 8f,
+                averageDailyUsage = 0.25f, supplierLeadTimeDays = 7,
+                supplierReliability = 0.9f, totalConsumedQuantity = -1f
+            });
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out string error), Is.False);
+            Assert.That(error, Does.Contain("Inventory"));
+        }
+
+        [Test]
         public void UnmappedTrackCurveBeginsAndEndsAtAuthoredWorldAnchors()
         {
             Vector3 start = new Vector3(2f, 3f, 4f);
