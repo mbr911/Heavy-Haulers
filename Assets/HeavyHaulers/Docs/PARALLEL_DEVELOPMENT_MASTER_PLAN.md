@@ -327,11 +327,12 @@ This ordering is not a waterfall: streams continue in parallel, with the first d
 
 Source-level improvements completed:
 - `WorldChunkCatalog.Validate` now checks chunk size, empty catalogs, null entries, duplicate coordinates and missing prefab references.
-- Editor tests cover valid catalogs and invalid/missing chunk entries.
+- `WorldRegionCatalog.Validate` now rejects empty region catalogs; `RoadNetworkCatalog.Validate` requires explicit start/end region IDs for every route.
+- Editor tests cover valid catalogs, empty catalogs, invalid/missing chunk entries and missing route region endpoints.
 - First Unity open and the manual first-session preparation action generate the 5×5 terrain prototype only when its catalog is absent.
 - The generated-world readiness report now audits catalog entries, Terrain/TerrainCollider/SurfaceGripSurface components, region catalog presence/validation, road catalog presence/validation and the physics test-scene asset.
 - The DAF prefab wizard defaults now match the prepared asset pipeline: LOD OBJ parts under `Vehicles/DAF1600F218/Models/LOD*_Parts`, assembled prefab under `Vehicles/DAF1600F218/Prefabs`.
-- First-open workspace preparation now includes per-truck materials, textures, prefabs and workshop-parts folders for all six launch identities.
+- First-open workspace preparation now includes per-truck materials, textures, prefabs, workshop-parts and LOD0/LOD1/LOD2 part-export folders for all six launch identities.
 
 Evidence boundary:
 - These are committed source, test and documentation changes.
