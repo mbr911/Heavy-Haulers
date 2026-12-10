@@ -90,3 +90,18 @@ Also list:
 - Any defects found, ordered by severity.
 
 Do not mark something as tested merely because code or a test exists. Do not claim the seven-item pass, documentation, localization layer, Unity compilation, or APK is complete unless current-branch evidence proves it.
+
+
+### E. Approved future feature — persistent dynamic terrain deformation
+
+**Owner approval recorded on 2026-12-10.** Real terrain deformation is an approved gameplay feature for Heavy Haulers, intended to support realistic off-road and construction-site driving.
+
+Expected scope, to be designed and implemented in stages:
+1. Tire impressions on dirt and mud surfaces.
+2. Soil compression and ruts responding to truck weight and repeated passes.
+3. Persistent, physically plausible mud/soil deformation caused by vehicle movement.
+4. Saving and restoring deformation where technically and performance-feasible.
+
+**Scheduling constraint:** This feature must not interrupt or delay the current work sequence. Keep it documented as approved future work; do not start implementation, introduce temporary substitutes, or make it a dependency of current tasks until the project is opened and successfully compiled in Unity 6 and terrain/physics work is explicitly scheduled. Implementation must be staged and profiled for Android performance.
+
+This approval does not authorize starting a world/map/terrain generator before the owner's Unity-ready confirmation. It records the gameplay feature and intended direction only; technical design, persistence strategy, performance budgets, and exact implementation remain to be validated in Unity.
