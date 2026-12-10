@@ -24,6 +24,12 @@ Body volumes above are configuration choices, not certified payload capacities. 
 - **Hino 700:** the E13C family displacement is 12.913 L. A retrieved ZS 4141 sheet lists E13C-YR and its ratings, but this is not silently assigned to the project's ZS 4041. Exact 4041 ratings remain unverified.
 - **DAF 1600 F218:** project reference retains the DF615 naturally aspirated and DT615 turbo variants and approximate power figures. Exact chassis gearbox, axle ratios, and torque curves remain to be verified.
 
+## Ural implementation status
+
+The Ural is included in the launch roster and its source-backed identity, selected gearbox option, transfer-case ratios, lock hardware, brake architecture and four dump-body configurations are recorded in the runtime specification and data catalog. Workshop catalogue compatibility has also been extended to the Ural's confirmed turbocharged engine and pneumatic brake architecture.
+
+This is not yet a production vehicle integration. The repository has no truck prefabs or imported truck model assets for the launch fleet. Ural-specific mesh/prefab setup, body mesh swapping and tare masses, suspension/chassis geometry, nine individual gearbox ratios, reverse ratio, calibrated torque curve, transfer-case and differential-lock physics/controls, and Unity scene wiring remain open. Tests for the catalog and workshop coverage are authored but have not been executed in Unity in this workflow.
+
 ## Why performance values are blank
 
 Acceleration, top speed, gradeability, loaded braking distance, and fuel consumption depend on the exact chassis, axle ratio, transmission ratios, tires, vehicle mass, body, and test conditions. They are deliberately null in the data until reliable matching references or explicit game-tuning targets are available.
