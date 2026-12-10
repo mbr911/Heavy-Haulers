@@ -9,6 +9,13 @@
 - Payroll is based on business days, not device wall-clock time. A dismissed employee stops accruing new daily wages but any outstanding wage liability remains payable on subsequent business-day payroll runs.
 - If funds are insufficient, the system pays what it can and carries the remaining wages as liabilities. Company funds remain authoritative in `CompanySaveSystem`.
 
+## Workshop spare-parts stock integration
+
+- A workshop catalogue part may optionally declare a company inventory product ID and required quantity. Unconfigured parts retain their existing purchase/install flow and do not invent stock requirements.
+- For configured parts, installation is blocked unless the company inventory item exists and has sufficient quantity. After the vehicle build/funds save succeeds, the required quantity is issued through `CompanyBusinessSystem.TryConsumeStock` and recorded as an inventory-usage ledger movement.
+- If the stock issue cannot be saved, the workshop restores the previous installed-part list and attempts to restore the corresponding career-save build/funds state. Because the career save and business inventory are separate files, a process crash between the two commits is still a cross-save consistency risk; a durable transaction journal is a later hardening task.
+- Production part-to-stock mappings and quantities must be authored from an approved parts catalogue. No default spare-part stock, unit quantity, or supplier price is invented.
+
 ## Dashboard
 
 `CompanyManagementDashboardUI` displays company funds, active staff, daily payroll, unpaid wage liabilities, stock cover, reorder alerts, supplier lead times, recent market-aware procurement advice and recent ledger movements. It exposes inspector-wirable controls for hiring employees, assigning roles and daily wages, registering inventory with stock thresholds and supplier lead times, mapping market quote IDs, purchasing stock through a procurement officer, and reconciling books. Wire the matching Unity UI InputFields, Dropdown and Buttons. Configure the employee-role Dropdown in enum order (Accountant, ProcurementOfficer, Storekeeper, Mechanic, Driver); numeric fields use invariant decimal notation (for example 0.75 for supplier reliability). The script is ready, but the actual Canvas/panel still needs to be placed and wired in a production scene.
