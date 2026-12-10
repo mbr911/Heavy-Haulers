@@ -172,7 +172,7 @@ namespace HeavyHaulers.Vehicle
                         Regex.Escape(candidate.English),
                         @"\\\{\d+\\\}",
                         "(.+?)") + "$";
-                    match = Regex.Match(source, pattern, RegexOptions.CultureInvariant);
+                    match = Regex.Match(source, pattern, RegexOptions.CultureInvariant | RegexOptions.Singleline);
                 }
                 catch (ArgumentException)
                 {
@@ -299,7 +299,7 @@ namespace HeavyHaulers.Vehicle
                 }
                 else if (character == ',' && !quoted)
                 {
-                    values.Add(value.ToString());
+                    values.Add(value.ToString().Replace("\\n", "\n"));
                     value.Length = 0;
                 }
                 else
