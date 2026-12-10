@@ -204,13 +204,13 @@ namespace HeavyHaulers.Vehicle
                     "ural-next-55571-5121-74",
                     new TruckFleetSpecification(
                         "ural-next-55571-5121-74", "Ural NEXT 55571-5121-74", 3, 3, 6, 6, 2, "6x6",
-                        10f, "YaMZ-53613-10 (listed by the authorized Ural dealer for 55571-5121-74; factory page confirms 6.65 L / 310 hp / 1,226 Nm)", 6.65f, 310f, 1226f, null,
-                        "Factory-listed alternatives: mechanical 9-speed or KP-1105 mechanical 5-speed; exact installed gearbox requires build-sheet confirmation",
+                        10f, "YaMZ-53613-10", 6.65f, 310f, 1226f, 9,
+                        "Project-selected factory option: ZF 9S1310TO mechanical 9-speed; KP-1105 mechanical 5-speed remains an unselected factory alternative",
                         null, "Three driven axles; drive axle ratio 7.49; inter-axle differential lock; inter-wheel locks on middle and rear axles",
                         null, 480f, null, null,
                         "Pneumatic service brakes with ABS; pneumatic parking-brake control",
                         true, false, "Heavy-duty leaf springs",
-                        "The current factory model page identifies 10,000 kg payload and lists both a mechanical 9-speed gearbox and KP-1105 5-speed gearbox; the authorized dealer identifies YaMZ-53613-10 for this exact model, while the factory model page itself does not print the engine submodel. Keep the installed gearbox/build selection unresolved until the matching build sheet is known. The factory platform family includes bucket and box types with exhaust-gas heating; the 2016 factory supplement drawings pair 8 m3 bucket, 8.5 m3 box, 10 m3 bucket and 11.5 m3 box, with 55-degree bucket / 50-degree box maximum unloaded tipping angles when fitted with tailgate. The current factory model page lists 8/10/11.5 m3. Do not assume every body/gearbox combination is interchangeable. Payload 10,000 kg is the current factory model-page value; other factory tables show variant-dependent mass approvals and must not be promoted to selectable ratings without exact build approval. Factory-listed tanks are 300+180 L where the additional tank is fitted. Hardware locks are documented, but exact cab switch layout is not yet confirmed. The 7.49 figure is the drive axle ratio, not a differential ratio.",
+                        "The project selects the factory-listed ZF 9S1310TO mechanical 9-speed option; KP-1105 5-speed remains a separate factory alternative and is not combined with this configuration. The two-speed transfer case has High 1.04 / Low 2.15; the 7.49 value is the drive axle ratio. Factory torque is 125 kgf.m (approximately 1,226 Nm) over 1,300-1,600 rpm; this is not a complete torque curve. The factory platform family includes bucket and box types with exhaust-gas heating; the 2016 factory supplement drawings pair 8 m3 bucket, 8.5 m3 box, 10 m3 bucket and 11.5 m3 box, with 55-degree bucket / 50-degree box maximum unloaded tipping angles when fitted with tailgate. The current factory model page lists 8/10/11.5 m3. Do not assume every body/gearbox combination is interchangeable. Payload 10,000 kg is the current factory model-page value; other factory tables show variant-dependent mass approvals and must not be promoted to selectable ratings without exact build approval. Factory-listed tanks are 300+180 L where the additional tank is fitted. Hardware locks are documented, but exact cab switch layout is not yet confirmed. The 7.49 figure is the drive axle ratio, not a differential ratio.",
                         new[] {
                             TruckDrivelineFeature.InterAxleDifferentialLock,
                             TruckDrivelineFeature.MiddleAxleDifferentialLock,
@@ -244,9 +244,7 @@ namespace HeavyHaulers.Vehicle
 
         public static bool TryGetResearchSpecification(string truckId, out TruckFleetSpecification specification)
         {
-            if (string.Equals(truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase))
-                return ById.TryGetValue(truckId, out specification);
-
+            // No research-only vehicles are currently registered; Ural NEXT is in the launch fleet.
             specification = null;
             return false;
         }
