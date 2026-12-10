@@ -356,16 +356,43 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(ural.DumpBodyOptions[3].MaximumTippingAngleDegrees, Is.EqualTo(50f));
             Assert.That(ural.Engine, Does.Contain("YaMZ-53613-10"));
             Assert.That(ural.Gearbox, Does.Contain("KP-1105"));
-            Assert.That(ural.ForwardGears, Is.Null, "The factory model page lists two gearbox alternatives; the installed build is not selected.");
+            Assert.That(ural.ForwardGears, Is.EqualTo(9), "The project selects the factory-listed ZF 9S1310TO option.");
             Assert.That(ural.EngineDisplacementLitres, Is.EqualTo(6.65f));
             Assert.That(ural.RatedPowerHp, Is.EqualTo(310f));
             Assert.That(ural.PeakTorqueNm, Is.EqualTo(1226f));
-            Assert.That(ural.ForwardGears, Is.Null, "Do not pick a gearbox count until the installed factory option is selected.");
+            Assert.That(ural.Gearbox, Does.Contain("ZF 9S1310TO"));
+            Assert.That(ural.Gearbox, Does.Contain("KP-1105").Not, "The 5-speed remains an alternative, not the selected game configuration.");
             Assert.That(ural.FuelTankLitres, Is.EqualTo(480f));
             Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.InterAxleDifferentialLock), Is.True);
             Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.MiddleAxleDifferentialLock), Is.True);
             Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.RearAxleDifferentialLock), Is.True);
             Assert.That(ural.HasConfirmedSelectableControl(TruckDrivelineFeature.SelectableFourWheelDrive), Is.False);
+        }
+
+        [Test]
+        public void UralNextIsAFullLaunchFleetMemberWithApplicableWorkshopCoverage()
+        {
+            Assert.That(TruckFleetSpecifications.All.Count, Is.EqualTo(6));
+            Assert.That(TruckFleetSpecifications.IsApprovedLaunchTruck("ural-next-55571-5121-74"), Is.True);
+            Assert.That(TruckFleetSpecifications.TryGetResearchSpecification("ural-next-55571-5121-74", out _), Is.False);
+
+            TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
+            bool foundGeneric = false;
+            bool foundTurbo = false;
+            bool foundAirBrake = false;
+            foreach (TruckWorkshopPart part in parts)
+            {
+                if (part.partId == "lightweight-chassis-kit")
+                    foundGeneric = System.Array.IndexOf(part.compatibleTruckIds, "ural-next-55571-5121-74") >= 0;
+                if (part.partId == "turbo-upgrade")
+                    foundTurbo = System.Array.IndexOf(part.compatibleTruckIds, "ural-next-55571-5121-74") >= 0;
+                if (part.partId == "brake-overhaul")
+                    foundAirBrake = System.Array.IndexOf(part.compatibleTruckIds, "ural-next-55571-5121-74") >= 0;
+            }
+
+            Assert.That(foundGeneric, Is.True, "Ural must receive the generic launch workshop catalogue coverage.");
+            Assert.That(foundTurbo, Is.True, "YaMZ-53613-10 is a confirmed turbocharged engine.");
+            Assert.That(foundAirBrake, Is.True, "The selected Ural configuration has a confirmed pneumatic brake system.");
         }
 
         [Test]
