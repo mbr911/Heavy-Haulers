@@ -95,8 +95,14 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
-            if (spawnActiveTruck && garageSpawnService != null)
+            if (spawnActiveTruck)
             {
+                if (garageSpawnService == null)
+                {
+                    error = "Assign the TruckGarageSpawnService when active-truck spawning is enabled.";
+                    return false;
+                }
+
                 if (initialTruckSpawnPoint == null)
                 {
                     error = "An initial truck spawn point is required when active-truck spawning is enabled.";
