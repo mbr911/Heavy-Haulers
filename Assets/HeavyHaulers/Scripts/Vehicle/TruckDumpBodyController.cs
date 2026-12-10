@@ -29,6 +29,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private float dischargeCenterVerticalMetres = 0.35f;
 
         private Quaternion loweredLocalRotation;
+        private float prefabDefaultMaximumDumpAngleDegrees;
         private float currentAngleDegrees;
         private bool raiseCommand;
         private PayloadMassModel activePayload;
@@ -52,6 +53,7 @@ namespace HeavyHaulers.Vehicle
             maximumDumpAngleDegrees = IsFinite(maximumDumpAngleDegrees)
                 ? Mathf.Clamp(maximumDumpAngleDegrees, 1f, 85f)
                 : 48f;
+            prefabDefaultMaximumDumpAngleDegrees = maximumDumpAngleDegrees;
             dischargeStartAngleDegrees = IsFinite(dischargeStartAngleDegrees)
                 ? Mathf.Clamp(dischargeStartAngleDegrees, 0f, maximumDumpAngleDegrees - 0.1f)
                 : maximumDumpAngleDegrees * 0.5f;
