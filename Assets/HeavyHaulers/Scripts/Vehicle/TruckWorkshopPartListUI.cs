@@ -32,16 +32,21 @@ namespace HeavyHaulers.Vehicle
                 if (part == null || string.IsNullOrWhiteSpace(part.partId)) continue;
                 string partId = part.partId;
                 bool installed = IsInstalled(partId);
+                bool selectedGearbox = part.configurationOnly &&
+                    part.category == TruckPartCategory.Gearbox &&
+                    string.Equals(workshop.GetSelectedGearboxOptionId(), partId, System.StringComparison.OrdinalIgnoreCase);
                 TruckWorkshopPreview preview = installed
                     ? workshop.GetRemovalPreview(partId, false)
                     : workshop.GetInstallPreview(partId, false);
 
                 Button button = Instantiate(partButtonPrefab, contentRoot);
-                button.interactable = preview.IsValid;
+                button.interactable = preview.IsValid && !selectedGearbox;
                 Text label = button.GetComponentInChildren<Text>();
                 if (label != null)
                 {
-                    string state = installed ? "INSTALLED - inspect removal" : "Available";
+                    string state = selectedGearbox
+                        ? "SELECTED - current gearbox"
+                        : installed ? "INSTALLED - inspect removal" : "Available";
                     string availability = preview.IsValid ? string.Empty : " - unavailable";
                     string price = part.priceRequiresQuote ? "Price on request" : part.purchaseCost.ToString("0");
                     label.text = $"{part.displayName} | {part.category} | {price} | {state}{availability}";
