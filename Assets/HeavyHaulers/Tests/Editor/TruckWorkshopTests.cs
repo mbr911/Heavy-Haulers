@@ -369,6 +369,9 @@ namespace HeavyHaulers.Vehicle.Tests
 
             Assert.That(TruckFleetSpecifications.TryGet("shacman-f3000", out TruckFleetSpecification shacman), Is.True);
             Assert.That(shacman.BodyCapacityCubicMetres, Is.EqualTo(16f));
+            Assert.That(shacman.Gearbox, Does.Contain("12JSD200T-B + QH50"));
+            Assert.That(shacman.ClutchDiameterMm, Is.EqualTo(430));
+            Assert.That(shacman.FuelTankLitres, Is.EqualTo(400f));
             Assert.That(TruckFleetSpecifications.TryGet("hino-700-zs-4041", out TruckFleetSpecification hino), Is.True);
             Assert.That(hino.BodyCapacityCubicMetres, Is.EqualTo(18f));
         }
