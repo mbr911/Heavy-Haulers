@@ -11,6 +11,10 @@
 - Payroll is based on business days, not device wall-clock time. A dismissed employee stops accruing new daily wages but any outstanding wage liability remains payable on subsequent business-day payroll runs.
 - If funds are insufficient, the system pays what it can and carries the remaining wages as liabilities. Company funds remain authoritative in `CompanySaveSystem`.
 
+## Player-first operating rule
+
+The player remains the primary active truck driver regardless of company size. Delegated employees support the player's transport work; the company dashboard is optional and must not become a mandatory daily task list. The long-term default is automatic execution within player-approved policies, with player override/pause/manual controls. The automation is not yet implemented end-to-end: current purchase-order placement is a dashboard action and payroll still depends on a game-day advancement call.
+
 ## Delegated company operations
 
 Routine accounting, procurement, stock control and assigned maintenance are intended to run automatically under player-approved authority policies. The player remains the active primary truck driver; opening the dashboard or manually placing every order is optional. Automation must respect configured cash reserves, spending limits, approved suppliers, stock thresholds and role permissions. It must pause an action when the required quote, supplier, part mapping, funds or authorization is missing instead of inventing data or silently exceeding policy. The player can inspect, override, pause or manually perform delegated work.
