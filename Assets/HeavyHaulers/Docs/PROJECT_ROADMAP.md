@@ -100,6 +100,17 @@
 - [x] Allow workshop parts to declare optional company-stock requirements; validate availability and issue configured spare-part quantities to the company inventory ledger on installation.
 - [ ] Author verified spare-part-to-inventory mappings and quantities for each launch truck; connect supplier orders/receipts and durable cross-save transaction recovery.
 
+## Milestone 4.25 — Delegated company operations and real workshop assets
+- [ ] Keep the player as the permanently active primary truck driver; all management systems remain optional support layers.
+- [ ] Add configurable delegation policies for accounting/payroll, procurement, stock replenishment, maintenance and employee jobs, including cash reserves, spending limits, approved suppliers and action permissions.
+- [ ] Run routine staff tasks automatically against the game calendar when the player is away from the dashboard; pause only actions that exceed policy or lack verified data and report them unobtrusively.
+- [ ] Allow the player to inspect, override, pause or manually perform any delegated task without requiring daily office visits or mandatory management chores.
+- [ ] Create a truck-specific 3D asset catalogue for every production workshop part, with source references, dimensions, mount points, material definitions, fidelity status and verified compatibility records.
+- [ ] Replace prototype/abstract workshop representations with actual recognizable component meshes; show required adapters, hoses, brackets, connectors and mounting hardware.
+- [ ] Build workshop inspection presentation with rotate/zoom, dimensions, before/after truck assembly view and installed-part visual updates.
+- [ ] Author optimized mobile LODs for each approved component without changing its identity or silhouette; validate close-up and installed views on target Android hardware.
+- [ ] Do not label a component manufacturer-verified or dimensionally exact without suitable source drawings/specifications and checked mounting interfaces.
+
 ## Milestone 4.5 — Context-aware vehicle controls
 - [x] Add a reusable contextual HUD controller for dump-body raise/lower and parking-brake controls.
 - [x] Share dump-body safety validation between HUD availability and the runtime command.
