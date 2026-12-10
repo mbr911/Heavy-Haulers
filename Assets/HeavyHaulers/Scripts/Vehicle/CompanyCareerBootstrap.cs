@@ -155,6 +155,8 @@ namespace HeavyHaulers.Vehicle
             if (contractBoard != null)
                 contractBoard.ConfigureCareerSaveSystem(companySave);
 
+            CompanyCareerRuntimeServices.Configure(companySave, contractBoard);
+
             ContractDeliveryZone[] deliveryZones = FindObjectsByType<ContractDeliveryZone>(
                 FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (deliveryZones.Length > 0 && contractBoard == null)
