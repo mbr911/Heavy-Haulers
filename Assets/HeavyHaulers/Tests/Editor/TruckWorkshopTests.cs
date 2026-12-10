@@ -77,6 +77,53 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void UralFactoryGearboxesAreMutuallyExclusiveWorkshopConfigurations()
+        {
+            TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
+            TruckWorkshopPart nineSpeed = System.Array.Find(parts, part => part.partId == "ural-gearbox-zf-9s1310to");
+            TruckWorkshopPart fiveSpeed = System.Array.Find(parts, part => part.partId == "ural-gearbox-kp-1105");
+
+            Assert.That(nineSpeed, Is.Not.Null);
+            Assert.That(fiveSpeed, Is.Not.Null);
+            Assert.That(nineSpeed.slotId, Is.EqualTo("gearbox-assembly"));
+            Assert.That(fiveSpeed.slotId, Is.EqualTo(nineSpeed.slotId));
+            Assert.That(nineSpeed.configurationOnly, Is.True);
+            Assert.That(fiveSpeed.configurationOnly, Is.True);
+            Assert.That(nineSpeed.prototypeGameplayPart, Is.False);
+            Assert.That(fiveSpeed.prototypeGameplayPart, Is.False);
+            Assert.That(nineSpeed.configuredGearboxModel, Is.EqualTo("ZF 9S1310TO"));
+            Assert.That(nineSpeed.configuredForwardGearCount, Is.EqualTo(9));
+            Assert.That(fiveSpeed.configuredGearboxModel, Is.EqualTo("KP-1105"));
+            Assert.That(fiveSpeed.configuredForwardGearCount, Is.EqualTo(5));
+            Assert.That(nineSpeed.compatibleTruckIds, Does.Contain("ural-next-55571-5121-74"));
+            Assert.That(fiveSpeed.compatibleTruckIds, Does.Contain("ural-next-55571-5121-74"));
+            Assert.That(nineSpeed.priceRequiresQuote, Is.True);
+            Assert.That(fiveSpeed.priceRequiresQuote, Is.True);
+        }
+
+        [Test]
+        public void UralGearboxSelectionChangesForwardGearCountWithoutInventingRatios()
+        {
+            var profile = new TruckPhysicsProfile
+            {
+                truckId = "ural-next-55571-5121-74",
+                forwardGears = 9,
+                forwardGearRatios = System.Array.Empty<float>()
+            };
+
+            Assert.That(profile.TryConfigureForwardGears(5, null, out string fiveSpeedError), Is.True, fiveSpeedError);
+            Assert.That(profile.forwardGears, Is.EqualTo(5));
+            Assert.That(profile.forwardGearRatios, Is.Empty);
+
+            Assert.That(profile.TryConfigureForwardGears(9, null, out string nineSpeedError), Is.True, nineSpeedError);
+            Assert.That(profile.forwardGears, Is.EqualTo(9));
+            Assert.That(profile.forwardGearRatios, Is.Empty);
+            Assert.That(profile.TryConfigureForwardGears(5, new[] { 1f, 2f, 3f, 4f, 5f }, out _), Is.False,
+                "Invalid ascending ratios must not be accepted as sourced gearbox data.");
+            Assert.That(profile.forwardGears, Is.EqualTo(9), "A rejected ratio set must leave the current gearbox unchanged.");
+        }
+
+        [Test]
         public void ProfileCloneDoesNotShareGearRatioOrTorqueCurveArrays()
         {
             var source = new TruckPhysicsProfile
