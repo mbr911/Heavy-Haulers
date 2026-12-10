@@ -49,6 +49,24 @@ namespace HeavyHaulers.Vehicle
         public MarketProductQuote[] productQuotes = Array.Empty<MarketProductQuote>();
     }
 
+    [Serializable]
+    public sealed class MarketPriceHistoryEntry
+    {
+        public string productId;
+        public long capturedAtUnixSeconds;
+        public long localPriceFundUnits;
+        public string sourceName;
+        public string sourceCurrencyCode;
+        public string exchangeRateType;
+    }
+
+    [Serializable]
+    public sealed class MarketPriceHistory
+    {
+        public int schemaVersion = 1;
+        public MarketPriceHistoryEntry[] entries = Array.Empty<MarketPriceHistoryEntry>();
+    }
+
     public static class MarketPriceEngine
     {
         public static bool TryCalculateLocalPrice(
@@ -193,6 +211,9 @@ namespace HeavyHaulers.Vehicle
         private const long MaximumSnapshotAgeSeconds = 72L * 60L * 60L;
         private const int MaximumPayloadBytes = 512 * 1024;
         private const string CacheFileName = "market-price-snapshot.json";
+        private const string HistoryFileName = "market-price-history.json";
+        private const long HistoryRetentionSeconds = 180L * 24L * 60L * 60L;
+        private const int MaximumHistoryEntries = 20000;
 
         [SerializeField] private string snapshotEndpointUrl;
         [SerializeField, Min(1)] private int requestTimeoutSeconds = 12;
@@ -228,6 +249,49 @@ namespace HeavyHaulers.Vehicle
         {
             if (isActiveAndEnabled)
                 refreshRequested = true;
+        }
+
+        public MarketPriceHistoryEntry[] GetProductPriceHistory(string productId)
+        {
+            if (string.IsNullOrWhiteSpace(productId))
+                return Array.Empty<MarketPriceHistoryEntry>();
+
+            MarketPriceHistory history = LoadPriceHistory();
+            if (history == null || history.entries == null)
+                return Array.Empty<MarketPriceHistoryEntry>();
+
+            var matches = new List<MarketPriceHistoryEntry>();
+            for (int i = 0; i < history.entries.Length; i++)
+            {
+                MarketPriceHistoryEntry entry = history.entries[i];
+                if (entry != null && string.Equals(entry.productId, productId, StringComparison.Ordinal))
+                    matches.Add(entry);
+            }
+
+            matches.Sort((left, right) => left.capturedAtUnixSeconds.CompareTo(right.capturedAtUnixSeconds));
+            return matches.ToArray();
+        }
+
+        public bool TryGetLatestPriceChange(
+            string productId,
+            out long previousPrice,
+            out long currentPrice,
+            out double changePercent)
+        {
+            previousPrice = 0L;
+            currentPrice = 0L;
+            changePercent = 0d;
+            MarketPriceHistoryEntry[] entries = GetProductPriceHistory(productId);
+            if (entries.Length < 2)
+                return false;
+
+            previousPrice = entries[entries.Length - 2].localPriceFundUnits;
+            currentPrice = entries[entries.Length - 1].localPriceFundUnits;
+            if (previousPrice <= 0L || currentPrice <= 0L)
+                return false;
+
+            changePercent = ((double)currentPrice - previousPrice) / previousPrice * 100d;
+            return true;
         }
 
         public bool TryGetProductPrice(string productId, out long priceFundUnits)
@@ -352,9 +416,12 @@ namespace HeavyHaulers.Vehicle
                         yield break;
                     }
 
+                    bool historySaved = TryAppendPriceHistory(incoming, out string historyError);
                     CurrentSnapshot = incoming;
                     IsUsingCachedSnapshot = false;
-                    LastRefreshMessage = "Market prices updated from the configured online source.";
+                    LastRefreshMessage = historySaved
+                        ? "Market prices updated from the configured online source."
+                        : "Market prices updated, but price history could not be saved: " + historyError;
                     SnapshotUpdated?.Invoke(CurrentSnapshot);
                 }
             }
@@ -543,6 +610,104 @@ namespace HeavyHaulers.Vehicle
             }
         }
 
+        private static MarketPriceHistory LoadPriceHistory()
+        {
+            string path = GetHistoryPath();
+            if (!File.Exists(path))
+                return new MarketPriceHistory();
+
+            try
+            {
+                MarketPriceHistory history = JsonUtility.FromJson<MarketPriceHistory>(File.ReadAllText(path));
+                return history != null && history.schemaVersion == 1
+                    ? history
+                    : new MarketPriceHistory();
+            }
+            catch (Exception)
+            {
+                return new MarketPriceHistory();
+            }
+        }
+
+        private static bool TryAppendPriceHistory(MarketPriceSnapshot snapshot, out string error)
+        {
+            error = string.Empty;
+            string path = GetHistoryPath();
+            string temporaryPath = path + ".tmp";
+            string backupPath = path + ".bak";
+            try
+            {
+                MarketPriceHistory history = LoadPriceHistory();
+                var entries = new List<MarketPriceHistoryEntry>(
+                    history.entries ?? Array.Empty<MarketPriceHistoryEntry>());
+                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                entries.RemoveAll(entry => entry == null ||
+                    entry.capturedAtUnixSeconds < now - HistoryRetentionSeconds);
+
+                if (snapshot.productQuotes != null)
+                {
+                    for (int i = 0; i < snapshot.productQuotes.Length; i++)
+                    {
+                        MarketProductQuote quote = snapshot.productQuotes[i];
+                        if (quote == null ||
+                            !MarketPriceEngine.TryCalculateLocalPrice(snapshot, quote, out long price, out _))
+                            continue;
+
+                        bool alreadyRecorded = entries.Exists(entry =>
+                            entry.productId == quote.productId &&
+                            entry.capturedAtUnixSeconds == snapshot.capturedAtUnixSeconds);
+                        if (alreadyRecorded)
+                            continue;
+
+                        entries.Add(new MarketPriceHistoryEntry
+                        {
+                            productId = quote.productId,
+                            capturedAtUnixSeconds = snapshot.capturedAtUnixSeconds,
+                            localPriceFundUnits = price,
+                            sourceName = quote.sourceName,
+                            sourceCurrencyCode = quote.sourceCurrencyCode,
+                            exchangeRateType = quote.exchangeRateType
+                        });
+                    }
+                }
+
+                entries.Sort((left, right) => left.capturedAtUnixSeconds.CompareTo(right.capturedAtUnixSeconds));
+                if (entries.Count > MaximumHistoryEntries)
+                    entries.RemoveRange(0, entries.Count - MaximumHistoryEntries);
+
+                var updated = new MarketPriceHistory
+                {
+                    schemaVersion = 1,
+                    entries = entries.ToArray()
+                };
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(temporaryPath, JsonUtility.ToJson(updated, true));
+                if (File.Exists(path))
+                    File.Copy(path, backupPath, true);
+                if (File.Exists(path))
+                    File.Delete(path);
+                File.Move(temporaryPath, path);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+                try
+                {
+                    if (!File.Exists(path) && File.Exists(backupPath))
+                        File.Copy(backupPath, path, true);
+                    if (File.Exists(temporaryPath))
+                        File.Delete(temporaryPath);
+                }
+                catch (Exception recoveryException)
+                {
+                    error += " History recovery failed: " + recoveryException.Message;
+                }
+                return false;
+            }
+        }
+
         private static bool IsSecureSourceUrl(string value)
         {
             return Uri.TryCreate(value, UriKind.Absolute, out Uri uri) &&
@@ -552,6 +717,11 @@ namespace HeavyHaulers.Vehicle
         private static string GetCachePath()
         {
             return Path.Combine(Application.persistentDataPath, CacheFileName);
+        }
+
+        private static string GetHistoryPath()
+        {
+            return Path.Combine(Application.persistentDataPath, HistoryFileName);
         }
     }
 }
