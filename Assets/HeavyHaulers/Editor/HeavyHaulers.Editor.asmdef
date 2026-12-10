@@ -3,7 +3,8 @@
   "rootNamespace": "HeavyHaulers.Editor",
   "references": [
     "HeavyHaulers.Runtime",
-    "Unity.ugui"
+    "Unity.ugui",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [
     "Editor"
