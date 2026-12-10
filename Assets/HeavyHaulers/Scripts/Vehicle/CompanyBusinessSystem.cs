@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -62,6 +63,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private MarketPriceFeedClient marketFeed;
         [SerializeField] private string saveFileName = "heavy-haulers-business.json";
         private CompanyBusinessSaveData data;
+        public static CompanyBusinessSystem Instance { get; private set; }
 
         public bool IsInitialized => data != null;
         public long BusinessDay => data == null ? 0L : data.businessDay;
@@ -72,8 +74,9 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
-            if (companySave == null) companySave = FindObjectOfType<CompanySaveSystem>();
-            if (marketFeed == null) marketFeed = MarketPriceFeedClient.Instance;
+            if (Instance != null && Instance != this) { Destroy(this); return; }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
             if (TryLoad(out data, out string error)) return;
             if (File.Exists(SavePath) || File.Exists(SavePath + ".bak"))
             {
@@ -86,6 +89,37 @@ namespace HeavyHaulers.Vehicle
                 data = null;
                 Debug.LogError("[CompanyBusiness] Could not create business data: " + error, this);
             }
+        }
+
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void Start()
+        {
+            BindDependencies();
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            BindDependencies();
+        }
+
+        private void BindDependencies()
+        {
+            if (companySave == null) companySave = FindObjectOfType<CompanySaveSystem>();
+            if (marketFeed == null) marketFeed = MarketPriceFeedClient.Instance;
         }
 
         public void Configure(CompanySaveSystem saveSystem, MarketPriceFeedClient feed)
