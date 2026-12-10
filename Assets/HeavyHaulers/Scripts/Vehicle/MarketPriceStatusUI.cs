@@ -8,6 +8,7 @@ namespace HeavyHaulers.Vehicle
     public sealed class MarketPriceStatusUI : MonoBehaviour
     {
         [SerializeField] private MarketPriceFeedClient marketFeed;
+        [SerializeField] private RateSudanCsvAdapter rateSudanAdapter;
         [SerializeField] private string selectedProductId;
         [SerializeField] private Text marketStatusText;
         [SerializeField] private Text selectedPriceText;
@@ -101,6 +102,8 @@ namespace HeavyHaulers.Vehicle
             if (marketFeed == null)
                 return;
             marketFeed.RefreshNow();
+            if (rateSudanAdapter != null)
+                rateSudanAdapter.RefreshNow();
             SetText(marketStatusText, "Market refresh requested. " + marketFeed.LastRefreshMessage);
         }
 
