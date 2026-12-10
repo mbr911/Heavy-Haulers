@@ -347,25 +347,51 @@ namespace HeavyHaulers.Vehicle
         private void LoadCachedSnapshot()
         {
             string path = GetCachePath();
-            if (!File.Exists(path))
+            TryLoadCachedSnapshotFile(path);
+            if (CurrentSnapshot != null)
                 return;
+
+            string backupPath = path + ".bak";
+            if (TryLoadCachedSnapshotFile(backupPath))
+            {
+                try
+                {
+                    File.Copy(backupPath, path, true);
+                    LastRefreshMessage = "Recovered the last valid cached market snapshot from backup.";
+                }
+                catch (Exception exception)
+                {
+                    LastRefreshMessage = "Market snapshot backup loaded, but primary cache recovery failed: " + exception.Message;
+                }
+            }
+        }
+
+        private bool TryLoadCachedSnapshotFile(string path)
+        {
+            if (!File.Exists(path))
+                return false;
 
             try
             {
                 MarketPriceSnapshot cached = JsonUtility.FromJson<MarketPriceSnapshot>(File.ReadAllText(path));
                 long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                if (MarketPriceEngine.IsSnapshotFresh(cached, now, MaximumSnapshotAgeSeconds) &&
-                    ValidateSnapshot(cached, out _))
+                if (!MarketPriceEngine.IsSnapshotFresh(cached, now, MaximumSnapshotAgeSeconds) ||
+                    !ValidateSnapshot(cached, out string validationError))
                 {
-                    CurrentSnapshot = cached;
-                    IsUsingCachedSnapshot = true;
-                    LastRefreshMessage = "Using the last valid cached market snapshot.";
-                    SnapshotUpdated?.Invoke(CurrentSnapshot);
+                    LastRefreshMessage = "Cached market snapshot is stale or invalid: " + validationError;
+                    return false;
                 }
+
+                CurrentSnapshot = cached;
+                IsUsingCachedSnapshot = true;
+                LastRefreshMessage = "Using the last valid cached market snapshot.";
+                SnapshotUpdated?.Invoke(CurrentSnapshot);
+                return true;
             }
             catch (Exception exception)
             {
                 LastRefreshMessage = "Cached market snapshot could not be read: " + exception.Message;
+                return false;
             }
         }
 
