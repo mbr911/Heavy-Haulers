@@ -407,7 +407,7 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(ural.DumpBodyOptions[4].MaximumTippingAngleDegrees, Is.EqualTo(50f));
             Assert.That(ural.Engine, Does.Contain("YaMZ-53613-10"));
             Assert.That(ural.Gearbox, Does.Contain("KP-1105"));
-            Assert.That(ural.ForwardGears, Is.EqualTo(9), "The project selects the factory-listed ZF 9S1310TO option.");
+            Assert.That(ural.ForwardGears, Is.EqualTo(9), "ZF 9S1310TO is the default launch gearbox; KP-1105 is workshop-selectable.");
             Assert.That(ural.EngineDisplacementLitres, Is.EqualTo(6.65f));
             Assert.That(ural.RatedPowerHp, Is.EqualTo(310f));
             Assert.That(ural.PeakTorqueNm, Is.EqualTo(1226f));
