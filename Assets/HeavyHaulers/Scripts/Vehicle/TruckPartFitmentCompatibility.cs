@@ -19,6 +19,7 @@ namespace HeavyHaulers.Vehicle
         public string partMountingInterfaceId;
         public string truckMountingInterfaceId;
         public string fabricationAdapterId;
+        public string requiredAdapterPartId;
         [TextArea] public string fabricationDescription;
         [TextArea] public string evidenceSummary;
 
@@ -104,9 +105,10 @@ namespace HeavyHaulers.Vehicle
             if (record.fitmentType == TruckPartFitmentType.RequiresFabrication)
             {
                 if (string.IsNullOrWhiteSpace(record.fabricationAdapterId) ||
+                    string.IsNullOrWhiteSpace(record.requiredAdapterPartId) ||
                     string.IsNullOrWhiteSpace(record.fabricationDescription))
                 {
-                    reason = "A defined adapter and fabrication procedure are required.";
+                    reason = "A defined workshop adapter part and fabrication procedure are required.";
                     return false;
                 }
 
