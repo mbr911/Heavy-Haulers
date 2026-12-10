@@ -1,5 +1,6 @@
 # Company Accounting, Inventory and Staff Development
 
+- `CompanyBusinessRuntimeBootstrap` creates the persistent service before scene load; `CompanyBusinessSystem` rebinds to the active scene's career save and market feed when scenes load.
 - `CompanyBusinessSystem` stores employee records, inventory, supplier lead time/reliability, business-day payroll, unpaid wage liabilities, employee experience and an auditable ledger in a separate versioned save with backup recovery.
 - Company funds remain authoritative in `CompanySaveSystem`. Payroll debits use its persisted transaction API; if business records cannot be saved, the debit is rolled back.
 - Business days advance only when the game-time controller calls `TryAdvanceBusinessDay`; device wall-clock time never charges wages while the player is offline.
@@ -10,7 +11,7 @@
 
 ## Integration boundary
 
-The service auto-discovers `CompanySaveSystem` and the market singleton, but the career save must be initialized before business transactions. The game-day controller must call `TryAdvanceBusinessDay` once per in-game day. Product IDs must match verified quote IDs. A production UI is still needed for staff, stock, accounts, supplier comparisons and reorder approval.
+The persistent service auto-discovers `CompanySaveSystem` and the market singleton after each scene loads, but the career save must be initialized before business transactions. The game-day controller must call `TryAdvanceBusinessDay` once per in-game day. Product IDs must match verified quote IDs. A production UI is still needed for staff, stock, accounts, supplier comparisons and reorder approval.
 
 # Unmapped Side Tracks and Informal Roads
 
