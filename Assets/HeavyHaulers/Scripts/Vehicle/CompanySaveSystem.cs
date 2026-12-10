@@ -59,6 +59,7 @@ namespace HeavyHaulers.Vehicle
             string directory = Path.GetDirectoryName(path);
             string temporaryPath = path + ".tmp";
             string backupPath = path + BackupSuffix;
+            string displacedPath = path + ".previous";
 
             try
             {
@@ -98,7 +99,6 @@ namespace HeavyHaulers.Vehicle
                     }
                 }
 
-                string displacedPath = path + ".previous";
                 if (File.Exists(displacedPath))
                     File.Delete(displacedPath);
                 if (File.Exists(path))
@@ -127,8 +127,23 @@ namespace HeavyHaulers.Vehicle
                 error = "Could not write career save: " + exception.Message;
                 try
                 {
-                    if (!File.Exists(path) && File.Exists(backupPath))
+                    if (File.Exists(displacedPath))
+                    {
+                        if (File.Exists(path))
+                            File.Delete(path);
+                        File.Move(displacedPath, path);
+                    }
+                    else if (File.Exists(path) && !TryLoadSingle(path, out _, out _) &&
+                             File.Exists(backupPath) && TryLoadSingle(backupPath, out _, out _))
+                    {
+                        File.Delete(path);
                         File.Copy(backupPath, path, true);
+                    }
+                    else if (!File.Exists(path) && File.Exists(backupPath) &&
+                             TryLoadSingle(backupPath, out _, out _))
+                    {
+                        File.Copy(backupPath, path, true);
+                    }
                 }
                 catch (Exception recoveryException)
                 {
