@@ -107,8 +107,6 @@ namespace HeavyHaulers.Vehicle
                 try
                 {
                     File.Move(temporaryPath, path);
-                    if (File.Exists(displacedPath))
-                        File.Delete(displacedPath);
                 }
                 catch
                 {
@@ -119,6 +117,9 @@ namespace HeavyHaulers.Vehicle
 
                 if (!TryLoadSingle(path, out _, out string writtenSaveError))
                     throw new IOException("Written career save failed verification: " + writtenSaveError);
+
+                if (File.Exists(displacedPath))
+                    File.Delete(displacedPath);
 
                 return true;
             }
