@@ -404,8 +404,8 @@ namespace HeavyHaulers.Vehicle
             { error = "Purchase order total is outside the supported currency range."; return false; }
             if (rawCost <= 0m || rawCost > long.MaxValue)
             { error = "Purchase order total is outside the supported currency range."; return false; }
-            totalCostFundUnits = (long)rawCost;
-            if (totalCostFundUnits > companySave.CompanyFunds)
+            long orderCost = (long)rawCost;
+            if (orderCost > companySave.CompanyFunds)
             { error = "Company funds are insufficient for this purchase order."; return false; }
 
             var order = new CompanyPurchaseOrderRecord
@@ -413,7 +413,7 @@ namespace HeavyHaulers.Vehicle
                 orderId = Guid.NewGuid().ToString("N"), productId = item.productId,
                 supplierName = supplierName.Trim(), marketProductId = item.marketProductId,
                 procurementEmployeeId = buyer.employeeId, orderedQuantity = quantity,
-                unitPriceFundUnits = unitPrice, totalCostFundUnits = totalCostFundUnits,
+                unitPriceFundUnits = unitPrice, totalCostFundUnits = orderCost,
                 placedBusinessDay = data.businessDay,
                 expectedDeliveryBusinessDay = data.businessDay + leadDays
             };
@@ -421,15 +421,16 @@ namespace HeavyHaulers.Vehicle
             int oldLevel = buyer.skillLevel;
             List<CompanyLedgerEntry> oldLedger = new List<CompanyLedgerEntry>(data.ledger);
             long oldNextLedgerId = data.nextLedgerEntryId;
-            if (!TryAdjustCompanyFunds(-totalCostFundUnits, out error)) return false;
+            if (!TryAdjustCompanyFunds(-orderCost, out error)) return false;
 
             data.purchaseOrders.Add(order);
             AddExperience(buyer, 10);
             AddLedger("inventory-order", "Placed order " + order.orderId + " for " + quantity.ToString("0.###") +
-                " units of " + item.displayName + " from " + order.supplierName, buyer.employeeId, -totalCostFundUnits);
+                " units of " + item.displayName + " from " + order.supplierName, buyer.employeeId, -orderCost);
             if (Save(out error))
             {
                 orderId = order.orderId;
+                totalCostFundUnits = orderCost;
                 return true;
             }
 
@@ -438,8 +439,9 @@ namespace HeavyHaulers.Vehicle
             buyer.skillLevel = oldLevel;
             data.ledger = oldLedger;
             data.nextLedgerEntryId = oldNextLedgerId;
-            if (!TryAdjustCompanyFunds(totalCostFundUnits, out string refundError))
+            if (!TryAdjustCompanyFunds(orderCost, out string refundError))
                 error += " Purchase-order payment rollback failed: " + refundError;
+            totalCostFundUnits = 0L;
             return false;
         }
 
@@ -511,13 +513,18 @@ namespace HeavyHaulers.Vehicle
             order.cancelled = true;
             AddLedger("inventory-order-refund", "Cancelled purchase order " + order.orderId + " from " + order.supplierName,
                 order.procurementEmployeeId, refundedFunds);
-            if (Save(out error)) return true;
+            if (Save(out error))
+            {
+                refundedFunds = refundAmount;
+                return true;
+            }
 
             order.cancelled = false;
             data.ledger = oldLedger;
             data.nextLedgerEntryId = oldNextLedgerId;
             if (!TryAdjustCompanyFunds(-refundAmount, out string rollbackError))
                 error += " Purchase-order refund rollback failed: " + rollbackError;
+            refundedFunds = 0L;
             return false;
         }
 
@@ -751,16 +758,7 @@ namespace HeavyHaulers.Vehicle
                 if (!File.Exists(paths[i])) continue;
                 try {
                     CompanyBusinessSaveData candidate = JsonUtility.FromJson<CompanyBusinessSaveData>(File.ReadAllText(paths[i]));
-                    // Schema 1 had no purchase-order collection; this additive migration preserves all existing records.
-                    if (candidate != null && candidate.schemaVersion == 1)
-                    {
-                        candidate.purchaseOrders = new List<CompanyPurchaseOrderRecord>();
-                        candidate.schemaVersion = 2;
-                    }
-                    else if (candidate != null && candidate.purchaseOrders == null)
-                    {
-                        candidate.purchaseOrders = new List<CompanyPurchaseOrderRecord>();
-                    }
+                    if (!TryMigrateBusinessData(candidate, out error)) continue;
                     if (!ValidateBusinessData(candidate, out error)) continue;
                     if (i == 1) {
                         string recoveredPath = SavePath + ".recovered";
@@ -775,11 +773,32 @@ namespace HeavyHaulers.Vehicle
             if (!File.Exists(SavePath) && !File.Exists(SavePath + ".bak")) error = "No business save exists yet.";
             return false;
         }
+        public static bool TryMigrateBusinessData(CompanyBusinessSaveData value, out string error)
+        {
+            error = string.Empty;
+            if (value == null)
+            { error = "Business save is missing."; return false; }
+            if (value.schemaVersion == 1)
+            {
+                value.purchaseOrders = new List<CompanyPurchaseOrderRecord>();
+                value.schemaVersion = 2;
+                return true;
+            }
+            if (value.schemaVersion == 2)
+            {
+                if (value.purchaseOrders == null)
+                    value.purchaseOrders = new List<CompanyPurchaseOrderRecord>();
+                return true;
+            }
+            error = "Business save schema version is not supported.";
+            return false;
+        }
+
         public static bool ValidateBusinessData(CompanyBusinessSaveData value, out string error)
         {
             error = string.Empty;
-            if (value == null || value.schemaVersion != 1 || value.businessDay < 0 || value.nextLedgerEntryId < 1 ||
-                value.schemaVersion != 2 || value.employees == null || value.inventory == null || value.ledger == null || value.purchaseOrders == null)
+            if (value == null || value.schemaVersion != 2 || value.businessDay < 0 || value.nextLedgerEntryId < 1 ||
+                value.employees == null || value.inventory == null || value.ledger == null || value.purchaseOrders == null)
             { error = "Business save header or collections are invalid."; return false; }
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (CompanyEmployeeRecord e in value.employees)
