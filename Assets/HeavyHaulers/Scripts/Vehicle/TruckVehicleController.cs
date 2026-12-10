@@ -43,7 +43,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float reverseEngageSpeedKph = 1.5f;
         [SerializeField, Range(0f, 0.03f)] private float rollingResistanceCoefficient = 0.008f;
         [SerializeField] private bool handbrake;
-        [SerializeField] private bool logSuspensionDiagnostics = true;
+        [SerializeField] private bool logSuspensionDiagnostics = false;
         [SerializeField, Range(0f, 1f)] private float suspensionTargetPosition = 0.5f;
         [SerializeField, Min(0f)] private float revLimiterCutRpm = 75f;
         [SerializeField, Min(0f)] private float revLimiterResumeRpm = 175f;
@@ -59,6 +59,8 @@ namespace HeavyHaulers.Vehicle
         private float workshopRollingResistanceMultiplier = 1f;
         private float workshopDifferentialBiasStrength;
         private float workshopAntiRollBarStiffnessNPerMetre;
+        private float nextPayloadSuspensionRefreshTime;
+        private const float PayloadSuspensionRefreshIntervalSeconds = 0.1f;
         private float shiftTimer;
         private bool revLimiterActive;
         private bool suspensionPhysicsReady;
@@ -903,10 +905,13 @@ namespace HeavyHaulers.Vehicle
             body.centerOfMass = currentPayload == null
                 ? baseTruckCenterOfMass
                 : currentPayload.CalculateCombinedCenterOfMass(baseTruckMass, baseTruckCenterOfMass);
-            if (suspensionPhysicsReady)
+            if (suspensionPhysicsReady && Time.fixedTime >= nextPayloadSuspensionRefreshTime)
             {
                 ConfigureSuspensionForCurrentMass();
-                StartCoroutine(LogSuspensionAfterPhysicsStep("After payload change physics step"));
+                nextPayloadSuspensionRefreshTime =
+                    Time.fixedTime + PayloadSuspensionRefreshIntervalSeconds;
+                if (logSuspensionDiagnostics)
+                    StartCoroutine(LogSuspensionAfterPhysicsStep("After payload change physics step"));
             }
             return true;
         }
