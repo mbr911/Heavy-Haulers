@@ -83,6 +83,7 @@
 - [x] Add configurable engine wear, clutch wear persistence and a priced powertrain maintenance station for engine/clutch service.
 - [x] Add a maintenance UI controller for engine/clutch wear selection, cost estimate and service confirmation.
 - [ ] Add tyre/brake/gearbox wear, component faults, service intervals and validated subsystem repair.
+- [x] Add a persistent runtime bootstrap that rebinds the company business service to scene career-save and market services.
 - [x] Add a separate versioned company business save for employees, roles, wages, wage arrears, stock records, supplier lead time/reliability and a bounded accounting ledger.
 - [x] Add business-day payroll charged against company funds, with unpaid wage liabilities and rollback if business records cannot be saved.
 - [x] Add accountant/procurement staff experience progression and quote-aware stock/reorder advice based on stock cover, supplier lead time/reliability and recent market movement.
