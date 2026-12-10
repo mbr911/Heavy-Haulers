@@ -66,15 +66,60 @@ namespace HeavyHaulers.Vehicle
                     Directory.CreateDirectory(directory);
 
                 string json = JsonUtility.ToJson(data, true);
-                File.WriteAllText(temporaryPath, json);
-
-                if (File.Exists(path))
+                byte[] jsonBytes = System.Text.Encoding.UTF8.GetBytes(json);
+                using (var stream = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
-                    File.Copy(path, backupPath, true);
-                    File.Delete(path);
+                    stream.Write(jsonBytes, 0, jsonBytes.Length);
+                    stream.Flush(true);
                 }
 
-                File.Move(temporaryPath, path);
+                // Only promote a primary save to backup after it passes the same validation as a load.
+                if (File.Exists(path) && TryLoadSingle(path, out _, out _))
+                {
+                    string backupTemporaryPath = backupPath + ".tmp";
+                    try
+                    {
+                        File.Copy(path, backupTemporaryPath, true);
+                        using (var backupStream = new FileStream(
+                            backupTemporaryPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                            backupStream.Flush(true);
+
+                        if (!TryLoadSingle(backupTemporaryPath, out _, out string backupValidationError))
+                            throw new IOException("Existing career save could not be validated for backup: " + backupValidationError);
+
+                        if (File.Exists(backupPath))
+                            File.Delete(backupPath);
+                        File.Move(backupTemporaryPath, backupPath);
+                    }
+                    finally
+                    {
+                        if (File.Exists(backupTemporaryPath))
+                            File.Delete(backupTemporaryPath);
+                    }
+                }
+
+                string displacedPath = path + ".previous";
+                if (File.Exists(displacedPath))
+                    File.Delete(displacedPath);
+                if (File.Exists(path))
+                    File.Move(path, displacedPath);
+
+                try
+                {
+                    File.Move(temporaryPath, path);
+                    if (File.Exists(displacedPath))
+                        File.Delete(displacedPath);
+                }
+                catch
+                {
+                    if (!File.Exists(path) && File.Exists(displacedPath))
+                        File.Move(displacedPath, path);
+                    throw;
+                }
+
+                if (!TryLoadSingle(path, out _, out string writtenSaveError))
+                    throw new IOException("Written career save failed verification: " + writtenSaveError);
+
                 return true;
             }
             catch (Exception exception)
@@ -121,6 +166,13 @@ namespace HeavyHaulers.Vehicle
 
             if (TryLoadSingle(path, out data, out primaryError))
                 return true;
+
+            // A save from a newer game build must never be silently replaced by an older backup.
+            if (primaryError.StartsWith("Unsupported career save schema version:", StringComparison.Ordinal))
+            {
+                error = primaryError;
+                return false;
+            }
 
             if (File.Exists(backupPath))
             {
