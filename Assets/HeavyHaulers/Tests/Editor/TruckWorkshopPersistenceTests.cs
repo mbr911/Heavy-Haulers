@@ -81,6 +81,35 @@ namespace HeavyHaulers.Tests
             }
         }
 
+        [Test]
+        public void RejectedSavedVehicleStateBlocksEveryVehiclePersistenceTransaction()
+        {
+            GameObject truckObject = new GameObject("RejectedVehicleState");
+            try
+            {
+                TruckWorkshopSystem workshop = truckObject.AddComponent<TruckWorkshopSystem>();
+                SetPrivateField(workshop, "persistenceBlocked", true);
+
+                Assert.IsTrue(workshop.PersistenceBlocked);
+                Assert.IsFalse(workshop.TryCommitFundsDelta(100, out string fundsError));
+                Assert.That(fundsError, Does.Contain("persistence is blocked"));
+                Assert.IsFalse(workshop.TryCommitStockpileDelta(
+                    "test-stockpile", PayloadMaterialType.Sand, -1f, out string stockError));
+                Assert.That(stockError, Does.Contain("persistence is blocked"));
+                Assert.IsFalse(workshop.TryCommitDeliveryProgress(
+                    PayloadMaterialType.Sand, 1f, out string deliveryError));
+                Assert.That(deliveryError, Does.Contain("persistence is blocked"));
+                Assert.IsFalse(workshop.TryCommitContractCompletion(100, out string completionError));
+                Assert.That(completionError, Does.Contain("persistence is blocked"));
+                Assert.IsFalse(workshop.SaveVehicleStateNow(out string saveError));
+                Assert.That(saveError, Does.Contain("persistence is blocked"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+            }
+        }
+
         private static GameObject CreateTruck(string objectName)
         {
             GameObject truckObject = new GameObject(objectName);
