@@ -7,6 +7,18 @@ namespace HeavyHaulers.Tests
 {
     public sealed class WorldRegionCatalogTests
     {
+
+        [Test]
+        public void ValidationRejectsAnEmptyRegionCatalog()
+        {
+            WorldRegionCatalog catalog = ScriptableObject.CreateInstance<WorldRegionCatalog>();
+
+            Assert.That(catalog.Validate(out var errors), Is.False);
+            Assert.That(errors.Exists(error => error.Contains("contains no regions")), Is.True);
+
+            Object.DestroyImmediate(catalog);
+        }
+
         [Test]
         public void FindsRegionByExplicitChunkMembership()
         {
