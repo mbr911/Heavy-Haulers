@@ -233,11 +233,9 @@ namespace HeavyHaulers.Vehicle
             error = string.Empty;
             if (!TryRestoreActiveContract(out error))
             {
-                // An orphaned saved contract must remain cancellable when its catalog entry was removed.
-                const string missingContractPrefix =
-                    "The saved active contract is missing from the configured contract catalog:";
+                // Cancellation is still available when the saved contract's catalog is missing or invalid.
                 if (companySave == null || !companySave.IsInitialized ||
-                    !error.StartsWith(missingContractPrefix, StringComparison.Ordinal))
+                    string.IsNullOrWhiteSpace(companySave.ActiveContractId))
                     return false;
 
                 if (!companySave.TryCancelActiveContract(out error))
