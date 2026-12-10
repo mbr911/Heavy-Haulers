@@ -14,7 +14,6 @@ namespace HeavyHaulers.Tests
         private string originalSettings;
         private object originalSavedLanguage;
         private object originalInitialLanguage;
-        private IDictionary<string, object> unused;
 
         [SetUp]
         public void SetUp()
@@ -48,7 +47,6 @@ namespace HeavyHaulers.Tests
                 File.Delete(settingsPath);
             }
 
-            Type entryType = type.GetNestedType("Entry", BindingFlags.NonPublic);
             FieldInfo entriesField = type.GetField("Entries", flags);
             var entries = entriesField.GetValue(null) as System.Collections.IDictionary;
             entries.Remove("test.missing.arabic");
