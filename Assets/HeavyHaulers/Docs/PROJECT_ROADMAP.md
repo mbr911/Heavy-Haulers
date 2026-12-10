@@ -144,6 +144,7 @@
 
 - [x] Add an idempotent Unity first-open setup that creates the asset intake, six truck workspace, workshop definition and generated-output folder structure without modifying source assets.
 - [x] Generate a first-open readiness report with editor version, imported model inventory and first-session integration gates.
+- [x] Generate the deterministic 5×5 prototype terrain automatically on first open only when its world catalog is missing; keep manual regeneration confirmation-gated.
 - [x] Add explicit menu actions to rerun preparation, refresh readiness diagnostics and invoke the existing 5x5 prototype terrain generator.
 - [ ] Open the project in Unity 6000.6.0f1, verify compilation and automatic setup, then run the Editor test suite.
 - [ ] Import and audit the original DAF FBX, produce a separate cleaned working model and mobile LODs, then validate the first truck prefab.
