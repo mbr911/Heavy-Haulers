@@ -179,6 +179,28 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void PurchaseOrderSaveRejectsDeliveryReferenceReuseAcrossOrders()
+        {
+            var data = new CompanyBusinessSaveData();
+            data.purchaseOrders.Add(new CompanyPurchaseOrderRecord {
+                orderId = "order-1", productId = "oil-filter", supplierName = "Supplier A",
+                marketProductId = "oil-filter-market", procurementEmployeeId = "buyer-1",
+                orderedQuantity = 10f, receivedQuantity = 2f, unitPriceFundUnits = 100,
+                totalCostFundUnits = 1000, placedBusinessDay = 2, expectedDeliveryBusinessDay = 5,
+                deliveryReferences = new System.Collections.Generic.List<string> { "delivery-shared" }
+            });
+            data.purchaseOrders.Add(new CompanyPurchaseOrderRecord {
+                orderId = "order-2", productId = "brake-pad", supplierName = "Supplier B",
+                marketProductId = "brake-pad-market", procurementEmployeeId = "buyer-1",
+                orderedQuantity = 2f, receivedQuantity = 1f, unitPriceFundUnits = 50,
+                totalCostFundUnits = 100, placedBusinessDay = 2, expectedDeliveryBusinessDay = 3,
+                deliveryReferences = new System.Collections.Generic.List<string> { "DELIVERY-SHARED" }
+            });
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out string error), Is.False);
+            Assert.That(error, Does.Contain("delivery reference"));
+        }
+
+        [Test]
         public void UnmappedTrackCurveBeginsAndEndsAtAuthoredWorldAnchors()
         {
             Vector3 start = new Vector3(2f, 3f, 4f);
