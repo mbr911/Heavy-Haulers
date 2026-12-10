@@ -126,6 +126,15 @@ Preserve silhouette, connectors, mount faces and physically important details in
 - Keep material and texture compression compatible with the active render pipeline and Android target.
 - Never auto-apply a guessed scale or guessed mount offset to make a model appear to fit.
 
+## DAF prefab wizard defaults
+
+The DAF prefab wizard now reads LOD part exports from:
+- `DAF1600F218/Models/LOD0_Parts/`
+- `DAF1600F218/Models/LOD1_Parts/`
+- `DAF1600F218/Models/LOD2_Parts/`
+
+It writes the assembled prefab to `DAF1600F218/Prefabs/`. Each LOD folder must contain the expected 24 OBJ files. These are folder defaults only; they do not create missing model geometry or certify that the exported parts are aligned.
+
 ## Existing Meshy DAF handoff
 
 The supplied file `export_Meshy_AI_2026-12-09_384d44.fbx` was identified as the DAF model. Its reported source inspection was approximately 92.8 MB, 3.15 million triangles, 9.46 million vertices and 24 materials, with no embedded textures or animations. It is not ready for direct mobile integration. The next asset-processing pass should preserve the original source, produce a cleaned working copy, separate meaningful parts, reduce geometry, consolidate materials and author LODs. Do not overwrite or relabel the original FBX.
