@@ -124,7 +124,7 @@ namespace HeavyHaulers.Vehicle
             for (int i = 0; i < resolvedArguments.Length; i++)
             {
                 string argumentText = resolvedArguments[i] as string;
-                if (!string.IsNullOrEmpty(argumentText) && Entries.ContainsKey(argumentText))
+                if (!string.IsNullOrEmpty(argumentText))
                     resolvedArguments[i] = Resolve(argumentText);
             }
 
