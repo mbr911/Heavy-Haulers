@@ -13,7 +13,8 @@ The market is offline-first. The game can be played without an internet connecti
 - `MarketPriceRuntimeBootstrap.cs` creates a persistent market service before scene load and attaches the Rate Sudan adapter automatically. Fuel, maintenance, material supplier, garage and workshop components auto-connect to the singleton if no explicit reference is assigned.
 - `Assets/Plugins/Android/AndroidManifest.xml` explicitly declares Android `INTERNET` and `ACCESS_NETWORK_STATE` permissions. The Unity Player Settings / merged Android manifest still need verification in a Unity Android build.
 - Refresh cadence defaults to 24 hours.
-- A cached snapshot is accepted for up to 72 hours.
+- New live snapshots and exchange-rate observations must be no older than 72 hours; supplier product quotes may be up to 30 days old.
+- A structurally valid cached snapshot remains usable offline for up to 180 days. After 72 hours the UI labels it stale, but offline gameplay and purchases can continue at the last cached price.
 - Feed requests require HTTPS, have a 12-second default timeout and are limited to 512 KiB.
 - Product prices are bounded to a maximum 20% daily move after an initial valid baseline.
 - Invalid, stale, future-dated, duplicate or incomplete data is rejected. Failed refreshes preserve the previous cached snapshot.
@@ -74,7 +75,7 @@ A product record must identify its source, location/market, condition (new/used/
 3. Locally sourced goods and services may be quoted directly in SDG and must not automatically inherit the full FX movement.
 4. Supplier availability and scarcity may affect retail price independently from FX.
 5. Existing company transactions and purchase history are immutable. A new market snapshot affects future purchases only.
-6. A failed feed refresh never resets a valid cached price or blocks driving, contracts, saves or offline play.
+6. A failed feed refresh never resets a valid cached price or blocks driving, contracts, saves or offline play. Cached prices remain available for the 180-day offline retention window and are clearly marked stale after 72 hours.
 7. Initial market baselines must be source-backed. Daily change caps prevent sudden swings after a baseline exists; they are not a substitute for credible source data.
 8. Market price changes never bypass truck/part compatibility, rated payload, axle, tyre, brake or fitment checks.
 
