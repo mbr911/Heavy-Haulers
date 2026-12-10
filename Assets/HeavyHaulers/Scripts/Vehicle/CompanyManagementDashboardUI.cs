@@ -355,7 +355,7 @@ namespace HeavyHaulers.Vehicle
 
         private static void SetText(Text target, string value)
         {
-            if (target != null) target.text = value ?? string.Empty;
+            if (target != null) PlayerTextLocalization.Set(target, value);
         }
     }
 }
