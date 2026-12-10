@@ -70,7 +70,7 @@ namespace HeavyHaulers.Vehicle
         private void HandleCareerServicesChanged()
         {
             CompanySaveSystem currentSave = CompanyCareerRuntimeServices.CareerSave;
-            if (currentSave != null && companySave != currentSave)
+            if (companySave != currentSave)
                 ConfigureCareerSaveSystem(currentSave);
             TryInitializeFromCareerServices();
         }
