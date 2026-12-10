@@ -325,6 +325,9 @@ This ordering is not a waterfall: streams continue in parallel, with the first d
 
 ## Latest implementation batch — 2026-12-10
 
+- Added persistent `CompanyBusinessCalendar` runtime bootstrap integration. It advances the existing payroll transaction from scaled gameplay time without requiring the dashboard; the 3,600-second business day is provisional, with no offline simulation or cross-process partial-day persistence yet.
+- Added Editor tests for elapsed-time accumulation and multi-day catch-up calculations.
+
 Source-level improvements completed:
 - `WorldChunkCatalog.Validate` now checks chunk size, empty catalogs, null entries, duplicate coordinates and missing prefab references.
 - `WorldRegionCatalog.Validate` now rejects empty region catalogs; `RoadNetworkCatalog.Validate` requires explicit start/end region IDs for every route.
