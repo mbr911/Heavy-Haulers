@@ -1,5 +1,7 @@
 # Heavy Haulers — Development Roadmap
 
+> **Parallel execution:** Development is organized into concurrent streams for driving physics, fleet/3D assets, open world, roads/navigation, construction sites/materials, company/economy, UI/controls, audio/visuals, integration/persistence and Android quality. See [Parallel Development Master Plan](PARALLEL_DEVELOPMENT_MASTER_PLAN.md) for current status, dependencies and milestone gates. A source implementation is not counted as integrated or validated until it has run in Unity and, where relevant, on Android.
+
 ## Milestone 0 — Project foundation
 - Unity 6.6 project structure and source control hygiene.
 - Vehicle data model, payload mass model, drivetrain prototype, and terrain grip profiles.
