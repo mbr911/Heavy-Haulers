@@ -969,6 +969,9 @@ namespace HeavyHaulers.Vehicle
 
         public bool SaveVehicleStateNow(out string error)
         {
+            if (!TryFlushPendingDeliveryBeforePersistence(out error))
+                return false;
+
             if (!CanPersistVehicleState(out error))
                 return false;
 
@@ -986,6 +989,32 @@ namespace HeavyHaulers.Vehicle
             {
                 error = "Could not save vehicle condition: " + exception.Message;
                 return false;
+            }
+        }
+
+        private bool TryFlushPendingDeliveryBeforePersistence(out string error)
+        {
+            error = string.Empty;
+            if (vehicle == null)
+                return true;
+
+            CompanyContractBoard[] contractBoards = FindObjectsOfType<CompanyContractBoard>(true);
+            foreach (CompanyContractBoard contractBoard in contractBoards)
+            {
+                if (contractBoard != null &&
+                    !contractBoard.TryFlushPendingDeliveryForTruck(vehicle, out error))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void OnDestroy()
+        {
+            if (!TryFlushPendingDeliveryBeforePersistence(out string error) &&
+                !string.IsNullOrEmpty(error))
+            {
+                Debug.LogError($"[Workshop] {name}: truck is being destroyed while delivery progress could not be committed. {error}", this);
             }
         }
 
@@ -1054,6 +1083,12 @@ namespace HeavyHaulers.Vehicle
 
         private bool SaveInstalledPartIds()
         {
+            if (!TryFlushPendingDeliveryBeforePersistence(out string deliveryError))
+            {
+                Debug.LogError($"[Workshop] {name}: automatic vehicle save was blocked to protect pending delivery progress. {deliveryError}", this);
+                return false;
+            }
+
             if (persistenceBlocked)
             {
                 Debug.LogError($"[Workshop] {name}: persistence is blocked because an existing saved build or vehicle state was rejected. The saved data will not be overwritten.", this);
