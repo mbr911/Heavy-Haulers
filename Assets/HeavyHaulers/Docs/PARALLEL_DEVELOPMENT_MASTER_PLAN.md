@@ -78,6 +78,7 @@ Current foundation:
 - Region catalog and region-change events.
 - Terrain surface profiles connected to vehicle grip/soft-ground resistance.
 - Deterministic 5×5 terrain prototype generator (25 chunks, 256 m prototype chunks, 129×129 height sampling, fixed seed).
+- Integrated prototype-region authoring generator that creates a one-region catalog and a connected three-section mixed-surface road route over the terrain prototype; generated content is isolated and manually invoked.
 - First Unity open setup now creates the prototype world only if its catalog is absent.
 
 Actual status:
@@ -89,7 +90,8 @@ Actual status:
 Remaining work:
 - First Unity open: compile, allow setup to run, inspect generated 25 chunks and surface profiles.
 - Validate seams, collider origins, surface assignment and streaming at chunk boundaries.
-- Author a region catalog asset and decide first-release geography/scale with the owner before production layout.
+- Run the integrated prototype-region generator in Unity, then inspect region membership, road joins, terrain clearance, colliders and mixed-surface assignment.
+- Decide first-release geography/scale with the owner before production layout.
 - Build one coherent first-release construction city/region with meaningful industrial sites, outskirts and open terrain.
 - Add authored elevation, mixed terrain patches, vegetation, settlements, bridges and worksite entrances.
 - Connect the streamer to the active truck in a world bootstrap scene.
@@ -109,7 +111,7 @@ Current foundation:
 - Route visualization and borderless minimap HUD source/setup tooling.
 
 Remaining work:
-- Author a small connected test network with junctions and varied road surfaces.
+- Run the integrated prototype-region generator in Unity and validate its connected three-section route; extend it to junctions only after the road/terrain fit is confirmed.
 - Validate road mouths, collision seams and graph connectivity in Unity.
 - Integrate actual terrain-aware off-road suggestions and route visualization in the world scene.
 - Wire minimap into production Canvas; verify no forced return-to-road or annoying off-route alarm.
@@ -244,13 +246,13 @@ The world is **past the blank-page stage in code, but not yet a playable or auth
 | World layer | Current state |
 |---|---|
 | Chunk coordinate/catalog/streaming code | Foundation implemented |
-| Region metadata/events | Foundation implemented; production region asset not authored |
+| Region metadata/events | Foundation implemented; integrated prototype-region generator added; generated catalog awaits Unity execution |
 | Terrain prototype generator | Implemented in Editor source |
 | Automatic first-open terrain generation | Implemented in source; awaits first Unity execution |
 | Generated 5×5 terrain assets | Not yet confirmed/generated in Unity |
 | Terrain seam/collider/surface validation | Not run |
 | Road geometry and road graph tools | Source foundation implemented |
-| Actual authored connected road network | Not authored/validated |
+| Prototype mixed-surface road route | Generator source implemented; generated road prefab/catalog await Unity execution and validation |
 | Off-road pathfinding | Source foundation implemented; Unity validation pending |
 | Production minimap | Controller/tool exists; scene/Canvas wiring pending |
 | City, districts, landmarks and settlements | Not authored |
@@ -332,6 +334,7 @@ This ordering is not a waterfall: streams continue in parallel, with the first d
 - Added runtime Editor-test coverage for missing site IDs, missing regions, missing destination triggers, missing supplier material links and invalid road-region references.
 - Added persistent `CompanyBusinessCalendar` runtime bootstrap integration. It advances the existing payroll transaction from scaled gameplay time without requiring the dashboard; the 3,600-second business day is provisional, with no offline simulation or cross-process partial-day persistence yet.
 - Added Editor tests for elapsed-time accumulation and multi-day catch-up calculations.
+- Added `PrototypeRegionAuthoringGenerator`: it authors one 25-chunk region and a continuous three-section road route with asphalt/compacted-dirt/asphalt surfaces, plus prototype pothole, washboard and raised-bump geometry. It writes only under `GeneratedWorld/PrototypeRegion` and the canonical `World/Regions` and `World/Roads` catalog folders; it is a manual Unity menu action, not a first-open side effect.
 
 Source-level improvements completed:
 - `WorldChunkCatalog.Validate` now checks chunk size, empty catalogs, null entries, duplicate coordinates and missing prefab references.
@@ -345,5 +348,6 @@ Source-level improvements completed:
 Evidence boundary:
 - These are committed source, test and documentation changes.
 - The latest GitHub Actions success is the repository's Claude review ZIP packaging workflow; it is not a Unity compile or test run.
+- The prototype-region generator is committed source only. Unity has not executed it; no generated road prefab, mesh, region catalog, scene or playable world is claimed.
 - Unity compilation, Editor tests, terrain asset generation, Play Mode integration and Android profiling remain pending until Unity is opened on the project.
 - No authored city, connected road network, production worksite placement or playable world bootstrap is claimed. The identity/link framework is implemented, but it still needs authored site prefabs/scenes and Unity validation.
