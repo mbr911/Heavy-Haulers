@@ -258,7 +258,12 @@ namespace HeavyHaulers.Vehicle
                 CompanyEmployeeRecord employee = data.employees[i];
                 if (employee == null || !employee.employed) continue;
                 if (employee.unpaidWagesFundUnits > long.MaxValue - employee.dailyWageFundUnits)
-                { error = "Payroll liability overflow for " + employee.employeeId; RestorePayroll(changed, oldArrears, previousDay); return false; }
+                {
+                    error = "Payroll liability overflow for " + employee.employeeId;
+                    RollbackPayroll(changed, oldArrears, previousDay, payrollPaid, previousLedgerCount, previousNextLedgerId);
+                    payrollPaid = 0L; payrollOutstanding = 0L;
+                    return false;
+                }
                 long due = employee.unpaidWagesFundUnits + employee.dailyWageFundUnits;
                 long payment = Math.Min(due, companySave.CompanyFunds);
                 if (payment > 0L && !companySave.TryAdjustFunds(-payment, out error))
