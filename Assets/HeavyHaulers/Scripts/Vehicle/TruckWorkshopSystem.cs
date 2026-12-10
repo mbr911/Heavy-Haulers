@@ -225,6 +225,8 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
+            if (marketPriceFeed == null)
+                marketPriceFeed = MarketPriceFeedClient.Instance;
             if (vehicle == null) vehicle = GetComponent<TruckVehicleController>();
             if (catalogue == null) catalogue = new List<TruckWorkshopPart>();
             if (installedPartIds == null) installedPartIds = new List<string>();
