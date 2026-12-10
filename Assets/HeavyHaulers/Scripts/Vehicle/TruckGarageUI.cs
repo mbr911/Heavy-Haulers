@@ -22,6 +22,12 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text companyFundsText;
         [SerializeField] private Text statusText;
 
+        private void Awake()
+        {
+            if (marketPriceFeed == null)
+                marketPriceFeed = MarketPriceFeedClient.Instance;
+        }
+
         private void OnEnable()
         {
             Refresh();
