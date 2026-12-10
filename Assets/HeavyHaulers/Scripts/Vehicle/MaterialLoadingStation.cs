@@ -28,9 +28,11 @@ namespace HeavyHaulers.Vehicle
         {
             get
             {
-                if (marketPriceFeed != null && !string.IsNullOrWhiteSpace(marketProductId) &&
-                    marketPriceFeed.TryGetProductPrice(marketProductId, out long marketPrice))
-                    return marketPrice;
+                if (!string.IsNullOrWhiteSpace(marketProductId))
+                    return marketPriceFeed != null &&
+                        marketPriceFeed.TryGetProductPrice(marketProductId, out long marketPrice)
+                        ? marketPrice
+                        : 0L;
                 return restockPricePerCubicMetreFundUnits;
             }
         }
