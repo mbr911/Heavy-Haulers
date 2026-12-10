@@ -79,9 +79,9 @@ namespace HeavyHaulers.Vehicle
             SetText(stockStatusText, materialName + " | Available stock: " +
                 loadingStation.AvailableVolumeCubicMetres.ToString("0.00") + " m3");
             SetText(companyFundsText, "Company funds: " +
-                loadingStation.AvailableCompanyFunds.ToString("N0") + " fund units");
+                loadingStation.AvailableCompanyFunds.ToString("N0") + " SDG");
             SetText(priceText, loadingStation.RestockPricePerCubicMetreFundUnits > 0L
-                ? "Price: " + loadingStation.RestockPricePerCubicMetreFundUnits.ToString("N0") + " fund units / m3"
+                ? "Price: " + loadingStation.RestockPricePerCubicMetreFundUnits.ToString("N0") + " SDG / m3"
                 : "Price not configured; purchasing is disabled.");
 
             if (requestedVolumeSlider != null)
@@ -101,7 +101,7 @@ namespace HeavyHaulers.Vehicle
                 out long totalCost, out string error))
             {
                 SetText(feedbackText, "Purchased " + requestedVolumeSlider.value.ToString("0.00") +
-                    " m3. Paid " + totalCost.ToString("N0") + " fund units.");
+                    " m3. Paid " + totalCost.ToString("N0") + " SDG.");
             }
             else
             {
@@ -122,7 +122,7 @@ namespace HeavyHaulers.Vehicle
                     loadingStation.RestockPricePerCubicMetreFundUnits, out estimate);
             if (validEstimate)
             {
-                SetText(estimatedCostText, "Estimated cost: " + estimate.ToString("N0") + " fund units");
+                SetText(estimatedCostText, "Estimated cost: " + estimate.ToString("N0") + " SDG");
             }
             else
             {
