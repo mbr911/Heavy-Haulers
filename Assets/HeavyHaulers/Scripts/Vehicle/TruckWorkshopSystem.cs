@@ -377,8 +377,13 @@ namespace HeavyHaulers.Vehicle
             }
 
             TruckDumpBodyController dumpBody = GetComponent<TruckDumpBodyController>();
-            if (dumpBody != null && option.MaximumTippingAngleDegrees.HasValue)
-                dumpBody.ConfigureMaximumDumpAngle(option.MaximumTippingAngleDegrees.Value);
+            if (dumpBody != null)
+            {
+                if (option.MaximumTippingAngleDegrees.HasValue)
+                    dumpBody.ConfigureMaximumDumpAngle(option.MaximumTippingAngleDegrees.Value);
+                else
+                    dumpBody.ResetMaximumDumpAngleToPrefabDefault();
+            }
         }
 
         public bool TryGetPart(string partId, out TruckWorkshopPart part)
