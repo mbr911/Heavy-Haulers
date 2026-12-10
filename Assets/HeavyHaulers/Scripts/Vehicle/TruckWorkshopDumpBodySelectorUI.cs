@@ -101,7 +101,7 @@ namespace HeavyHaulers.Vehicle
         private void SetStatus(string message)
         {
             if (statusText != null)
-                statusText.text = PlayerTextLocalization.Resolve(message);
+                PlayerTextLocalization.Set(statusText, message);
         }
     }
 }
