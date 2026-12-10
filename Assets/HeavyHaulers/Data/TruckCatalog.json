@@ -266,7 +266,8 @@
       "transmission": {
         "modelOptions": [
           "FAST 10JSD180",
-          "FAST 12JSD200T-B"
+          "FAST 12JSD200T-B",
+          "FAST 12JSD200T-B + QH50 (SX3255DT404 reference build)"
         ],
         "forwardGears": [
           10,
@@ -286,11 +287,12 @@
         "loadedBrakeDistance100To0M": null,
         "gradeabilityPercent": null
       },
-      "confidence": "engine rating is documented; gearbox and axle ratios differ between published 6x4 variants and must be selected against the exact game reference configuration The approved launch game configuration is 16 m3 only; do not expose an 18 m3 Shacman body.",
+      "confidence": "engine rating is documented; gearbox and axle ratios differ between published 6x4 variants and must be selected against the exact game reference configuration The approved launch game configuration is 16 m3 only; do not expose an 18 m3 Shacman body. Manufacturer SX3255DT404 reference lists the 12JSD200T-B + QH50 suffix, 430 mm diaphragm clutch, 16T rear axle ratio 5.262, 850x300 frame, multi-leaf springs, 400 L tank and 12.00R20 tyres; exact game variant component interfaces remain to be verified.",
       "sources": [
         "https://www.shacman.co/shacman-f3000-6x4-u-shape-dump-truck-380hp/",
         "https://hsg.com.my/product/shacman-4/",
-        "https://www.shacmantruks.com/products/shacman-f3000-6x4-tipper-truck-enhanced-version/"
+        "https://www.shacmantruks.com/products/shacman-f3000-6x4-tipper-truck-enhanced-version/",
+        "https://www.shacman-truck.com/dump-truck/shacman-f3000-6x4-dump-truck.html"
       ]
     },
     {
