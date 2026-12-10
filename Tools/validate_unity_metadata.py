@@ -70,9 +70,9 @@ namespace_assemblies = {
 for source in ASSETS.rglob("*.cs"):
     owning_asmdef = None
     for parent in (source.parent, *source.parents):
-        candidate = parent / (parent.name + ".asmdef")
-        if candidate in asmdef_data:
-            owning_asmdef = candidate
+        candidates = sorted(parent.glob("*.asmdef"))
+        if candidates:
+            owning_asmdef = candidates[0]
             break
     if owning_asmdef is None:
         continue
