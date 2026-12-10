@@ -74,10 +74,12 @@ namespace HeavyHaulers.Vehicle
                     if (label != null)
                     {
                         string state = completed ? "COMPLETED" : selected ? "ACTIVE" : "AVAILABLE";
-                        label.text = PlayerTextLocalization.Resolve(definition.DisplayName + " | " +
-                                     definition.RequiredMaterial + " | " +
-                                     definition.RequiredVolumeCubicMetres.ToString("0.##") + " m3 | Reward " +
-                                     definition.RewardFunds.ToString("N0") + " SDG | " + state);
+                        PlayerTextLocalization.Set(label, "{0} | {1} | {2} m3 | Reward {3} SDG | {4}",
+                            definition.DisplayName,
+                            PlayerTextLocalization.Resolve(definition.RequiredMaterial.ToString()),
+                            definition.RequiredVolumeCubicMetres.ToString("0.##"),
+                            definition.RewardFunds.ToString("N0"),
+                            PlayerTextLocalization.Resolve(state));
                     }
 
                     row.onClick.AddListener(() => AcceptContract(contractId));
@@ -99,12 +101,13 @@ namespace HeavyHaulers.Vehicle
 
             float delivered = save == null ? 0f : save.ActiveContractDeliveredVolumeCubicMetres;
             float remaining = Mathf.Max(0f, active.RequiredVolumeCubicMetres - delivered);
-            SetText(activeContractText,
-                active.DisplayName + "\nDestination: " + active.DeliverySiteId +
-                "\nMaterial: " + active.RequiredMaterial +
-                "\nDelivered: " + delivered.ToString("0.00") + " / " +
-                active.RequiredVolumeCubicMetres.ToString("0.00") + " m3" +
-                "\nRemaining: " + remaining.ToString("0.00") + " m3");
+            PlayerTextLocalization.Set(activeContractText, "contract.active.details",
+                active.DisplayName,
+                active.DeliverySiteId,
+                PlayerTextLocalization.Resolve(active.RequiredMaterial.ToString()),
+                delivered.ToString("0.00"),
+                active.RequiredVolumeCubicMetres.ToString("0.00"),
+                remaining.ToString("0.00"));
         }
 
         public void AcceptContract(string contractId)
@@ -135,7 +138,7 @@ namespace HeavyHaulers.Vehicle
 
         private void HandleContractChanged(DeliveryContractDefinition definition)
         {
-            SetText(statusText, definition == null ? string.Empty : "Accepted: " + definition.DisplayName);
+            PlayerTextLocalization.Set(statusText, definition == null ? string.Empty : "Accepted: " + definition.DisplayName);
             Refresh();
         }
 
