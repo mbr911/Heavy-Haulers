@@ -416,6 +416,9 @@ namespace HeavyHaulers.Vehicle
     [DisallowMultipleComponent]
     public sealed class CompanySaveSystem : MonoBehaviour
     {
+        public event Func<bool> BeforeSaveRequested;
+        private bool dispatchingBeforeSave;
+
         [SerializeField] private string saveFileName = "heavy-haulers-career.json";
         [SerializeField, HideInInspector] private string saveDirectoryOverride;
 
@@ -1368,6 +1371,31 @@ namespace HeavyHaulers.Vehicle
             {
                 error = "Career save is not initialized.";
                 return false;
+            }
+
+            if (!dispatchingBeforeSave && BeforeSaveRequested != null)
+            {
+                dispatchingBeforeSave = true;
+                try
+                {
+                    foreach (Func<bool> callback in BeforeSaveRequested.GetInvocationList())
+                    {
+                        if (callback != null && !callback())
+                        {
+                            error = "A pending gameplay transaction could not be committed; the career save was not written.";
+                            return false;
+                        }
+                    }
+                }
+                catch (Exception exception)
+                {
+                    error = "A pre-save gameplay transaction failed: " + exception.Message;
+                    return false;
+                }
+                finally
+                {
+                    dispatchingBeforeSave = false;
+                }
             }
 
             return CompanySaveFile.TrySave(SavePath, data, out error);

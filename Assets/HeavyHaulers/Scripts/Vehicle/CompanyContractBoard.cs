@@ -47,12 +47,49 @@ namespace HeavyHaulers.Vehicle
 
         public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
         {
+            if (companySave != null)
+                companySave.BeforeSaveRequested -= FlushPendingDeliveryBeforeSave;
+
             companySave = saveSystem;
             activeContract = null;
+            SubscribeBeforeSave();
         }
 
         public event Action<DeliveryContractDefinition> ContractAccepted;
         public event Action<DeliveryContractDefinition> ContractCompleted;
+
+        private void OnEnable()
+        {
+            SubscribeBeforeSave();
+        }
+
+        private void OnDestroy()
+        {
+            if (companySave != null)
+                companySave.BeforeSaveRequested -= FlushPendingDeliveryBeforeSave;
+        }
+
+        private void SubscribeBeforeSave()
+        {
+            if (companySave == null)
+                return;
+
+            companySave.BeforeSaveRequested -= FlushPendingDeliveryBeforeSave;
+            companySave.BeforeSaveRequested += FlushPendingDeliveryBeforeSave;
+        }
+
+        private bool FlushPendingDeliveryBeforeSave()
+        {
+            if (FlushPendingDeliveryProgress(out string error))
+            {
+                FinalizePendingUnregisters();
+                return true;
+            }
+
+            if (!string.IsNullOrEmpty(error))
+                Debug.LogError("[Contracts] A career save was blocked because pending delivery progress could not be committed: " + error, this);
+            return false;
+        }
 
         private void Awake()
         {
