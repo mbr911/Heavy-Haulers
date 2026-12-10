@@ -424,6 +424,8 @@ namespace HeavyHaulers.Vehicle
 
         private CompanyCareerSaveData data;
 
+        public event Action<long, string, string> FundsTransactionCommitted;
+
         public bool IsInitialized => data != null;
         public long CompanyFunds => data == null ? 0L : data.companyFunds;
         public string ActiveTruckOwnershipId => data == null ? string.Empty : data.activeTruckOwnershipId;
@@ -538,7 +540,10 @@ namespace HeavyHaulers.Vehicle
                 data.activeTruckOwnershipId = ownershipId;
 
             if (Save(out error))
+            {
+                NotifyFundsTransactionCommitted(-purchasePrice, "truck-purchase", "Purchased truck " + truckId);
                 return true;
+            }
 
             data.ownedTrucks.RemoveAt(data.ownedTrucks.Count - 1);
             data.companyFunds += purchasePrice;
@@ -583,7 +588,10 @@ namespace HeavyHaulers.Vehicle
                     : string.Empty;
 
             if (Save(out error))
+            {
+                NotifyFundsTransactionCommitted(saleValue, "truck-sale", "Sold truck " + removed.truckId);
                 return true;
+            }
 
             data.ownedTrucks.Insert(index, removed);
             data.companyFunds = data.companyFunds >= saleValue ? data.companyFunds - saleValue : 0L;
@@ -616,7 +624,10 @@ namespace HeavyHaulers.Vehicle
 
             data.companyFunds += delta;
             if (Save(out error))
+            {
+                if (delta != 0L) NotifyFundsTransactionCommitted(delta, "company-cash", "Company funds adjustment");
                 return true;
+            }
 
             data.companyFunds -= delta;
             return false;
@@ -816,6 +827,7 @@ namespace HeavyHaulers.Vehicle
             if (Save(out error))
             {
                 totalCost = cost;
+                NotifyFundsTransactionCommitted(-cost, "material-restock", "Restocked material " + materialType + " at " + normalizedId);
                 return true;
             }
 
@@ -878,7 +890,10 @@ namespace HeavyHaulers.Vehicle
             data.companyFunds = updatedFunds;
             truck.vehicleStateJson = vehicleStateJson ?? string.Empty;
             if (Save(out error))
+            {
+                if (fundsDelta != 0L) NotifyFundsTransactionCommitted(fundsDelta, "vehicle-workshop", "Vehicle service or workshop transaction");
                 return true;
+            }
 
             data.companyFunds = previousFunds;
             truck.vehicleStateJson = previousJson;
@@ -1069,7 +1084,10 @@ namespace HeavyHaulers.Vehicle
             data.ownedTrucks[truckIndex].vehicleStateJson = vehicleStateJson ?? string.Empty;
 
             if (Save(out error))
+            {
+                if (rewardFunds != 0L) NotifyFundsTransactionCommitted(rewardFunds, "contract-reward", "Completed contract " + completedId);
                 return true;
+            }
 
             data.companyFunds = previousFunds;
             data.completedContractIds.RemoveAt(data.completedContractIds.Count - 1);
@@ -1347,7 +1365,10 @@ namespace HeavyHaulers.Vehicle
             data.activeContractHasDeliveredMaterial = false;
 
             if (Save(out error))
+            {
+                if (rewardFunds != 0L) NotifyFundsTransactionCommitted(rewardFunds, "contract-reward", "Completed contract " + completedId);
                 return true;
+            }
 
             data.companyFunds = previousFunds;
             data.completedContractIds.RemoveAt(data.completedContractIds.Count - 1);
@@ -1357,6 +1378,11 @@ namespace HeavyHaulers.Vehicle
             data.activeContractDeliveredMaterialType = previousDeliveredMaterial;
             data.activeContractHasDeliveredMaterial = previousHasDeliveredMaterial;
             return false;
+        }
+
+        private void NotifyFundsTransactionCommitted(long amount, string category, string description)
+        {
+            FundsTransactionCommitted?.Invoke(amount, category, description);
         }
 
         private void OnApplicationPause(bool paused)
