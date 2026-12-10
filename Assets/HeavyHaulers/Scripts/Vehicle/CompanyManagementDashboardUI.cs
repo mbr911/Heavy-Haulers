@@ -1,4 +1,5 @@
 using System.Text;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,20 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private InputField accountantEmployeeIdInput;
         [SerializeField] private CompanyBusinessSystem businessSystem;
         [SerializeField] private CompanySaveSystem careerSave;
+        [Header("Employee hiring")]
+        [SerializeField] private InputField employeeIdInput, employeeNameInput, dailyWageInput;
+        [SerializeField] private Dropdown employeeRoleDropdown;
+        [SerializeField] private Button hireEmployeeButton;
+        [Header("Inventory setup")]
+        [SerializeField] private InputField inventoryProductIdInput, inventoryNameInput, supplierNameInput;
+        [SerializeField] private InputField openingQuantityInput, reorderPointInput, targetQuantityInput;
+        [SerializeField] private InputField averageDailyUsageInput, supplierLeadDaysInput, supplierReliabilityInput;
+        [SerializeField] private InputField marketProductIdInput;
+        [SerializeField] private Button registerInventoryButton, assignMarketQuoteButton;
+        [Header("Stock purchasing")]
+        [SerializeField] private InputField purchaseProductIdInput, purchaseMarketQuoteIdInput;
+        [SerializeField] private InputField purchaseQuantityInput, procurementEmployeeIdInput;
+        [SerializeField] private Button purchaseInventoryButton;
 
         private void Awake()
         {
@@ -26,6 +41,10 @@ namespace HeavyHaulers.Vehicle
             if (careerSave == null) careerSave = FindObjectOfType<CompanySaveSystem>();
             if (refreshButton != null) refreshButton.onClick.AddListener(Refresh);
             if (reconcileBooksButton != null) reconcileBooksButton.onClick.AddListener(ReconcileBooks);
+            if (hireEmployeeButton != null) hireEmployeeButton.onClick.AddListener(HireEmployee);
+            if (registerInventoryButton != null) registerInventoryButton.onClick.AddListener(RegisterInventoryItem);
+            if (assignMarketQuoteButton != null) assignMarketQuoteButton.onClick.AddListener(AssignInventoryMarketQuote);
+            if (purchaseInventoryButton != null) purchaseInventoryButton.onClick.AddListener(PurchaseInventory);
         }
 
         private bool hasRefreshedReadyState;
@@ -45,6 +64,10 @@ namespace HeavyHaulers.Vehicle
         {
             if (refreshButton != null) refreshButton.onClick.RemoveListener(Refresh);
             if (reconcileBooksButton != null) reconcileBooksButton.onClick.RemoveListener(ReconcileBooks);
+            if (hireEmployeeButton != null) hireEmployeeButton.onClick.RemoveListener(HireEmployee);
+            if (registerInventoryButton != null) registerInventoryButton.onClick.RemoveListener(RegisterInventoryItem);
+            if (assignMarketQuoteButton != null) assignMarketQuoteButton.onClick.RemoveListener(AssignInventoryMarketQuote);
+            if (purchaseInventoryButton != null) purchaseInventoryButton.onClick.RemoveListener(PurchaseInventory);
         }
 
         public void Refresh()
@@ -143,6 +166,77 @@ namespace HeavyHaulers.Vehicle
             SetText(inventoryListText, inventory.Length == 0 ? "No company inventory has been registered." : inventory.ToString());
             SetText(recentLedgerText, ledger.Length == 0 ? "No accounting entries yet." : ledger.ToString());
         }
+
+        public void HireEmployee()
+        {
+            if (!TryGetBusinessSystem(out CompanyBusinessSystem business)) return;
+            string id = Read(employeeIdInput), name = Read(employeeNameInput);
+            if (!long.TryParse(Read(dailyWageInput), NumberStyles.Integer, CultureInfo.InvariantCulture, out long wage) || wage < 0L)
+            { SetText(feedbackText, "Enter a valid non-negative daily wage in SDG."); return; }
+            int roleIndex = employeeRoleDropdown == null ? 0 : employeeRoleDropdown.value;
+            if (!Enum.IsDefined(typeof(CompanyEmployeeRole), roleIndex))
+            { SetText(feedbackText, "Choose a valid employee role."); return; }
+            if (business.TryAddEmployee(id, name, (CompanyEmployeeRole)roleIndex, wage, out string error))
+                SetText(feedbackText, "Employee added. Daily wage: " + wage.ToString("N0") + " SDG.");
+            else SetText(feedbackText, error);
+            Refresh();
+        }
+
+        public void RegisterInventoryItem()
+        {
+            if (!TryGetBusinessSystem(out CompanyBusinessSystem business)) return;
+            if (!TryFloat(openingQuantityInput, out float opening) ||
+                !TryFloat(reorderPointInput, out float reorder) ||
+                !TryFloat(targetQuantityInput, out float target) ||
+                !TryFloat(averageDailyUsageInput, out float usage) ||
+                !int.TryParse(Read(supplierLeadDaysInput), NumberStyles.Integer, CultureInfo.InvariantCulture, out int lead) ||
+                !TryFloat(supplierReliabilityInput, out float reliability))
+            { SetText(feedbackText, "Enter valid inventory quantities, lead time and supplier reliability (0 to 1)."); return; }
+            if (business.TryRegisterInventoryItem(Read(inventoryProductIdInput), Read(inventoryNameInput),
+                Read(supplierNameInput), opening, reorder, target, usage, lead, reliability, out string error))
+                SetText(feedbackText, "Inventory item registered.");
+            else SetText(feedbackText, error);
+            Refresh();
+        }
+
+        public void AssignInventoryMarketQuote()
+        {
+            if (!TryGetBusinessSystem(out CompanyBusinessSystem business)) return;
+            if (business.TrySetInventoryMarketProductId(Read(inventoryProductIdInput),
+                Read(marketProductIdInput), out string error))
+                SetText(feedbackText, "Verified market quote ID assigned to inventory item.");
+            else SetText(feedbackText, error);
+            Refresh();
+        }
+
+        public void PurchaseInventory()
+        {
+            if (!TryGetBusinessSystem(out CompanyBusinessSystem business)) return;
+            if (!TryFloat(purchaseQuantityInput, out float quantity) || quantity <= 0f)
+            { SetText(feedbackText, "Enter a positive purchase quantity."); return; }
+            if (business.TryPurchaseInventory(Read(purchaseProductIdInput), Read(purchaseMarketQuoteIdInput),
+                quantity, Read(supplierNameInput), Read(procurementEmployeeIdInput),
+                out long totalCost, out string error))
+                SetText(feedbackText, "Inventory purchased for " + totalCost.ToString("N0") + " SDG.");
+            else SetText(feedbackText, error);
+            Refresh();
+        }
+
+        private bool TryGetBusinessSystem(out CompanyBusinessSystem business)
+        {
+            business = businessSystem == null ? CompanyBusinessSystem.Instance : businessSystem;
+            if (business == null || !business.IsInitialized)
+            {
+                SetText(feedbackText, "Company accounting is not initialized.");
+                return false;
+            }
+            return true;
+        }
+
+        private static string Read(InputField field) => field == null ? string.Empty : field.text.Trim();
+        private static bool TryFloat(InputField field, out float value) =>
+            float.TryParse(Read(field), NumberStyles.Float, CultureInfo.InvariantCulture, out value) &&
+            !float.IsNaN(value) && !float.IsInfinity(value);
 
         public void ReconcileBooks()
         {
