@@ -204,6 +204,7 @@ namespace HeavyHaulers.Vehicle
         private bool workshopSessionOpen;
         private float persistenceTimer;
         private bool pendingStateRestore;
+        private bool persistenceBlocked;
         private WorkshopBuildSave pendingSave;
 
         public IReadOnlyList<TruckWorkshopPart> Catalogue => catalogue;
@@ -622,11 +623,15 @@ namespace HeavyHaulers.Vehicle
                                 ? dumpBody.SetLoad(restoredPayload)
                                 : vehicle.SetPayload(restoredPayload);
                             if (!payloadRestored)
-                                Debug.LogError($"[Workshop] {name}: saved payload was rejected by the current truck configuration.", this);
+                            {
+                                persistenceBlocked = true;
+                                Debug.LogError($"[Workshop] {name}: saved payload was rejected by the current truck configuration; automatic persistence is blocked to protect the saved state.", this);
+                            }
                         }
                         else
                         {
-                            Debug.LogError($"[Workshop] {name}: saved payload data is invalid and was not restored.", this);
+                            persistenceBlocked = true;
+                            Debug.LogError($"[Workshop] {name}: saved payload data is invalid and was not restored; automatic persistence is blocked to protect the saved state.", this);
                         }
                     }
                     else if (dumpBody != null)
@@ -848,6 +853,12 @@ namespace HeavyHaulers.Vehicle
 
         private bool SaveInstalledPartIds()
         {
+            if (persistenceBlocked)
+            {
+                Debug.LogError($"[Workshop] {name}: persistence is blocked because an existing saved build or vehicle state was rejected. The saved data will not be overwritten.", this);
+                return false;
+            }
+
             string key = GetSaveKey();
             bool restoreLocalSave = !UsesCareerSave && !string.IsNullOrEmpty(key);
             bool hadPreviousLocalSave = restoreLocalSave && PlayerPrefs.HasKey(key);
@@ -892,6 +903,7 @@ namespace HeavyHaulers.Vehicle
 
         private void LoadInstalledPartIds()
         {
+            persistenceBlocked = false;
             string key = GetSaveKey();
             if (string.IsNullOrEmpty(key))
                 return;
@@ -920,7 +932,8 @@ namespace HeavyHaulers.Vehicle
             }
             catch (Exception exception)
             {
-                Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build. {exception.Message}", this);
+                persistenceBlocked = true;
+                Debug.LogError($"[Workshop] {name}: invalid saved JSON; keeping prefab build and blocking automatic persistence. {exception.Message}", this);
                 return;
             }
 
@@ -928,7 +941,8 @@ namespace HeavyHaulers.Vehicle
                 (save.version != 0 && save.version != 1 && save.version != 2 &&
                  save.version != 3 && save.version != 4 && save.version != 5 && save.version != 6))
             {
-                Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build.", this);
+                persistenceBlocked = true;
+                Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build and blocking automatic persistence.", this);
                 return;
             }
 
@@ -942,7 +956,8 @@ namespace HeavyHaulers.Vehicle
 
             if (!ValidateBuild(candidate, out string error))
             {
-                Debug.LogError($"[Workshop] {name}: saved build rejected without overwriting it: {error}", this);
+                persistenceBlocked = true;
+                Debug.LogError($"[Workshop] {name}: saved build rejected without overwriting it; automatic persistence is blocked: {error}", this);
                 return;
             }
 

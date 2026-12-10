@@ -188,7 +188,22 @@ namespace HeavyHaulers.Vehicle
         {
             error = string.Empty;
             if (!TryRestoreActiveContract(out error))
-                return false;
+            {
+                // An orphaned saved contract must remain cancellable when its catalog entry was removed.
+                const string missingContractPrefix =
+                    "The saved active contract is missing from the configured contract catalog:";
+                if (companySave == null || !companySave.IsInitialized ||
+                    !error.StartsWith(missingContractPrefix, StringComparison.Ordinal))
+                    return false;
+
+                if (!companySave.TryCancelActiveContract(out error))
+                    return false;
+
+                activeContract = null;
+                ClearPendingDeliveryProgress();
+                UnregisterAllDeliverySessions();
+                return true;
+            }
 
             if (activeContract == null || companySave == null)
             {
