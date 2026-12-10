@@ -14,6 +14,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private CompanySaveSystem companySave;
         [SerializeField] private TruckGarageSpawnService spawnService;
         [SerializeField] private TruckGarageOfferCatalog offerCatalog;
+        [SerializeField] private MarketPriceFeedClient marketPriceFeed;
         [SerializeField] private TruckPrefabCatalog prefabCatalog;
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private Transform contentRoot;
@@ -75,8 +76,9 @@ namespace HeavyHaulers.Vehicle
 
                     bool prefabAvailable = prefabCatalog != null &&
                         prefabCatalog.TryGetPrefab(offer.truckId, out _);
-                    bool canPurchase = offer.availableForPurchase && offer.purchasePrice >= 0L && prefabAvailable &&
-                        offer.purchasePrice <= companySave.CompanyFunds &&
+                    bool hasPrice = TryResolveOfferPrice(offer, out long effectivePrice);
+                    bool canPurchase = offer.availableForPurchase && hasPrice && effectivePrice >= 0L && prefabAvailable &&
+                        effectivePrice <= companySave.CompanyFunds &&
                         spawnService != null && spawnPoint != null;
 
                     Button row = Instantiate(truckButtonPrefab, contentRoot);
@@ -84,15 +86,15 @@ namespace HeavyHaulers.Vehicle
                     Text label = row.GetComponentInChildren<Text>();
                     if (label != null)
                     {
-                        string price = offer.availableForPurchase
-                            ? offer.purchasePrice.ToString("N0")
-                            : "Price not configured";
+                        string price = offer.availableForPurchase && hasPrice
+                            ? effectivePrice.ToString("N0") + " SDG"
+                            : "Price unavailable";
                         string availability;
                         if (!prefabAvailable)
                             availability = "Prefab unavailable";
-                        else if (!offer.availableForPurchase)
-                            availability = "Price not configured";
-                        else if (offer.purchasePrice > companySave.CompanyFunds)
+                        else if (!offer.availableForPurchase || !hasPrice)
+                            availability = "Price unavailable";
+                        else if (effectivePrice > companySave.CompanyFunds)
                             availability = "Insufficient funds";
                         else if (spawnService == null || spawnPoint == null)
                             availability = "Garage spawn not configured";
@@ -104,7 +106,7 @@ namespace HeavyHaulers.Vehicle
                     }
 
                     string truckId = offer.truckId;
-                    long purchasePrice = offer.purchasePrice;
+                    long purchasePrice = hasPrice ? effectivePrice : -1L;
                     row.onClick.AddListener(() => PurchaseTruck(truckId, purchasePrice));
                 }
             }
@@ -160,7 +162,8 @@ namespace HeavyHaulers.Vehicle
 
             if (offerCatalog == null || !offerCatalog.Validate(out _) ||
                 !offerCatalog.TryGetOffer(truckId, out TruckGarageOffer offer) ||
-                !offer.availableForPurchase || offer.purchasePrice < 0L || offer.purchasePrice != purchasePrice)
+                !offer.availableForPurchase || purchasePrice < 0L ||
+                !TryResolveOfferPrice(offer, out long currentPrice) || currentPrice != purchasePrice)
             {
                 SetText(statusText, "This truck has no matching active purchase offer.");
                 return;
@@ -184,6 +187,23 @@ namespace HeavyHaulers.Vehicle
             }
 
             Refresh();
+        }
+
+        private bool TryResolveOfferPrice(TruckGarageOffer offer, out long price)
+        {
+            price = 0L;
+            if (offer == null)
+                return false;
+
+            if (!string.IsNullOrWhiteSpace(offer.marketProductId))
+                return marketPriceFeed != null &&
+                    marketPriceFeed.TryGetProductPrice(offer.marketProductId, out price);
+
+            if (offer.purchasePrice < 0L)
+                return false;
+
+            price = offer.purchasePrice;
+            return true;
         }
 
         private bool IsTruckOwned(string truckId)
