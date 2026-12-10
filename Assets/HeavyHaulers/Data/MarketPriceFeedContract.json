@@ -17,13 +17,24 @@
     "currencyRates": [
       {
         "currencyCode": "ISO 4217 source currency code",
-        "localUnitsPerCurrencyUnit": "Positive finite number of SDG for one major unit of source currency"
+        "rateType": "Explicit rate lane such as parallel-market-sell, bank-sell or customs-reference",
+        "sourceName": "Named exchange-rate publisher",
+        "sourceUrl": "HTTPS source page for the observed rate",
+        "observedAtUnixSeconds": "UTC Unix timestamp of this rate observation",
+        "localUnitsPerCurrencyUnit": "Positive finite number of SDG per one major unit of source currency"
       }
     ],
     "productQuotes": [
       {
         "productId": "Stable product/service identifier consumed by a station or shop",
         "sourceCurrencyCode": "ISO 4217 currency code used by the supplier quote",
+        "exchangeRateType": "Required for foreign-currency products; must match one currencyRates entry",
+        "sourceName": "Named supplier, retailer or market source",
+        "sourceUrl": "HTTPS source page or listing",
+        "sourceLocation": "Market/city where the quote applies",
+        "itemCondition": "new, used, remanufactured or service",
+        "priceUnit": "e.g. each, tyre, litre, hour, service",
+        "observedAtUnixSeconds": "UTC Unix timestamp of the supplier quote",
         "sourceUnitPriceMinor": "Positive integer supplier price in minor currency units",
         "sourceMinorUnitsPerMajor": "100 for USD/EUR and 1 for SDG",
         "shippingPercent": "Non-negative shipping and freight uplift",
@@ -43,7 +54,24 @@
       "Timestamped SDG exchange-rate observations with a clear rate type",
       "Supplier or market quote source, location, condition and currency",
       "Separate freight, customs, local fee and retail margin evidence",
-      "A fallback source and outage policy"
+      "A fallback source and outage policy",
+      "Keep parallel-market sell, bank sell and customs/reference rate lanes separate; never silently substitute one for another."
+    ],
+    "providerCandidates": [
+      {
+        "name": "Rate Sudan",
+        "purpose": "Daily indicative parallel-market and Sudanese bank rates",
+        "freeOpenData": true,
+        "license": "CC BY 4.0",
+        "endpoint": "https://ratesudan.com/api/v1/rates",
+        "status": "Candidate; raw response schema and attribution implementation must be verified before use"
+      },
+      {
+        "name": "Central Bank of Sudan",
+        "purpose": "Official bank/exchange reference rates and published statistical bulletins",
+        "endpoint": "https://cbos.gov.sd/en",
+        "status": "Official reference; current structured feed/endpoint must be verified"
+      }
     ]
   },
   "priceCategories": [
@@ -66,6 +94,8 @@
     "Reject stale, future-dated, duplicate, malformed or oversized snapshots.",
     "Apply a bounded daily change to each product price after its first valid baseline.",
     "Historical company transactions retain the price paid at the time; market updates never rewrite old invoices or balances.",
-    "A market quote is not proof that a mechanical part fits a truck; fitment gates remain independent."
+    "A market quote is not proof that a mechanical part fits a truck; fitment gates remain independent.",
+    "Each foreign-currency quote must name the exact exchange-rate lane it uses.",
+    "Every rate and product quote must include its own source, HTTPS source URL and observation timestamp."
   ]
 }
