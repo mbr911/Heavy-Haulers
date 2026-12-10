@@ -256,6 +256,86 @@ namespace HeavyHaulers.Tests
             }
         }
 
+        [Test]
+        public void SaveVehicleStateNowFlushesPendingDeliveryProgress()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateTruckWithPendingDelivery("SaveVehicleStateFlushTruck");
+            try
+            {
+                TruckWorkshopSystem workshop = truckObject.GetComponent<TruckWorkshopSystem>();
+                Assert.IsTrue(workshop.SaveVehicleStateNow(out string saveError), saveError);
+                Assert.AreEqual(1f, saveObject.GetComponent<CompanySaveSystem>().ActiveContractDeliveredVolumeCubicMetres);
+                Assert.AreEqual(0f, GetPendingDeliveryVolume());
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+            }
+        }
+
+        [Test]
+        public void AutomaticWorkshopSaveFlushesPendingDeliveryProgress()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateTruckWithPendingDelivery("AutomaticWorkshopFlushTruck");
+            try
+            {
+                MethodInfo saveMethod = typeof(TruckWorkshopSystem).GetMethod(
+                    "SaveInstalledPartIds", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(saveMethod);
+                Assert.IsTrue((bool)saveMethod.Invoke(truckObject.GetComponent<TruckWorkshopSystem>(), null));
+                Assert.AreEqual(1f, saveObject.GetComponent<CompanySaveSystem>().ActiveContractDeliveredVolumeCubicMetres);
+                Assert.AreEqual(0f, GetPendingDeliveryVolume());
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+            }
+        }
+
+        [Test]
+        public void DestroyingDeliveryTruckFlushesPendingDeliveryProgressBeforeRemoval()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateTruckWithPendingDelivery("DestroyFlushTruck");
+
+            Object.DestroyImmediate(truckObject);
+
+            Assert.AreEqual(1f, saveObject.GetComponent<CompanySaveSystem>().ActiveContractDeliveredVolumeCubicMetres,
+                "The truck must commit its pending delivery before its components are destroyed.");
+            Assert.AreEqual(0f, GetPendingDeliveryVolume());
+        }
+
+        private GameObject CreateTruckWithPendingDelivery(string objectName)
+        {
+            GameObject truckObject = CreateDeliveryTruck(objectName);
+            CompanySaveSystem sharedSave = saveObject.GetComponent<CompanySaveSystem>();
+            Assert.IsTrue(sharedSave.TryPurchaseTruck(
+                "shacman-f3000", 0L, out string ownershipId, out string purchaseError), purchaseError);
+
+            TruckInstanceIdentity identity = truckObject.AddComponent<TruckInstanceIdentity>();
+            Assert.IsTrue(identity.InitializePersistentId(ownershipId));
+            truckObject.GetComponent<TruckWorkshopSystem>().ConfigureCareerSaveSystem(sharedSave);
+            TruckVehicleController truck = truckObject.GetComponent<TruckVehicleController>();
+            Assert.IsTrue(board.RegisterTruckAtDeliverySite(truck, first.DeliverySiteId, out string registerError), registerError);
+
+            MethodInfo recordMethod = typeof(CompanyContractBoard).GetMethod(
+                "RecordMaterialDischarged", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(recordMethod);
+            recordMethod.Invoke(board, new object[] { first.DeliverySiteId, PayloadMaterialType.Sand, 1f });
+            Assert.AreEqual(1f, GetPendingDeliveryVolume());
+            return truckObject;
+        }
+
+        private float GetPendingDeliveryVolume()
+        {
+            FieldInfo pendingField = typeof(CompanyContractBoard).GetField(
+                "pendingDeliveryVolume", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(pendingField);
+            return (float)pendingField.GetValue(board);
+        }
+
         private static GameObject CreateDeliveryTruck(string objectName)
         {
             GameObject truckObject = new GameObject(objectName);
