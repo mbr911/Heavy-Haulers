@@ -17,8 +17,8 @@ Do not derive IDs from GameObject names, hierarchy paths, scene indices or trans
 
 ## Physical component links
 
-- `MaterialLoadingStation` resolves the shared identity from its own object or parent. It can initialize inventory only when the identity is valid and its kind is `Supplier` or `Quarry`.
-- `ContractDeliveryZone` resolves the same identity. It registers a truck only when the identity explicitly accepts contract deliveries. Its canonical destination ID comes from the identity, not a separately maintained zone string.
+- `MaterialLoadingStation` resolves the shared identity from its own object or parent. It can initialize inventory only when the identity is valid and its kind is `Supplier` or `Quarry`. Streamed stations receive the active career save through `CompanyCareerRuntimeServices` when they are enabled, then initialize their persistent stockpile.
+- `ContractDeliveryZone` resolves the same identity. It registers a truck only when the identity explicitly accepts contract deliveries. Its canonical destination ID comes from the identity, not a separately maintained zone string. Streamed delivery zones receive the single active contract board through the same runtime service registry.
 - `stockpileId` remains a separate persistent inventory key. One work site may contain multiple stockpiles, but every stockpile ID must be unique within the career save.
 
 ## Contract and world relationship
