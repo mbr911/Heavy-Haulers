@@ -36,13 +36,23 @@ namespace HeavyHaulers.Vehicle
         public long amountFundUnits, balanceAfterFundUnits;
     }
 
+    [Serializable] public sealed class CompanyPurchaseOrderRecord
+    {
+        public string orderId, productId, supplierName, marketProductId, procurementEmployeeId;
+        public float orderedQuantity, receivedQuantity;
+        public long unitPriceFundUnits, totalCostFundUnits, placedBusinessDay, expectedDeliveryBusinessDay;
+        public bool cancelled;
+        public List<string> deliveryReferences = new List<string>();
+    }
+
     [Serializable] public sealed class CompanyBusinessSaveData
     {
-        public int schemaVersion = 1;
+        public int schemaVersion = 2;
         public long businessDay, nextLedgerEntryId = 1;
         public List<CompanyEmployeeRecord> employees = new List<CompanyEmployeeRecord>();
         public List<CompanyInventoryRecord> inventory = new List<CompanyInventoryRecord>();
         public List<CompanyLedgerEntry> ledger = new List<CompanyLedgerEntry>();
+        public List<CompanyPurchaseOrderRecord> purchaseOrders = new List<CompanyPurchaseOrderRecord>();
     }
 
     public sealed class ProcurementAdvice
@@ -75,6 +85,7 @@ namespace HeavyHaulers.Vehicle
         public IReadOnlyList<CompanyEmployeeRecord> Employees => data == null ? Array.Empty<CompanyEmployeeRecord>() : data.employees;
         public IReadOnlyList<CompanyInventoryRecord> Inventory => data == null ? Array.Empty<CompanyInventoryRecord>() : data.inventory;
         public IReadOnlyList<CompanyLedgerEntry> Ledger => data == null ? Array.Empty<CompanyLedgerEntry>() : data.ledger;
+        public IReadOnlyList<CompanyPurchaseOrderRecord> PurchaseOrders => data == null ? Array.Empty<CompanyPurchaseOrderRecord>() : data.purchaseOrders;
         private string SavePath => Path.Combine(Application.persistentDataPath, saveFileName);
 
         private void Awake()
@@ -364,6 +375,157 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        public bool TryPlaceInventoryOrder(string productId, string supplierName, string procurementEmployeeId,
+            float quantity, out string orderId, out long totalCostFundUnits, out string error)
+        {
+            orderId = string.Empty;
+            totalCostFundUnits = 0L;
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyInventoryRecord item = FindInventory(productId);
+            CompanyEmployeeRecord buyer = FindEmployee(procurementEmployeeId);
+            if (item == null || buyer == null || buyer.role != CompanyEmployeeRole.ProcurementOfficer ||
+                string.IsNullOrWhiteSpace(supplierName) || !Finite(quantity) || quantity <= 0f ||
+                string.IsNullOrWhiteSpace(item.marketProductId) || marketFeed == null ||
+                !TryGetUsableMarketPrice(item.marketProductId, out long unitPrice) || unitPrice <= 0L)
+            {
+                error = "A stock item, named supplier, procurement officer, positive quantity and current mapped market quote are required.";
+                return false;
+            }
+
+            int leadDays = Math.Max(1, item.supplierLeadTimeDays);
+            if (data.businessDay > long.MaxValue - leadDays)
+            { error = "Expected delivery day is outside the supported calendar range."; return false; }
+
+            decimal rawCost;
+            try { rawCost = decimal.Ceiling((decimal)unitPrice * (decimal)quantity); }
+            catch (OverflowException)
+            { error = "Purchase order total is outside the supported currency range."; return false; }
+            if (rawCost <= 0m || rawCost > long.MaxValue)
+            { error = "Purchase order total is outside the supported currency range."; return false; }
+            totalCostFundUnits = (long)rawCost;
+            if (totalCostFundUnits > companySave.CompanyFunds)
+            { error = "Company funds are insufficient for this purchase order."; return false; }
+
+            var order = new CompanyPurchaseOrderRecord
+            {
+                orderId = Guid.NewGuid().ToString("N"), productId = item.productId,
+                supplierName = supplierName.Trim(), marketProductId = item.marketProductId,
+                procurementEmployeeId = buyer.employeeId, orderedQuantity = quantity,
+                unitPriceFundUnits = unitPrice, totalCostFundUnits = totalCostFundUnits,
+                placedBusinessDay = data.businessDay,
+                expectedDeliveryBusinessDay = data.businessDay + leadDays
+            };
+            long oldXp = buyer.experiencePoints;
+            int oldLevel = buyer.skillLevel;
+            List<CompanyLedgerEntry> oldLedger = new List<CompanyLedgerEntry>(data.ledger);
+            long oldNextLedgerId = data.nextLedgerEntryId;
+            if (!TryAdjustCompanyFunds(-totalCostFundUnits, out error)) return false;
+
+            data.purchaseOrders.Add(order);
+            AddExperience(buyer, 10);
+            AddLedger("inventory-order", "Placed order " + order.orderId + " for " + quantity.ToString("0.###") +
+                " units of " + item.displayName + " from " + order.supplierName, buyer.employeeId, -totalCostFundUnits);
+            if (Save(out error))
+            {
+                orderId = order.orderId;
+                return true;
+            }
+
+            data.purchaseOrders.Remove(order);
+            buyer.experiencePoints = oldXp;
+            buyer.skillLevel = oldLevel;
+            data.ledger = oldLedger;
+            data.nextLedgerEntryId = oldNextLedgerId;
+            if (!TryAdjustCompanyFunds(totalCostFundUnits, out string refundError))
+                error += " Purchase-order payment rollback failed: " + refundError;
+            return false;
+        }
+
+        public bool TryReceiveInventoryOrder(string orderId, string deliveryReference, float deliveredQuantity, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyPurchaseOrderRecord order = FindPurchaseOrder(orderId);
+            if (order == null || order.cancelled || string.IsNullOrWhiteSpace(deliveryReference) ||
+                !Finite(deliveredQuantity) || deliveredQuantity <= 0f)
+            { error = "A pending order, unique delivery reference and positive delivered quantity are required."; return false; }
+            string reference = deliveryReference.Trim();
+            foreach (CompanyPurchaseOrderRecord candidate in data.purchaseOrders)
+                if (candidate != null && candidate.deliveryReferences != null &&
+                    candidate.deliveryReferences.Exists(x => string.Equals(x, reference, StringComparison.OrdinalIgnoreCase)))
+                { error = "This delivery reference has already been recorded."; return false; }
+
+            float outstanding = order.orderedQuantity - order.receivedQuantity;
+            if (outstanding <= 0.0001f || deliveredQuantity > outstanding + 0.0001f)
+            { error = "Delivered quantity exceeds the outstanding purchase-order quantity."; return false; }
+            float acceptedQuantity = Mathf.Min(outstanding, deliveredQuantity);
+            CompanyInventoryRecord item = FindInventory(order.productId);
+            if (!CanReceiveStock(item, acceptedQuantity))
+            { error = "Inventory is missing or the received quantity would overflow stock."; return false; }
+
+            float oldQuantity = item.quantity;
+            long oldPurchasePrice = item.lastPurchasePriceFundUnits, oldPurchaseDay = item.lastPurchaseDay;
+            string oldSupplier = item.supplierName;
+            float oldReceived = order.receivedQuantity;
+            List<string> oldReferences = new List<string>(order.deliveryReferences);
+            List<CompanyLedgerEntry> oldLedger = new List<CompanyLedgerEntry>(data.ledger);
+            long oldNextLedgerId = data.nextLedgerEntryId;
+
+            item.quantity += acceptedQuantity;
+            item.lastPurchasePriceFundUnits = order.unitPriceFundUnits;
+            item.lastPurchaseDay = data.businessDay;
+            item.supplierName = order.supplierName;
+            order.receivedQuantity += acceptedQuantity;
+            order.deliveryReferences.Add(reference);
+            AddLedger("inventory-receipt", "Received " + acceptedQuantity.ToString("0.###") + " units of " +
+                item.displayName + " from " + order.supplierName + " (order " + order.orderId + ", delivery " + reference + ")",
+                order.procurementEmployeeId, 0L, acceptedQuantity);
+            if (Save(out error)) return true;
+
+            item.quantity = oldQuantity;
+            item.lastPurchasePriceFundUnits = oldPurchasePrice;
+            item.lastPurchaseDay = oldPurchaseDay;
+            item.supplierName = oldSupplier;
+            order.receivedQuantity = oldReceived;
+            order.deliveryReferences = oldReferences;
+            data.ledger = oldLedger;
+            data.nextLedgerEntryId = oldNextLedgerId;
+            return false;
+        }
+
+        public bool TryCancelInventoryOrder(string orderId, out long refundedFunds, out string error)
+        {
+            refundedFunds = 0L;
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyPurchaseOrderRecord order = FindPurchaseOrder(orderId);
+            if (order == null || order.cancelled || order.receivedQuantity > 0f)
+            { error = "Only an order with no received deliveries can be cancelled and fully refunded."; return false; }
+            refundedFunds = order.totalCostFundUnits;
+            List<CompanyLedgerEntry> oldLedger = new List<CompanyLedgerEntry>(data.ledger);
+            long oldNextLedgerId = data.nextLedgerEntryId;
+            if (!TryAdjustCompanyFunds(refundedFunds, out error)) return false;
+            order.cancelled = true;
+            AddLedger("inventory-order-refund", "Cancelled purchase order " + order.orderId + " from " + order.supplierName,
+                order.procurementEmployeeId, refundedFunds);
+            if (Save(out error)) return true;
+
+            order.cancelled = false;
+            data.ledger = oldLedger;
+            data.nextLedgerEntryId = oldNextLedgerId;
+            if (!TryAdjustCompanyFunds(-refundedFunds, out string rollbackError))
+                error += " Purchase-order refund rollback failed: " + rollbackError;
+            return false;
+        }
+
+        private CompanyPurchaseOrderRecord FindPurchaseOrder(string orderId)
+        {
+            if (data == null || string.IsNullOrWhiteSpace(orderId) || data.purchaseOrders == null) return null;
+            return data.purchaseOrders.Find(x => x != null &&
+                string.Equals(x.orderId, orderId.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
         public bool TryGetProcurementAdvice(string productId, string marketProductId, out ProcurementAdvice advice, out string error)
         {
             advice = null; error = string.Empty;
@@ -587,6 +749,16 @@ namespace HeavyHaulers.Vehicle
                 if (!File.Exists(paths[i])) continue;
                 try {
                     CompanyBusinessSaveData candidate = JsonUtility.FromJson<CompanyBusinessSaveData>(File.ReadAllText(paths[i]));
+                    // Schema 1 had no purchase-order collection; this additive migration preserves all existing records.
+                    if (candidate != null && candidate.schemaVersion == 1)
+                    {
+                        candidate.purchaseOrders = new List<CompanyPurchaseOrderRecord>();
+                        candidate.schemaVersion = 2;
+                    }
+                    else if (candidate != null && candidate.purchaseOrders == null)
+                    {
+                        candidate.purchaseOrders = new List<CompanyPurchaseOrderRecord>();
+                    }
                     if (!ValidateBusinessData(candidate, out error)) continue;
                     if (i == 1) {
                         string recoveredPath = SavePath + ".recovered";
@@ -605,7 +777,7 @@ namespace HeavyHaulers.Vehicle
         {
             error = string.Empty;
             if (value == null || value.schemaVersion != 1 || value.businessDay < 0 || value.nextLedgerEntryId < 1 ||
-                value.employees == null || value.inventory == null || value.ledger == null)
+                value.schemaVersion != 2 || value.employees == null || value.inventory == null || value.ledger == null || value.purchaseOrders == null)
             { error = "Business save header or collections are invalid."; return false; }
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (CompanyEmployeeRecord e in value.employees)
@@ -624,6 +796,23 @@ namespace HeavyHaulers.Vehicle
                     item.lastPurchasePriceFundUnits < 0 || item.lastPurchaseDay < 0 ||
                     !Finite(item.totalConsumedQuantity) || item.totalConsumedQuantity < 0f)
                 { error = "Inventory record is invalid."; return false; }
+            ids.Clear();
+            foreach (CompanyPurchaseOrderRecord order in value.purchaseOrders)
+            {
+                if (order == null || string.IsNullOrWhiteSpace(order.orderId) || !ids.Add(order.orderId) ||
+                    string.IsNullOrWhiteSpace(order.productId) || string.IsNullOrWhiteSpace(order.supplierName) ||
+                    string.IsNullOrWhiteSpace(order.marketProductId) || string.IsNullOrWhiteSpace(order.procurementEmployeeId) ||
+                    !Finite(order.orderedQuantity) || order.orderedQuantity <= 0f ||
+                    !Finite(order.receivedQuantity) || order.receivedQuantity < 0f || order.receivedQuantity > order.orderedQuantity + 0.0001f ||
+                    order.unitPriceFundUnits <= 0L || order.totalCostFundUnits <= 0L ||
+                    order.placedBusinessDay < 0L || order.expectedDeliveryBusinessDay < order.placedBusinessDay ||
+                    order.deliveryReferences == null || (order.cancelled && order.receivedQuantity > 0f))
+                { error = "Purchase order record is invalid."; return false; }
+                var references = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string reference in order.deliveryReferences)
+                    if (string.IsNullOrWhiteSpace(reference) || !references.Add(reference))
+                    { error = "Purchase order delivery reference is invalid or duplicated."; return false; }
+            }
             long previous = 0;
             foreach (CompanyLedgerEntry entry in value.ledger)
                 if (entry == null || entry.entryId <= previous || entry.entryId >= value.nextLedgerEntryId ||
