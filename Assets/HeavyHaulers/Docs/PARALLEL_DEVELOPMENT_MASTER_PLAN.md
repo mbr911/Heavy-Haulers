@@ -5,6 +5,10 @@ Engine target: Unity 6.6 / Unity 6000.6.0f1
 Platform: Android  
 Planning rule: all streams advance in parallel where their interfaces are stable. A stream is not considered complete merely because its scripts exist; integration, generated assets, tests and device validation are tracked separately.
 
+## Owner change-control rule
+
+Before acting on a new request, compare it with this plan and the work already committed. If the request would recreate or reorder completed work, invalidate an existing interface/asset, or change the fastest path to the first complete playable loop, pause and explain the exact impact and the lower-rework alternative before making that change. Compatible requests proceed immediately; do not stop for approval when they do not create a roadmap conflict.
+
 ## 1. How development will run
 
 We will no longer finish one entire subsystem before starting the next. Work is divided into parallel streams with shared integration checkpoints.
