@@ -96,18 +96,24 @@ namespace HeavyHaulers.Vehicle
                 {
                     LastRefreshMessage = "No current Rate Sudan exchange rates were available. " +
                         parallelError + " " + bankError;
+                    marketFeed.ReportSourceStatus("Rate Sudan refresh failed; the last valid cached rates remain active. " +
+                        parallelError + " " + bankError);
                     yield break;
                 }
 
                 if (!marketFeed.TryMergeExchangeRates(rates.ToArray(), out string mergeError))
                 {
                     LastRefreshMessage = "Rate Sudan data was rejected: " + mergeError;
+                    marketFeed.ReportSourceStatus("Rate Sudan data was rejected; the last valid cached rates remain active. " + mergeError);
                     yield break;
                 }
 
                 LastRefreshMessage = "Rate Sudan rates refreshed. " +
                     (string.IsNullOrEmpty(parallelError) ? string.Empty : "Parallel market: " + parallelError + " ") +
                     (string.IsNullOrEmpty(bankError) ? string.Empty : "Bank rates: " + bankError);
+                if (!string.IsNullOrEmpty(parallelError) || !string.IsNullOrEmpty(bankError))
+                    marketFeed.ReportSourceStatus("Rate Sudan partially refreshed; unavailable rate lanes retain their last cached values. " +
+                        parallelError + " " + bankError);
             }
             finally
             {
