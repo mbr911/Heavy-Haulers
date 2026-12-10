@@ -10,7 +10,8 @@ Status: engineering inventory and release gate. This document distinguishes a so
 4. Prototype gameplay upgrades remain blocked until the exact truck-specific fitment and physics data are supplied.
 5. A factory-listed alternative may be selectable as a configuration only when the source identifies that exact truck family/variant. Exact physical interchange, mounts, clutch/bellhousing, PTO and controls remain separate checks.
 6. Unknown values stay unknown. No fabricated dimensions, prices, torque curves, ratios, adapter sizes, or installation clearances are allowed.
-7. Fitment approval and physics/visual approval are separate gates. A saved selection does not imply that a production mesh, WheelCollider, animation, or calibrated physics effect exists.
+7. Fitment approval and physics/visual approval are separate gates.
+8. Every physical replacement part needs a verified market product ID and current quote before installation; the quote is charged in the same career-save transaction as the installed build. Configuration-only factory selectors do not represent a purchased physical assembly. A saved selection does not imply that a production mesh, WheelCollider, animation, or calibrated physics effect exists.
 
 ## Current catalogue inventory
 
