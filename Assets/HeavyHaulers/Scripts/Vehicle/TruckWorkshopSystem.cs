@@ -881,6 +881,21 @@ namespace HeavyHaulers.Vehicle
 
         public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
         {
+            if (ReferenceEquals(careerSaveSystem, saveSystem))
+                return;
+
+            // Commit pending physical delivery against the old career before changing the truck's save owner.
+            CompanyContractBoard[] contractBoards = FindObjectsOfType<CompanyContractBoard>(true);
+            foreach (CompanyContractBoard contractBoard in contractBoards)
+            {
+                if (contractBoard != null &&
+                    !contractBoard.TryFlushPendingDeliveryForTruck(vehicle, out string deliveryError))
+                {
+                    Debug.LogError($"[Workshop] {name}: career save reassignment was rejected to protect pending delivery progress. {deliveryError}", this);
+                    return;
+                }
+            }
+
             careerSaveSystem = saveSystem;
             if (careerSaveSystem != null && careerSaveSystem.IsInitialized &&
                 !string.IsNullOrWhiteSpace(truckInstanceId))
