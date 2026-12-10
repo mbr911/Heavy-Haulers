@@ -1438,9 +1438,9 @@ namespace HeavyHaulers.Vehicle
 
         private static string[] GetPrototypeCompatibleTruckIds(string partId)
         {
-            string[] allFleet = { "daf-1600-f218", "toyota-da116-1976", "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
-            string[] heavyTurboFleet = { "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
-            string[] confirmedHeavyBrakeFleet = { "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
+            string[] allFleet = { "daf-1600-f218", "toyota-da116-1976", "ural-next-55571-5121-74", "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
+            string[] heavyTurboFleet = { "ural-next-55571-5121-74", "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
+            string[] confirmedHeavyBrakeFleet = { "ural-next-55571-5121-74", "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
             string[] rearDriveFleet = { "shacman-f3000", "renault-kerax-380-34", "hino-700-zs-4041" };
 
             switch (partId)
