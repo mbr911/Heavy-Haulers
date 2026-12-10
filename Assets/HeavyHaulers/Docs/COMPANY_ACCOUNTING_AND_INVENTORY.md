@@ -19,7 +19,7 @@ The player remains the primary active truck driver regardless of company size. D
 
 Routine administration is intended to run automatically by default; the player does not need to hire an accountant just to keep books or manually trigger every routine process. Specialist employees improve capacity and expertise and can own delegated tasks, but the player remains the active primary truck driver. Opening the dashboard or manually placing every order is optional. Automation must respect configured cash reserves, spending limits, approved suppliers, stock thresholds and role permissions. It must pause an action when the required quote, supplier, part mapping, funds or authorization is missing instead of inventing data or silently exceeding policy. The player can inspect, override, pause or manually perform delegated work.
 
-The current implementation is not yet an autonomous staff simulation: purchase orders are currently initiated through dashboard controller actions. Automatic procurement, staff task scheduling, policy settings and unobtrusive exception notifications remain roadmap work. Payroll no longer depends on the dashboard or a manual day-advance call.
+The current implementation is not yet an autonomous staff simulation: purchase orders are currently initiated through dashboard controller actions. Career startup now discovers all scene supplier stations and configures them against one central career save; each supplier and delivery trigger uses a shared `WorldWorkSiteIdentity` tied to a region. Automatic procurement, staff task scheduling, policy settings and unobtrusive exception notifications remain roadmap work. Payroll no longer depends on the dashboard or a manual day-advance call.
 
 ## Supplier purchase orders and receipts
 
@@ -56,6 +56,12 @@ The current implementation is not yet an autonomous staff simulation: purchase o
 
 The repository currently has no authored Unity scenes or prefabs, so no production-world anchors or Canvas objects could be placed in this source-only pass. The generator and dashboard scripts are implemented; scene placement, material assignment, ground mask, UI wiring, terrain clearance and Play Mode validation remain Unity-editor tasks.
 
+
+## Shared supplier, truck and contract persistence
+
+- A material loading station requires a valid `WorldWorkSiteIdentity` of kind `Supplier` or `Quarry` before it can initialize its stockpile.
+- A truck must be owned by the active career and its workshop persistence component must use the same `CompanySaveSystem` as the supplier. Loading updates the stockpile and owned-truck payload in one career-save transaction; the previous split-save fallback has been removed.
+- Contract delivery triggers resolve their canonical destination ID from the shared work-site identity and only register at sites explicitly marked to accept contract deliveries. The first-open audit checks destination trigger presence, supplier material availability, contract-board assignments and region/road references.
 
 ## Gameplay-driven company calendar
 
