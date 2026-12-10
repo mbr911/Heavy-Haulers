@@ -1199,19 +1199,24 @@ namespace HeavyHaulers.Vehicle
             if (part.configurationOnly && part.category == TruckPartCategory.Gearbox)
             {
                 bool exactUral = string.Equals(truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase);
-                bool knownGearboxOption =
+                bool knownUralGearboxOption =
                     (string.Equals(part.partId, "ural-gearbox-zf-9s1310to", StringComparison.OrdinalIgnoreCase) &&
                      string.Equals(part.configuredGearboxModel, "ZF 9S1310TO", StringComparison.Ordinal) &&
                      part.configuredForwardGearCount == 9) ||
                     (string.Equals(part.partId, "ural-gearbox-kp-1105", StringComparison.OrdinalIgnoreCase) &&
                      string.Equals(part.configuredGearboxModel, "KP-1105", StringComparison.Ordinal) &&
                      part.configuredForwardGearCount == 5);
-                if (!exactUral || !knownGearboxOption || part.prototypeGameplayPart)
+
+                // These two factory-listed Ural alternatives predate measured interface records.
+                if (exactUral && knownUralGearboxOption && !part.prototypeGameplayPart)
+                    return true;
+
+                // Other production gearbox configurations must pass the normal per-truck fitment-record path below.
+                if (part.prototypeGameplayPart || part.fitmentRecords == null || part.fitmentRecords.Length == 0)
                 {
-                    error = "This configuration-only gearbox option is not approved for the selected truck.";
+                    error = "A production gearbox configuration needs a matching truck-specific engineering fitment record.";
                     return false;
                 }
-                return true;
             }
 
             if (part.configurationOnly && part.prototypeGameplayPart)
