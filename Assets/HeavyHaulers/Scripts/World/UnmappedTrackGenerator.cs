@@ -29,6 +29,7 @@ namespace HeavyHaulers.World
         [SerializeField, Min(1f)] private float raycastDepth = 180f;
         [SerializeField] private bool addMeshColliders = true;
         private readonly List<GameObject> generatedObjects = new List<GameObject>();
+        private readonly List<Mesh> generatedMeshes = new List<Mesh>();
 
         private void Start() { if (generateOnStart) GenerateTracks(); }
         public void GenerateTracks()
@@ -63,8 +64,8 @@ namespace HeavyHaulers.World
             var triangles = new int[count * 6];
             for (int step = 0; step <= count; step++) {
                 float t = step / (float)count;
-                Vector3 centre = Bezier(start, a, b, end, t);
-                Vector3 tangent = BezierTangent(start, a, b, end, t); tangent.y = 0f;
+                Vector3 centre = EvaluateCurve(start, a, b, end, t);
+                Vector3 tangent = EvaluateCurveTangent(start, a, b, end, t); tangent.y = 0f;
                 if (tangent.sqrMagnitude < 0.001f) tangent = direction;
                 Vector3 lateral = Vector3.Cross(Vector3.up, tangent.normalized);
                 float rut = Mathf.Sin(t * Mathf.PI * 17f + d.randomSeed) * d.surfaceRoughnessMetres * 0.22f;
@@ -85,6 +86,7 @@ namespace HeavyHaulers.World
             mesh.indexFormat = vertices.Length > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
             mesh.vertices = vertices; mesh.uv = uv; mesh.triangles = triangles;
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            generatedMeshes.Add(mesh);
             var go = new GameObject("Unmapped Track - " + d.trackId);
             go.transform.SetParent(transform, false); go.layer = gameObject.layer;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -93,12 +95,12 @@ namespace HeavyHaulers.World
             generatedObjects.Add(go);
         }
         private static float Signed(System.Random random) => (float)(random.NextDouble() * 2d - 1d);
-        private static Vector3 Bezier(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+        public static Vector3 EvaluateCurve(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
         {
             float u = 1f - t;
             return u*u*u*p0 + 3f*u*u*t*p1 + 3f*u*t*t*p2 + t*t*t*p3;
         }
-        private static Vector3 BezierTangent(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+        public static Vector3 EvaluateCurveTangent(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
         {
             float u = 1f - t;
             return 3f*u*u*(p1-p0) + 6f*u*t*(p2-p1) + 3f*t*t*(p3-p2);
