@@ -31,6 +31,7 @@ namespace HeavyHaulers.Vehicle
         private void OnEnable()
         {
             BindEvents();
+            PlayerTextLocalization.LanguageChanged += PopulateControlSelector;
             PopulateControlSelector();
             SetEditMode(false);
         }
@@ -38,6 +39,7 @@ namespace HeavyHaulers.Vehicle
         private void OnDisable()
         {
             UnbindEvents();
+            PlayerTextLocalization.LanguageChanged -= PopulateControlSelector;
             if (layoutCustomizer != null)
                 layoutCustomizer.SetCustomizationEnabled(false);
         }
@@ -84,7 +86,7 @@ namespace HeavyHaulers.Vehicle
             for (int i = 0; i < registered.Length; i++)
             {
                 controlIds.Add(registered[i]);
-                options.Add(new Dropdown.OptionData(registered[i]));
+                options.Add(new Dropdown.OptionData(PlayerTextLocalization.Resolve(registered[i])));
             }
 
             controlSelector.ClearOptions();
