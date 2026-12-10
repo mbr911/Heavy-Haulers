@@ -1,0 +1,372 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace HeavyHaulers.Vehicle
+{
+    public enum CompanyEmployeeRole { Accountant, ProcurementOfficer, Storekeeper, Mechanic, Driver }
+    public enum ProcurementDecision { StockAdequate, ReorderUrgent, BuyNow, WaitForPrice }
+
+    [Serializable] public sealed class CompanyEmployeeRecord
+    {
+        public string employeeId, displayName;
+        public CompanyEmployeeRole role;
+        public long dailyWageFundUnits, unpaidWagesFundUnits, experiencePoints;
+        public int skillLevel;
+        public bool employed = true;
+    }
+
+    [Serializable] public sealed class CompanyInventoryRecord
+    {
+        public string productId, displayName, supplierName;
+        public float quantity, reorderPoint, targetQuantity, averageDailyUsage;
+        public int supplierLeadTimeDays;
+        public float supplierReliability = 1f;
+        public long lastPurchasePriceFundUnits, lastPurchaseDay;
+    }
+
+    [Serializable] public sealed class CompanyLedgerEntry
+    {
+        public long entryId, businessDay, timestampUnixSeconds;
+        public string category, description, employeeId;
+        public long amountFundUnits, balanceAfterFundUnits;
+    }
+
+    [Serializable] public sealed class CompanyBusinessSaveData
+    {
+        public int schemaVersion = 1;
+        public long businessDay, nextLedgerEntryId = 1;
+        public List<CompanyEmployeeRecord> employees = new List<CompanyEmployeeRecord>();
+        public List<CompanyInventoryRecord> inventory = new List<CompanyInventoryRecord>();
+        public List<CompanyLedgerEntry> ledger = new List<CompanyLedgerEntry>();
+    }
+
+    public sealed class ProcurementAdvice
+    {
+        public ProcurementDecision Decision { get; internal set; }
+        public float DaysOfStockRemaining { get; internal set; }
+        public float RecommendedOrderQuantity { get; internal set; }
+        public float CurrentUnitPrice { get; internal set; }
+        public double RecentPriceChangePercent { get; internal set; }
+        public int AccountantSkillLevel { get; internal set; }
+        public string Explanation { get; internal set; }
+    }
+
+    [DisallowMultipleComponent]
+    public sealed class CompanyBusinessSystem : MonoBehaviour
+    {
+        private const int MaximumLedgerEntries = 2000;
+        private const long ExperiencePerSkillLevel = 100;
+        [SerializeField] private CompanySaveSystem companySave;
+        [SerializeField] private MarketPriceFeedClient marketFeed;
+        [SerializeField] private string saveFileName = "heavy-haulers-business.json";
+        private CompanyBusinessSaveData data;
+
+        public bool IsInitialized => data != null;
+        public long BusinessDay => data == null ? 0L : data.businessDay;
+        public IReadOnlyList<CompanyEmployeeRecord> Employees => data == null ? Array.Empty<CompanyEmployeeRecord>() : data.employees;
+        public IReadOnlyList<CompanyInventoryRecord> Inventory => data == null ? Array.Empty<CompanyInventoryRecord>() : data.inventory;
+        public IReadOnlyList<CompanyLedgerEntry> Ledger => data == null ? Array.Empty<CompanyLedgerEntry>() : data.ledger;
+        private string SavePath => Path.Combine(Application.persistentDataPath, saveFileName);
+
+        private void Awake()
+        {
+            if (companySave == null) companySave = FindObjectOfType<CompanySaveSystem>();
+            if (marketFeed == null) marketFeed = MarketPriceFeedClient.Instance;
+            if (TryLoad(out data, out string error)) return;
+            if (File.Exists(SavePath) || File.Exists(SavePath + ".bak"))
+            {
+                Debug.LogError("[CompanyBusiness] Existing business data is invalid; refusing to overwrite it. " + error, this);
+                return;
+            }
+            data = new CompanyBusinessSaveData();
+            if (!Save(out error))
+            {
+                data = null;
+                Debug.LogError("[CompanyBusiness] Could not create business data: " + error, this);
+            }
+        }
+
+        public void Configure(CompanySaveSystem saveSystem, MarketPriceFeedClient feed)
+        {
+            companySave = saveSystem;
+            marketFeed = feed;
+        }
+
+        public bool TryAddEmployee(string employeeId, string displayName, CompanyEmployeeRole role, long dailyWageFundUnits, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            if (string.IsNullOrWhiteSpace(employeeId) || string.IsNullOrWhiteSpace(displayName) ||
+                dailyWageFundUnits < 0 || !Enum.IsDefined(typeof(CompanyEmployeeRole), role) || FindEmployee(employeeId) != null)
+            { error = "Employee identity, role, wage or uniqueness is invalid."; return false; }
+            data.employees.Add(new CompanyEmployeeRecord { employeeId = employeeId.Trim(), displayName = displayName.Trim(), role = role, dailyWageFundUnits = dailyWageFundUnits });
+            if (Save(out error)) return true;
+            data.employees.RemoveAt(data.employees.Count - 1);
+            return false;
+        }
+
+        public bool TrySetEmployeeEmployed(string employeeId, bool employed, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyEmployeeRecord employee = FindEmployee(employeeId);
+            if (employee == null) { error = "Employee was not found."; return false; }
+            bool previous = employee.employed;
+            employee.employed = employed;
+            if (Save(out error)) return true;
+            employee.employed = previous;
+            return false;
+        }
+
+        public bool TryRegisterInventoryItem(string productId, string displayName, string supplierName,
+            float openingQuantity, float reorderPoint, float targetQuantity, float averageDailyUsage,
+            int supplierLeadTimeDays, float supplierReliability, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            if (string.IsNullOrWhiteSpace(productId) || string.IsNullOrWhiteSpace(displayName) ||
+                !Finite(openingQuantity) || openingQuantity < 0f || !Finite(reorderPoint) || reorderPoint < 0f ||
+                !Finite(targetQuantity) || targetQuantity < reorderPoint || !Finite(averageDailyUsage) ||
+                averageDailyUsage < 0f || supplierLeadTimeDays < 0 || !Finite(supplierReliability) ||
+                supplierReliability < 0f || supplierReliability > 1f || FindInventory(productId) != null)
+            { error = "Inventory item configuration is invalid or duplicated."; return false; }
+            data.inventory.Add(new CompanyInventoryRecord {
+                productId = productId.Trim(), displayName = displayName.Trim(), supplierName = supplierName ?? string.Empty,
+                quantity = openingQuantity, reorderPoint = reorderPoint, targetQuantity = targetQuantity,
+                averageDailyUsage = averageDailyUsage, supplierLeadTimeDays = supplierLeadTimeDays, supplierReliability = supplierReliability
+            });
+            if (Save(out error)) return true;
+            data.inventory.RemoveAt(data.inventory.Count - 1);
+            return false;
+        }
+
+        public bool TryConsumeStock(string productId, float quantity, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyInventoryRecord item = FindInventory(productId);
+            if (item == null || !Finite(quantity) || quantity <= 0f || item.quantity + 0.0001f < quantity)
+            { error = "Inventory item is missing or stock is insufficient."; return false; }
+            float previous = item.quantity;
+            item.quantity = Mathf.Max(0f, item.quantity - quantity);
+            if (Save(out error)) return true;
+            item.quantity = previous;
+            return false;
+        }
+
+        public bool TryRecordSupplierDelivery(string productId, float quantity, long unitPriceFundUnits,
+            string supplierName, string procurementEmployeeId, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyInventoryRecord item = FindInventory(productId);
+            CompanyEmployeeRecord employee = FindEmployee(procurementEmployeeId);
+            if (item == null || !Finite(quantity) || quantity <= 0f || unitPriceFundUnits <= 0L ||
+                employee == null || employee.role != CompanyEmployeeRole.ProcurementOfficer)
+            { error = "Delivery, price, inventory item or procurement employee is invalid."; return false; }
+            float oldQuantity = item.quantity;
+            long oldPrice = item.lastPurchasePriceFundUnits, oldDay = item.lastPurchaseDay;
+            string oldSupplier = item.supplierName;
+            long oldXp = employee.experiencePoints; int oldLevel = employee.skillLevel;
+            item.quantity += quantity; item.lastPurchasePriceFundUnits = unitPriceFundUnits; item.lastPurchaseDay = data.businessDay;
+            if (!string.IsNullOrWhiteSpace(supplierName)) item.supplierName = supplierName.Trim();
+            AddExperience(employee, 10);
+            if (Save(out error)) return true;
+            item.quantity = oldQuantity; item.lastPurchasePriceFundUnits = oldPrice; item.lastPurchaseDay = oldDay;
+            item.supplierName = oldSupplier; employee.experiencePoints = oldXp; employee.skillLevel = oldLevel;
+            return false;
+        }
+
+        public bool TryGetProcurementAdvice(string productId, string marketProductId, out ProcurementAdvice advice, out string error)
+        {
+            advice = null; error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyInventoryRecord item = FindInventory(productId);
+            if (item == null) { error = "Inventory item was not found."; return false; }
+            if (marketFeed == null || string.IsNullOrWhiteSpace(marketProductId) ||
+                !marketFeed.TryGetProductPrice(marketProductId, out long unitPrice))
+            { error = "A current verified market quote is required for procurement advice."; return false; }
+
+            CompanyEmployeeRecord accountant = FindMostExperienced(CompanyEmployeeRole.Accountant);
+            CompanyEmployeeRecord buyer = FindMostExperienced(CompanyEmployeeRole.ProcurementOfficer);
+            int skill = accountant == null ? 0 : accountant.skillLevel;
+            float daysLeft = item.averageDailyUsage <= 0.0001f ? float.PositiveInfinity : item.quantity / item.averageDailyUsage;
+            float leadTime = item.supplierLeadTimeDays / Mathf.Max(0.35f, item.supplierReliability);
+            float safetyDays = 2f + Mathf.Min(8f, skill * 0.5f);
+            float orderQuantity = Mathf.Max(0f, item.targetQuantity - item.quantity);
+            double movement = 0d;
+            bool hasMovement = marketFeed.TryGetLatestPriceChange(marketProductId, out _, out _, out movement);
+            ProcurementDecision decision;
+            string explanation;
+            if (item.quantity <= item.reorderPoint || daysLeft <= leadTime + safetyDays)
+            { decision = ProcurementDecision.ReorderUrgent; explanation = "Stock cover is inside the replenishment window; avoid a stockout."; }
+            else if (hasMovement && movement >= 3d + skill * 0.35d && daysLeft > leadTime + safetyDays + 2f)
+            { decision = ProcurementDecision.WaitForPrice; explanation = "The verified quote has risen while stock covers the lead time; monitor before buying."; }
+            else if (hasMovement && movement <= -2d - skill * 0.2d)
+            { decision = ProcurementDecision.BuyNow; explanation = "The verified quote has fallen; experienced staff can act with better context."; }
+            else
+            { decision = orderQuantity > 0f ? ProcurementDecision.BuyNow : ProcurementDecision.StockAdequate; explanation = "Stock cover and the current quote do not indicate a strong reason to delay."; }
+
+            advice = new ProcurementAdvice {
+                Decision = decision, DaysOfStockRemaining = daysLeft, RecommendedOrderQuantity = orderQuantity,
+                CurrentUnitPrice = unitPrice, RecentPriceChangePercent = hasMovement ? movement : 0d,
+                AccountantSkillLevel = skill,
+                Explanation = explanation + (buyer == null ? " No procurement officer is assigned." :
+                    " Procurement lead: " + buyer.displayName + " (level " + buyer.skillLevel + ").")
+            };
+            return true;
+        }
+
+        public bool TryAdvanceBusinessDay(out long payrollPaid, out long payrollOutstanding, out string error)
+        {
+            payrollPaid = 0L; payrollOutstanding = 0L; error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            if (data.businessDay == long.MaxValue) { error = "Business day counter is exhausted."; return false; }
+            long previousDay = data.businessDay++;
+            var changed = new List<CompanyEmployeeRecord>();
+            var oldArrears = new List<long>();
+            for (int i = 0; i < data.employees.Count; i++)
+            {
+                CompanyEmployeeRecord employee = data.employees[i];
+                if (employee == null || !employee.employed) continue;
+                if (employee.unpaidWagesFundUnits > long.MaxValue - employee.dailyWageFundUnits)
+                { error = "Payroll liability overflow for " + employee.employeeId; RestorePayroll(changed, oldArrears, previousDay); return false; }
+                long due = employee.unpaidWagesFundUnits + employee.dailyWageFundUnits;
+                long payment = Math.Min(due, companySave.CompanyFunds);
+                if (payment > 0L && !companySave.TryAdjustFunds(-payment, out error))
+                { RestorePayroll(changed, oldArrears, previousDay); return false; }
+                changed.Add(employee); oldArrears.Add(employee.unpaidWagesFundUnits);
+                employee.unpaidWagesFundUnits = due - payment;
+                payrollPaid += payment; payrollOutstanding += employee.unpaidWagesFundUnits;
+                if (payment > 0L) AddLedger("payroll", "Daily payroll: " + employee.displayName, employee.employeeId, -payment);
+            }
+            if (Save(out error)) return true;
+            if (payrollPaid > 0L) companySave.TryAdjustFunds(payrollPaid, out _);
+            RestorePayroll(changed, oldArrears, previousDay);
+            return false;
+        }
+
+        private void RestorePayroll(List<CompanyEmployeeRecord> employees, List<long> arrears, long previousDay)
+        {
+            for (int i = 0; i < employees.Count; i++) employees[i].unpaidWagesFundUnits = arrears[i];
+            data.businessDay = previousDay;
+        }
+
+        public bool TryReconcileBooks(string accountantEmployeeId, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyEmployeeRecord accountant = FindEmployee(accountantEmployeeId);
+            if (accountant == null || accountant.role != CompanyEmployeeRole.Accountant || !accountant.employed)
+            { error = "An active accountant is required to reconcile the books."; return false; }
+            long xp = accountant.experiencePoints; int level = accountant.skillLevel;
+            AddExperience(accountant, 15);
+            if (Save(out error)) return true;
+            accountant.experiencePoints = xp; accountant.skillLevel = level;
+            return false;
+        }
+
+        private CompanyEmployeeRecord FindEmployee(string id) => data == null || string.IsNullOrWhiteSpace(id)
+            ? null : data.employees.Find(x => x != null && string.Equals(x.employeeId, id.Trim(), StringComparison.OrdinalIgnoreCase));
+        private CompanyInventoryRecord FindInventory(string id) => data == null || string.IsNullOrWhiteSpace(id)
+            ? null : data.inventory.Find(x => x != null && string.Equals(x.productId, id.Trim(), StringComparison.OrdinalIgnoreCase));
+        private CompanyEmployeeRecord FindMostExperienced(CompanyEmployeeRole role)
+        {
+            CompanyEmployeeRecord best = null;
+            if (data == null) return null;
+            foreach (CompanyEmployeeRecord candidate in data.employees)
+                if (candidate != null && candidate.employed && candidate.role == role &&
+                    (best == null || candidate.skillLevel > best.skillLevel)) best = candidate;
+            return best;
+        }
+        private static void AddExperience(CompanyEmployeeRecord employee, long amount)
+        {
+            employee.experiencePoints = Math.Min(long.MaxValue - amount, employee.experiencePoints) + amount;
+            employee.skillLevel = (int)Math.Min(1000L, employee.experiencePoints / ExperiencePerSkillLevel);
+        }
+        private void AddLedger(string category, string description, string employeeId, long amount)
+        {
+            data.ledger.Add(new CompanyLedgerEntry {
+                entryId = data.nextLedgerEntryId++, businessDay = data.businessDay,
+                timestampUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), category = category,
+                description = description, employeeId = employeeId ?? string.Empty, amountFundUnits = amount,
+                balanceAfterFundUnits = companySave == null ? 0L : companySave.CompanyFunds
+            });
+            if (data.ledger.Count > MaximumLedgerEntries) data.ledger.RemoveAt(0);
+        }
+        private bool EnsureReady(out string error)
+        {
+            error = string.Empty;
+            if (data == null) { error = "Business save is unavailable; existing data was not overwritten."; return false; }
+            if (companySave == null || !companySave.IsInitialized) { error = "Company career save must be initialized."; return false; }
+            return true;
+        }
+        private bool Save(out string error)
+        {
+            error = string.Empty;
+            if (!Validate(data, out error)) return false;
+            string temp = SavePath + ".tmp", backup = SavePath + ".bak";
+            try {
+                string directory = Path.GetDirectoryName(SavePath);
+                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+                File.WriteAllText(temp, JsonUtility.ToJson(data, true));
+                if (File.Exists(SavePath)) { File.Copy(SavePath, backup, true); File.Delete(SavePath); }
+                File.Move(temp, SavePath); return true;
+            } catch (Exception ex) {
+                error = "Could not save company business records: " + ex.Message;
+                if (!File.Exists(SavePath) && File.Exists(backup)) { try { File.Copy(backup, SavePath, true); } catch (Exception) { } }
+                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { }
+                return false;
+            }
+        }
+        private bool TryLoad(out CompanyBusinessSaveData loaded, out string error)
+        {
+            loaded = null; error = string.Empty;
+            string[] paths = { SavePath, SavePath + ".bak" };
+            for (int i = 0; i < paths.Length; i++) {
+                if (!File.Exists(paths[i])) continue;
+                try {
+                    CompanyBusinessSaveData candidate = JsonUtility.FromJson<CompanyBusinessSaveData>(File.ReadAllText(paths[i]));
+                    if (!Validate(candidate, out error)) continue;
+                    loaded = candidate; return true;
+                } catch (Exception ex) { error = ex.Message; }
+            }
+            if (!File.Exists(SavePath) && !File.Exists(SavePath + ".bak")) error = "No business save exists yet.";
+            return false;
+        }
+        private static bool Validate(CompanyBusinessSaveData value, out string error)
+        {
+            error = string.Empty;
+            if (value == null || value.schemaVersion != 1 || value.businessDay < 0 || value.nextLedgerEntryId < 1 ||
+                value.employees == null || value.inventory == null || value.ledger == null)
+            { error = "Business save header or collections are invalid."; return false; }
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (CompanyEmployeeRecord e in value.employees)
+                if (e == null || string.IsNullOrWhiteSpace(e.employeeId) || !ids.Add(e.employeeId) ||
+                    e.dailyWageFundUnits < 0 || e.unpaidWagesFundUnits < 0 || e.experiencePoints < 0 ||
+                    e.skillLevel != Math.Min(1000L, e.experiencePoints / ExperiencePerSkillLevel) ||
+                    !Enum.IsDefined(typeof(CompanyEmployeeRole), e.role))
+                { error = "Employee record is invalid."; return false; }
+            ids.Clear();
+            foreach (CompanyInventoryRecord item in value.inventory)
+                if (item == null || string.IsNullOrWhiteSpace(item.productId) || !ids.Add(item.productId) ||
+                    !Finite(item.quantity) || item.quantity < 0f || !Finite(item.reorderPoint) || item.reorderPoint < 0f ||
+                    !Finite(item.targetQuantity) || item.targetQuantity < item.reorderPoint ||
+                    !Finite(item.averageDailyUsage) || item.averageDailyUsage < 0f || item.supplierLeadTimeDays < 0 ||
+                    !Finite(item.supplierReliability) || item.supplierReliability < 0f || item.supplierReliability > 1f ||
+                    item.lastPurchasePriceFundUnits < 0 || item.lastPurchaseDay < 0)
+                { error = "Inventory record is invalid."; return false; }
+            long previous = 0;
+            foreach (CompanyLedgerEntry entry in value.ledger)
+                if (entry == null || entry.entryId <= previous || entry.entryId >= value.nextLedgerEntryId ||
+                    entry.businessDay < 0 || entry.timestampUnixSeconds < 0 || string.IsNullOrWhiteSpace(entry.category) ||
+                    entry.amountFundUnits == 0)
+                { error = "Accounting ledger entry is invalid."; return false; }
+                else previous = entry.entryId;
+            return true;
+        }
+        private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+    }
+}
