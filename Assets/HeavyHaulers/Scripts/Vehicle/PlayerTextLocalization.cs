@@ -120,9 +120,17 @@ namespace HeavyHaulers.Vehicle
             if (arguments == null || arguments.Length == 0)
                 return template;
 
+            object[] resolvedArguments = (object[])arguments.Clone();
+            for (int i = 0; i < resolvedArguments.Length; i++)
+            {
+                string argumentText = resolvedArguments[i] as string;
+                if (!string.IsNullOrEmpty(argumentText) && Entries.ContainsKey(argumentText))
+                    resolvedArguments[i] = Resolve(argumentText);
+            }
+
             try
             {
-                return string.Format(CultureInfo.InvariantCulture, template, arguments);
+                return string.Format(CultureInfo.InvariantCulture, template, resolvedArguments);
             }
             catch (FormatException)
             {
