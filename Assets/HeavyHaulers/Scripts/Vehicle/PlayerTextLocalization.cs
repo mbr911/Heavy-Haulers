@@ -159,7 +159,7 @@ namespace HeavyHaulers.Vehicle
 
         private static string ResolveMultiline(string source)
         {
-            string[] lines = source.Split('\n');
+            string[] lines = source.Replace("\\r\\n", "\\n").Replace('\\r', '\\n').Split('\\n');
             for (int i = 0; i < lines.Length; i++)
                 lines[i] = Resolve(lines[i]);
             return string.Join("\n", lines);
