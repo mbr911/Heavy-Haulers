@@ -166,6 +166,39 @@ The owner selected a **hybrid driver-operation concept for future discussion**:
 
 This is a future expansion, not a first-release requirement. The detailed simulation radius, autonomous behaviours, employee roles and management UI remain undecided.
 
+## Player-first identity and delegated company operations
+
+The company layer must never turn the main experience into an office-management game. The player's default day-to-day activity is to choose work, drive their own truck, load, haul, unload and maintain it. Company operations continue in the background within policies the player has approved.
+
+**Default operating mode: delegated / automatic.** When qualified staff are hired and assigned, routine work is handled without requiring the player to open management screens every session:
+- The accountant records transactions, tracks cash flow, wages, liabilities and reports.
+- Procurement staff monitor stock cover and supplier lead times, prepare and place permitted replenishment orders within approved budgets and supplier rules, and track deliveries.
+- Store staff record receipts and issues; mechanics handle only maintenance tasks and budget/parts permissions assigned to them.
+- Employee drivers may handle company-assigned jobs under the approved driver-operation model, while the player remains free to take and personally complete jobs at all company sizes.
+
+Automation must be bounded by explicit player-configurable policies: spending limits, minimum cash reserve, approved suppliers, stock thresholds, truck/job eligibility, maintenance priorities and whether a category is delegated at all. Staff must not invent prices, order unavailable or unmapped parts, exceed funds/credit limits, or silently make irreversible high-impact decisions. When authority or reliable data is missing, pause that action, preserve normal company records, and present a concise notification rather than demanding constant menu management.
+
+The player may inspect, override, pause, reassign or manually perform any delegated task. Manual management is optional, not a mandatory daily chore. If the player ignores the office/dashboard, routine delegated work should still proceed according to saved policies; the player should return to driving, not a queue of compulsory administrative chores.
+
+Company growth adds capacity and background activity, not a change in the player's identity. The player always has a personally controlled truck and access to suitable driving jobs.
+
+## Workshop parts must be real 3D components
+
+A workshop part is a physical vehicle component, not merely a label, icon or abstract performance modifier. Production workshop entries must use a dedicated 3D model of the actual component or a clearly documented compatible equivalent, with recognizable geometry, proportions, connectors, brackets, fasteners, material appearance and relevant subcomponents represented at the appropriate detail level.
+
+The workshop presentation should let the player inspect the part as a real object, rotate/zoom it, understand its dimensions and connection points, and see where/how it mounts on the selected truck. Installing or removing a part should update the truck's visible assembly using the same approved asset, not swap only a text label or hidden multiplier. Where feasible, show required adapters, hoses, wiring, brackets and mounting hardware as separate visible components.
+
+Visual and mechanical truth must agree: the model shown must be the component represented by the fitment record, part ID, stock item and installed configuration. Truck-specific geometry matters; do not reuse one generic turbo, axle, gearbox, tyre, brake assembly or dump body as if it were identical across all vehicles.
+
+Each production asset must have traceable references and a declared fidelity state:
+- **Prototype:** temporary gameplay representation only; never presented as an exact real-world part.
+- **Reference-based:** modelled from identified photographs, drawings, dimensions or catalog references; remaining assumptions are documented.
+- **Manufacturer-verified:** geometry and fitment checked against suitable manufacturer drawings/specifications or verified physical references.
+
+The target is manufacturer-faithful, recognizable geometry and correct fitment, not a primitive placeholder. Do not claim literal 100% dimensional accuracy unless authoritative dimensions and all relevant mounting interfaces have actually been verified. If a genuine source/model is unavailable, mark the asset as prototype/reference-based and keep it out of any view that promises exact manufacturer geometry. The production workshop must not silently substitute a cube, cylinder or generic icon for a real component.
+
+Mobile performance may use optimized meshes and levels of detail, but optimization must preserve the component's identity and visible silhouette. Detailed close-up inspection can use higher LOD assets while installed trucks use lighter versions of the same model.
+
 ## 12. Multiple cities — future expansion
 
 The first release has one primary city/development area. Later expansions may add multiple cities or project regions connected by longer-distance routes.
