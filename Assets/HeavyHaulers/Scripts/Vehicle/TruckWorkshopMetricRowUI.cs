@@ -21,13 +21,13 @@ namespace HeavyHaulers.Vehicle
         {
             if (metric == null) return;
             if (metricLabel != null)
-                metricLabel.text = PlayerTextLocalization.Resolve(metric.label);
+                PlayerTextLocalization.Set(metricLabel, metric.label);
             if (beforeAfterLabel != null)
-                beforeAfterLabel.text = PlayerTextLocalization.Resolve($"{metric.before:0.##} → {metric.after:0.##} {metric.unit}");
+                PlayerTextLocalization.Set(beforeAfterLabel, $"{metric.before:0.##} → {metric.after:0.##} {metric.unit}");
             if (deltaLabel != null)
-                deltaLabel.text = PlayerTextLocalization.Resolve($"{(metric.delta > 0f ? "+" : string.Empty)}{metric.delta:0.##} {metric.unit}");
+                PlayerTextLocalization.Set(deltaLabel, $"{(metric.delta > 0f ? "+" : string.Empty)}{metric.delta:0.##} {metric.unit}");
             if (interpretationText != null)
-                interpretationText.text = PlayerTextLocalization.Resolve(metric.interpretation);
+                PlayerTextLocalization.Set(interpretationText, metric.interpretation);
 
             bool improvement = metric.higherIsBetter ? metric.delta > 0f : metric.delta < 0f;
             bool adverse = metric.higherIsBetter ? metric.delta < 0f : metric.delta > 0f;
