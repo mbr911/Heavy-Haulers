@@ -47,23 +47,23 @@ Status: engineering inventory and release gate. This document distinguishes a so
 
 | Assembly | Evidence in project | Missing before a workshop replacement can be approved |
 |---|---|---|
-| Engine | DAF 615 family; DF naturally aspirated and DTD turbo alternatives | Exact installed variant, engine number/build, torque curve, turbo plumbing and mount dimensions |
-| Gearbox/driveline | S5-35/2 or AK5-35/2 family alternatives; exact installed box not selected | Exact gearbox, ratios, bellhousing, input spline, clutch match, prop-shaft lengths and flange pattern |
+| Engine | DAF F1600 DF/DTD factory instruction book (May 1971): 6.17 L; DF 126 DIN hp / 39 mkg at 1,400 rpm; DTD 136 DIN hp / 46 mkg at 1,500 rpm | Confirm whether the selected F218 reference is DF or DTD; source manual is F1600 family documentation, not a chassis-number build sheet; exact engine mounts and turbo plumbing still need measurement |
+| Gearbox/driveline | F1600 DF/DTD manual lists AK S-35/2 with fifth gear direct or overdrive | Confirm selected F218 box, ratios, bellhousing, input spline, clutch match, prop-shaft lengths and flange pattern |
 | Clutch | 310 mm DF or 350 mm DTD reference alternatives | Exact engine/gearbox combination, spline, flywheel, cover, release bearing and pedal actuation |
-| Axles | DAF 1635 rear axle; published 5.14/5.72/6.33 ratios | Exact axle and ratio, hub/wheel interfaces, load rating and brake-end configuration |
+| Axles | Factory manual lists rear axle type 1635; separate F1600 parts reference identifies 1635 TS/SS variants | Exact axle suffix and ratio, hub/wheel interfaces, load rating and brake-end configuration |
 | Brakes | Three materially different architectures are listed: vacuum hydraulic single circuit; air-assisted hydraulic dual circuit; air-operated mechanical dual circuit with rear spring brakes | Exact F218 chassis brake variant, master/booster/chambers, drums, lining dimensions and parking brake |
 | Suspension/chassis | Leaf springs | Spring pack dimensions/rate, axle rating, hanger/shackle geometry, damper lengths and chassis mounting points |
-| Wheels/tyres | 6.5x20 or 7.5x20 rims; 9.00x20 or 10.00x20 14-ply tyres in manual alternatives | Exact rim/tyre selection, offset, stud pattern, load/speed ratings and body/fender clearance |
+| Wheels/tyres | Factory manual: 6.5x20 or 7.5x20 rims; 9.00x20 or 10.00x20 14-ply tyres | Exact rim/tyre selection, offset, stud pattern, load/speed ratings and body/fender clearance |
 | Dump body/PTO | 6 m³ game body baseline only | Exact body tare/subframe, hinge, hoist cylinder, PTO/pump, reservoir, valve and hydraulic pressure/flow |
 
-**Workshop decision:** no non-original DAF powertrain, axle, brake, suspension, wheel or body part is approved yet. First identify the exact F218 build variant; the factory alternatives cannot be mixed into one assumed truck.
+**Workshop decision:** the factory manual now establishes the F1600 DF/DTD engine, gearbox, clutch actuation/diameter, axle, brake architecture alternatives and wheel/tyre families. It explicitly says it is not a major-repair manual; no non-original DAF powertrain, axle, brake, suspension, wheel or body part is approved yet. First identify the exact F218 build variant; the factory alternatives cannot be mixed into one assumed truck.
 
 ### Toyota DA116 (1976)
 
 | Assembly | Evidence in project | Missing before a workshop replacement can be approved |
 |---|---|---|
-| Engine | Toyota 2D six-cylinder diesel, 6.494 L | Exact engine suffix, output/torque curve, mounts, flywheel and cooling interfaces |
-| Gearbox | Toyota DA116-H catalogue lists 5FD, five-speed shift type | Exact chassis suffix, gearbox ratios, bellhousing, input spline, clutch and prop-shaft interfaces |
+| Engine | Toyota DA116 OEM parts catalogue: frame DA116, engine 2D; catalogue spans 1974–2001 | Exact 1976 dump-truck body/chassis suffix and engine serial; the catalogue view found is BTR (cab-behind-engine, excluding dump truck), so it cannot alone prove this tipper's exact build; output/torque curve, mounts and cooling interfaces remain open |
+| Gearbox | DA116 OEM parts catalogue lists 5FD / 5-speed floor shift; another DA116-Q parts catalogue shows the 5F family | Exact dump-truck chassis suffix, gearbox ratios, bellhousing, input spline, clutch and prop-shaft interfaces |
 | Clutch | No confirmed diameter for selected 1976 build | Diameter, spline, cover, release mechanism and torque capacity |
 | Axles/differential | Exact axle family and ratio not confirmed | Axle code, ratio, carrier, spline, hub and rated loads |
 | Brakes | Air-brake parts appear for some DA115/116 variants | Exact 1976 chassis brake code and whether air, hydraulic or assisted system is installed |
@@ -77,16 +77,16 @@ Status: engineering inventory and release gate. This document distinguishes a so
 
 | Assembly | Evidence in project | Missing before a workshop replacement can be approved |
 |---|---|---|
-| Engine | Weichai WP10.380E22, 9.726 L, 380 hp | Matching engine serial/build, full torque curve, mounts and exact cooling/charge-air limits |
-| Gearbox | FAST 12JSD200T-B recorded for selected reference | Gear ratios/reverse, input/output spline, bellhousing, clutch cover and prop-shaft flange data |
-| Clutch | 430 mm reference | Exact clutch kit/spline/flywheel/release system and torque rating |
+| Engine | Manufacturer-listed SX3255DT404: Weichai WP10.380E22, 9.726 L, 380 hp | Matching engine serial/build, full torque curve, mounts and exact cooling/charge-air limits |
+| Gearbox | Manufacturer-listed SX3255DT404: FAST 12JSD200T-B + QH50 | Gear ratios/reverse, input/output spline, bellhousing, clutch cover and prop-shaft flange data; preserve the QH50 suffix when ordering parts |
+| Clutch | Manufacturer-listed 430 mm diaphragm clutch | Exact clutch kit/spline/flywheel/release system and torque rating |
 | Axles | 6x4 tandem; reported rear ratio 5.262; axle ratings recorded | Exact HANDE/MAN axle variant, inter-axle/differential options, carrier/spline and hub interfaces |
-| Brakes | Dual-circuit air brakes, spring parking brake and exhaust brake | Exact chamber/diaphragm sizes, drum/cam/lining dimensions, ABS sensor/ring and compressor/air-dryer specs |
+| Brakes | Manufacturer-listed dual-circuit compressed-air service brake, spring-controlled parking brake and engine exhaust brake; ABS is also described in the product features | Exact chamber/diaphragm sizes, drum/cam/lining dimensions, ABS sensor/ring and compressor/air-dryer specs |
 | Suspension/chassis | Leaf springs; front/rear axle ratings documented | Spring pack dimensions/rates, hanger geometry, dampers, anti-roll geometry and frame brackets |
 | Wheels/tyres | Not yet exact-variant locked | Rim, offset, PCD, hub pilot, tyre size/load/speed and dual-wheel clearance |
 | Dump body/PTO | 16 m³ game body baseline | Body tare, subframe, hinge, hoist cylinder, PTO/pump flow/pressure, reservoir and valve interfaces |
 
-**Workshop decision:** no duplicate exhaust-brake upgrade. A different gearbox, clutch, axle or brake component requires exact F3000 build compatibility; same brand/model family is not sufficient.
+**Workshop decision:** no duplicate exhaust-brake upgrade. The selected manufacturer listing now identifies the SX3255DT404 configuration and its 12JSD200T-B + QH50 transmission, 430 mm clutch, 16T rear axle/5.262, 850x300 frame, leaf springs, 400 L tank and 12.00R20 tyres. A different gearbox, clutch, axle or brake component still requires exact F3000 build compatibility; same brand/model family is not sufficient.
 
 ### Renault Kerax 380.34 6x4
 
@@ -94,14 +94,14 @@ Status: engineering inventory and release gate. This document distinguishes a so
 |---|---|---|
 | Engine | Renault DXi 11 family, 10.8 L | Exact engine rating/build, torque curve, turbo/cooling and mounting interfaces |
 | Gearbox | ZF 16S1830 is a research candidate only | Confirm installed box, exact ratio set, bellhousing, input spline, output flange and PTO provision |
-| Clutch | 430 mm appears in a third-party candidate sheet only | Authenticated clutch specification, spline, cover, flywheel and release system |
+| Clutch | Third-party Kerax 380.34 build sheet reports 430 GD 900 / 430 MFZ, cerametallic single plate, air-assisted hydraulic actuation | Authenticated build sheet, spline, cover, flywheel and release system |
 | Axles | 6x4; PMR3361 tandem/hub reduction is a research candidate | Exact axle/tandem code, ratio, hub reduction, locks, carrier, shafts and ratings |
-| Brakes | Exact service-brake architecture not confirmed | Exact air/hydraulic architecture, chambers, discs/drums, ABS/EBS and parking brake |
+| Brakes | Third-party build sheet reports two-circuit electropneumatic EBS, drum brakes, 410 mm drums, 175 mm front / 200 mm rear lining width and parking brake on three axles | Authenticated build sheet and exact chamber, slack adjuster, drum/lining, ABS/EBS and parking-brake part numbers |
 | Suspension/chassis | Not confirmed for selected build | Frame variant, spring/air-suspension type, axle loads, mounts and travel |
-| Wheels/tyres | Not confirmed | Rim/hub/offset, tyre size/load/speed and clearance |
-| Dump body/PTO | 16 m³ game body baseline | Exact body/subframe/hoist and engine/gearbox PTO pump configuration |
+| Wheels/tyres | Third-party build sheet reports M.13 R22.5 XZY2 / XDY3 steel disc wheels | Authenticate exact tyre and rim variant, hub/offset, load/speed and clearance |
+| Dump body/PTO | Third-party build sheet reports ZF PTO S81B, hollow splined outlet for flanged pump, 1,000 Nm, ratios 0.92/1.09, position 15h; engine PTO listed absent | Authenticate exact body/subframe/hoist and gearbox PTO configuration; do not assume engine PTO exists |
 
-**Workshop decision:** keep gearbox, clutch, axle and brake upgrades blocked. Do not promote third-party candidate sheet data into confirmed production fitment.
+**Workshop decision:** the third-party sheet provides useful candidate details (374 hp/1,800 Nm DXi11, ZF 16S1830 16+2, 430 mm clutch, PMR3361 tandem/hub reduction, PTO S81B, EBS/drums and M.13 R22.5 tyres), but it is not an authenticated factory build record. Keep gearbox, clutch, axle and brake upgrades blocked until the exact truck's build sheet confirms these details.
 
 ### Hino 700 ZS 4041 6x4
 
@@ -116,7 +116,7 @@ Status: engineering inventory and release gate. This document distinguishes a so
 | Wheels/tyres | Exact selected wheel/tyre build not locked | Rim, offset, PCD, hub pilot, tyre load/speed ratings and clearance |
 | Dump body/PTO | 18 m³ game body baseline | Body tare/subframe, hinge, hoist, PTO/pump, tank, valve and axle load distribution |
 
-**Workshop decision:** do not infer ZS 4041 engine-specific details from a ZS 4141 brake/engine sheet. Brake architecture is documented, but replacement part numbers and physical fitment still need exact variant evidence.
+**Workshop decision:** do not infer ZS 4041 engine-specific details from a ZS 4141 brake/engine sheet. A Hino chassis workshop manual (S1-YFSE16A) is indexed for ZS1E/E13C and contains dedicated factory chapters for clutch, transmission, PTO, propeller shafts, differential, brakes, ABS, axles, wheels/tyres, suspension and chassis. This is the correct source family to obtain next; the selected 4041 component part numbers and dimensions still need exact variant evidence.
 
 ### Ural NEXT 55571-5121-74 6x6
 
@@ -166,3 +166,12 @@ These are investigation categories, not approved purchasable parts. Each must re
 ## Release gate
 
 Until the remaining per-truck records are populated, the workshop must show those parts as unavailable/under engineering review rather than letting a player install a plausible-looking but unverified combination.
+
+
+## Additional source records checked
+
+- DAF F1600 DF/DTD factory instruction book (May 1971), technical data and maintenance sections: https://www.oudedaftechniek.nl/wp-content/uploads/2021/05/Daf-F-1600-DF-DTD-Instructieboekje.pdf. It documents DF/DTD engine ratings, AK S-35/2, clutch diameters/actuation, rear axle 1635, brake alternatives and wheel/tyre alternatives. It is family documentation, not proof of the exact F218 serial build.
+- Shacman manufacturer SX3255DT404 F3000 6x4 dump-truck listing: https://www.shacman-truck.com/dump-truck/shacman-f3000-6x4-dump-truck.html. It lists the WP10.380E22, FAST 12JSD200T-B + QH50, HANDE/MAN axles, 430 mm diaphragm clutch, 5.262 rear ratio, frame, leaf springs, 400 L tank, 12.00R20 tyres and brake architecture.
+- Toyota DA116 OEM parts catalogue (frame DA116, engine 2D, 5FD, 5F floor shift; body code shown as BTR): https://www.megazip.net/zapchasti-dlya-avtomobilej/toyota/heavy-duty-truck-38581/da116-56991/da116-h-933186. BTR is not the selected dump-body build, so exact tipper variant remains unresolved.
+- Renault Kerax 380.34 6x4 personalized third-party build sheet: https://de.scribd.com/document/145207343/Renault-Kerax-6x4-Re2484. Candidate data only; not an authenticated Renault factory build record.
+- Hino 700 chassis workshop manual S1-YFSE16A index (applicable ZS1E/E13C series): https://www.emanualonline.com/trucks/hino/700-series-profia/hino-700-series-factory-workshop-service-manual-emo-38575. The preview identifies the factory chapters needed for the remaining chassis fitment investigation.
