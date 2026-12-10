@@ -148,7 +148,8 @@ Also inspect the offline-first market pricing implementation:
 - `TruckFuelStation`, `TruckMaintenanceStation` and `MaterialLoadingStation` can resolve product IDs from a market feed, retaining serialized configured values as fallback.
 - `TruckWorkshopSystem` requires a current market quote for every physical replacement part and atomically commits the price with the installed build; configuration-only selectors do not charge. Review rollback and persistence boundaries. `TruckGarageUI` revalidates the same resolved market quote immediately before purchase.
 - `TruckGarageOffer` can specify a `marketProductId`; a configured but missing quote blocks the offer purchase. Verify that the resolved price is the same price revalidated at purchase time.
-- The live provider endpoint is intentionally blank. Do not claim live internet pricing is active, and do not invent a provider, exchange rate or supplier quote.
+- `Assets/Plugins/Android/AndroidManifest.xml` explicitly requests INTERNET and ACCESS_NETWORK_STATE. Verify the merged manifest and Player Settings in Unity; `ProjectSettings/ProjectSettings.asset` was not present at the expected path in this branch snapshot.
+- The live provider endpoint is intentionally blank. Do not claim live internet pricing is active, and do not invent a provider, exchange rate or supplier quote. Market feed and status UI components still need production scene/Canvas wiring.
 - Workshop per-part purchase transactions and invoice/history wiring remain incomplete. A market quote never overrides mechanical fitment validation.
 - Editor tests for pricing arithmetic and snapshot freshness are authored, not executed unless Unity test-run evidence is available.
 
