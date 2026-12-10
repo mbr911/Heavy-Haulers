@@ -385,11 +385,12 @@ namespace HeavyHaulers.Vehicle
             CompanyInventoryRecord item = FindInventory(productId);
             CompanyEmployeeRecord buyer = FindEmployee(procurementEmployeeId);
             if (item == null || buyer == null || buyer.role != CompanyEmployeeRole.ProcurementOfficer ||
-                string.IsNullOrWhiteSpace(supplierName) || !Finite(quantity) || quantity <= 0f ||
-                string.IsNullOrWhiteSpace(item.marketProductId) || marketFeed == null ||
+                string.IsNullOrWhiteSpace(supplierName) || item == null || string.IsNullOrWhiteSpace(item.supplierName) ||
+                !string.Equals(item.supplierName.Trim(), supplierName.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                !Finite(quantity) || quantity <= 0f || string.IsNullOrWhiteSpace(item.marketProductId) || marketFeed == null ||
                 !TryGetUsableMarketPrice(item.marketProductId, out long unitPrice) || unitPrice <= 0L)
             {
-                error = "A stock item, named supplier, procurement officer, positive quantity and current mapped market quote are required.";
+                error = "A configured supplier, procurement officer, positive quantity and current mapped market quote are required.";
                 return false;
             }
 
@@ -502,10 +503,11 @@ namespace HeavyHaulers.Vehicle
             CompanyPurchaseOrderRecord order = FindPurchaseOrder(orderId);
             if (order == null || order.cancelled || order.receivedQuantity > 0f)
             { error = "Only an order with no received deliveries can be cancelled and fully refunded."; return false; }
-            refundedFunds = order.totalCostFundUnits;
+            long refundAmount = order.totalCostFundUnits;
             List<CompanyLedgerEntry> oldLedger = new List<CompanyLedgerEntry>(data.ledger);
             long oldNextLedgerId = data.nextLedgerEntryId;
-            if (!TryAdjustCompanyFunds(refundedFunds, out error)) return false;
+            if (!TryAdjustCompanyFunds(refundAmount, out error)) return false;
+            refundedFunds = refundAmount;
             order.cancelled = true;
             AddLedger("inventory-order-refund", "Cancelled purchase order " + order.orderId + " from " + order.supplierName,
                 order.procurementEmployeeId, refundedFunds);
@@ -514,7 +516,7 @@ namespace HeavyHaulers.Vehicle
             order.cancelled = false;
             data.ledger = oldLedger;
             data.nextLedgerEntryId = oldNextLedgerId;
-            if (!TryAdjustCompanyFunds(-refundedFunds, out string rollbackError))
+            if (!TryAdjustCompanyFunds(-refundAmount, out string rollbackError))
                 error += " Purchase-order refund rollback failed: " + rollbackError;
             return false;
         }
