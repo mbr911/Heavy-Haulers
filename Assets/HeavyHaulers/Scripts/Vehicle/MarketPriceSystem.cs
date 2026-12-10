@@ -298,6 +298,12 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public void ReportSourceStatus(string message)
+        {
+            if (!string.IsNullOrWhiteSpace(message))
+                LastRefreshMessage = message;
+        }
+
         public bool TryMergeExchangeRates(MarketCurrencyRate[] incomingRates, out string error)
         {
             error = string.Empty;
