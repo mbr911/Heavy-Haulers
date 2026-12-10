@@ -64,7 +64,12 @@
         "freeOpenData": true,
         "license": "CC BY 4.0",
         "endpoint": "https://ratesudan.com/api/v1/rates",
-        "status": "Candidate; raw response schema and attribution implementation must be verified before use"
+        "status": "Direct CSV adapter implemented; confirm raw CSV headers and live Unity network behaviour before release.",
+        "csvEndpoints": [
+          "https://www.ratesudan.com/data/parallel.csv",
+          "https://www.ratesudan.com/data/banks.csv"
+        ],
+        "adapter": "RateSudanCsvAdapter.cs parses the public CSV headers and creates separate parallel-market-buy/sell and bank-buy/sell rate lanes."
       },
       {
         "name": "Central Bank of Sudan",
