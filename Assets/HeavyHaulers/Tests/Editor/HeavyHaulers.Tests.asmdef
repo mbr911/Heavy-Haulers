@@ -2,7 +2,8 @@
   "name": "HeavyHaulers.Tests",
   "rootNamespace": "HeavyHaulers.Tests",
   "references": [
-    "HeavyHaulers.Runtime"
+    "HeavyHaulers.Runtime",
+    "HeavyHaulers.Editor"
   ],
   "includePlatforms": [
     "Editor"
