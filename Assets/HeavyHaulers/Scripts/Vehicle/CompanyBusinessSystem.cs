@@ -385,7 +385,7 @@ namespace HeavyHaulers.Vehicle
             CompanyInventoryRecord item = FindInventory(productId);
             CompanyEmployeeRecord buyer = FindEmployee(procurementEmployeeId);
             if (item == null || buyer == null || buyer.role != CompanyEmployeeRole.ProcurementOfficer ||
-                string.IsNullOrWhiteSpace(supplierName) || item == null || string.IsNullOrWhiteSpace(item.supplierName) ||
+                string.IsNullOrWhiteSpace(supplierName) || string.IsNullOrWhiteSpace(item.supplierName) ||
                 !string.Equals(item.supplierName.Trim(), supplierName.Trim(), StringComparison.OrdinalIgnoreCase) ||
                 !Finite(quantity) || quantity <= 0f || string.IsNullOrWhiteSpace(item.marketProductId) || marketFeed == null ||
                 !TryGetUsableMarketPrice(item.marketProductId, out long unitPrice) || unitPrice <= 0L)
