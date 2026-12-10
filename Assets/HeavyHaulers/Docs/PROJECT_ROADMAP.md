@@ -99,6 +99,7 @@
 - [ ] Add employee drivers, wages and offline job simulation while preserving the player's own active truck-driving role at every company size.
 - [x] Allow workshop parts to declare optional company-stock requirements; validate availability and issue configured spare-part quantities to the company inventory ledger on installation.
 - [ ] Author verified spare-part-to-inventory mappings and quantities for each launch truck; connect supplier orders/receipts and durable cross-save transaction recovery.
+- [x] Add workshop-part visual fidelity metadata, traceable source-reference requirements, optional mandatory 3D prefab enforcement, and Editor regression tests for production visual requirements.
 
 ## Milestone 4.25 — Delegated company operations and real workshop assets
 - [ ] Keep the player as the permanently active primary truck driver; all management systems remain optional support layers.
