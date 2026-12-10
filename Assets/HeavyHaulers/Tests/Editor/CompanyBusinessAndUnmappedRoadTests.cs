@@ -86,6 +86,17 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void InventoryConsumptionRejectsUsageCounterOverflow()
+        {
+            var item = new CompanyInventoryRecord {
+                productId = "oil-filter", quantity = 2f, totalConsumedQuantity = float.MaxValue
+            };
+            Assert.That(CompanyBusinessSystem.CanConsumeStock(item, 1f), Is.False);
+            item.totalConsumedQuantity = 3f;
+            Assert.That(CompanyBusinessSystem.CanConsumeStock(item, 1f), Is.True);
+        }
+
+        [Test]
         public void InventoryReceiptsRejectOverflowAndWrongMarketProductMapping()
         {
             var item = new CompanyInventoryRecord {
