@@ -50,8 +50,9 @@ namespace HeavyHaulers.Vehicle
             if (refreshButton != null)
                 refreshButton.interactable = true;
 
-            string cacheState = marketFeed.IsUsingCachedSnapshot ? "Offline/cache" : "Online/latest";
             MarketPriceSnapshot snapshot = marketFeed.CurrentSnapshot;
+            string cacheState = snapshot == null ? "No verified data" :
+                marketFeed.IsUsingCachedSnapshot ? "Offline/cache" : "Online/latest";
             if (snapshot == null)
             {
                 SetText(marketStatusText, cacheState + " | " + marketFeed.LastRefreshMessage);
@@ -77,7 +78,7 @@ namespace HeavyHaulers.Vehicle
                 string direction = changePercent > 0.0001d ? "up" :
                     changePercent < -0.0001d ? "down" : "unchanged";
                 SetText(selectedPriceText,
-                    "Current: " + currentPrice.ToString("N0") + " SDG | Previous: " +
+                    "Current: " + historyPrice.ToString("N0") + " SDG | Previous: " +
                     previousPrice.ToString("N0") + " SDG | " + direction + " " +
                     Math.Abs(changePercent).ToString("0.0") + "%");
             }
