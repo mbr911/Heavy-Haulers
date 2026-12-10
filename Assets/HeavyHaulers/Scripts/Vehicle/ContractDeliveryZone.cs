@@ -90,8 +90,10 @@ namespace HeavyHaulers.Vehicle
 
         private void RegisterAndTryComplete(TruckVehicleController truck)
         {
-            string siteId = DeliverySiteId;
-            if (contractBoard == null || string.IsNullOrWhiteSpace(siteId))
+            WorldWorkSiteIdentity identity = WorkSiteIdentity;
+            string siteId = identity != null ? identity.SiteId : null;
+            if (contractBoard == null || identity == null ||
+                !identity.AcceptsContractDeliveries || string.IsNullOrWhiteSpace(siteId))
                 return;
 
             if (!contractBoard.RegisterTruckAtDeliverySite(truck, siteId, out _))
