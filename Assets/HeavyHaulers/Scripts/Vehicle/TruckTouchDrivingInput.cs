@@ -175,7 +175,7 @@ namespace HeavyHaulers.Vehicle
             if (vehicle == null)
             {
                 if (gearStatusText != null) PlayerTextLocalization.Set(gearStatusText, "--");
-                if (transmissionModeText != null) transmissionModeText.text = "--";
+                PlayerTextLocalization.Set(transmissionModeText, "--");
                 return;
             }
 
