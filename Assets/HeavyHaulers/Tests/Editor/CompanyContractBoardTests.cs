@@ -295,6 +295,35 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void DestroyedTruckCannotLeavePendingDeliveryProgressOrSessionBehind()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateTruckWithPendingDelivery("OrphanedDeliveryTruck");
+            try
+            {
+                TruckVehicleController truck = truckObject.GetComponent<TruckVehicleController>();
+                Object.DestroyImmediate(truck);
+
+                MethodInfo flushMethod = typeof(CompanyContractBoard).GetMethod(
+                    "FlushPendingDeliveryProgress", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(flushMethod);
+                object[] arguments = { string.Empty };
+                Assert.IsTrue((bool)flushMethod.Invoke(board, arguments), arguments[0] as string);
+
+                Assert.AreEqual(1f, saveObject.GetComponent<CompanySaveSystem>().ActiveContractDeliveredVolumeCubicMetres);
+                Assert.AreEqual(0f, GetPendingDeliveryVolume());
+                var sessions = (System.Collections.IDictionary)typeof(CompanyContractBoard).GetField(
+                    "deliverySessions", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board);
+                Assert.AreEqual(0, sessions.Count,
+                    "A destroyed truck must not leave an orphaned delivery session blocking future deliveries.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+            }
+        }
+
+        [Test]
         public void DestroyingDeliveryTruckFlushesPendingDeliveryProgressBeforeRemoval()
         {
             Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
