@@ -27,6 +27,13 @@ namespace HeavyHaulers.Vehicle
         MountingAdapter
     }
 
+    public enum TruckPartVisualFidelity
+    {
+        GameplayPrototype,
+        ReferenceBased,
+        ManufacturerVerified
+    }
+
     [Serializable]
     public sealed class TruckWorkshopPart
     {
@@ -37,6 +44,10 @@ namespace HeavyHaulers.Vehicle
         [TextArea] public string description;
         [TextArea] public string fitmentNote;
         public GameObject visualPrefab;
+        [Header("3D asset provenance and production requirements")]
+        public TruckPartVisualFidelity visualFidelity = TruckPartVisualFidelity.GameplayPrototype;
+        [TextArea] public string visualSourceReference;
+        public bool requiresVisualPrefabForInstallation;
         public string visualMountPath;
         public string adapterInterfaceId;
         public string[] compatibleTruckIds = Array.Empty<string>();
@@ -1188,6 +1199,21 @@ namespace HeavyHaulers.Vehicle
             return modifiers;
         }
 
+        public static bool ValidateVisualAssetRequirements(TruckWorkshopPart part, out string error)
+        {
+            error = string.Empty;
+            if (part == null)
+            { error = "Workshop part definition is missing."; return false; }
+            if (part.requiresVisualPrefabForInstallation && part.visualPrefab == null)
+            { error = part.displayName + " requires its real 3D visual prefab before installation."; return false; }
+            if (part.visualFidelity != TruckPartVisualFidelity.GameplayPrototype &&
+                string.IsNullOrWhiteSpace(part.visualSourceReference))
+            { error = part.displayName + " needs a source reference for its declared 3D fidelity."; return false; }
+            if (part.visualFidelity == TruckPartVisualFidelity.ManufacturerVerified && part.visualPrefab == null)
+            { error = part.displayName + " cannot be manufacturer-verified without an assigned 3D asset."; return false; }
+            return true;
+        }
+
         private bool ValidateBuild(IList<string> candidateIds, out string error)
         {
             error = string.Empty;
@@ -1202,6 +1228,7 @@ namespace HeavyHaulers.Vehicle
             {
                 if (!ids.Add(id)) { error = "Build contains duplicate part IDs."; return false; }
                 if (!TryGetPart(id, out TruckWorkshopPart part)) { error = "Unknown installed part: " + id; return false; }
+                if (!ValidateVisualAssetRequirements(part, out error)) return false;
                 if (!IsCompatible(part, out error)) return false;
                 if (!slots.Add(part.slotId)) { error = "Duplicate workshop slot: " + part.slotId; return false; }
                 if (part.requiresFuturePhysicsSystem) { error = "Required physics subsystem is not connected for " + part.displayName; return false; }
