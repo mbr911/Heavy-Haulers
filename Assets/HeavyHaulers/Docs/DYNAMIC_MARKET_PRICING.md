@@ -10,6 +10,7 @@ The market is offline-first. The game can be played without an internet connecti
 
 - `MarketPriceSystem.cs` contains the quote model, price calculation engine and `MarketPriceFeedClient`.
 - `RateSudanCsvAdapter.cs` downloads and normalizes Rate Sudan parallel-market and bank CSV rates into separate rate lanes.
+- `MarketPriceRuntimeBootstrap.cs` creates a persistent market service before scene load and attaches the Rate Sudan adapter automatically. Fuel, maintenance, material supplier, garage and workshop components auto-connect to the singleton if no explicit reference is assigned.
 - `Assets/Plugins/Android/AndroidManifest.xml` explicitly declares Android `INTERNET` and `ACCESS_NETWORK_STATE` permissions. The Unity Player Settings / merged Android manifest still need verification in a Unity Android build.
 - Refresh cadence defaults to 24 hours.
 - A cached snapshot is accepted for up to 72 hours.
@@ -93,4 +94,4 @@ The garage now supports quote-based purchase prices for configured truck offers,
 - Rate Sudan FX: source adapter and public CSV URLs configured; live response parsing and Android network execution remain unverified until Unity testing.
 - Product quotes: normalized supplier-price feed not configured; no real tyre/truck/part/fuel/labour prices are seeded.
 - Android permissions: explicit manifest declarations added; merged manifest and Player Settings not verified because Unity Editor/build tooling is not available in this session.
-- Scene wiring: the market feed client and status UI are source components; they still need to be placed and assigned in the production bootstrap/Canvas.
+- Runtime service wiring: automatic persistent bootstrap and gameplay component references are implemented. `MarketPriceStatusUI` still needs to be placed in the production Canvas for the dedicated status/history panel.
