@@ -174,3 +174,10 @@ The first-open workflow deliberately does not fetch unverified third-party model
 - Aligned the DAF model assembly wizard's default folders with the shared asset pipeline and expanded the six-truck workspace layout, including per-truck LOD part-export folders.
 - Added a persistent gameplay-driven company calendar that advances daily payroll without dashboard interaction (provisional 3,600-second business day; no offline progression or partial-day persistence yet).
 - These changes are source-level preparation only. The repository's latest successful Action packages a review ZIP; Unity compilation, Editor tests, generated assets, Play Mode and Android validation have not yet run.
+
+
+## Work-site authoring utility — 2026-12-10
+
+- Added a Unity Editor window to create canonical work-site prefab shells with shared site/region identity, road-route access point, and the appropriate supplier/quarry loading trigger and/or delivery trigger.
+- The utility creates reusable authoring shells only. Material definitions, verified densities/prices, contract records, site visuals/colliders and final entrance placement remain explicit authoring tasks; no economic or geographic values are invented.
+- Added Editor tests for supplier and delivery shell composition and invalid input rejection. Unity execution and compilation remain pending.
