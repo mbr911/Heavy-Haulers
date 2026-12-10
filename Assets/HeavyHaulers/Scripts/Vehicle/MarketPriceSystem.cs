@@ -375,10 +375,15 @@ namespace HeavyHaulers.Vehicle
             {
                 MarketPriceSnapshot cached = JsonUtility.FromJson<MarketPriceSnapshot>(File.ReadAllText(path));
                 long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                if (!MarketPriceEngine.IsSnapshotFresh(cached, now, MaximumSnapshotAgeSeconds) ||
-                    !ValidateSnapshot(cached, out string validationError))
+                if (!MarketPriceEngine.IsSnapshotFresh(cached, now, MaximumSnapshotAgeSeconds))
                 {
-                    LastRefreshMessage = "Cached market snapshot is stale or invalid: " + validationError;
+                    LastRefreshMessage = "Cached market snapshot is stale.";
+                    return false;
+                }
+
+                if (!ValidateSnapshot(cached, out string validationError))
+                {
+                    LastRefreshMessage = "Cached market snapshot is invalid: " + validationError;
                     return false;
                 }
 
