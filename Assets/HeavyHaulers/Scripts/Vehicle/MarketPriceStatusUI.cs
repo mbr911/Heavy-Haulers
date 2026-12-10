@@ -60,8 +60,13 @@ namespace HeavyHaulers.Vehicle
                 refreshButton.interactable = true;
 
             MarketPriceSnapshot snapshot = marketFeed.CurrentSnapshot;
+            bool cachedSnapshotStale = snapshot != null &&
+                !MarketPriceEngine.IsSnapshotFresh(
+                    snapshot, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), 72L * 60L * 60L);
             string cacheState = snapshot == null ? "No verified data" :
-                marketFeed.IsUsingCachedSnapshot ? "Offline/cache" : "Online/latest";
+                marketFeed.IsUsingCachedSnapshot
+                    ? cachedSnapshotStale ? "Offline/cache (stale)" : "Offline/cache"
+                    : "Online/latest";
             if (snapshot == null)
             {
                 SetText(marketStatusText, cacheState + " | " + marketFeed.LastRefreshMessage);
