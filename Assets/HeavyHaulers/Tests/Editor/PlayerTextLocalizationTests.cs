@@ -86,6 +86,15 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void DynamicAndMultilinePlayerTextUsesTheSelectedLanguage()
+        {
+            Assert.IsTrue(PlayerTextLocalization.SetLanguage(PlayerInterfaceLanguage.Arabic, out string error), error);
+            Assert.AreEqual("الوقود: 12 لتر", PlayerTextLocalization.Resolve("Fuel: 12 L"));
+            Assert.AreEqual("يوم العمل: 2\\nرصيد الشركة: 120",
+                PlayerTextLocalization.Resolve("Business day: 2\\nCompany funds: 120 SDG"));
+        }
+
+        [Test]
         public void MissingArabicValueFallsBackToEnglish()
         {
             Type type = typeof(PlayerTextLocalization);
