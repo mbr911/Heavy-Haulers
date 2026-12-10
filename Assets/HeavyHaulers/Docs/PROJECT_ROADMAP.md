@@ -52,7 +52,9 @@
 - [ ] Author production road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
 - [ ] Populate procedural unmapped side-track anchors, including branches that reconnect to the same road, connect two mapped roads, or lead to work areas without navigation registration.
 - [ ] Validate junction-to-road mouth alignment and author final non-convex/complex junction layouts in Unity.
-- [ ] Add fixed loading sites by material category.
+- [x] Add a canonical work-site identity linking supplier/delivery components to stable region IDs; require supplier/quarry identity before stockpile initialization.
+- [x] Validate contracts against actual destination identities, physical delivery zones, supplier material categories, and road endpoints in the shared region catalog.
+- [ ] Author fixed supplier and construction sites using the shared identity, then validate streamed placement and road access in Unity.
 
 ## Milestone 3.5 — Touch driving controls
 - [x] Add configurable steering slider binding and gear up/down, reverse, neutral and transmission-mode touch actions.
@@ -97,7 +99,8 @@
 - [x] Add accountant/procurement staff experience progression and quote-aware stock/reorder advice based on stock cover, supplier lead time/reliability and recent market movement.
 - [x] Add verified-market-quote inventory purchases with company-fund deduction and rollback; stock receipt and purchase ledger are persisted.
 - [x] Add schema-2 supplier purchase orders with schema-1 migration, quote-locked payment at order placement, expected delivery days, partial receipts with unique references, and full cancellation refunds before first receipt.
-- [ ] Connect the game calendar to `TryAdvanceBusinessDay`, author actual staff/salary/stock records and build the accounting/inventory UI.
+- [x] Connect a persistent gameplay-time calendar to `TryAdvanceBusinessDay` so payroll advances without dashboard interaction.
+- [ ] Persist partial-day calendar progress across app restarts, align it with day/night time, author actual staff/salary/stock records and build the accounting/inventory UI.
 - [ ] Add employee drivers, wages and offline job simulation while preserving the player's own active truck-driving role at every company size.
 - [x] Allow workshop parts to declare optional company-stock requirements; validate availability and issue configured spare-part quantities to the company inventory ledger on installation.
 - [ ] Author verified spare-part-to-inventory mappings and quantities for each launch truck; connect supplier orders/receipts and durable cross-save transaction recovery.
@@ -156,6 +159,11 @@ The first-open workflow deliberately does not fetch unverified third-party model
 
 ## Latest source preparation batch — 2026-12-10
 
+- Added canonical `WorldWorkSiteIdentity` linking supplier stations and delivery zones to region IDs; contract destinations must resolve to an explicitly delivery-capable site.
+- Added cross-system validation that checks road endpoints against region catalogs, contract destination IDs against placed site identities, destination trigger presence, and contract materials against linked supplier stations.
+- Added an Editor audit of prefab/scene work sites, supplier stockpile IDs, contract-board definitions and first-open readiness reporting.
+- Career bootstrap now discovers scene services and all material stations, enforces one central career save/contract board, and wires delivery triggers to the shared board.
+- Loading now rejects trucks attached to a different career save; stockpile reduction and truck payload persistence use the same atomic career transaction.
 - Added explicit validation for world chunk catalogs and Editor test coverage for empty catalogs, missing prefabs and duplicate chunk entries.
 - Region catalog validation now rejects empty catalogs, and road catalog validation requires start/end region identifiers on every route.
 - Expanded first-open readiness reporting to inspect generated terrain prefab components and the presence/validity of region and road catalogs.
