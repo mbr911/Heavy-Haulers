@@ -15,6 +15,7 @@ namespace HeavyHaulers.World
         [Min(1f)] public float widthMetres = 3.2f;
         [Min(0f)] public float lateralWanderMetres = 5f;
         [Min(0f)] public float surfaceRoughnessMetres = 0.12f;
+        [Min(0f)] public float tyreRutDepthMetres = 0.045f;
         public int randomSeed = 1;
     }
 
@@ -59,9 +60,10 @@ namespace HeavyHaulers.World
             Vector3 side = direction.sqrMagnitude > 0.001f ? Vector3.Cross(Vector3.up, direction.normalized) : Vector3.right;
             Vector3 a = Vector3.Lerp(start, end, 0.33f) + side * Signed(random) * d.lateralWanderMetres;
             Vector3 b = Vector3.Lerp(start, end, 0.67f) + side * Signed(random) * d.lateralWanderMetres;
-            var vertices = new Vector3[(count + 1) * 2];
+            const int crossSectionSamples = 5;
+            var vertices = new Vector3[(count + 1) * crossSectionSamples];
             var uv = new Vector2[vertices.Length];
-            var triangles = new int[count * 6];
+            var triangles = new int[count * (crossSectionSamples - 1) * 6];
             for (int step = 0; step <= count; step++) {
                 float t = step / (float)count;
                 Vector3 centre = EvaluateCurve(start, a, b, end, t);
@@ -72,14 +74,31 @@ namespace HeavyHaulers.World
                 if (Physics.Raycast(centre + Vector3.up * raycastHeight, Vector3.down, out RaycastHit hit,
                     raycastDepth, groundMask, QueryTriggerInteraction.Ignore)) centre.y = hit.point.y + 0.035f + rut;
                 else centre.y += 0.035f + rut;
-                int v = step * 2;
-                vertices[v] = transform.InverseTransformPoint(centre - lateral * width * 0.5f);
-                vertices[v + 1] = transform.InverseTransformPoint(centre + lateral * width * 0.5f);
-                uv[v] = new Vector2(0f, t * 8f); uv[v + 1] = new Vector2(1f, t * 8f);
-                if (step < count) {
-                    int tri = step * 6;
-                    triangles[tri] = v; triangles[tri + 1] = v + 2; triangles[tri + 2] = v + 1;
-                    triangles[tri + 3] = v + 1; triangles[tri + 4] = v + 2; triangles[tri + 5] = v + 3;
+                for (int cross = 0; cross < crossSectionSamples; cross++)
+                {
+                    float u = cross / (float)(crossSectionSamples - 1);
+                    float leftRut = Mathf.Max(0f, 1f - Mathf.Abs(u - 0.28f) / 0.11f);
+                    float rightRut = Mathf.Max(0f, 1f - Mathf.Abs(u - 0.72f) / 0.11f);
+                    float rutDepth = (leftRut + rightRut) * Mathf.Max(0f, d.tyreRutDepthMetres);
+                    float crossNoise = Mathf.Sin(t * 31f + cross * 13f + d.randomSeed) *
+                        Mathf.Max(0f, d.surfaceRoughnessMetres) * 0.15f;
+                    Vector3 surfacePoint = centre + lateral * ((u - 0.5f) * width);
+                    surfacePoint.y -= rutDepth;
+                    surfacePoint.y += crossNoise;
+                    int vertex = step * crossSectionSamples + cross;
+                    vertices[vertex] = transform.InverseTransformPoint(surfacePoint);
+                    uv[vertex] = new Vector2(u, t * 8f);
+                    if (step < count && cross < crossSectionSamples - 1)
+                    {
+                        int triangle = (step * (crossSectionSamples - 1) + cross) * 6;
+                        int nextRow = vertex + crossSectionSamples;
+                        triangles[triangle] = vertex;
+                        triangles[triangle + 1] = nextRow;
+                        triangles[triangle + 2] = vertex + 1;
+                        triangles[triangle + 3] = vertex + 1;
+                        triangles[triangle + 4] = nextRow;
+                        triangles[triangle + 5] = nextRow + 1;
+                    }
                 }
             }
             var mesh = new Mesh { name = "Unmapped Track - " + d.trackId };
