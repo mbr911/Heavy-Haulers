@@ -385,7 +385,7 @@ namespace HeavyHaulers.Vehicle
             CurrentSnapshot = updated;
             IsUsingCachedSnapshot = false;
             LastRefreshMessage = historySaved
-                ? "Sudanese exchange rates updated; market prices recalculated."
+                ? "Rate Sudan (ratesudan.com/data, CC BY 4.0) exchange rates updated; market prices recalculated."
                 : "Exchange rates updated, but price history could not be saved: " + historyError;
             SnapshotUpdated?.Invoke(CurrentSnapshot);
             return true;
