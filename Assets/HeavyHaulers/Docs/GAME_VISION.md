@@ -7,6 +7,9 @@
 
 ## 1. Core identity
 
+**Owner decision (2026-12-10):** The first-release interface supports Arabic and English with in-game switching. Both translations are required for every player-text key; English is the fallback when Arabic is missing. The initial language, digit style and interface direction remain open. See [`Docs/OWNER_DECISIONS.md`](../../../Docs/OWNER_DECISIONS.md).
+
+
 Heavy Haulers is a heavy dump-truck driving and construction-material transport simulation with company-management elements. The player's core activity is operating tipper/dump trucks to move bulk construction, earthworks, quarry and road-building materials between active work sites.
 
 This is not a general cargo or parcel-delivery game. Loads must be suitable for dump trucks and their bodies, and their physical properties must matter.
