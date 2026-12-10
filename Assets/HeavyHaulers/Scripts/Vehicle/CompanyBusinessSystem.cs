@@ -20,7 +20,7 @@ namespace HeavyHaulers.Vehicle
 
     [Serializable] public sealed class CompanyInventoryRecord
     {
-        public string productId, displayName, supplierName;
+        public string productId, displayName, supplierName, marketProductId;
         public float quantity, reorderPoint, targetQuantity, averageDailyUsage;
         public int supplierLeadTimeDays;
         public float supplierReliability = 1f;
@@ -205,6 +205,20 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        public bool TrySetInventoryMarketProductId(string productId, string marketProductId, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyInventoryRecord item = FindInventory(productId);
+            if (item == null || string.IsNullOrWhiteSpace(marketProductId))
+            { error = "An existing stock item and market quote ID are required."; return false; }
+            string previous = item.marketProductId;
+            item.marketProductId = marketProductId.Trim();
+            if (Save(out error)) return true;
+            item.marketProductId = previous;
+            return false;
+        }
+
         public bool TryConsumeStock(string productId, float quantity, out string error)
         {
             error = string.Empty;
@@ -235,7 +249,7 @@ namespace HeavyHaulers.Vehicle
             CompanyEmployeeRecord buyer = FindEmployee(procurementEmployeeId);
             if (item == null || buyer == null || buyer.role != CompanyEmployeeRole.ProcurementOfficer ||
                 !Finite(quantity) || quantity <= 0f || marketFeed == null ||
-                !marketFeed.TryGetProductPrice(marketProductId, out long unitPrice) || unitPrice <= 0L)
+                !TryGetUsableMarketPrice(marketProductId, out long unitPrice) || unitPrice <= 0L)
             { error = "A valid inventory item, procurement officer, quantity and verified market quote are required."; return false; }
 
             double rawCost = Math.Ceiling(unitPrice * (double)quantity);
@@ -278,8 +292,8 @@ namespace HeavyHaulers.Vehicle
             CompanyInventoryRecord item = FindInventory(productId);
             if (item == null) { error = "Inventory item was not found."; return false; }
             if (marketFeed == null || string.IsNullOrWhiteSpace(marketProductId) ||
-                !marketFeed.TryGetProductPrice(marketProductId, out long unitPrice))
-            { error = "A current verified market quote is required for procurement advice."; return false; }
+                !TryGetUsableMarketPrice(marketProductId, out long unitPrice))
+            { error = "A recent verified product quote and current exchange-rate observation are required for procurement advice."; return false; }
 
             CompanyEmployeeRecord accountant = FindMostExperienced(CompanyEmployeeRole.Accountant);
             CompanyEmployeeRecord buyer = FindMostExperienced(CompanyEmployeeRole.ProcurementOfficer);
@@ -325,15 +339,16 @@ namespace HeavyHaulers.Vehicle
             for (int i = 0; i < data.employees.Count; i++)
             {
                 CompanyEmployeeRecord employee = data.employees[i];
-                if (employee == null || !employee.employed) continue;
-                if (employee.unpaidWagesFundUnits > long.MaxValue - employee.dailyWageFundUnits)
+                if (employee == null || (!employee.employed && employee.unpaidWagesFundUnits == 0L)) continue;
+                long newDailyWage = employee.employed ? employee.dailyWageFundUnits : 0L;
+                if (employee.unpaidWagesFundUnits > long.MaxValue - newDailyWage)
                 {
                     error = "Payroll liability overflow for " + employee.employeeId;
                     RollbackPayroll(changed, oldArrears, previousDay, payrollPaid, previousLedgerCount, previousNextLedgerId);
                     payrollPaid = 0L; payrollOutstanding = 0L;
                     return false;
                 }
-                long due = employee.unpaidWagesFundUnits + employee.dailyWageFundUnits;
+                long due = employee.unpaidWagesFundUnits + newDailyWage;
                 long payment = Math.Min(due, companySave.CompanyFunds);
                 if (payment > 0L && !TryAdjustCompanyFunds(-payment, out error))
                 { RollbackPayroll(changed, oldArrears, previousDay, payrollPaid, previousLedgerCount, previousNextLedgerId); payrollPaid = 0L; payrollOutstanding = 0L; return false; }
@@ -371,6 +386,34 @@ namespace HeavyHaulers.Vehicle
             if (Save(out error)) return true;
             accountant.experiencePoints = xp; accountant.skillLevel = level;
             return false;
+        }
+
+        private bool TryGetUsableMarketPrice(string marketProductId, out long unitPrice)
+        {
+            unitPrice = 0L;
+            if (marketFeed == null || !marketFeed.TryGetProductQuote(marketProductId, out MarketProductQuote quote) ||
+                quote.observedAtUnixSeconds <= 0L)
+                return false;
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            const long quoteMaxAge = 30L * 24L * 60L * 60L;
+            const long rateMaxAge = 72L * 60L * 60L;
+            if (quote.observedAtUnixSeconds > now + 300L || now - quote.observedAtUnixSeconds > quoteMaxAge)
+                return false;
+            if (!string.Equals(quote.sourceCurrencyCode, "SDG", StringComparison.OrdinalIgnoreCase))
+            {
+                MarketPriceSnapshot snapshot = marketFeed.CurrentSnapshot;
+                if (snapshot == null || snapshot.currencyRates == null) return false;
+                MarketCurrencyRate matching = null;
+                foreach (MarketCurrencyRate rate in snapshot.currencyRates)
+                    if (rate != null &&
+                        string.Equals(rate.currencyCode, quote.sourceCurrencyCode, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(rate.rateType, quote.exchangeRateType, StringComparison.OrdinalIgnoreCase))
+                    { matching = rate; break; }
+                if (matching == null || matching.observedAtUnixSeconds <= 0L ||
+                    matching.observedAtUnixSeconds > now + 300L || now - matching.observedAtUnixSeconds > rateMaxAge)
+                    return false;
+            }
+            return marketFeed.TryGetProductPrice(marketProductId, out unitPrice) && unitPrice > 0L;
         }
 
         private CompanyEmployeeRecord FindEmployee(string id) => data == null || string.IsNullOrWhiteSpace(id)
