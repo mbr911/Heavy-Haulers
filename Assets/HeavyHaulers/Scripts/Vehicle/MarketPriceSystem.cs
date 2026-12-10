@@ -224,6 +224,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(1f)] private float refreshIntervalHours = 24f;
         [SerializeField, Min(0f)] private float maximumDailyPriceChangePercent = 20f;
 
+        public static MarketPriceFeedClient Instance { get; private set; }
         public MarketPriceSnapshot CurrentSnapshot { get; private set; }
         public bool IsUsingCachedSnapshot { get; private set; }
         public string LastRefreshMessage { get; private set; } = "Market prices have not been loaded.";
@@ -232,6 +233,24 @@ namespace HeavyHaulers.Vehicle
         private Coroutine refreshRoutine;
         private bool refreshInProgress;
         private bool refreshRequested;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+        }
 
         private void OnEnable()
         {
