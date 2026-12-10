@@ -17,7 +17,7 @@
   ],
   "vehicles": [
     {
-      "id": "daf_1600_f218",
+      "id": "daf-1600-f218",
       "displayName": "DAF 1600 F218",
       "drive": "4x2",
       "bodyVolumeM3": 6,
