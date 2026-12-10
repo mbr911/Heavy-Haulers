@@ -172,10 +172,10 @@ namespace HeavyHaulers.Vehicle
                     new TruckFleetSpecification(
                         "shacman-f3000", "Shacman F3000", 3, 2, 6, 4, 2, "6x4",
                         16f, "Weichai WP10.380E22", 9.726f, 380f, null, 12,
-                        "FAST 12JSD200T-B", 5.262f, "HANDE/MAN; 9.5 t front and 16 t rear axle ratings",
+                        "FAST 12JSD200T-B + QH50 (SX3255DT404 reference build)", 5.262f, "HANDE/MAN; 9.5 t front and 16 t rear axle ratings",
                         430, 400f, null, null, "Dual-circuit air brakes, spring parking brake, exhaust brake", true, false,
                         "Leaf springs",
-                        "A separate source reports 1600 Nm, but torque is left unset pending confirmation. The 5.262 ratio is the reported rear axle ratio.")
+                        "Manufacturer-listed SX3255DT404 reference uses FAST 12JSD200T-B + QH50, 430 mm diaphragm clutch, 16T rear axle with 5.262 ratio, 850x300 frame, multi-leaf springs, 400 L tank and 12.00R20 tyres. Torque curve and the meaning/details of the QH50 suffix still need the matching component documentation.")
                 },
                 {
                     "renault-kerax-380-34",
