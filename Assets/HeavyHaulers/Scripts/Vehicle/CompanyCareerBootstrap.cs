@@ -112,6 +112,9 @@ namespace HeavyHaulers.Vehicle
             error = string.Empty;
             IsInitialized = false;
 
+            // Clear stale scene references before resolving the next career's authoritative services.
+            CompanyCareerRuntimeServices.Configure(null, null);
+
             if (!ResolveSceneServices(out error))
                 return false;
 
