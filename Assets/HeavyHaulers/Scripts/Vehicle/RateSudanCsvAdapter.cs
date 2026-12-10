@@ -56,6 +56,12 @@ namespace HeavyHaulers.Vehicle
                 refreshRoutine = StartCoroutine(RefreshLoop());
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus)
+                RefreshNow();
+        }
+
         private void OnDisable()
         {
             if (refreshRoutine != null)
