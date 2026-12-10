@@ -352,6 +352,17 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
+            var rateValidationSnapshot = new MarketPriceSnapshot
+            {
+                schemaVersion = 1,
+                capturedAtUnixSeconds = now,
+                localCurrencyCode = "SDG",
+                currencyRates = mergedRates.ToArray(),
+                productQuotes = Array.Empty<MarketProductQuote>()
+            };
+            freshQuotes.RemoveAll(quote =>
+                !MarketPriceEngine.TryCalculateLocalPrice(rateValidationSnapshot, quote, out _, out _));
+
             var updated = new MarketPriceSnapshot
             {
                 schemaVersion = 1,
