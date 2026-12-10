@@ -361,7 +361,7 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(ural.RatedPowerHp, Is.EqualTo(310f));
             Assert.That(ural.PeakTorqueNm, Is.EqualTo(1226f));
             Assert.That(ural.Gearbox, Does.Contain("ZF 9S1310TO"));
-            Assert.That(ural.Gearbox, Does.Contain("KP-1105").Not, "The 5-speed remains an alternative, not the selected game configuration.");
+            Assert.That(ural.Gearbox, Does.Contain("KP-1105"), "The 5-speed remains documented as an alternative factory option.");
             Assert.That(ural.FuelTankLitres, Is.EqualTo(480f));
             Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.InterAxleDifferentialLock), Is.True);
             Assert.That(ural.HasConfirmedDrivelineFeature(TruckDrivelineFeature.MiddleAxleDifferentialLock), Is.True);
