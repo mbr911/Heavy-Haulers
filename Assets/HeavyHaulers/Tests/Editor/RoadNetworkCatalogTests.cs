@@ -22,6 +22,25 @@ namespace HeavyHaulers.Tests
             Object.DestroyImmediate(second.gameObject);
         }
 
+
+        [Test]
+        public void CatalogRequiresRouteRegionEndpoints()
+        {
+            RoadSurfaceSection section = CreateSection("UnassignedRoute", Vector3.zero, new Vector3(0f, 0f, 10f));
+            RoadNetworkCatalog catalog = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
+            RoadRouteDefinition route = CreateRoute("unassigned", section);
+            SetField(route, "startRegionId", string.Empty);
+            SetField(route, "endRegionId", null);
+            SetRoutes(catalog, new[] { route });
+
+            var issues = catalog.Validate();
+            Assert.That(issues.Exists(issue => issue.Contains("no start region ID")), Is.True);
+            Assert.That(issues.Exists(issue => issue.Contains("no end region ID")), Is.True);
+
+            Object.DestroyImmediate(catalog);
+            Object.DestroyImmediate(section.gameObject);
+        }
+
         [Test]
         public void CatalogReportsMissingSectionAndDuplicateRouteIds()
         {
@@ -74,6 +93,8 @@ namespace HeavyHaulers.Tests
         {
             var route = new RoadRouteDefinition();
             SetField(route, "routeId", id);
+            SetField(route, "startRegionId", "prototype-start");
+            SetField(route, "endRegionId", "prototype-end");
             SetField(route, "sections", sections);
             return route;
         }
