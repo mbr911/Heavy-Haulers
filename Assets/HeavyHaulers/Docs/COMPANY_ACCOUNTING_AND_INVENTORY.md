@@ -13,13 +13,13 @@
 
 ## Player-first operating rule
 
-The player remains the primary active truck driver regardless of company size. Delegated employees support the player's transport work; the company dashboard is optional and must not become a mandatory daily task list. The long-term default is automatic execution within player-approved policies, with player override/pause/manual controls. The automation is not yet implemented end-to-end: current purchase-order placement is a dashboard action and payroll still depends on a game-day advancement call.
+The player remains the primary active truck driver regardless of company size. Delegated employees support the player's transport work; the company dashboard is optional and must not become a mandatory daily task list. The long-term default is automatic execution within player-approved policies, with player override/pause/manual controls. The automation is not yet implemented end-to-end: purchase-order placement remains a dashboard action. Daily payroll is now advanced automatically by the gameplay-driven company calendar while the game is running.
 
 ## Delegated company operations
 
 Routine administration is intended to run automatically by default; the player does not need to hire an accountant just to keep books or manually trigger every routine process. Specialist employees improve capacity and expertise and can own delegated tasks, but the player remains the active primary truck driver. Opening the dashboard or manually placing every order is optional. Automation must respect configured cash reserves, spending limits, approved suppliers, stock thresholds and role permissions. It must pause an action when the required quote, supplier, part mapping, funds or authorization is missing instead of inventing data or silently exceeding policy. The player can inspect, override, pause or manually perform delegated work.
 
-The current implementation is not yet an autonomous staff simulation: purchase orders are currently initiated through dashboard controller actions, and payroll requires a game-day advancement call. Automatic procurement, staff task scheduling, policy settings and unobtrusive exception notifications remain roadmap work.
+The current implementation is not yet an autonomous staff simulation: purchase orders are currently initiated through dashboard controller actions. Automatic procurement, staff task scheduling, policy settings and unobtrusive exception notifications remain roadmap work. Payroll no longer depends on the dashboard or a manual day-advance call.
 
 ## Supplier purchase orders and receipts
 
@@ -42,7 +42,7 @@ The current implementation is not yet an autonomous staff simulation: purchase o
 
 ## Integration boundary
 
-There is no authoritative in-game clock/calendar in the current project source. The business service exposes `TryAdvanceBusinessDay(calendarDayIndex, ...)`, where the calendar day index is positive and one-based. Repeated/stale day IDs are harmless no-ops; skipped day IDs are rejected so payroll cannot silently double-charge or miss a day. The future game calendar must call it once per sequential day transition. Do not call it from wall-clock timers or each scene load. Actual employees, wages, supplier records, market quote IDs and inventory quantities must be authored; no salaries or supplier prices are invented.
+`CompanyBusinessCalendar` is now created by the persistent company runtime bootstrap. Its provisional default is one business day per 3,600 seconds of scaled gameplay time; it pauses with `Time.timeScale` and advances `CompanyBusinessSystem.TryAdvanceBusinessDay` sequentially, which processes payroll and wage arrears. The duration is an early balancing value, not a final game-time decision. The elapsed fraction of the current day is session-only at this stage: it is not persisted across a full app restart, and there is no offline business simulation. The calendar is not yet connected to a day/night lighting cycle. The underlying day-advance API still requires positive one-based sequential IDs and rejects skipped days. Actual employees, wages, supplier records, market quote IDs and inventory quantities must be authored; no salaries or supplier prices are invented.
 
 # Unmapped Side Tracks and Informal Roads
 
@@ -55,3 +55,12 @@ There is no authoritative in-game clock/calendar in the current project source. 
 ## Integration boundary
 
 The repository currently has no authored Unity scenes or prefabs, so no production-world anchors or Canvas objects could be placed in this source-only pass. The generator and dashboard scripts are implemented; scene placement, material assignment, ground mask, UI wiring, terrain clearance and Play Mode validation remain Unity-editor tasks.
+
+
+## Gameplay-driven company calendar
+
+- `CompanyBusinessCalendar` is attached automatically to the persistent company service; it does not require the management dashboard or a scene-specific object.
+- It accumulates scaled gameplay time and advances business days sequentially. Each successful transition runs the existing payroll transaction, pays what the company can afford and carries the unpaid remainder as wage liability.
+- Prototype default: 3,600 gameplay seconds per business day. This is configurable in the component and must be balanced after the final game clock is designed.
+- The partial day timer is not yet saved between app processes. No offline payroll or procurement is simulated. The game clock's visual time-of-day and lighting remain separate future integration work.
+- Editor tests cover elapsed-time accumulation, multiple-day catch-up calculations and invalid time values. They are source tests until executed in Unity.
