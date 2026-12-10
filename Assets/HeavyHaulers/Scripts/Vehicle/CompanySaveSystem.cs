@@ -460,6 +460,8 @@ namespace HeavyHaulers.Vehicle
         public bool CreateNewCareer(long startingFunds, string starterTruckId, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (File.Exists(SavePath) || File.Exists(SavePath + ".bak"))
             {
                 error = "A career save already exists. Load it or explicitly remove it before creating a new career.";
@@ -501,6 +503,8 @@ namespace HeavyHaulers.Vehicle
         {
             ownershipId = string.Empty;
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null)
             {
                 error = "Career save is not initialized.";
@@ -547,6 +551,8 @@ namespace HeavyHaulers.Vehicle
         public bool TrySellTruck(string ownershipId, long saleValue, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null)
             {
                 error = "Career save is not initialized.";
@@ -588,6 +594,8 @@ namespace HeavyHaulers.Vehicle
         public bool TryAdjustFunds(long delta, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null)
             {
                 error = "Career save is not initialized.";
@@ -646,6 +654,8 @@ namespace HeavyHaulers.Vehicle
             string stockpileId, PayloadMaterialType materialType, float volumeDelta, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null || data.materialStockpiles == null)
             {
                 error = "Career save or material stockpile collection is not initialized.";
@@ -830,6 +840,8 @@ namespace HeavyHaulers.Vehicle
             string ownershipId, string vehicleStateJson, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int index, out error))
                 return false;
 
@@ -847,6 +859,8 @@ namespace HeavyHaulers.Vehicle
             string ownershipId, long fundsDelta, string vehicleStateJson, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int index, out error))
                 return false;
 
@@ -878,6 +892,8 @@ namespace HeavyHaulers.Vehicle
             out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int truckIndex, out error))
                 return false;
 
@@ -963,6 +979,8 @@ namespace HeavyHaulers.Vehicle
             out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int truckIndex, out error))
                 return false;
 
@@ -1014,6 +1032,8 @@ namespace HeavyHaulers.Vehicle
             out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (!TryValidateVehicleStateUpdate(ownershipId, vehicleStateJson, out int truckIndex, out error))
                 return false;
 
@@ -1171,6 +1191,8 @@ namespace HeavyHaulers.Vehicle
         public bool TryAcceptContract(string contractId, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null)
             {
                 error = "Career save is not initialized.";
@@ -1207,6 +1229,8 @@ namespace HeavyHaulers.Vehicle
         public bool TryCancelActiveContract(out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null || string.IsNullOrWhiteSpace(data.activeContractId))
             {
                 error = "There is no active contract to cancel.";
@@ -1238,6 +1262,8 @@ namespace HeavyHaulers.Vehicle
             PayloadMaterialType materialType, float deliveredVolumeCubicMetres, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null || string.IsNullOrWhiteSpace(data.activeContractId))
             {
                 error = "There is no active contract to record a delivery against.";
@@ -1284,6 +1310,8 @@ namespace HeavyHaulers.Vehicle
         public bool TryCompleteActiveContract(long rewardFunds, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null || string.IsNullOrWhiteSpace(data.activeContractId))
             {
                 error = "There is no active contract to complete.";
@@ -1344,6 +1372,8 @@ namespace HeavyHaulers.Vehicle
         public bool TrySetActiveTruck(string ownershipId, out string error)
         {
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null)
             {
                 error = "Career save is not initialized.";
@@ -1365,6 +1395,38 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        private bool PrepareForMutation(out string error)
+        {
+            error = string.Empty;
+            if (dispatchingBeforeSave || BeforeSaveRequested == null)
+                return true;
+
+            dispatchingBeforeSave = true;
+            try
+            {
+                foreach (Delegate callback in BeforeSaveRequested.GetInvocationList())
+                {
+                    Func<bool> beforeSave = callback as Func<bool>;
+                    if (beforeSave != null && !beforeSave())
+                    {
+                        error = "A pending gameplay transaction could not be committed; the career save was not written.";
+                        return false;
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                error = "A pre-save gameplay transaction failed: " + exception.Message;
+                return false;
+            }
+            finally
+            {
+                dispatchingBeforeSave = false;
+            }
+
+            return true;
+        }
+
         public bool Save(out string error)
         {
             if (data == null)
@@ -1373,31 +1435,8 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (!dispatchingBeforeSave && BeforeSaveRequested != null)
-            {
-                dispatchingBeforeSave = true;
-                try
-                {
-                    foreach (Delegate callback in BeforeSaveRequested.GetInvocationList())
-                    {
-                        Func<bool> beforeSave = callback as Func<bool>;
-                        if (beforeSave != null && !beforeSave())
-                        {
-                            error = "A pending gameplay transaction could not be committed; the career save was not written.";
-                            return false;
-                        }
-                    }
-                }
-                catch (Exception exception)
-                {
-                    error = "A pre-save gameplay transaction failed: " + exception.Message;
-                    return false;
-                }
-                finally
-                {
-                    dispatchingBeforeSave = false;
-                }
-            }
+            if (!PrepareForMutation(out error))
+                return false;
 
             return CompanySaveFile.TrySave(SavePath, data, out error);
         }
