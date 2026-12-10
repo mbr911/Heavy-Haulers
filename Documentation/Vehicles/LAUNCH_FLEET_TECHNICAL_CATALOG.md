@@ -2,18 +2,20 @@
 
 This is the structured technical catalog for all six approved launch vehicles. It is not a claim that every vehicle has been fully performance-calibrated or has a production-ready 3D prefab.
 
-## Fleet identity and fixed game configuration
+## Fleet identity and launch defaults
 
 | Vehicle | Drivetrain | Game body volume | Engine identity |
 |---|---:|---:|---|
 | DAF 1600 F218 | 4×2 | 6 m³ | DAF 615: DF615 / DT615 variants |
 | Toyota DA116 | 4×2 | 6 m³ | Toyota 2D diesel |
-| Ural NEXT 55571-5121-74 | 6×6 | 8 / 8.5 / 10 / 11.5 m³ factory body options | YaMZ-53613-10, 6.65 L, 310 hp, approx. 1,226 Nm |
+| Ural NEXT 55571-5121-74 | 6×6 | 8 / 8.5 / 10 / 11.5 m³ factory body capacities | YaMZ-53613-10, 6.65 L, 310 hp, approx. 1,226 Nm |
 | Shacman F3000 | 6×4 | 16 m³ | Weichai WP10.380E22 |
 | Renault Kerax 380.34 | 6×4 | 16 m³ | Renault DXi 11 |
 | Hino 700 ZS 4041 | 6×4 | 18 m³ | Hino E13C-YR |
 
 Body volumes above are configuration choices, not certified payload capacities. Ural's four entries are distinct factory body types/capacities; Shacman's approved game body remains 16 m³.
+
+The Ural's default launch gearbox is ZF 9S1310TO (9 forward gears). KP-1105 (5 forward gears) is a second factory-listed alternative exposed in the workshop as a replacement in the same `gearbox-assembly` slot. The selected part is persisted with the truck's installed build. Switching options changes the live forward gear count; no two gearboxes can be installed together. Exact ratios for both options remain unsourced, so the current physics profile deliberately uses its provisional ratio spread until verified manufacturer data is available. Prices remain quote-only.
 
 ## Research findings currently safe to encode
 
