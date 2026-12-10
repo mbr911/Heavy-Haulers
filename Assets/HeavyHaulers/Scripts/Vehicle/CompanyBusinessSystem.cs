@@ -99,6 +99,7 @@ namespace HeavyHaulers.Vehicle
         private void OnEnable()
         {
             SceneManager.sceneLoaded += HandleSceneLoaded;
+            BindDependencies();
         }
 
         private void Start()
@@ -109,6 +110,9 @@ namespace HeavyHaulers.Vehicle
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            if (subscribedCareerSave != null)
+                subscribedCareerSave.FundsTransactionCommitted -= OnCareerFundsTransactionCommitted;
+            subscribedCareerSave = null;
         }
 
         private void OnDestroy()
