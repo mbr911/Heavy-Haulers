@@ -34,13 +34,32 @@ namespace HeavyHaulers.Tests
 
             Assert.That(access.ValidateAgainst(roads, out string validError), Is.True, validError);
 
-            siteObject.transform.position = new Vector3(0f, 0f, 85f);
+            siteObject.transform.position = new Vector3(30f, 0f, 55f);
             Assert.That(access.ValidateAgainst(roads, out string distantError), Is.False);
             Assert.That(distantError.Contains("permitted access envelope"), Is.True);
 
             Object.DestroyImmediate(siteObject);
             Object.DestroyImmediate(roads);
             Object.DestroyImmediate(roadObject);
+        }
+
+        [Test]
+        public void LinkValidatorRejectsSiteWithoutRoadAccessComponent()
+        {
+            GameObject siteObject = new GameObject("UnlinkedSite");
+            WorldWorkSiteIdentity identity = siteObject.AddComponent<WorldWorkSiteIdentity>();
+            SetField(identity, "siteId", "supplier-unlinked");
+            SetField(identity, "regionId", "prototype-central");
+            RoadNetworkCatalog roads = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
+
+            var issues = WorldGameplayLinkValidator.Validate(
+                null, null, roads, new[] { identity },
+                System.Array.Empty<HeavyHaulers.Vehicle.DeliveryContractDefinition>());
+
+            Assert.That(issues.Exists(issue => issue.Contains("has no road-access link")), Is.True);
+
+            Object.DestroyImmediate(roads);
+            Object.DestroyImmediate(siteObject);
         }
 
         private static void SetField(object target, string name, object value)
