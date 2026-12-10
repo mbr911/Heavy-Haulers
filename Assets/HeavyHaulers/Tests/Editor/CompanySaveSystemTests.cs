@@ -742,7 +742,7 @@ namespace HeavyHaulers.Tests
                 string ownershipId = system.ActiveTruckOwnershipId;
                 Assert.That(system.TryGetOwnedTruck(ownershipId, out OwnedTruckSaveData first), Is.True);
                 first.truckId = "not-a-real-truck";
-                first.acquisitionCost = 0;
+                first.acquisitionCost = 999;
 
                 Assert.That(system.TryGetOwnedTruck(ownershipId, out OwnedTruckSaveData second), Is.True);
                 Assert.That(second.truckId, Is.EqualTo("daf-1600-f218"));
