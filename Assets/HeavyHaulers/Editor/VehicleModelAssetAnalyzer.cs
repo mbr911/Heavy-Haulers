@@ -46,7 +46,7 @@ namespace HeavyHaulers.Editor
             string reportPath = folder + "/" + safeName + "_MODEL_AUDIT.md";
             File.WriteAllText(reportPath, report, new UTF8Encoding(false));
             AssetDatabase.Refresh();
-            Object reportAsset = AssetDatabase.LoadAssetAtPath<Object>(reportPath);
+            UnityEngine.Object reportAsset = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(reportPath);
             Selection.activeObject = reportAsset;
             EditorGUIUtility.PingObject(reportAsset);
             Debug.Log("[Heavy Haulers] Model audit written to " + reportPath);
