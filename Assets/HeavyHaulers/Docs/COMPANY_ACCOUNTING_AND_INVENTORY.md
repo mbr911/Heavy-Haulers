@@ -19,7 +19,7 @@ There is no authoritative in-game clock/calendar in the current project source. 
 
 # Unmapped Side Tracks and Informal Roads
 
-- `UnmappedTrackGenerator` creates deterministic but varied unpaved track geometry between authored world anchors. Width, wandering, sample count and surface relief are configurable.
+- `UnmappedTrackGenerator` creates deterministic but varied unpaved track geometry between authored world anchors. Width, wandering, sample count and surface relief are configurable. The mesh uses a five-point cross section with two shallow tyre ruts and a slightly raised centre ridge, while keeping the geometry bounded for mobile.
 - Tracks have physical mesh geometry and optional collision but do not create road-route definitions, route connections, junction graph nodes or route-planner edges. They remain invisible to the navigation road graph and map.
 - They can branch from a known road shoulder and rejoin the same/another road or a worksite, or terminate at a site. Multiple definitions can share anchors to create informal alternatives and branch networks.
 - Generation is seeded and bounded for mobile. Scene authors position start/end anchors at road shoulders, informal path entrances and destinations; randomized control points create non-identical paths.
