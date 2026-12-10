@@ -214,6 +214,8 @@ namespace HeavyHaulers.Vehicle
     [DisallowMultipleComponent]
     public sealed class TruckWorkshopSystem : MonoBehaviour
     {
+        public const int VehicleStateSchemaVersion = 6;
+
         [SerializeField] private TruckVehicleController vehicle;
         [SerializeField] private string truckInstanceId;
         [SerializeField] private List<TruckWorkshopPart> catalogue = new List<TruckWorkshopPart>();
@@ -1034,7 +1036,7 @@ namespace HeavyHaulers.Vehicle
             PayloadMassModel payload = vehicle == null ? null : vehicle.CurrentPayload;
             return JsonUtility.ToJson(new WorkshopBuildSave
             {
-                version = 6,
+                version = VehicleStateSchemaVersion,
                 partIds = installedPartIds.ToArray(),
                 selectedDumpBodyConfigurationId = selectedDumpBodyConfigurationId,
                 hasVehicleState = true,
@@ -1183,8 +1185,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (save == null || save.partIds == null ||
-                (save.version != 0 && save.version != 1 && save.version != 2 &&
-                 save.version != 3 && save.version != 4 && save.version != 5 && save.version != 6))
+                save.version < 0 || save.version > VehicleStateSchemaVersion)
             {
                 persistenceBlocked = true;
                 Debug.LogWarning($"[Workshop] {name}: unsupported saved build; keeping prefab build and blocking automatic persistence.", this);
@@ -1224,7 +1225,7 @@ namespace HeavyHaulers.Vehicle
         [Serializable]
         private sealed class WorkshopBuildSave
         {
-            public int version = 6;
+            public int version = VehicleStateSchemaVersion;
             public string[] partIds;
             public string selectedDumpBodyConfigurationId;
             public bool hasVehicleState;
