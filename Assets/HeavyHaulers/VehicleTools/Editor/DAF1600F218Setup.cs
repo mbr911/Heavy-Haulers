@@ -235,10 +235,12 @@ public sealed class DAF1600F218Setup : EditorWindow
             string status = productionValid
                 ? "DAF prefab created and its configured production checks passed."
                 : "DAF prefab created, but the configured validation reported remaining setup items. See the Console.";
-            EditorUtility.DisplayDialog(
-                "DAF 1600 F218",
-                status + "\n\nThe DF615 engine baseline, 120 L tank, 3,500 kg kerb mass, 5,000 kg payload ceiling, direct service-brake torque and 2.3 m width are prototype setup values where the exact F218 build is not confirmed.",
-                "OK");
+            string setupSummary = status +
+                "\n\nThe DF615 engine baseline, 120 L tank, 3,500 kg kerb mass, 5,000 kg payload ceiling, direct service-brake torque and 2.3 m width are prototype setup values where the exact F218 build is not confirmed.";
+            if (Application.isBatchMode)
+                Debug.Log("[DAF CI] " + setupSummary, savedPrefab);
+            else
+                EditorUtility.DisplayDialog("DAF 1600 F218", setupSummary, "OK");
         }
         catch (Exception exception)
         {
