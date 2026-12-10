@@ -48,6 +48,15 @@ namespace HeavyHaulers.Vehicle
 
         public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
         {
+            if (ReferenceEquals(companySave, saveSystem))
+                return;
+
+            if (pendingDeliveryVolume > 0f && !FlushPendingDeliveryProgress(out string pendingError))
+            {
+                Debug.LogError("[Contracts] Career save reassignment was rejected because pending delivery progress could not be committed: " + pendingError, this);
+                return;
+            }
+
             if (companySave != null)
                 companySave.BeforeSaveRequested -= FlushPendingDeliveryBeforeSave;
 
@@ -524,6 +533,19 @@ namespace HeavyHaulers.Vehicle
 
             session.DumpBody.MaterialDischarged -= session.DischargeHandler;
             session.DischargeHandler = null;
+        }
+
+        public bool TryFlushPendingDeliveryForTruck(TruckVehicleController truck, out string error)
+        {
+            error = string.Empty;
+            if (truck == null || !deliverySessions.ContainsKey(truck) || pendingDeliveryVolume <= 0f)
+                return true;
+
+            if (!FlushPendingDeliveryProgress(out error))
+                return false;
+
+            FinalizePendingUnregisters();
+            return true;
         }
 
         private void FinalizePendingUnregisters()
