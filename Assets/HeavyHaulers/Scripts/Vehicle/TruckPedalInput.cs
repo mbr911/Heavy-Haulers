@@ -55,6 +55,48 @@ namespace HeavyHaulers.Vehicle
             }
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                ResetPedalInputs();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                ResetPedalInputs();
+        }
+
+        private void OnDisable()
+        {
+            ResetPedalInputs();
+        }
+
+        private void ResetPedalInputs()
+        {
+            if (pedals != null)
+            {
+                foreach (TruckPedalBinding binding in pedals)
+                {
+                    if (binding == null)
+                        continue;
+
+                    binding.rawValue = 0f;
+                    binding.smoothedValue = 0f;
+                    if (binding.slider != null)
+                        binding.slider.SetValueWithoutNotify(0f);
+                    if (binding.button != null)
+                        binding.button.Release();
+                }
+            }
+
+            if (vehicle != null)
+            {
+                vehicle.SetControls(0f, 0f);
+                vehicle.SetClutch(0f);
+            }
+        }
+
         private void Update()
         {
             if (vehicle == null || pedals == null) return;
