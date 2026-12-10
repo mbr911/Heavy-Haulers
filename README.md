@@ -84,3 +84,8 @@ The garage scene hookup uses `TruckWorkshopZone`, `TruckWorkshopPartListUI`, and
 ## Vehicle-specific HUD controls
 
 Selectable drivetrain controls are not shared across the fleet. The source-backed registry confirms inter-axle differential-lock hardware on the Hino 700 ZS-4041, but does not yet confirm the cab control method. No selectable diff-lock or AWD/4WD switch is currently approved for display on any launch truck. Unknown features stay unavailable rather than being guessed from a 6x4 label; runtime actuation and HUD hookup remain future integration work.
+
+
+## Claude review handoff
+
+The current branch `chatgpt-edits` maintains a ready-to-upload review archive at `ReviewPackages/Heavy-Haulers-Claude-Review.zip`. The archive contains the read-only review checkpoint and a complete committed source snapshot; see `ReviewPackages/REVIEW_PACKAGE_INFO.txt` and the adjacent SHA-256 sidecar for the included source commit and integrity hash.
