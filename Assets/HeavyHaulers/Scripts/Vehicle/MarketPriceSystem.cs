@@ -11,6 +11,10 @@ namespace HeavyHaulers.Vehicle
     public sealed class MarketCurrencyRate
     {
         public string currencyCode;
+        public string rateType;
+        public string sourceName;
+        public string sourceUrl;
+        public long observedAtUnixSeconds;
         public double localUnitsPerCurrencyUnit;
     }
 
@@ -19,6 +23,13 @@ namespace HeavyHaulers.Vehicle
     {
         public string productId;
         public string sourceCurrencyCode;
+        public string exchangeRateType;
+        public string sourceName;
+        public string sourceUrl;
+        public string sourceLocation;
+        public string itemCondition;
+        public string priceUnit;
+        public long observedAtUnixSeconds;
         public long sourceUnitPriceMinor;
         public int sourceMinorUnitsPerMajor = 100;
         public double shippingPercent;
@@ -58,7 +69,9 @@ namespace HeavyHaulers.Vehicle
             if (snapshot.schemaVersion != 1 ||
                 string.IsNullOrWhiteSpace(snapshot.localCurrencyCode) ||
                 string.IsNullOrWhiteSpace(quote.productId) ||
-                string.IsNullOrWhiteSpace(quote.sourceCurrencyCode))
+                string.IsNullOrWhiteSpace(quote.sourceCurrencyCode) ||
+                string.IsNullOrWhiteSpace(quote.sourceName) ||
+                string.IsNullOrWhiteSpace(quote.priceUnit))
             {
                 error = "The market snapshot or product quote has an unsupported or incomplete schema.";
                 return false;
@@ -79,14 +92,21 @@ namespace HeavyHaulers.Vehicle
             double exchangeRate = 1d;
             if (!string.Equals(quote.sourceCurrencyCode, snapshot.localCurrencyCode, StringComparison.OrdinalIgnoreCase))
             {
+                if (string.IsNullOrWhiteSpace(quote.exchangeRateType))
+                {
+                    error = "An explicit exchange-rate type is required for imported products.";
+                    return false;
+                }
+
                 MarketCurrencyRate matchingRate = null;
                 if (snapshot.currencyRates != null)
                 {
                     for (int i = 0; i < snapshot.currencyRates.Length; i++)
                     {
                         MarketCurrencyRate candidate = snapshot.currencyRates[i];
-                        if (candidate != null && string.Equals(
-                            candidate.currencyCode, quote.sourceCurrencyCode, StringComparison.OrdinalIgnoreCase))
+                        if (candidate != null &&
+                            string.Equals(candidate.currencyCode, quote.sourceCurrencyCode, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(candidate.rateType, quote.exchangeRateType, StringComparison.OrdinalIgnoreCase))
                         {
                             matchingRate = candidate;
                             break;
@@ -412,14 +432,19 @@ namespace HeavyHaulers.Vehicle
             }
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             for (int i = 0; i < snapshot.productQuotes.Length; i++)
             {
                 MarketProductQuote quote = snapshot.productQuotes[i];
                 if (quote == null || string.IsNullOrWhiteSpace(quote.productId) || !ids.Add(quote.productId) ||
+                    string.IsNullOrWhiteSpace(quote.sourceName) || string.IsNullOrWhiteSpace(quote.priceUnit) ||
+                    !IsSecureSourceUrl(quote.sourceUrl) ||
+                    !MarketPriceEngine.IsSnapshotFresh(
+                        new MarketPriceSnapshot { capturedAtUnixSeconds = quote.observedAtUnixSeconds }, now, MaximumSnapshotAgeSeconds) ||
                     !MarketPriceEngine.TryCalculateLocalPrice(snapshot, quote, out _, out error))
                 {
                     if (string.IsNullOrEmpty(error))
-                        error = "Product quote IDs must be present and unique.";
+                        error = "Product quotes need unique IDs, provenance, units and a recent observation timestamp.";
                     return false;
                 }
             }
@@ -428,17 +453,23 @@ namespace HeavyHaulers.Vehicle
             {
                 MarketCurrencyRate rate = snapshot.currencyRates[i];
                 if (rate == null || string.IsNullOrWhiteSpace(rate.currencyCode) ||
+                    string.IsNullOrWhiteSpace(rate.rateType) || string.IsNullOrWhiteSpace(rate.sourceName) ||
+                    !IsSecureSourceUrl(rate.sourceUrl) ||
+                    !MarketPriceEngine.IsSnapshotFresh(
+                        new MarketPriceSnapshot { capturedAtUnixSeconds = rate.observedAtUnixSeconds }, now, MaximumSnapshotAgeSeconds) ||
                     double.IsNaN(rate.localUnitsPerCurrencyUnit) ||
                     double.IsInfinity(rate.localUnitsPerCurrencyUnit) || rate.localUnitsPerCurrencyUnit <= 0d)
                 {
-                    error = "Currency rates must have unique codes and positive finite values.";
+                    error = "Currency rates need a type, source, secure source URL, recent timestamp and positive finite value.";
                     return false;
                 }
                 for (int j = 0; j < i; j++)
                 {
-                    if (string.Equals(snapshot.currencyRates[j].currencyCode, rate.currencyCode, StringComparison.OrdinalIgnoreCase))
+                    MarketCurrencyRate previous = snapshot.currencyRates[j];
+                    if (string.Equals(previous.currencyCode, rate.currencyCode, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(previous.rateType, rate.rateType, StringComparison.OrdinalIgnoreCase))
                     {
-                        error = "Duplicate currency rate: " + rate.currencyCode;
+                        error = "Duplicate currency/rate-type pair: " + rate.currencyCode + "/" + rate.rateType;
                         return false;
                     }
                 }
@@ -510,6 +541,12 @@ namespace HeavyHaulers.Vehicle
                 }
                 return false;
             }
+        }
+
+        private static bool IsSecureSourceUrl(string value)
+        {
+            return Uri.TryCreate(value, UriKind.Absolute, out Uri uri) &&
+                uri.Scheme == Uri.UriSchemeHttps;
         }
 
         private static string GetCachePath()
