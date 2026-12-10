@@ -548,7 +548,11 @@ namespace HeavyHaulers.Vehicle
         {
             error = string.Empty;
             if (pendingDeliveryVolume <= 0f)
+            {
+                if (truck == null)
+                    RemoveOrphanedDeliverySessions();
                 return true;
+            }
 
             if (truck == null)
             {
@@ -575,6 +579,22 @@ namespace HeavyHaulers.Vehicle
 
             FinalizePendingUnregisters();
             return true;
+        }
+
+        private void RemoveOrphanedDeliverySessions()
+        {
+            var orphanedTrucks = new List<TruckVehicleController>();
+            foreach (KeyValuePair<TruckVehicleController, DeliverySession> pair in deliverySessions)
+            {
+                if (pair.Key != null)
+                    continue;
+
+                DetachDischargeHandler(pair.Value);
+                orphanedTrucks.Add(pair.Key);
+            }
+
+            foreach (TruckVehicleController orphanedTruck in orphanedTrucks)
+                deliverySessions.Remove(orphanedTruck);
         }
 
         private void FinalizePendingUnregisters()
