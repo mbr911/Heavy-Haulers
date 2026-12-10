@@ -15,7 +15,7 @@
 
 ## Integration boundary
 
-There is no authoritative in-game clock/calendar in the current project source. The business service exposes `TryAdvanceBusinessDay`, but it must only be called once by a future game-calendar day transition. Do not call it from wall-clock timers or each scene load. Actual employees, wages, supplier records, market quote IDs and inventory quantities must be authored; no salaries or supplier prices are invented.
+There is no authoritative in-game clock/calendar in the current project source. The business service exposes `TryAdvanceBusinessDay(calendarDayIndex, ...)`, where the calendar day index is positive and one-based. Repeated/stale day IDs are harmless no-ops; skipped day IDs are rejected so payroll cannot silently double-charge or miss a day. The future game calendar must call it once per sequential day transition. Do not call it from wall-clock timers or each scene load. Actual employees, wages, supplier records, market quote IDs and inventory quantities must be authored; no salaries or supplier prices are invented.
 
 # Unmapped Side Tracks and Informal Roads
 
