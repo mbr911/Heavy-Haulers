@@ -135,11 +135,12 @@
         "loadedBrakeDistance100To0M": null,
         "gradeabilityPercent": null
       },
-      "confidence": "Approved sixth launch truck. The game selects the factory-listed ZF 9S1310TO 9-speed option; KP-1105 5-speed remains an alternative. Factory page payload is 10,000 kg for the selected reference; do not replace it with 11,200 kg dealer/build variants. Factory body pairings are 8 m3 and 10 m3 buckets plus 8.5 m3 and 11.5 m3 boxes. Torque peak is 125 kgf.m at 1,300-1,600 rpm; this is not a full torque curve. Transfer case High 1.04 / Low 2.15 and drive axle ratio 7.49 are distinct stages. 300+180 L requires the auxiliary tank. Production model/prefab, body meshes and tare masses, gear ratios, transfer controls, axle geometry and calibrated torque curve remain to be integrated.",
+      "confidence": "Approved sixth launch truck. The game selects the factory-listed ZF 9S1310TO 9-speed option; KP-1105 5-speed remains an alternative. Factory page payload is 10,000 kg for the selected reference; do not replace it with 11,200 kg dealer/build variants. Factory body pairings are 8 m3 and 10 m3 buckets plus 8.5 m3 and 11.5 m3 boxes. Torque peak is 125 kgf.m at 1,300-1,600 rpm; this is not a full torque curve. Transfer case High 1.04 / Low 2.15 and drive axle ratio 7.49 are distinct stages. 300+180 L requires the auxiliary tank. Production model/prefab, body meshes and tare masses, gear ratios, transfer controls, axle geometry and calibrated torque curve remain to be integrated. Factory RDR No.1184 (2016) documents an 8 m3 bucket without a tailgate; its unloaded tipping angle is not specified in the extracted factory table, so the game falls back to the prefab's explicitly game-tuned default angle for that option. The same document describes gearbox-PTO hydraulic pump alternatives and remote electro-pneumatic cab controls.",
       "sources": [
         "https://uralaz.ru/models/ural-next/ural-next-samosval/?modif=9937",
         "https://www.ural.apksouz.ru/products/avtomobili-ural/ural-next/ural-next-samosval-55571-5121-74",
-        "https://shop.uralaz.ru/upload/iblock/206/8rdllnfd5nirsqqcfghn5q249yl1tmxv.pdf"
+        "https://shop.uralaz.ru/upload/iblock/206/8rdllnfd5nirsqqcfghn5q249yl1tmxv.pdf",
+        "https://shop.uralaz.ru/upload/iblock/985/3skztedw7utmmev2gg255sri0g2kmwqq.pdf"
       ],
       "transferCase": {
         "type": "Two-speed transfer case with inter-axle differential",
@@ -173,7 +174,69 @@
         "heated fuel filters",
         "heated fuel intake",
         "auxiliary fuel tank when fitted"
-      ]
+      ],
+      "dumpBodyOptions": [
+        {
+          "configurationId": "bucket-8-tailgate",
+          "bodyType": "Bucket",
+          "capacityM3": 8,
+          "tailgate": true,
+          "exhaustGasHeated": true,
+          "maximumUnloadedTippingAngleDegrees": 55
+        },
+        {
+          "configurationId": "bucket-8-no-tailgate",
+          "bodyType": "Bucket",
+          "capacityM3": 8,
+          "tailgate": false,
+          "exhaustGasHeated": true,
+          "maximumUnloadedTippingAngleDegrees": null
+        },
+        {
+          "configurationId": "bucket-10-tailgate",
+          "bodyType": "Bucket",
+          "capacityM3": 10,
+          "tailgate": true,
+          "exhaustGasHeated": true,
+          "maximumUnloadedTippingAngleDegrees": 55
+        },
+        {
+          "configurationId": "box-8_5-tailgate",
+          "bodyType": "Box",
+          "capacityM3": 8.5,
+          "tailgate": true,
+          "exhaustGasHeated": true,
+          "maximumUnloadedTippingAngleDegrees": 50
+        },
+        {
+          "configurationId": "box-11_5-tailgate",
+          "bodyType": "Box",
+          "capacityM3": 11.5,
+          "tailgate": true,
+          "exhaustGasHeated": true,
+          "maximumUnloadedTippingAngleDegrees": 50
+        }
+      ],
+      "factoryHydraulicSystem": {
+        "pumpDrivenByGearboxPto": true,
+        "documentedPumpOptions": [
+          "GP1-036-4",
+          "HPLH-32",
+          "Q-34L"
+        ],
+        "control": "Remote electro-pneumatic controls in driver cab",
+        "cylinder": "Telescopic lift cylinder with retarder",
+        "additionalComponents": [
+          "Hydraulic directional valve",
+          "Lift-angle limiting valve",
+          "Oil reservoir with filter"
+        ],
+        "pumpSelectionNote": "Factory lists alternatives for this model family; no single pump is selected without build-sheet evidence."
+      },
+      "dumpBodyHeating": {
+        "type": "Exhaust-gas heating",
+        "manualSummerWinterDiverter": true
+      }
     },
     {
       "id": "shacman-f3000",
