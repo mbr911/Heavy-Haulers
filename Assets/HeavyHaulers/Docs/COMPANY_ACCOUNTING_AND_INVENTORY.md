@@ -60,6 +60,7 @@ The repository currently has no authored Unity scenes or prefabs, so no producti
 ## Shared supplier, truck and contract persistence
 
 - A material loading station requires a valid `WorldWorkSiteIdentity` of kind `Supplier` or `Quarry` before it can initialize its stockpile.
+- A persistent `CompanyCareerRuntimeServices` registry publishes the authoritative career save and contract board. Supplier stations and delivery triggers created later by chunk streaming subscribe to it and bind themselves when enabled.
 - A truck must be owned by the active career and its workshop persistence component must use the same `CompanySaveSystem` as the supplier. Loading updates the stockpile and owned-truck payload in one career-save transaction; the previous split-save fallback has been removed.
 - Contract delivery triggers resolve their canonical destination ID from the shared work-site identity and only register at sites explicitly marked to accept contract deliveries. The first-open audit checks destination trigger presence, supplier material availability, contract-board assignments and region/road references.
 
