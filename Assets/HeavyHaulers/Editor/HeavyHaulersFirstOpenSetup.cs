@@ -153,7 +153,7 @@ namespace HeavyHaulers.Editor
             report.AppendLine("- [ ] Import the original DAF FBX into AssetIntake/OriginalModels; keep the source unchanged.");
             report.AppendLine("- [ ] Run Heavy Haulers > Assets > Analyze Selected Model on the imported DAF model.");
             report.AppendLine("- [ ] Create a cleaned working copy and author LODs only after inspecting the audit.");
-            report.AppendLine("- [ ] Generate the 5x5 prototype world from Heavy Haulers > Project > Generate Approved Prototype World.");
+            report.AppendLine("- [ ] Confirm the automatically generated 5x5 prototype world and inspect seams, surfaces, colliders and chunk loading.");
             report.AppendLine("- [ ] Validate terrain seams, surfaces, colliders and chunk loading in the Editor.");
             report.AppendLine("- [ ] Create the first playable test scene only after a validated truck prefab and input bindings exist.");
             report.AppendLine();
