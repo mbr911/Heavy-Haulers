@@ -202,29 +202,6 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
-        public bool TryRecordSupplierDelivery(string productId, float quantity, long unitPriceFundUnits,
-            string supplierName, string procurementEmployeeId, out string error)
-        {
-            error = string.Empty;
-            if (!EnsureReady(out error)) return false;
-            CompanyInventoryRecord item = FindInventory(productId);
-            CompanyEmployeeRecord employee = FindEmployee(procurementEmployeeId);
-            if (item == null || !Finite(quantity) || quantity <= 0f || unitPriceFundUnits <= 0L ||
-                employee == null || employee.role != CompanyEmployeeRole.ProcurementOfficer)
-            { error = "Delivery, price, inventory item or procurement employee is invalid."; return false; }
-            float oldQuantity = item.quantity;
-            long oldPrice = item.lastPurchasePriceFundUnits, oldDay = item.lastPurchaseDay;
-            string oldSupplier = item.supplierName;
-            long oldXp = employee.experiencePoints; int oldLevel = employee.skillLevel;
-            item.quantity += quantity; item.lastPurchasePriceFundUnits = unitPriceFundUnits; item.lastPurchaseDay = data.businessDay;
-            if (!string.IsNullOrWhiteSpace(supplierName)) item.supplierName = supplierName.Trim();
-            AddExperience(employee, 10);
-            if (Save(out error)) return true;
-            item.quantity = oldQuantity; item.lastPurchasePriceFundUnits = oldPrice; item.lastPurchaseDay = oldDay;
-            item.supplierName = oldSupplier; employee.experiencePoints = oldXp; employee.skillLevel = oldLevel;
-            return false;
-        }
-
         public bool TryGetProcurementAdvice(string productId, string marketProductId, out ProcurementAdvice advice, out string error)
         {
             advice = null; error = string.Empty;
@@ -384,6 +361,13 @@ namespace HeavyHaulers.Vehicle
                 try {
                     CompanyBusinessSaveData candidate = JsonUtility.FromJson<CompanyBusinessSaveData>(File.ReadAllText(paths[i]));
                     if (!ValidateBusinessData(candidate, out error)) continue;
+                    if (i == 1) {
+                        string recoveredPath = SavePath + ".recovered";
+                        File.Copy(paths[i], recoveredPath, true);
+                        if (File.Exists(SavePath)) File.Delete(SavePath);
+                        File.Move(recoveredPath, SavePath);
+                        Debug.LogWarning("[CompanyBusiness] Recovered business records from the validated backup.", this);
+                    }
                     loaded = candidate; return true;
                 } catch (Exception ex) { error = ex.Message; }
             }
