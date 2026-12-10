@@ -13,6 +13,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private string stockpileId;
         [SerializeField, Min(0f)] private float startingStockVolumeCubicMetres;
         [SerializeField, Min(0)] private long restockPricePerCubicMetreFundUnits;
+        [SerializeField] private MarketPriceFeedClient marketPriceFeed;
+        [SerializeField] private string marketProductId;
 
         [Header("Loading constraints")]
         [SerializeField, Min(0f)] private float maximumLoadingSpeedKph = 0.5f;
@@ -22,7 +24,16 @@ namespace HeavyHaulers.Vehicle
         public string StockpileId => stockpileId;
         public PayloadMaterialDefinition Material => material;
         public float MaximumLoadingSpeedKph => maximumLoadingSpeedKph;
-        public long RestockPricePerCubicMetreFundUnits => restockPricePerCubicMetreFundUnits;
+        public long RestockPricePerCubicMetreFundUnits
+        {
+            get
+            {
+                if (marketPriceFeed != null && !string.IsNullOrWhiteSpace(marketProductId) &&
+                    marketPriceFeed.TryGetProductPrice(marketProductId, out long marketPrice))
+                    return marketPrice;
+                return restockPricePerCubicMetreFundUnits;
+            }
+        }
         public long AvailableCompanyFunds => companySave == null ? 0L : companySave.CompanyFunds;
         public bool IsTruckInsideZone(TruckVehicleController truck) =>
             truck != null && trucksInZone.ContainsKey(truck);
@@ -136,7 +147,7 @@ namespace HeavyHaulers.Vehicle
             out string error)
         {
             return TryPurchaseRestock(
-                truck, volumeCubicMetres, restockPricePerCubicMetreFundUnits,
+                truck, volumeCubicMetres, RestockPricePerCubicMetreFundUnits,
                 out totalCost, out error);
         }
 
