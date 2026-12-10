@@ -118,9 +118,14 @@ namespace HeavyHaulers.Vehicle
         public bool InitializeStockpile(out string error)
         {
             error = string.Empty;
-            if (workSiteIdentity == null || !workSiteIdentity.Validate(out string siteError))
+            if (workSiteIdentity == null)
             {
-                error = "Assign a valid shared world work-site identity before initializing supplier inventory. " + siteError;
+                error = "Assign a shared world work-site identity before initializing supplier inventory.";
+                return false;
+            }
+            if (!workSiteIdentity.Validate(out string siteError))
+            {
+                error = "The supplier work-site identity is invalid: " + siteError;
                 return false;
             }
             if (workSiteIdentity.Kind != WorldWorkSiteKind.Supplier && workSiteIdentity.Kind != WorldWorkSiteKind.Quarry)
