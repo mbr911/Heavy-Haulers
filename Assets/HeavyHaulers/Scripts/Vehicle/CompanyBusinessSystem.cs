@@ -200,8 +200,15 @@ namespace HeavyHaulers.Vehicle
                 quantity = openingQuantity, reorderPoint = reorderPoint, targetQuantity = targetQuantity,
                 averageDailyUsage = averageDailyUsage, supplierLeadTimeDays = supplierLeadTimeDays, supplierReliability = supplierReliability
             });
+            if (openingQuantity > 0f)
+                AddLedger("inventory-opening", "Opening stock: " + displayName, string.Empty, 0L, openingQuantity);
             if (Save(out error)) return true;
             data.inventory.RemoveAt(data.inventory.Count - 1);
+            if (openingQuantity > 0f)
+            {
+                data.ledger.RemoveAt(data.ledger.Count - 1);
+                data.nextLedgerEntryId--;
+            }
             return false;
         }
 
@@ -271,7 +278,7 @@ namespace HeavyHaulers.Vehicle
             if (!string.IsNullOrWhiteSpace(supplierName)) item.supplierName = supplierName.Trim();
             AddExperience(buyer, 10);
             AddLedger("inventory-purchase", "Purchased " + quantity.ToString("0.###") + " units of " +
-                item.displayName + " from " + item.supplierName, buyer.employeeId, -totalCostFundUnits);
+                item.displayName + " from " + item.supplierName, buyer.employeeId, -totalCostFundUnits, quantity);
 
             if (Save(out error)) return true;
 
