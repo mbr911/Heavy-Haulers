@@ -60,7 +60,7 @@ namespace HeavyHaulers.World
             Vector3 side = direction.sqrMagnitude > 0.001f ? Vector3.Cross(Vector3.up, direction.normalized) : Vector3.right;
             Vector3 a = Vector3.Lerp(start, end, 0.33f) + side * Signed(random) * d.lateralWanderMetres;
             Vector3 b = Vector3.Lerp(start, end, 0.67f) + side * Signed(random) * d.lateralWanderMetres;
-            const int crossSectionSamples = 5;
+            const int crossSectionSamples = 9;
             var vertices = new Vector3[(count + 1) * crossSectionSamples];
             var uv = new Vector2[vertices.Length];
             var triangles = new int[count * (crossSectionSamples - 1) * 6];
