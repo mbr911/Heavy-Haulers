@@ -729,5 +729,30 @@ namespace HeavyHaulers.Tests
             }
         }
 
+        [Test]
+        public void TryGetOwnedTruckReturnsDetachedRecord()
+        {
+            GameObject gameObject = new GameObject("CompanySaveOwnedTruckCopyTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(1000, "daf-1600-f218", out string createError), Is.True, createError);
+
+                string ownershipId = system.ActiveTruckOwnershipId;
+                Assert.That(system.TryGetOwnedTruck(ownershipId, out OwnedTruckSaveData first), Is.True);
+                first.truckId = "not-a-real-truck";
+                first.acquisitionCost = 0;
+
+                Assert.That(system.TryGetOwnedTruck(ownershipId, out OwnedTruckSaveData second), Is.True);
+                Assert.That(second.truckId, Is.EqualTo("daf-1600-f218"));
+                Assert.That(second.acquisitionCost, Is.EqualTo(0));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
     }
 }
