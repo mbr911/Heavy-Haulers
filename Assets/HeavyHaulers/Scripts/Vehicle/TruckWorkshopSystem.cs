@@ -47,6 +47,7 @@ namespace HeavyHaulers.Vehicle
         public bool prototypeGameplayPart = true;
         public bool configurationOnly;
         public bool priceRequiresQuote;
+        public string marketProductId;
         public bool requiresFuturePhysicsSystem;
         public bool requiresPowertrainConditionSystem;
         public bool requiresTurbochargedEngine;
@@ -180,6 +181,7 @@ namespace HeavyHaulers.Vehicle
         public string Description { get; internal set; }
         public string FitmentNote { get; internal set; }
         public float PurchaseCost { get; internal set; }
+        public long PurchasePriceFundUnits { get; internal set; }
         public bool IsPrototypePart { get; internal set; }
         public bool IsConfigurationOnly { get; internal set; }
         public bool PriceRequiresQuote { get; internal set; }
@@ -203,6 +205,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private List<TruckWorkshopPart> catalogue = new List<TruckWorkshopPart>();
         [SerializeField] private List<string> installedPartIds = new List<string>();
         [SerializeField] private bool useStarterPrototypeCatalogue = true;
+        [SerializeField] private MarketPriceFeedClient marketPriceFeed;
         [SerializeField] private Transform installedVisualsRoot;
         [SerializeField] private string selectedDumpBodyConfigurationId;
 
@@ -493,10 +496,25 @@ namespace HeavyHaulers.Vehicle
             preview.PartName = part.displayName;
             preview.Description = part.description;
             preview.FitmentNote = BuildFitmentNote(part);
-            preview.PurchaseCost = part.purchaseCost;
             preview.IsPrototypePart = part.prototypeGameplayPart;
             preview.IsConfigurationOnly = part.configurationOnly;
-            preview.PriceRequiresQuote = part.priceRequiresQuote;
+            preview.PriceRequiresQuote = part.priceRequiresQuote && !part.configurationOnly;
+            if (!part.configurationOnly)
+            {
+                if (string.IsNullOrWhiteSpace(part.marketProductId))
+                    return Fail(preview, "A verified market product price ID is required before purchasing this replacement part.");
+                if (marketPriceFeed == null ||
+                    !marketPriceFeed.TryGetProductPrice(part.marketProductId, out long marketPrice))
+                    return Fail(preview, "A current verified market quote is unavailable for this part. It cannot be installed at an invented price.");
+                preview.PurchasePriceFundUnits = marketPrice;
+                preview.PurchaseCost = marketPrice;
+                preview.PriceRequiresQuote = false;
+            }
+            else
+            {
+                preview.PurchasePriceFundUnits = 0L;
+                preview.PurchaseCost = 0f;
+            }
             preview.ReplacesInstalledPart = replaced != null;
             preview.ReplacedPartName = replaced == null ? string.Empty : replaced.displayName;
             preview.Before = before;
@@ -585,13 +603,26 @@ namespace HeavyHaulers.Vehicle
                 installedPartIds.AddRange(previousInstalledPartIds);
                 return false;
             }
-            if (!SaveInstalledPartIds())
+            bool saved;
+            if (preview.PurchasePriceFundUnits > 0L)
+            {
+                // Commit the funds and the newly installed build in the same career-save transaction.
+                saved = TryCommitFundsDelta(-preview.PurchasePriceFundUnits, out error);
+            }
+            else
+            {
+                saved = SaveInstalledPartIds();
+            }
+
+            if (!saved)
             {
                 installedPartIds.Clear();
                 installedPartIds.AddRange(previousInstalledPartIds);
-                error = "The workshop change could not be saved. The previous installed build has been restored.";
+                if (string.IsNullOrEmpty(error))
+                    error = "The workshop change could not be saved. The previous installed build has been restored.";
                 return false;
             }
+
             ApplyInstalledBuild();
             return true;
         }
