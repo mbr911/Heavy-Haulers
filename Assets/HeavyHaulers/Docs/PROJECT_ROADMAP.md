@@ -156,7 +156,8 @@ The first-open workflow deliberately does not fetch unverified third-party model
 
 ## Latest source preparation batch — 2026-12-10
 
-- Added explicit validation for world chunk catalogs and Editor test coverage for missing/duplicate chunk entries.
+- Added explicit validation for world chunk catalogs and Editor test coverage for empty catalogs, missing prefabs and duplicate chunk entries.
+- Region catalog validation now rejects empty catalogs, and road catalog validation requires start/end region identifiers on every route.
 - Expanded first-open readiness reporting to inspect generated terrain prefab components and the presence/validity of region and road catalogs.
-- Aligned the DAF model assembly wizard's default folders with the shared asset pipeline and expanded the six-truck workspace layout.
+- Aligned the DAF model assembly wizard's default folders with the shared asset pipeline and expanded the six-truck workspace layout, including per-truck LOD part-export folders.
 - These changes are source-level preparation only. The repository's latest successful Action packages a review ZIP; Unity compilation, Editor tests, generated assets, Play Mode and Android validation have not yet run.
