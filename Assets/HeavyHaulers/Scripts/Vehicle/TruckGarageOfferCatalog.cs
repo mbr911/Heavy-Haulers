@@ -67,6 +67,9 @@ namespace HeavyHaulers.Vehicle
                 }
                 if (offer.purchasePrice < 0L)
                     errors.Add("Garage purchase price cannot be negative: " + offer.truckId);
+                if (offer.availableForPurchase && offer.purchasePrice == 0L &&
+                    string.IsNullOrWhiteSpace(offer.marketProductId))
+                    errors.Add("A purchasable truck needs a positive SDG price or a market product quote ID: " + offer.truckId);
             }
 
             return errors.Count == 0;
