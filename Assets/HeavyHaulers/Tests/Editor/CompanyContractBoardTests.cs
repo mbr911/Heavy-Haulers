@@ -302,13 +302,14 @@ namespace HeavyHaulers.Tests
             try
             {
                 TruckVehicleController truck = truckObject.GetComponent<TruckVehicleController>();
+                TruckWorkshopSystem workshop = truckObject.GetComponent<TruckWorkshopSystem>();
                 Object.DestroyImmediate(truck);
 
-                MethodInfo flushMethod = typeof(CompanyContractBoard).GetMethod(
-                    "FlushPendingDeliveryProgress", BindingFlags.Instance | BindingFlags.NonPublic);
+                MethodInfo flushMethod = typeof(TruckWorkshopSystem).GetMethod(
+                    "TryFlushPendingDeliveryBeforePersistence", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.IsNotNull(flushMethod);
                 object[] arguments = { string.Empty };
-                Assert.IsTrue((bool)flushMethod.Invoke(board, arguments), arguments[0] as string);
+                Assert.IsTrue((bool)flushMethod.Invoke(workshop, arguments), arguments[0] as string);
 
                 Assert.AreEqual(1f, saveObject.GetComponent<CompanySaveSystem>().ActiveContractDeliveredVolumeCubicMetres);
                 Assert.AreEqual(0f, GetPendingDeliveryVolume());
