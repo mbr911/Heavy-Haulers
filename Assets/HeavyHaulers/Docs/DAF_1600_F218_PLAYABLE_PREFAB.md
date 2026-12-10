@@ -47,7 +47,7 @@ The generated test scene is saved without replacing or closing the scene that wa
 - Five forward gears, reverse, automatic/manual mode, throttle, service brake, clutch and steering.
 - DAF dump-body mesh on a rear pivot, with raise/lower controls in the test scene.
 - Fuel, powertrain condition, workshop and vehicle identity components.
-- Chase camera, speed/RPM/gear/fuel/payload telemetry, touch controls and keyboard controls.
+- Chase camera, speed/RPM/gear/fuel/payload telemetry, Input System touch controls and keyboard controls.
 
 ## Provisional values — not factory claims
 
