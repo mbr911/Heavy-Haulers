@@ -71,6 +71,7 @@ namespace HeavyHaulers.Vehicle
             if (hasRefreshedReadyState) return;
             if (businessSystem == null) businessSystem = CompanyBusinessSystem.Instance;
             if (careerSave == null) careerSave = FindObjectOfType<CompanySaveSystem>();
+            BindBusinessEvents();
             if (businessSystem != null && businessSystem.IsInitialized && careerSave != null && careerSave.IsInitialized)
                 Refresh();
         }
