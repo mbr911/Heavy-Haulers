@@ -170,7 +170,7 @@ This is a future expansion, not a first-release requirement. The detailed simula
 
 The company layer must never turn the main experience into an office-management game. The player's default day-to-day activity is to choose work, drive their own truck, load, haul, unload and maintain it. Company operations continue in the background within policies the player has approved.
 
-**Default operating mode: delegated / automatic.** When qualified staff are hired and assigned, routine work is handled without requiring the player to open management screens every session:
+**Default operating mode: automatic.** Routine administration is handled by the company's background operating system from the start; the player is not required to hire an accountant just to keep books, trigger every payroll run, or manually watch every stock item. Qualified staff improve capacity, expertise, efficiency and the range of work the company can safely delegate, but they do not turn basic administration into a mandatory player chore. When staff are hired and assigned, their specialist roles take over the relevant work without requiring the player to open management screens every session:
 - The accountant records transactions, tracks cash flow, wages, liabilities and reports.
 - Procurement staff monitor stock cover and supplier lead times, prepare and place permitted replenishment orders within approved budgets and supplier rules, and track deliveries.
 - Store staff record receipts and issues; mechanics handle only maintenance tasks and budget/parts permissions assigned to them.
