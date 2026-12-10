@@ -495,52 +495,63 @@ public sealed class DAF1600F218Setup : EditorWindow
         if (prefab == null)
             throw new Exception("The DAF prefab is unavailable. Build the prefab first.");
 
-        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        Scene previousScene = SceneManager.GetActiveScene();
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+        EditorSceneManager.SetActiveScene(scene);
+        try
+        {
+            GameObject sun = new GameObject("Sun");
+            Light light = sun.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.15f;
+            sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
 
-        GameObject sun = new GameObject("Sun");
-        Light light = sun.AddComponent<Light>();
-        light.type = LightType.Directional;
-        light.intensity = 1.15f;
-        sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "DAF Test Ground";
+            ground.transform.position = new Vector3(0f, -0.05f, 0f);
+            ground.transform.localScale = new Vector3(14f, 1f, 14f);
+            ground.AddComponent<SurfaceGripSurface>();
 
-        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        ground.name = "DAF Test Ground";
-        ground.transform.position = new Vector3(0f, -0.05f, 0f);
-        ground.transform.localScale = new Vector3(14f, 1f, 14f);
-        ground.AddComponent<SurfaceGripSurface>();
+            GameObject truck = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            truck.name = "DAF 1600 F218 — Test Truck";
+            TruckVehicleController vehicle = truck.GetComponent<TruckVehicleController>();
+            WheelCollider firstWheel = truck.GetComponentInChildren<WheelCollider>();
+            float spawnHeight = firstWheel == null ? 1.1f :
+                Mathf.Max(0.8f, -firstWheel.transform.localPosition.y + firstWheel.radius + 0.05f);
+            truck.transform.position = new Vector3(0f, spawnHeight, 0f);
 
-        GameObject truck = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-        truck.name = "DAF 1600 F218 — Test Truck";
-        TruckVehicleController vehicle = truck.GetComponent<TruckVehicleController>();
-        WheelCollider firstWheel = truck.GetComponentInChildren<WheelCollider>();
-        float spawnHeight = firstWheel == null ? 1.1f :
-            Mathf.Max(0.8f, -firstWheel.transform.localPosition.y + firstWheel.radius + 0.05f);
-        truck.transform.position = new Vector3(0f, spawnHeight, 0f);
+            if (truck.GetComponent<PrototypeKeyboardInput>() == null)
+                truck.AddComponent<PrototypeKeyboardInput>();
 
-        if (truck.GetComponent<PrototypeKeyboardInput>() == null)
-            truck.AddComponent<PrototypeKeyboardInput>();
+            GameObject cameraObject = new GameObject("Chase Camera");
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.tag = "MainCamera";
+            camera.fieldOfView = 62f;
+            PrototypeCameraFollow follow = cameraObject.AddComponent<PrototypeCameraFollow>();
+            follow.SetTarget(truck.transform);
+            cameraObject.transform.position = truck.transform.position + new Vector3(0f, 4.5f, -8.5f);
 
-        GameObject cameraObject = new GameObject("Chase Camera");
-        Camera camera = cameraObject.AddComponent<Camera>();
-        camera.tag = "MainCamera";
-        camera.fieldOfView = 62f;
-        PrototypeCameraFollow follow = cameraObject.AddComponent<PrototypeCameraFollow>();
-        follow.SetTarget(truck.transform);
-        cameraObject.transform.position = truck.transform.position + new Vector3(0f, 4.5f, -8.5f);
+            CreateEventSystem();
+            Canvas canvas = CreateCanvas();
+            BuildDrivingHud(canvas, truck, vehicle);
 
-        CreateEventSystem();
-        Canvas canvas = CreateCanvas();
-        BuildDrivingHud(canvas, truck, vehicle);
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
 
-        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
-        PlayerSettings.allowedAutorotateToPortrait = false;
-        PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
-
-        EditorSceneManager.SaveScene(scene, TestScenePath);
-        AddSceneToBuildSettings(TestScenePath);
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
-        Debug.Log("DAF mobile test-drive scene created. Touch controls are active on device; keyboard controls are also available in the Editor.");
+            EditorSceneManager.SaveScene(scene, TestScenePath);
+            AddSceneToBuildSettings(TestScenePath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("DAF mobile test-drive scene created. Touch controls are active on device; keyboard controls are also available in the Editor.");
+        }
+        finally
+        {
+            if (scene.IsValid() && scene.isLoaded)
+                EditorSceneManager.CloseScene(scene, true);
+            if (previousScene.IsValid() && previousScene.isLoaded)
+                EditorSceneManager.SetActiveScene(previousScene);
+        }
     }
 
     private static void BuildDrivingHud(Canvas canvas, GameObject truck, TruckVehicleController vehicle)
@@ -768,9 +779,6 @@ public sealed class DAF1600F218Setup : EditorWindow
 
     private static void CreateEventSystem()
     {
-        if (UnityEngine.Object.FindObjectOfType<EventSystem>() != null)
-            return;
-
         new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
     }
 
@@ -778,8 +786,12 @@ public sealed class DAF1600F218Setup : EditorWindow
     {
         List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
         for (int i = 0; i < scenes.Count; i++)
-            if (scenes[i].path == path)
-                return;
+        {
+            if (scenes[i].path != path) continue;
+            scenes[i] = new EditorBuildSettingsScene(path, true);
+            EditorBuildSettings.scenes = scenes.ToArray();
+            return;
+        }
 
         scenes.Add(new EditorBuildSettingsScene(path, true));
         EditorBuildSettings.scenes = scenes.ToArray();
