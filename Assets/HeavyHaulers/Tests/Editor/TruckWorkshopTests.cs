@@ -554,6 +554,51 @@ namespace HeavyHaulers.Vehicle.Tests
 
 
         [Test]
+        public void FabricatedFitmentRequiresAnExplicitWorkshopAdapterPartId()
+        {
+            var record = new TruckPartFitmentRecord
+            {
+                truckId = "test-truck",
+                fitmentType = TruckPartFitmentType.RequiresFabrication,
+                partEnvelopeMetres = new UnityEngine.Vector3(0.2f, 0.2f, 0.2f),
+                availableEnvelopeMetres = new UnityEngine.Vector3(0.3f, 0.3f, 0.3f),
+                fabricationAdapterId = "adapter-interface-a-to-b",
+                fabricationDescription = "Fabricate and install the measured adapter plate."
+            };
+
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(record, out _), Is.False,
+                "A descriptive adapter name is not proof that a workshop adapter part exists.");
+
+            record.requiredAdapterPartId = "adapter-interface-a-to-b";
+            Assert.That(TruckPartFitmentCompatibility.IsCompatible(record, out string reason), Is.True, reason);
+        }
+
+        [Test]
+        public void UralProductionTyreOptionsHaveMeasuredRecordsAndNeutralUnimplementedPhysics()
+        {
+            TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
+            string[] tyreIds =
+            {
+                "ural-kama-1260-2-156g",
+                "ural-o184-156j",
+                "ural-hilo-kt666-156"
+            };
+
+            foreach (string tyreId in tyreIds)
+            {
+                TruckWorkshopPart tyre = System.Array.Find(parts, part => part.partId == tyreId);
+                Assert.That(tyre, Is.Not.Null, tyreId);
+                Assert.That(tyre.prototypeGameplayPart, Is.False, tyreId);
+                Assert.That(tyre.configurationOnly, Is.True, tyreId);
+                Assert.That(tyre.fitmentRecords, Has.Length.EqualTo(1), tyreId);
+                Assert.That(TruckPartFitmentCompatibility.IsCompatible(tyre.fitmentRecords[0], out string reason), Is.True,
+                    tyreId + ": " + reason);
+                Assert.That(tyre.tyreGripMultiplier, Is.EqualTo(1f), tyreId);
+                Assert.That(tyre.rollingResistanceMultiplier, Is.EqualTo(1f), tyreId);
+            }
+        }
+
+        [Test]
         public void UralNextFactoryReplacementTyrePassesMeasuredFitment()
         {
             var kama = new TruckPartFitmentRecord
