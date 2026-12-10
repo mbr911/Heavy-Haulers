@@ -547,8 +547,28 @@ namespace HeavyHaulers.Vehicle
         public bool TryFlushPendingDeliveryForTruck(TruckVehicleController truck, out string error)
         {
             error = string.Empty;
-            if (truck == null || !deliverySessions.ContainsKey(truck) || pendingDeliveryVolume <= 0f)
+            if (pendingDeliveryVolume <= 0f)
                 return true;
+
+            if (truck == null)
+            {
+                bool hasOrphanedSession = false;
+                foreach (KeyValuePair<TruckVehicleController, DeliverySession> pair in deliverySessions)
+                {
+                    if (pair.Key == null)
+                    {
+                        hasOrphanedSession = true;
+                        break;
+                    }
+                }
+
+                if (!hasOrphanedSession)
+                    return true;
+            }
+            else if (!deliverySessions.ContainsKey(truck))
+            {
+                return true;
+            }
 
             if (!FlushPendingDeliveryProgress(out error))
                 return false;
