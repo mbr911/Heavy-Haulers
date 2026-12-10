@@ -25,10 +25,15 @@ The machine-readable contract is `Assets/HeavyHaulers/Data/MarketPriceFeedContra
 - `schemaVersion`: currently 1.
 - `capturedAtUnixSeconds`: UTC Unix timestamp.
 - `localCurrencyCode`: SDG for the launch economy.
-- `currencyRates[]`: source currency and SDG per one major unit.
-- `productQuotes[]`: stable product ID, source currency, supplier price in minor units, freight/customs/local cost uplifts, availability factor and retail margin.
+- `currencyRates[]`: source currency, explicit rate lane (for example `parallel-market-sell` or `bank-sell`), SDG per one major unit, source identity/URL and observation timestamp. Multiple rate lanes for the same currency are allowed and must remain distinct.
+- `productQuotes[]`: stable product ID, source currency, required exchange-rate lane for imported items, supplier identity/URL/location, item condition, price unit, observation timestamp, supplier price in minor units, freight/customs/local cost uplifts, availability factor and retail margin.
 
-The feed is deliberately not pointed at an invented endpoint. No provider is activated until its API terms, rate definition, timestamps, reliability, Sudan market coverage and product quote provenance are checked. The client has no embedded API key or secret.
+The feed is deliberately not pointed at a raw provider endpoint because providers do not return this game's normalized snapshot schema. Candidate exchange-rate sources have now been identified:
+- Rate Sudan publishes daily indicative parallel-market and Sudanese bank rates, exposes read-only JSON endpoints, and makes its open daily data available under CC BY 4.0. Its methodology says parallel rates are reviewed before publication and aims for daily updates; it also warns that rates are indicative, may vary by office and may lag. It is the candidate for a distinct parallel-market lane, not a guaranteed transaction price.
+- The Central Bank of Sudan publishes official bank/exchange reference information and statistical bulletins. It is a separate official-reference lane and must not be blended with the parallel-market lane.
+- Product-level tyre, truck, fuel, parts and labour prices still require timestamped supplier/retailer listings or quotes. FX data alone cannot establish a real retail price.
+
+A normalized HTTPS adapter endpoint is still required to transform the sources into the game's snapshot schema. No provider is activated until the raw response schema, rate definition, timestamps, reliability, Sudan market coverage, license/attribution and product quote provenance are verified. The client has no embedded API key or secret.
 
 ## Pricing provenance and category coverage
 
@@ -47,7 +52,7 @@ A product record must identify its source, location/market, condition (new/used/
 
 ## Economic rules
 
-1. Use separate exchange-rate observations for official bank, customs/reference and market cash/parallel rates. The selected rate type must match the transaction being modelled and be disclosed in the quote record.
+1. Use separate exchange-rate observations for official bank, customs/reference and market cash/parallel rates. The selected rate type must match the transaction being modelled and be disclosed in the quote record. The runtime model now supports multiple rate lanes for the same currency and requires each imported quote to name its lane.
 2. Imported goods are priced from supplier currency plus documented freight, customs, local fees and shop margin.
 3. Locally sourced goods and services may be quoted directly in SDG and must not automatically inherit the full FX movement.
 4. Supplier availability and scarcity may affect retail price independently from FX.
@@ -58,13 +63,13 @@ A product record must identify its source, location/market, condition (new/used/
 
 ## Current activation boundary
 
-The runtime feed client and calculation contract are implemented, but the online source is intentionally unconfigured. The repository does not yet contain an approved live SDG exchange-rate provider plus a reliable, licensed supplier-price feed for Sudanese truck parts, fuel, labour and used vehicles. No production truck/part/fuel prices are seeded from guesses. Existing inspector-configured station prices remain the fallback until market product IDs and verified snapshots are connected.
+The runtime feed client and calculation contract are implemented, but the online source is intentionally unconfigured. The repository does not yet contain a configured normalized feed adapter or a complete reliable supplier-price feed for Sudanese truck parts, fuel, labour and used vehicles. Rate Sudan and CBOS are documented as separate exchange-rate source candidates, not as an activated game feed. No production truck/part/fuel prices are seeded from guesses. Existing inspector-configured station prices remain the fallback until market product IDs and verified snapshots are connected.
 
 The garage now supports quote-based purchase prices for configured truck offers, but its offer catalogue still needs sourced product IDs and market observations for each new/used vehicle. The workshop's per-part purchase transaction and invoice/history wiring remain outstanding; installation previews are not a completed paid-purchase flow. Unity Editor tests are authored but must be executed in a Unity 6.6 Editor before claiming runtime/build verification.
 
 ## Verification status
 
-- Source implementation: market quote model, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, recoverable offline cache, bounded product price movement, fuel and maintenance station quote hooks, and garage truck-offer quote resolution.
+- Source implementation: market quote model with explicit FX lanes and source provenance, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, recoverable offline cache, bounded product price movement, fuel and maintenance station quote hooks, and garage truck-offer quote resolution.
 - Tests authored: currency conversion, landed-cost arithmetic, missing-rate rejection, invalid-factor rejection, daily movement bounds and snapshot freshness.
 - Unity compilation and Edit Mode execution: not run in this environment.
 - Live provider: not configured; therefore online refresh has no real feed until a verified HTTPS endpoint is supplied.
