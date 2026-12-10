@@ -50,6 +50,10 @@ namespace HeavyHaulers.Vehicle
         public bool requiresTurbochargedEngine;
         public bool requiresFuelSystem;
         public bool addsTurbocharger;
+        [Header("Factory gearbox configuration")]
+        public string configuredGearboxModel;
+        public int configuredForwardGearCount;
+        public float[] configuredForwardGearRatios = Array.Empty<float>();
 
         [Header("Physical and performance effects")]
         public float enginePowerMultiplier = 1f;
@@ -346,6 +350,61 @@ namespace HeavyHaulers.Vehicle
             return null;
         }
 
+        public string GetSelectedGearboxOptionId()
+        {
+            if (vehicle == null || vehicle.Profile == null ||
+                !string.Equals(vehicle.Profile.truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+            string installed = FindInstalledInSlot("gearbox-assembly");
+            return string.IsNullOrWhiteSpace(installed) ? "ural-gearbox-zf-9s1310to" : installed;
+        }
+
+        private void ApplySelectedGearboxConfiguration()
+        {
+            if (vehicle == null || vehicle.Profile == null ||
+                !string.Equals(vehicle.Profile.truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            string optionId = GetSelectedGearboxOptionId();
+            if (TryGetPart(optionId, out TruckWorkshopPart option) &&
+                option.configurationOnly && option.configuredForwardGearCount > 0)
+            {
+                if (!vehicle.TryConfigureTransmission(
+                    option.configuredForwardGearCount, option.configuredForwardGearRatios, out string error))
+                    Debug.LogError($"[Workshop] {name}: gearbox configuration could not be applied. {error}", this);
+                return;
+            }
+
+            if (TruckFleetSpecifications.TryGet(vehicle.Profile.truckId, out TruckFleetSpecification factory) &&
+                factory.ForwardGears.HasValue)
+            {
+                if (!vehicle.TryConfigureTransmission(factory.ForwardGears.Value, null, out string error))
+                    Debug.LogError($"[Workshop] {name}: factory gearbox configuration could not be restored. {error}", this);
+            }
+        }
+
+        private static TruckWorkshopPart CreateUralGearboxOption(
+            string id, string displayName, string gearboxModel, int forwardGears, string fitmentNote)
+        {
+            return new TruckWorkshopPart
+            {
+                partId = id,
+                displayName = displayName,
+                slotId = "gearbox-assembly",
+                category = TruckPartCategory.Gearbox,
+                description = "Factory-listed gearbox alternative. Replacing the installed option changes the truck's forward gear count in the powertrain controller.",
+                fitmentNote = fitmentNote,
+                compatibleTruckIds = new[] { "ural-next-55571-5121-74" },
+                purchaseCost = 0f,
+                prototypeGameplayPart = false,
+                configurationOnly = true,
+                priceRequiresQuote = true,
+                configuredGearboxModel = gearboxModel,
+                configuredForwardGearCount = forwardGears,
+                configuredForwardGearRatios = Array.Empty<float>()
+            };
+        }
+
         private void EnsureDefaultDumpBodyConfiguration()
         {
             if (!string.IsNullOrWhiteSpace(selectedDumpBodyConfigurationId) &&
@@ -582,6 +641,7 @@ namespace HeavyHaulers.Vehicle
             if (vehicle == null) return;
             TruckWorkshopModifiers modifiers = BuildModifiers(null, null);
             vehicle.ApplyWorkshopModifiers(modifiers);
+            ApplySelectedGearboxConfiguration();
             ApplySelectedDumpBodyConfiguration();
             TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
             if (fuel != null)
@@ -1079,6 +1139,8 @@ namespace HeavyHaulers.Vehicle
         private string BuildFitmentNote(TruckWorkshopPart part)
         {
             string note = part == null ? string.Empty : part.fitmentNote ?? string.Empty;
+            if (part != null && part.configurationOnly)
+                return note;
             if (part == null || part.fitmentRecords == null || part.fitmentRecords.Length == 0)
                 return string.IsNullOrWhiteSpace(note)
                     ? "Prototype fitment only; measured engineering compatibility has not been verified."
@@ -1107,13 +1169,32 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            string truckId = vehicle.Profile.truckId;
+            if (part.configurationOnly)
+            {
+                bool exactUral = string.Equals(truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase);
+                bool knownGearboxOption =
+                    (string.Equals(part.partId, "ural-gearbox-zf-9s1310to", StringComparison.OrdinalIgnoreCase) &&
+                     string.Equals(part.configuredGearboxModel, "ZF 9S1310TO", StringComparison.Ordinal) &&
+                     part.configuredForwardGearCount == 9) ||
+                    (string.Equals(part.partId, "ural-gearbox-kp-1105", StringComparison.OrdinalIgnoreCase) &&
+                     string.Equals(part.configuredGearboxModel, "KP-1105", StringComparison.Ordinal) &&
+                     part.configuredForwardGearCount == 5);
+                if (part.category != TruckPartCategory.Gearbox || !exactUral ||
+                    !knownGearboxOption || part.prototypeGameplayPart)
+                {
+                    error = "This configuration-only gearbox option is not approved for the selected truck.";
+                    return false;
+                }
+                return true;
+            }
+
             if (part.prototypeGameplayPart)
             {
                 error = "This is a prototype gameplay upgrade, not a verified real-world truck configuration. It cannot be installed until exact fitment and component data are documented.";
                 return false;
             }
 
-            string truckId = vehicle.Profile.truckId;
             if (string.Equals(part.partId, "exhaust-brake-upgrade", StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(truckId, "shacman-f3000", StringComparison.OrdinalIgnoreCase))
             {
@@ -1326,6 +1407,18 @@ namespace HeavyHaulers.Vehicle
                 Part("gearbox-road-ratio", "Taller final-drive ratio", "gearbox", TruckPartCategory.Gearbox,
                     "A taller final-drive ratio trades launch and hill-climb force for lower cruise RPM; individual gear spacing is unchanged.", 1f, 1f, 70f,
                     finalDrive: 0.90f),
+                CreateUralGearboxOption(
+                    "ural-gearbox-zf-9s1310to",
+                    "ZF 9S1310TO - 9-speed manual gearbox",
+                    "ZF 9S1310TO",
+                    9,
+                    "Factory-listed option for Ural NEXT 55571-5121-74. Nine forward gears are enabled. Exact individual ratios, reverse ratio, bellhousing/clutch interface and installation hardware still require build-sheet verification."),
+                CreateUralGearboxOption(
+                    "ural-gearbox-kp-1105",
+                    "KP-1105 - 5-speed manual gearbox",
+                    "KP-1105",
+                    5,
+                    "Separate factory-listed alternative for Ural NEXT 55571-5121-74. Selecting it replaces the 9-speed gearbox configuration and enables five forward gears. Exact individual ratios, reverse ratio, bellhousing/clutch interface and installation hardware still require build-sheet verification."),
                 Part("heavy-duty-clutch", "Heavy-duty clutch assembly", "clutch", TruckPartCategory.Clutch,
                     "Raises clutch torque capacity and provides more thermal reserve under slip.", 1f, 1f, 24f,
                     clutchCapacity: 1.3f, requiresCondition: true),
