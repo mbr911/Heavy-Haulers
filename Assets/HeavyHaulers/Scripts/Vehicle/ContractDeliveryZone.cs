@@ -21,6 +21,8 @@ namespace HeavyHaulers.Vehicle
 
         private void Awake()
         {
+            if (contractBoard == null)
+                contractBoard = GetComponentInParent<CompanyContractBoard>();
             if (workSiteIdentity == null)
                 workSiteIdentity = GetComponentInParent<WorldWorkSiteIdentity>();
             if (workSiteIdentity != null)
@@ -33,6 +35,8 @@ namespace HeavyHaulers.Vehicle
 
         private void Reset()
         {
+            if (contractBoard == null)
+                contractBoard = GetComponentInParent<CompanyContractBoard>();
             if (workSiteIdentity == null)
                 workSiteIdentity = GetComponentInParent<WorldWorkSiteIdentity>();
             if (workSiteIdentity != null)
