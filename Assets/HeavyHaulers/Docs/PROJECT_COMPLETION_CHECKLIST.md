@@ -77,6 +77,10 @@ These are source-level foundations. They are not evidence of a finished producti
 - [ ] Replace prototype gameplay catalogue values with verified, measured and priced production parts; obtain quotes where prices require them.
 - [ ] Connect selected tyres and other upgrades to rendered meshes and their actual physics/pressure behaviour.
 
+### Company identity
+- [x] Add a validated, versioned local company branding profile for editable company name, local logo key and primary/secondary colors, with backup recovery and focused Edit Mode test source.
+- [ ] Add the company identity screen, local logo artwork library and live brand application to trucks, premises and company documents.
+
 ### Contracts and company economy
 - [x] Add configurable destination-bound delivery contracts, one-active-contract lifecycle, material-aware delivery checks and trigger delivery zones.
 - [x] Add a reusable contract-board UI source controller for listing, accepting, cancelling and displaying persisted physical-delivery progress; production Canvas/prefab wiring remains pending.
