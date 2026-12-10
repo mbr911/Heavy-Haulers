@@ -24,7 +24,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float loadedMaterialVerticalCenterMetres = 0.8f;
 
         public string StockpileId => stockpileId;
-        public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity;
+        public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity != null ? workSiteIdentity : GetComponentInParent<WorldWorkSiteIdentity>();
         public PayloadMaterialDefinition Material => material;
         public float MaximumLoadingSpeedKph => maximumLoadingSpeedKph;
         public long RestockPricePerCubicMetreFundUnits
