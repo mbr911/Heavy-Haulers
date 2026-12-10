@@ -219,6 +219,7 @@ namespace HeavyHaulers.Vehicle
                         null, null,
                         new[] {
                             new TruckDumpBodyOption("bucket-8-tailgate", TruckDumpBodyType.Bucket, 8f, true, true, 55f),
+                            new TruckDumpBodyOption("bucket-8-no-tailgate", TruckDumpBodyType.Bucket, 8f, true, false, null),
                             new TruckDumpBodyOption("bucket-10-tailgate", TruckDumpBodyType.Bucket, 10f, true, true, 55f),
                             new TruckDumpBodyOption("box-8_5-tailgate", TruckDumpBodyType.Box, 8.5f, true, true, 50f),
                             new TruckDumpBodyOption("box-11_5-tailgate", TruckDumpBodyType.Box, 11.5f, true, true, 50f)
