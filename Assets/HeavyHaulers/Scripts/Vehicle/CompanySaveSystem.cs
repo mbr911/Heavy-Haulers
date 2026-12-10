@@ -1127,7 +1127,7 @@ namespace HeavyHaulers.Vehicle
             {
                 VehicleStateSaveValidation state = JsonUtility.FromJson<VehicleStateSaveValidation>(json);
                 if (state == null || state.partIds == null ||
-                    state.version < 0 || state.version > 6)
+                    state.version < 0 || state.version > TruckWorkshopSystem.VehicleStateSchemaVersion)
                     return false;
 
                 if (!PayloadMassModel.IsFinite(state.fuelLitres) || state.fuelLitres < 0f ||
