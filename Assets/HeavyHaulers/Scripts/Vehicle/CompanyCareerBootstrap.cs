@@ -73,6 +73,9 @@ namespace HeavyHaulers.Vehicle
                     return false;
             }
 
+            if (CompanyBusinessSystem.Instance != null)
+                CompanyBusinessSystem.Instance.Configure(companySave, MarketPriceFeedClient.Instance);
+
             if (garageSpawnService != null)
                 garageSpawnService.ConfigureCareerSaveSystem(companySave);
             if (contractBoard != null)
