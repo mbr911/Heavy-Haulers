@@ -91,7 +91,7 @@ namespace HeavyHaulers.Tests
             Type type = typeof(PlayerTextLocalization);
             const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
             Type entryType = type.GetNestedType("Entry", BindingFlags.NonPublic);
-            object entry = Activator.CreateInstance(entryType);
+            object entry = Activator.CreateInstance(entryType, true);
             entryType.GetField("Arabic").SetValue(entry, string.Empty);
             entryType.GetField("English").SetValue(entry, "English fallback");
             var entries = type.GetField("Entries", flags).GetValue(null) as System.Collections.IDictionary;
