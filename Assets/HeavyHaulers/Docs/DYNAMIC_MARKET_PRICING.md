@@ -9,6 +9,7 @@ The market is offline-first. The game can be played without an internet connecti
 ## Runtime implementation
 
 - `MarketPriceSystem.cs` contains the quote model, price calculation engine and `MarketPriceFeedClient`.
+- `Assets/Plugins/Android/AndroidManifest.xml` explicitly declares Android `INTERNET` and `ACCESS_NETWORK_STATE` permissions. The Unity Player Settings / merged Android manifest still need verification in a Unity Android build.
 - Refresh cadence defaults to 24 hours.
 - A cached snapshot is accepted for up to 72 hours.
 - Feed requests require HTTPS, have a 12-second default timeout and are limited to 512 KiB.
@@ -87,4 +88,6 @@ The garage now supports quote-based purchase prices for configured truck offers,
 - Source implementation: market quote model with explicit FX lanes and source provenance, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, recoverable offline cache, bounded product price movement, fuel and maintenance station quote hooks, garage truck-offer quote resolution, and atomic quote-based workshop part purchases.
 - Tests authored: currency conversion, landed-cost arithmetic, missing-rate rejection, invalid-factor rejection, daily movement bounds and snapshot freshness.
 - Unity compilation and Edit Mode execution: not run in this environment.
-- Live provider: not configured; therefore online refresh has no real feed until a verified HTTPS endpoint is supplied.
+- Live provider: not configured; therefore online refresh has no real feed until a verified normalized HTTPS endpoint is supplied.
+- Android permissions: explicit manifest declarations added; merged manifest and Player Settings not verified because Unity Editor/build tooling is not available in this session.
+- Scene wiring: the market feed client and status UI are source components; they still need to be placed and assigned in the production bootstrap/Canvas.
