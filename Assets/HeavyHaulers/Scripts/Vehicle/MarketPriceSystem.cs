@@ -418,7 +418,7 @@ namespace HeavyHaulers.Vehicle
         {
             while (true)
             {
-                if (!refreshInProgress)
+                if (!string.IsNullOrWhiteSpace(snapshotEndpointUrl) && !refreshInProgress)
                     yield return RefreshOnce();
 
                 float interval = Mathf.Max(1f, refreshIntervalHours) * 3600f;
