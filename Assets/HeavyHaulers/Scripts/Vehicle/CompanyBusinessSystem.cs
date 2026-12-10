@@ -68,6 +68,7 @@ namespace HeavyHaulers.Vehicle
         private CompanySaveSystem subscribedCareerSave;
         private bool suppressCareerLedgerEvents;
         public static CompanyBusinessSystem Instance { get; private set; }
+        public event Action DataChanged;
 
         public bool IsInitialized => data != null;
         public long BusinessDay => data == null ? 0L : data.businessDay;
@@ -487,7 +488,9 @@ namespace HeavyHaulers.Vehicle
                 if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
                 File.WriteAllText(temp, JsonUtility.ToJson(data, true));
                 if (File.Exists(SavePath)) { File.Copy(SavePath, backup, true); File.Delete(SavePath); }
-                File.Move(temp, SavePath); return true;
+                File.Move(temp, SavePath);
+                DataChanged?.Invoke();
+                return true;
             } catch (Exception ex) {
                 error = "Could not save company business records: " + ex.Message;
                 if (!File.Exists(SavePath) && File.Exists(backup)) { try { File.Copy(backup, SavePath, true); } catch (Exception) { } }
