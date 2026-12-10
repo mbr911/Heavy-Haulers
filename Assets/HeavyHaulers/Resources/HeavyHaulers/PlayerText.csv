@@ -149,3 +149,7 @@ Key,Arabic,English
 "FuelTank","خزان الوقود","FuelTank"
 "DumpBody","صندوق القلاب","DumpBody"
 "MountingAdapter","وصلة التثبيت","MountingAdapter"
+"Sand","رمل","Sand"
+"Concrete","خرسانة","Concrete"
+"CrushedAggregate","حصى مكسر","CrushedAggregate"
+"MudMortar","مونة طينية","MudMortar"
