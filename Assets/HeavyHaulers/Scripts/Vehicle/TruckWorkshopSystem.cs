@@ -607,12 +607,13 @@ namespace HeavyHaulers.Vehicle
                     error = "The workshop part has an invalid company-stock requirement.";
                     return false;
                 }
-                if (business == null || !business.TryGetInventoryQuantity(part.stockInventoryProductId, out float availableStock, out error))
+                if (business == null || !business.TryCanConsumeStock(part.stockInventoryProductId,
+                    part.stockQuantityRequired, out bool canConsumeStock, out float availableStock, out error))
                 {
                     if (string.IsNullOrEmpty(error)) error = "Company inventory is unavailable for this workshop part.";
                     return false;
                 }
-                if (availableStock + 0.0001f < part.stockQuantityRequired)
+                if (!canConsumeStock)
                 {
                     error = "Insufficient company stock for " + part.displayName + ". Required: " +
                         part.stockQuantityRequired.ToString("0.###") + ", available: " + availableStock.ToString("0.###") + ".";
