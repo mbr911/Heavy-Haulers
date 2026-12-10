@@ -75,6 +75,17 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void WorkshopStockRequirementRejectsMissingInvalidAndInsufficientStock()
+        {
+            var item = new CompanyInventoryRecord { productId = "brake-lining", quantity = 2.5f };
+            Assert.That(CompanyBusinessSystem.HasStockForRequirement(item, 2f), Is.True);
+            Assert.That(CompanyBusinessSystem.HasStockForRequirement(item, 3f), Is.False);
+            Assert.That(CompanyBusinessSystem.HasStockForRequirement(null, 1f), Is.False);
+            Assert.That(CompanyBusinessSystem.HasStockForRequirement(item, 0f), Is.False);
+            Assert.That(CompanyBusinessSystem.HasStockForRequirement(item, float.NaN), Is.False);
+        }
+
+        [Test]
         public void UnmappedTrackCurveBeginsAndEndsAtAuthoredWorldAnchors()
         {
             Vector3 start = new Vector3(2f, 3f, 4f);
