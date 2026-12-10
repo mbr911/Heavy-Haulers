@@ -231,6 +231,27 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        public bool TryGetInventoryQuantity(string productId, out float quantity, out string error)
+        {
+            quantity = 0f;
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyInventoryRecord item = FindInventory(productId);
+            if (item == null)
+            {
+                error = "Inventory item was not found.";
+                return false;
+            }
+            quantity = item.quantity;
+            return true;
+        }
+
+        public static bool HasStockForRequirement(CompanyInventoryRecord item, float requiredQuantity)
+        {
+            return item != null && Finite(requiredQuantity) && requiredQuantity > 0f &&
+                Finite(item.quantity) && item.quantity + 0.0001f >= requiredQuantity;
+        }
+
         public bool TryConsumeStock(string productId, float quantity, out string error)
         {
             error = string.Empty;
