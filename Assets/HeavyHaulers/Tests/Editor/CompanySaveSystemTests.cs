@@ -694,5 +694,40 @@ namespace HeavyHaulers.Tests
             Assert.That(loadError, Does.Contain("Unsupported career save schema version"));
         }
 
+        [Test]
+        public void FailedPreSaveGameplayCommitBlocksAndRollsBackTheOuterTransaction()
+        {
+            GameObject gameObject = new GameObject("CompanySavePreCommitGateTest");
+            GameObject reloadObject = new GameObject("CompanySavePreCommitGateReload");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(500, string.Empty, out string createError), Is.True, createError);
+
+                bool callbackInvoked = false;
+                system.BeforeSaveRequested += () =>
+                {
+                    callbackInvoked = true;
+                    return false;
+                };
+
+                Assert.That(system.TryAdjustFunds(100, out string transactionError), Is.False);
+                Assert.That(transactionError, Does.Contain("pending gameplay transaction"));
+                Assert.That(callbackInvoked, Is.True);
+                Assert.That(system.CompanyFunds, Is.EqualTo(500));
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.That(reloaded.CompanyFunds, Is.EqualTo(500));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+            }
+        }
+
     }
 }
