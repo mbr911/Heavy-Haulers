@@ -40,7 +40,7 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
-            SetText(companyFundsText, "Company funds: " + companySave.CompanyFunds.ToString("N0"));
+            SetText(companyFundsText, "Company funds: " + companySave.CompanyFunds.ToString("N0") + " SDG");
 
             foreach (OwnedTruckSaveData owned in companySave.OwnedTrucks)
             {
