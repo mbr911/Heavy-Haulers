@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using System.Globalization;
 using UnityEngine;
@@ -38,6 +39,7 @@ namespace HeavyHaulers.Vehicle
         private void Awake()
         {
             if (businessSystem == null) businessSystem = CompanyBusinessSystem.Instance;
+            BindBusinessEvents();
             if (careerSave == null) careerSave = FindObjectOfType<CompanySaveSystem>();
             if (refreshButton != null) refreshButton.onClick.AddListener(Refresh);
             if (reconcileBooksButton != null) reconcileBooksButton.onClick.AddListener(ReconcileBooks);
@@ -48,8 +50,14 @@ namespace HeavyHaulers.Vehicle
         }
 
         private bool hasRefreshedReadyState;
+        private CompanyBusinessSystem subscribedBusinessSystem;
 
-        private void OnEnable() { hasRefreshedReadyState = false; Refresh(); }
+        private void OnEnable()
+        {
+            hasRefreshedReadyState = false;
+            BindBusinessEvents();
+            Refresh();
+        }
         private void Start() { Refresh(); }
         private void LateUpdate()
         {
@@ -59,6 +67,26 @@ namespace HeavyHaulers.Vehicle
             if (businessSystem != null && businessSystem.IsInitialized && careerSave != null && careerSave.IsInitialized)
                 Refresh();
         }
+
+        private void OnDisable()
+        {
+            if (subscribedBusinessSystem != null)
+                subscribedBusinessSystem.DataChanged -= HandleBusinessDataChanged;
+            subscribedBusinessSystem = null;
+        }
+
+        private void BindBusinessEvents()
+        {
+            CompanyBusinessSystem current = businessSystem == null ? CompanyBusinessSystem.Instance : businessSystem;
+            if (current == subscribedBusinessSystem) return;
+            if (subscribedBusinessSystem != null)
+                subscribedBusinessSystem.DataChanged -= HandleBusinessDataChanged;
+            subscribedBusinessSystem = current;
+            if (subscribedBusinessSystem != null)
+                subscribedBusinessSystem.DataChanged += HandleBusinessDataChanged;
+        }
+
+        private void HandleBusinessDataChanged() { Refresh(); }
 
         private void OnDestroy()
         {
