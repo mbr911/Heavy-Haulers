@@ -53,7 +53,8 @@ namespace HeavyHaulers.Vehicle
             DeliveryContractDefinition active = contractBoard.ActiveContract;
             CompanySaveSystem save = contractBoard.CareerSave;
             bool careerReady = save != null && save.IsInitialized;
-            bool canAccept = careerReady && active == null;
+            bool hasActiveContract = contractBoard.HasActiveContract;
+            bool canAccept = careerReady && !hasActiveContract;
 
             if (contractBoard.AvailableContracts != null)
             {
@@ -84,13 +85,15 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (cancelContractButton != null)
-                cancelContractButton.interactable = active != null && careerReady;
+                cancelContractButton.interactable = hasActiveContract && careerReady;
 
             if (active == null)
             {
-                SetText(activeContractText, careerReady
-                    ? "No active contract."
-                    : "Load or create a company career to use contracts.");
+                SetText(activeContractText, !careerReady
+                    ? "Load or create a company career to use contracts."
+                    : hasActiveContract
+                        ? "The saved active contract is missing from the catalog. Cancel it to continue."
+                        : "No active contract.");
                 return;
             }
 
