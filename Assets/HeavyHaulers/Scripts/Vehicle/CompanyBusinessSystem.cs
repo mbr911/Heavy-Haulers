@@ -25,11 +25,13 @@ namespace HeavyHaulers.Vehicle
         public int supplierLeadTimeDays;
         public float supplierReliability = 1f;
         public long lastPurchasePriceFundUnits, lastPurchaseDay;
+        public float totalConsumedQuantity;
     }
 
     [Serializable] public sealed class CompanyLedgerEntry
     {
         public long entryId, businessDay, timestampUnixSeconds;
+        public float quantityDelta;
         public string category, description, employeeId;
         public long amountFundUnits, balanceAfterFundUnits;
     }
@@ -48,7 +50,7 @@ namespace HeavyHaulers.Vehicle
         public ProcurementDecision Decision { get; internal set; }
         public float DaysOfStockRemaining { get; internal set; }
         public float RecommendedOrderQuantity { get; internal set; }
-        public float CurrentUnitPrice { get; internal set; }
+        public long CurrentUnitPriceFundUnits { get; internal set; }
         public double RecentPriceChangePercent { get; internal set; }
         public int AccountantSkillLevel { get; internal set; }
         public string Explanation { get; internal set; }
@@ -185,8 +187,14 @@ namespace HeavyHaulers.Vehicle
             { error = "Inventory item is missing or stock is insufficient."; return false; }
             float previous = item.quantity;
             item.quantity = Mathf.Max(0f, item.quantity - quantity);
+            item.totalConsumedQuantity += quantity;
+            AddLedger("inventory-usage", "Issued " + quantity.ToString("0.###") + " units from " + item.displayName,
+                string.Empty, 0L, -quantity);
             if (Save(out error)) return true;
             item.quantity = previous;
+            item.totalConsumedQuantity -= quantity;
+            data.ledger.RemoveAt(data.ledger.Count - 1);
+            data.nextLedgerEntryId--;
             return false;
         }
 
@@ -268,7 +276,7 @@ namespace HeavyHaulers.Vehicle
 
             advice = new ProcurementAdvice {
                 Decision = decision, DaysOfStockRemaining = daysLeft, RecommendedOrderQuantity = orderQuantity,
-                CurrentUnitPrice = unitPrice, RecentPriceChangePercent = hasMovement ? movement : 0d,
+                CurrentUnitPriceFundUnits = unitPrice, RecentPriceChangePercent = hasMovement ? movement : 0d,
                 AccountantSkillLevel = skill,
                 Explanation = explanation + (buyer == null ? " No procurement officer is assigned." :
                     " Procurement lead: " + buyer.displayName + " (level " + buyer.skillLevel + ").")
@@ -356,12 +364,31 @@ namespace HeavyHaulers.Vehicle
             employee.experiencePoints = Math.Min(long.MaxValue - amount, employee.experiencePoints) + amount;
             employee.skillLevel = (int)Math.Min(1000L, employee.experiencePoints / ExperiencePerSkillLevel);
         }
-        private void AddLedger(string category, string description, string employeeId, long amount)
+        public bool TryRecordCashMovement(string category, string description, long amountFundUnits,
+            string employeeId, out string error)
+        {
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            if (string.IsNullOrWhiteSpace(category) || string.IsNullOrWhiteSpace(description) || amountFundUnits == 0L)
+            { error = "A category, description and non-zero amount are required."; return false; }
+            long previousNextId = data.nextLedgerEntryId;
+            if (!companySave.TryAdjustFunds(amountFundUnits, out error)) return false;
+            AddLedger(category.Trim(), description.Trim(), employeeId, amountFundUnits);
+            if (Save(out error)) return true;
+            data.ledger.RemoveAt(data.ledger.Count - 1);
+            data.nextLedgerEntryId = previousNextId;
+            if (!companySave.TryAdjustFunds(-amountFundUnits, out string rollbackError))
+                error += " Funds rollback failed: " + rollbackError;
+            return false;
+        }
+
+        private void AddLedger(string category, string description, string employeeId, long amount, float quantityDelta = 0f)
         {
             data.ledger.Add(new CompanyLedgerEntry {
                 entryId = data.nextLedgerEntryId++, businessDay = data.businessDay,
                 timestampUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), category = category,
                 description = description, employeeId = employeeId ?? string.Empty, amountFundUnits = amount,
+                quantityDelta = quantityDelta,
                 balanceAfterFundUnits = companySave == null ? 0L : companySave.CompanyFunds
             });
             if (data.ledger.Count > MaximumLedgerEntries) data.ledger.RemoveAt(0);
@@ -433,13 +460,15 @@ namespace HeavyHaulers.Vehicle
                     !Finite(item.targetQuantity) || item.targetQuantity < item.reorderPoint ||
                     !Finite(item.averageDailyUsage) || item.averageDailyUsage < 0f || item.supplierLeadTimeDays < 0 ||
                     !Finite(item.supplierReliability) || item.supplierReliability < 0f || item.supplierReliability > 1f ||
-                    item.lastPurchasePriceFundUnits < 0 || item.lastPurchaseDay < 0)
+                    item.lastPurchasePriceFundUnits < 0 || item.lastPurchaseDay < 0 ||
+                    !Finite(item.totalConsumedQuantity) || item.totalConsumedQuantity < 0f)
                 { error = "Inventory record is invalid."; return false; }
             long previous = 0;
             foreach (CompanyLedgerEntry entry in value.ledger)
                 if (entry == null || entry.entryId <= previous || entry.entryId >= value.nextLedgerEntryId ||
                     entry.businessDay < 0 || entry.timestampUnixSeconds < 0 || string.IsNullOrWhiteSpace(entry.category) ||
-                    entry.amountFundUnits == 0)
+                    (entry.amountFundUnits == 0 && Mathf.Abs(entry.quantityDelta) < 0.000001f) ||
+                    !Finite(entry.quantityDelta))
                 { error = "Accounting ledger entry is invalid."; return false; }
                 else previous = entry.entryId;
             return true;
