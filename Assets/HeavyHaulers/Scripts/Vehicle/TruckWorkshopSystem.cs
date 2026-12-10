@@ -1009,6 +1009,15 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        private void OnDisable()
+        {
+            if (!TryFlushPendingDeliveryBeforePersistence(out string error) &&
+                !string.IsNullOrEmpty(error))
+            {
+                Debug.LogError($"[Workshop] {name}: truck was disabled while delivery progress could not be committed. {error}", this);
+            }
+        }
+
         private void OnDestroy()
         {
             if (!TryFlushPendingDeliveryBeforePersistence(out string error) &&
