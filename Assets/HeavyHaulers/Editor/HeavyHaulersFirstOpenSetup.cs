@@ -187,11 +187,19 @@ namespace HeavyHaulers.Editor
                 bool valid = chunkCatalog.Validate(out List<string> issues);
                 int chunkCount = chunkCatalog.chunks == null ? 0 : chunkCatalog.chunks.Length;
                 bool expectedPrototypeSize = chunkCount == 25;
-                report.AppendLine("- " + (valid && expectedPrototypeSize ? "[x] " : "[!] ") +
+                bool expectedPrototypeCoordinates = expectedPrototypeSize;
+                if (expectedPrototypeCoordinates)
+                {
+                    for (int x = -2; x <= 2; x++)
+                    for (int z = -2; z <= 2; z++)
+                        if (!chunkCatalog.TryGetPrefab(new Vector2Int(x, z), out _))
+                            expectedPrototypeCoordinates = false;
+                }
+                report.AppendLine("- " + (valid && expectedPrototypeSize && expectedPrototypeCoordinates ? "[x] " : "[!] ") +
                     "World chunk catalog: " + chunkCount + " entries, " +
                     chunkCatalog.chunkSizeMetres.ToString("0.##") + " m chunks.");
-                if (!expectedPrototypeSize)
-                    report.AppendLine("  - The first-open 5x5 prototype is expected to contain exactly 25 chunks.");
+                if (!expectedPrototypeSize || !expectedPrototypeCoordinates)
+                    report.AppendLine("  - The first-open prototype must contain each coordinate from (-2,-2) through (2,2), exactly once.");
                 for (int i = 0; i < issues.Count; i++)
                     report.AppendLine("  - " + issues[i]);
 
