@@ -5,8 +5,9 @@ on:
       - chatgpt-edits
     paths-ignore:
       - ".github/workflows/claude-review-zip.yml"
+      - "ReviewPackages/**"
 permissions:
-  contents: read
+  contents: write
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -18,14 +19,14 @@ jobs:
           fetch-depth: 0
       - name: Create review archive
         run: |
-          mkdir -p dist
-          git archive --format=zip --prefix=Heavy-Haulers/ HEAD -o dist/Heavy-Haulers-Claude-Review.zip
-          sha256sum dist/Heavy-Haulers-Claude-Review.zip > dist/Heavy-Haulers-Claude-Review.zip.sha256
-          printf 'Branch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > dist/REVIEW_PACKAGE_INFO.txt
-      - name: Upload review package
-        uses: actions/upload-artifact@v4
-        with:
-          name: Heavy-Haulers-Claude-Review
-          path: dist/
-          if-no-files-found: error
-          retention-days: 14
+          mkdir -p ReviewPackages
+          git archive --format=zip --prefix=Heavy-Haulers/ HEAD -o ReviewPackages/Heavy-Haulers-Claude-Review.zip
+          sha256sum ReviewPackages/Heavy-Haulers-Claude-Review.zip > ReviewPackages/Heavy-Haulers-Claude-Review.zip.sha256
+          printf 'Branch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > ReviewPackages/REVIEW_PACKAGE_INFO.txt
+      - name: Commit review archive to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ReviewPackages/Heavy-Haulers-Claude-Review.zip ReviewPackages/Heavy-Haulers-Claude-Review.zip.sha256 ReviewPackages/REVIEW_PACKAGE_INFO.txt
+          git commit -m "Add Claude review ZIP package"
+          git push origin HEAD:chatgpt-edits
