@@ -156,6 +156,52 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        public bool TryPurchaseInventory(string productId, string marketProductId, float quantity,
+            string supplierName, string procurementEmployeeId, out long totalCostFundUnits, out string error)
+        {
+            totalCostFundUnits = 0L;
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyInventoryRecord item = FindInventory(productId);
+            CompanyEmployeeRecord buyer = FindEmployee(procurementEmployeeId);
+            if (item == null || buyer == null || buyer.role != CompanyEmployeeRole.ProcurementOfficer ||
+                !Finite(quantity) || quantity <= 0f || marketFeed == null ||
+                !marketFeed.TryGetProductPrice(marketProductId, out long unitPrice) || unitPrice <= 0L)
+            { error = "A valid inventory item, procurement officer, quantity and verified market quote are required."; return false; }
+
+            double rawCost = Math.Ceiling(unitPrice * (double)quantity);
+            if (double.IsNaN(rawCost) || double.IsInfinity(rawCost) || rawCost <= 0d || rawCost > long.MaxValue)
+            { error = "Purchase total is outside the supported currency range."; return false; }
+            totalCostFundUnits = (long)rawCost;
+            if (totalCostFundUnits > companySave.CompanyFunds)
+            { error = "Company funds are insufficient for this purchase."; return false; }
+
+            float oldQuantity = item.quantity;
+            long oldPrice = item.lastPurchasePriceFundUnits, oldDay = item.lastPurchaseDay;
+            string oldSupplier = item.supplierName;
+            long oldXp = buyer.experiencePoints; int oldLevel = buyer.skillLevel;
+            if (!companySave.TryAdjustFunds(-totalCostFundUnits, out error)) return false;
+
+            item.quantity += quantity;
+            item.lastPurchasePriceFundUnits = unitPrice;
+            item.lastPurchaseDay = data.businessDay;
+            if (!string.IsNullOrWhiteSpace(supplierName)) item.supplierName = supplierName.Trim();
+            AddExperience(buyer, 10);
+            AddLedger("inventory-purchase", "Purchased " + quantity.ToString("0.###") + " units of " +
+                item.displayName + " from " + item.supplierName, buyer.employeeId, -totalCostFundUnits);
+
+            if (Save(out error)) return true;
+
+            companySave.TryAdjustFunds(totalCostFundUnits, out string rollbackError);
+            item.quantity = oldQuantity; item.lastPurchasePriceFundUnits = oldPrice;
+            item.lastPurchaseDay = oldDay; item.supplierName = oldSupplier;
+            buyer.experiencePoints = oldXp; buyer.skillLevel = oldLevel;
+            data.ledger.RemoveAt(data.ledger.Count - 1);
+            data.nextLedgerEntryId--;
+            if (!string.IsNullOrEmpty(rollbackError)) error += " Funds rollback failed: " + rollbackError;
+            return false;
+        }
+
         public bool TryRecordSupplierDelivery(string productId, float quantity, long unitPriceFundUnits,
             string supplierName, string procurementEmployeeId, out string error)
         {
@@ -224,7 +270,10 @@ namespace HeavyHaulers.Vehicle
             payrollPaid = 0L; payrollOutstanding = 0L; error = string.Empty;
             if (!EnsureReady(out error)) return false;
             if (data.businessDay == long.MaxValue) { error = "Business day counter is exhausted."; return false; }
-            long previousDay = data.businessDay++;
+            long previousDay = data.businessDay;
+            int previousLedgerCount = data.ledger.Count;
+            long previousNextLedgerId = data.nextLedgerEntryId;
+            data.businessDay++;
             var changed = new List<CompanyEmployeeRecord>();
             var oldArrears = new List<long>();
             for (int i = 0; i < data.employees.Count; i++)
@@ -236,22 +285,27 @@ namespace HeavyHaulers.Vehicle
                 long due = employee.unpaidWagesFundUnits + employee.dailyWageFundUnits;
                 long payment = Math.Min(due, companySave.CompanyFunds);
                 if (payment > 0L && !companySave.TryAdjustFunds(-payment, out error))
-                { RestorePayroll(changed, oldArrears, previousDay); return false; }
+                { RollbackPayroll(changed, oldArrears, previousDay, payrollPaid, previousLedgerCount, previousNextLedgerId); payrollPaid = 0L; payrollOutstanding = 0L; return false; }
                 changed.Add(employee); oldArrears.Add(employee.unpaidWagesFundUnits);
                 employee.unpaidWagesFundUnits = due - payment;
                 payrollPaid += payment; payrollOutstanding += employee.unpaidWagesFundUnits;
                 if (payment > 0L) AddLedger("payroll", "Daily payroll: " + employee.displayName, employee.employeeId, -payment);
             }
             if (Save(out error)) return true;
-            if (payrollPaid > 0L) companySave.TryAdjustFunds(payrollPaid, out _);
-            RestorePayroll(changed, oldArrears, previousDay);
+            RollbackPayroll(changed, oldArrears, previousDay, payrollPaid, previousLedgerCount, previousNextLedgerId);
+            payrollPaid = 0L; payrollOutstanding = 0L;
             return false;
         }
 
-        private void RestorePayroll(List<CompanyEmployeeRecord> employees, List<long> arrears, long previousDay)
+        private void RollbackPayroll(List<CompanyEmployeeRecord> employees, List<long> arrears,
+            long previousDay, long paid, int ledgerCount, long nextLedgerId)
         {
+            if (paid > 0L && !companySave.TryAdjustFunds(paid, out string rollbackError))
+                Debug.LogError("[CompanyBusiness] Payroll funds rollback failed: " + rollbackError, this);
             for (int i = 0; i < employees.Count; i++) employees[i].unpaidWagesFundUnits = arrears[i];
             data.businessDay = previousDay;
+            while (data.ledger.Count > ledgerCount) data.ledger.RemoveAt(data.ledger.Count - 1);
+            data.nextLedgerEntryId = nextLedgerId;
         }
 
         public bool TryReconcileBooks(string accountantEmployeeId, out string error)
