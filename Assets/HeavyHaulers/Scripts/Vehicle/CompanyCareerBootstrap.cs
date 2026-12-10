@@ -36,10 +36,85 @@ namespace HeavyHaulers.Vehicle
                 Debug.LogError("[CareerBootstrap] " + error, this);
         }
 
+
+        private bool ResolveSceneServices(out string error)
+        {
+            error = string.Empty;
+            CompanySaveSystem[] saveSystems = FindObjectsByType<CompanySaveSystem>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (companySave == null)
+            {
+                if (saveSystems.Length != 1)
+                {
+                    error = saveSystems.Length == 0
+                        ? "No CompanySaveSystem is assigned or available in the scene."
+                        : "Multiple CompanySaveSystem instances were found; one central career save must be selected explicitly.";
+                    return false;
+                }
+                companySave = saveSystems[0];
+            }
+            else
+            {
+                for (int i = 0; i < saveSystems.Length; i++)
+                {
+                    if (saveSystems[i] != companySave)
+                    {
+                        error = "A second CompanySaveSystem exists in the scene; remove the duplicate to prevent split career state.";
+                        return false;
+                    }
+                }
+            }
+
+            if (contractBoard == null)
+            {
+                CompanyContractBoard[] boards = FindObjectsByType<CompanyContractBoard>(
+                    FindObjectsInactive.Include, FindObjectsSortMode.None);
+                if (boards.Length == 1)
+                    contractBoard = boards[0];
+                else if (boards.Length > 1)
+                {
+                    error = "Multiple company contract boards were found; the career requires one authoritative board.";
+                    return false;
+                }
+            }
+
+            if (garageSpawnService == null)
+            {
+                TruckGarageSpawnService[] garages = FindObjectsByType<TruckGarageSpawnService>(
+                    FindObjectsInactive.Include, FindObjectsSortMode.None);
+                if (garages.Length == 1)
+                    garageSpawnService = garages[0];
+                else if (spawnActiveTruck && garages.Length > 1)
+                {
+                    error = "Multiple truck garage spawn services were found; assign the intended service explicitly.";
+                    return false;
+                }
+            }
+
+            MaterialLoadingStation[] sceneStations = FindObjectsByType<MaterialLoadingStation>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var resolvedStations = new System.Collections.Generic.List<MaterialLoadingStation>();
+            if (materialLoadingStations != null)
+            {
+                for (int i = 0; i < materialLoadingStations.Length; i++)
+                    if (materialLoadingStations[i] != null && !resolvedStations.Contains(materialLoadingStations[i]))
+                        resolvedStations.Add(materialLoadingStations[i]);
+            }
+            for (int i = 0; i < sceneStations.Length; i++)
+                if (sceneStations[i] != null && !resolvedStations.Contains(sceneStations[i]))
+                    resolvedStations.Add(sceneStations[i]);
+            materialLoadingStations = resolvedStations.ToArray();
+
+            return true;
+        }
+
         public bool InitializeCareer(out string error)
         {
             error = string.Empty;
             IsInitialized = false;
+
+            if (!ResolveSceneServices(out error))
+                return false;
 
             if (companySave == null)
             {
