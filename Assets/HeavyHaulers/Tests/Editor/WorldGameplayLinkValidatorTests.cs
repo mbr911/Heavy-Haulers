@@ -33,10 +33,23 @@ namespace HeavyHaulers.Tests
             SetField(site, "acceptsContractDeliveries", false);
 
             issues = WorldGameplayLinkValidator.Validate(
-                chunks, regions, roads, new[] { site }, new[] { contract });
+                chunks, regions, roads, new[] { site }, new[] { contract },
+                new HashSet<string>(), new HashSet<PayloadMaterialType>());
 
             Assert.That(issues.Exists(issue => issue.Contains("not marked as a delivery destination")), Is.True);
+            Assert.That(issues.Exists(issue => issue.Contains("no physical ContractDeliveryZone")), Is.True);
+            Assert.That(issues.Exists(issue => issue.Contains("no linked supplier station")), Is.True);
             Assert.That(issues.Exists(issue => issue.Contains("references missing region")), Is.True);
+
+            SetField(site, "acceptsContractDeliveries", true);
+            issues = WorldGameplayLinkValidator.Validate(
+                chunks, regions, roads, new[] { site }, new[] { contract },
+                new HashSet<string> { "site-missing" }, new HashSet<PayloadMaterialType> { PayloadMaterialType.Sand });
+
+            Assert.That(issues.Exists(issue => issue.Contains("targets missing work site")), Is.False);
+            Assert.That(issues.Exists(issue => issue.Contains("no physical ContractDeliveryZone")), Is.False);
+            Assert.That(issues.Exists(issue => issue.Contains("no linked supplier station")), Is.False);
+            Assert.That(issues.Exists(issue => issue.Contains("not marked as a delivery destination")), Is.False);
 
             Object.DestroyImmediate(siteObject);
             Object.DestroyImmediate(contract);
