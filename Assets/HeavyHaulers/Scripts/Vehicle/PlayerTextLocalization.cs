@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -101,7 +102,11 @@ namespace HeavyHaulers.Vehicle
 
             LoadTable();
             string template = key;
-            if (Entries.TryGetValue(key, out Entry entry))
+            Entry entry;
+            if (!Entries.TryGetValue(key, out entry))
+                entry = FindTemplateMatch(key, out arguments);
+
+            if (entry != null)
             {
                 PlayerInterfaceLanguage language = CurrentLanguage;
                 if (language == PlayerInterfaceLanguage.Arabic && !string.IsNullOrWhiteSpace(entry.Arabic))
@@ -137,6 +142,56 @@ namespace HeavyHaulers.Vehicle
             target.text = Resolve(key, arguments);
         }
 
+
+
+        private static Entry FindTemplateMatch(string source, out object[] arguments)
+        {
+            arguments = Array.Empty<object>();
+            Entry bestEntry = null;
+            Match bestMatch = null;
+            int bestSpecificity = -1;
+
+            foreach (Entry candidate in Entries.Values)
+            {
+                if (string.IsNullOrWhiteSpace(candidate.English) ||
+                    !candidate.English.Contains("{"))
+                    continue;
+
+                Match match;
+                try
+                {
+                    string pattern = "^" + Regex.Replace(
+                        Regex.Escape(candidate.English),
+                        @"\\\\\{\\\\d+\\\\\}",
+                        "(.+?)") + "$";
+                    match = Regex.Match(source, pattern, RegexOptions.CultureInvariant);
+                }
+                catch (ArgumentException)
+                {
+                    continue;
+                }
+
+                if (!match.Success)
+                    continue;
+
+                int specificity = candidate.English.Length;
+                if (specificity > bestSpecificity)
+                {
+                    bestSpecificity = specificity;
+                    bestEntry = candidate;
+                    bestMatch = match;
+                }
+            }
+
+            if (bestEntry != null && bestMatch != null)
+            {
+                arguments = new object[bestMatch.Groups.Count - 1];
+                for (int i = 1; i < bestMatch.Groups.Count; i++)
+                    arguments[i - 1] = bestMatch.Groups[i].Value;
+            }
+
+            return bestEntry;
+        }
 
         private static void RefreshBoundTexts()
         {
