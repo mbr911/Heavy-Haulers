@@ -737,6 +737,8 @@ namespace HeavyHaulers.Vehicle
         {
             totalCost = 0L;
             error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
             if (data == null || data.materialStockpiles == null)
             {
                 error = "Career save or material stockpile collection is not initialized.";
