@@ -524,14 +524,17 @@ namespace HeavyHaulers.Vehicle
                 File.WriteAllText(temp, JsonUtility.ToJson(data, true));
                 if (File.Exists(SavePath)) { File.Copy(SavePath, backup, true); File.Delete(SavePath); }
                 File.Move(temp, SavePath);
-                DataChanged?.Invoke();
-                return true;
             } catch (Exception ex) {
                 error = "Could not save company business records: " + ex.Message;
                 if (!File.Exists(SavePath) && File.Exists(backup)) { try { File.Copy(backup, SavePath, true); } catch (Exception) { } }
                 try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { }
                 return false;
             }
+
+            // UI listeners must never turn a durable save into a reported transaction failure.
+            try { DataChanged?.Invoke(); }
+            catch (Exception listenerError) { Debug.LogException(listenerError, this); }
+            return true;
         }
         private bool TryLoad(out CompanyBusinessSaveData loaded, out string error)
         {
