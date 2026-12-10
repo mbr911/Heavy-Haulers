@@ -77,9 +77,7 @@ namespace HeavyHaulers.World
                 for (int cross = 0; cross < crossSectionSamples; cross++)
                 {
                     float u = cross / (float)(crossSectionSamples - 1);
-                    float leftRut = Mathf.Max(0f, 1f - Mathf.Abs(u - 0.28f) / 0.11f);
-                    float rightRut = Mathf.Max(0f, 1f - Mathf.Abs(u - 0.72f) / 0.11f);
-                    float rutDepth = (leftRut + rightRut) * Mathf.Max(0f, d.tyreRutDepthMetres);
+                    float rutDepth = CalculateTyreRutDepth(u, d.tyreRutDepthMetres);
                     float crossNoise = Mathf.Sin(t * 31f + cross * 13f + d.randomSeed) *
                         Mathf.Max(0f, d.surfaceRoughnessMetres) * 0.15f;
                     Vector3 surfacePoint = centre + lateral * ((u - 0.5f) * width);
@@ -113,6 +111,17 @@ namespace HeavyHaulers.World
             if (addMeshColliders) go.AddComponent<MeshCollider>().sharedMesh = mesh;
             generatedObjects.Add(go);
         }
+        public static float CalculateTyreRutDepth(float normalizedAcross, float maximumDepth)
+        {
+            if (float.IsNaN(normalizedAcross) || float.IsInfinity(normalizedAcross) ||
+                float.IsNaN(maximumDepth) || float.IsInfinity(maximumDepth))
+                return 0f;
+            float u = Mathf.Clamp01(normalizedAcross);
+            float leftRut = Mathf.Max(0f, 1f - Mathf.Abs(u - 0.28f) / 0.11f);
+            float rightRut = Mathf.Max(0f, 1f - Mathf.Abs(u - 0.72f) / 0.11f);
+            return (leftRut + rightRut) * Mathf.Max(0f, maximumDepth);
+        }
+
         private static float Signed(System.Random random) => (float)(random.NextDouble() * 2d - 1d);
         public static Vector3 EvaluateCurve(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
         {
