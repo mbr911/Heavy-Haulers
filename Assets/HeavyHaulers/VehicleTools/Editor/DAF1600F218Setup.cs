@@ -8,6 +8,7 @@ using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -781,7 +782,10 @@ public sealed class DAF1600F218Setup : EditorWindow
 
     private static void CreateEventSystem()
     {
-        new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+        GameObject eventSystemObject = new GameObject(
+            "EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        InputSystemUIInputModule inputModule = eventSystemObject.GetComponent<InputSystemUIInputModule>();
+        inputModule.AssignDefaultActions();
     }
 
     private static void AddSceneToBuildSettings(string path)
