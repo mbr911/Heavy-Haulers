@@ -74,6 +74,13 @@ namespace HeavyHaulers.Vehicle
 
         private bool TryValidate(out string message)
         {
+            TruckVehicleController productionController = GetComponent<TruckVehicleController>();
+            if (productionController != null && productionController.enabled)
+            {
+                message = "Disable the production single-Rigidbody TruckVehicleController on this dedicated experiment prefab before enabling articulation. Its drivetrain, brakes, anti-roll forces, payload mass, and centre of mass still target the root Rigidbody.";
+                return false;
+            }
+
             if (frontSection == null || rearSection == null)
             {
                 message = "Assign both front and rear chassis Rigidbody references.";
