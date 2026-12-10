@@ -254,7 +254,7 @@ The world is **past the blank-page stage in code, but not yet a playable or auth
 | Off-road pathfinding | Source foundation implemented; Unity validation pending |
 | Production minimap | Controller/tool exists; scene/Canvas wiring pending |
 | City, districts, landmarks and settlements | Not authored |
-| Quarries, suppliers, construction sites and loading yards | Gameplay systems partly exist; production world placement/assets missing |
+| Quarries, suppliers, construction sites and loading yards | Shared work-site identity and cross-system link validation implemented; production placement/assets missing |
 | World bootstrap scene with active truck | Not created/wired |
 | Android world performance | Not tested |
 
@@ -325,6 +325,11 @@ This ordering is not a waterfall: streams continue in parallel, with the first d
 
 ## Latest implementation batch — 2026-12-10
 
+- Added canonical `WorldWorkSiteIdentity` records linking physical supplier/delivery stations to stable region IDs; delivery contracts now validate against real destination identities, physical delivery triggers and supplier material availability.
+- Added a cross-system Editor audit for chunk/region/road catalogs, work-site identity, supplier stockpile/material IDs, contract-board assignments and destination trigger links; it is included in the first-open readiness report.
+- Career startup now discovers scene-level supplier stations, delivery zones, the central save, contract board and garage service, rejects duplicate authoritative save/board services, and wires all delivery zones to the shared board.
+- Supplier loading now requires the truck and stockpile to commit through the same central career save in one transaction; legacy split-save fallback was removed to prevent divergent cargo/inventory state.
+- Added runtime Editor-test coverage for missing site IDs, missing regions, missing destination triggers, missing supplier material links and invalid road-region references.
 - Added persistent `CompanyBusinessCalendar` runtime bootstrap integration. It advances the existing payroll transaction from scaled gameplay time without requiring the dashboard; the 3,600-second business day is provisional, with no offline simulation or cross-process partial-day persistence yet.
 - Added Editor tests for elapsed-time accumulation and multi-day catch-up calculations.
 
@@ -333,7 +338,7 @@ Source-level improvements completed:
 - `WorldRegionCatalog.Validate` now rejects empty region catalogs; `RoadNetworkCatalog.Validate` requires explicit start/end region IDs for every route.
 - Editor tests cover valid catalogs, empty catalogs, invalid/missing chunk entries and missing route region endpoints.
 - First Unity open and the manual first-session preparation action generate the 5×5 terrain prototype only when its catalog is absent.
-- The generated-world readiness report now audits catalog entries, Terrain/TerrainCollider/SurfaceGripSurface components, region catalog presence/validation, road catalog presence/validation and the physics test-scene asset.
+- The generated-world readiness report now audits catalog entries, Terrain/TerrainCollider/SurfaceGripSurface components, region/road catalog validation, road-region endpoints, canonical work-site links, physical delivery triggers, supplier material coverage, contract-board assignments and the physics test-scene asset.
 - The DAF prefab wizard defaults now match the prepared asset pipeline: LOD OBJ parts under `Vehicles/DAF1600F218/Models/LOD*_Parts`, assembled prefab under `Vehicles/DAF1600F218/Prefabs`.
 - First-open workspace preparation now includes per-truck materials, textures, prefabs, workshop-parts and LOD0/LOD1/LOD2 part-export folders for all six launch identities.
 
@@ -341,4 +346,4 @@ Evidence boundary:
 - These are committed source, test and documentation changes.
 - The latest GitHub Actions success is the repository's Claude review ZIP packaging workflow; it is not a Unity compile or test run.
 - Unity compilation, Editor tests, terrain asset generation, Play Mode integration and Android profiling remain pending until Unity is opened on the project.
-- No authored city, connected road network, production worksite placement or playable world bootstrap is claimed.
+- No authored city, connected road network, production worksite placement or playable world bootstrap is claimed. The identity/link framework is implemented, but it still needs authored site prefabs/scenes and Unity validation.
