@@ -13,6 +13,10 @@ namespace HeavyHaulers.Vehicle
         {
             if (arabicButton != null) arabicButton.onClick.AddListener(SelectArabic);
             if (englishButton != null) englishButton.onClick.AddListener(SelectEnglish);
+            Text arabicLabel = arabicButton == null ? null : arabicButton.GetComponentInChildren<Text>();
+            Text englishLabel = englishButton == null ? null : englishButton.GetComponentInChildren<Text>();
+            PlayerTextLocalization.Set(arabicLabel, "language.arabic");
+            PlayerTextLocalization.Set(englishLabel, "language.english");
         }
 
         private void OnDisable()
