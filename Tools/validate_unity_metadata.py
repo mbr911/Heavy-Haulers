@@ -25,7 +25,7 @@ for meta in ASSETS.rglob("*.meta"):
     except Exception as exc:
         errors.append(f"Cannot read {meta}: {exc}")
         continue
-    match = re.search(r"^guid:\\s*([0-9a-fA-F]{32})\\s*$", content, re.MULTILINE)
+    match = re.search(r"^guid:\s*([0-9a-fA-F]{32})\s*$", content, re.MULTILINE)
     if not match:
         errors.append(f"Missing or malformed GUID: {meta}")
         continue
@@ -87,12 +87,12 @@ for source in ASSETS.rglob("*.cs"):
         continue
 
     for namespace, assembly in namespace_assemblies.items():
-        if not re.search(r"^\\s*using\\s+" + re.escape(namespace) + r"(?:\\s*;|\\.)", source_text, re.MULTILINE):
+        if not re.search(r"^\s*using\s+" + re.escape(namespace) + r"(?:\s*;|\.)", source_text, re.MULTILINE):
             continue
         if assembly not in references:
             errors.append(f"{source} uses {namespace}, but {owning_asmdef} does not reference {assembly}")
 
-    if re.search(r"^\\s*using\\s+NUnit\\.Framework(?:\\s*;|\\.)", source_text, re.MULTILINE):
+    if re.search(r"^\s*using\s+NUnit\.Framework(?:\s*;|\.)", source_text, re.MULTILINE):
         if "TestAssemblies" not in optional_references and "nunit.framework.dll" not in data.get("precompiledReferences", []):
             errors.append(f"{source} uses NUnit.Framework, but {owning_asmdef} does not enable TestAssemblies")
 
