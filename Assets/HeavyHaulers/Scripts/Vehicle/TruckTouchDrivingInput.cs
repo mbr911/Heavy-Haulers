@@ -92,7 +92,7 @@ namespace HeavyHaulers.Vehicle
             if (gearStatusText != null)
                 gearStatusText.text = FormatGear(vehicle.CurrentGear);
             if (transmissionModeText != null)
-                transmissionModeText.text = vehicle.IsAutomaticTransmission ? "AUTO" : "MANUAL";
+                PlayerTextLocalization.Set(transmissionModeText, vehicle.IsAutomaticTransmission ? "AUTO" : "MANUAL");
             if (transmissionModeButton != null)
                 transmissionModeButton.interactable = vehicle.SpeedKph <= 1f;
         }
@@ -174,7 +174,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (vehicle == null)
             {
-                if (gearStatusText != null) gearStatusText.text = "--";
+                if (gearStatusText != null) PlayerTextLocalization.Set(gearStatusText, "--");
                 if (transmissionModeText != null) transmissionModeText.text = "--";
                 return;
             }
@@ -182,7 +182,7 @@ namespace HeavyHaulers.Vehicle
             if (gearStatusText != null)
                 gearStatusText.text = FormatGear(vehicle.CurrentGear);
             if (transmissionModeText != null)
-                transmissionModeText.text = vehicle.IsAutomaticTransmission ? "AUTO" : "MANUAL";
+                PlayerTextLocalization.Set(transmissionModeText, vehicle.IsAutomaticTransmission ? "AUTO" : "MANUAL");
         }
 
         private static string FormatGear(int gear)
