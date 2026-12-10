@@ -412,6 +412,8 @@ namespace HeavyHaulers.Vehicle.Tests
                 Assert.That(dumpBody.MaximumDumpAngleDegrees, Is.EqualTo(50f));
                 Assert.That(dumpBody.ConfigureMaximumDumpAngle(90f), Is.False);
                 Assert.That(dumpBody.MaximumDumpAngleDegrees, Is.EqualTo(50f));
+                dumpBody.ResetMaximumDumpAngleToPrefabDefault();
+                Assert.That(dumpBody.MaximumDumpAngleDegrees, Is.EqualTo(48f));
             }
             finally
             {
