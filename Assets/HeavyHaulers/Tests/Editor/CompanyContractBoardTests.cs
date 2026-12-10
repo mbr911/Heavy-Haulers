@@ -275,6 +275,35 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void GarageTruckSwitchFlushesPendingDeliveryBeforeReplacingActiveTruck()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject currentTruck = CreateTruckWithPendingDelivery("GarageSwitchCurrentTruck");
+            GameObject nextTruck = new GameObject("GarageSwitchNextTruck");
+            GameObject serviceObject = new GameObject("GarageSwitchService");
+            try
+            {
+                TruckGarageSpawnService service = serviceObject.AddComponent<TruckGarageSpawnService>();
+                SetPrivateField(service, "activeTruckInstance", currentTruck);
+
+                MethodInfo saveMethod = typeof(TruckGarageSpawnService).GetMethod(
+                    "TrySaveActiveTruckBeforeReplacement", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(saveMethod);
+                object[] arguments = { nextTruck, string.Empty };
+                Assert.IsTrue((bool)saveMethod.Invoke(service, arguments), arguments[1] as string);
+
+                Assert.AreEqual(1f, saveObject.GetComponent<CompanySaveSystem>().ActiveContractDeliveredVolumeCubicMetres);
+                Assert.AreEqual(0f, GetPendingDeliveryVolume());
+            }
+            finally
+            {
+                Object.DestroyImmediate(currentTruck);
+                Object.DestroyImmediate(nextTruck);
+                Object.DestroyImmediate(serviceObject);
+            }
+        }
+
+        [Test]
         public void AutomaticWorkshopSaveFlushesPendingDeliveryProgress()
         {
             Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
