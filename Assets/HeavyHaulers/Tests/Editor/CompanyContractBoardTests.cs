@@ -324,6 +324,40 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void DestroyedTruckWithoutPendingProgressDoesNotLeaveDeliverySession()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateDeliveryTruck("DestroyedEmptyDeliveryTruck");
+            try
+            {
+                CompanySaveSystem sharedSave = saveObject.GetComponent<CompanySaveSystem>();
+                Assert.IsTrue(sharedSave.TryPurchaseTruck(
+                    "shacman-f3000", 0L, out string ownershipId, out string purchaseError), purchaseError);
+                TruckInstanceIdentity identity = truckObject.AddComponent<TruckInstanceIdentity>();
+                Assert.IsTrue(identity.InitializePersistentId(ownershipId));
+                TruckWorkshopSystem workshop = truckObject.GetComponent<TruckWorkshopSystem>();
+                workshop.ConfigureCareerSaveSystem(sharedSave);
+                Assert.IsTrue(board.RegisterTruckAtDeliverySite(
+                    truckObject.GetComponent<TruckVehicleController>(), first.DeliverySiteId, out string registerError), registerError);
+
+                Object.DestroyImmediate(truckObject.GetComponent<TruckVehicleController>());
+                MethodInfo flushMethod = typeof(TruckWorkshopSystem).GetMethod(
+                    "TryFlushPendingDeliveryBeforePersistence", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(flushMethod);
+                object[] arguments = { string.Empty };
+                Assert.IsTrue((bool)flushMethod.Invoke(workshop, arguments), arguments[0] as string);
+
+                var sessions = (System.Collections.IDictionary)typeof(CompanyContractBoard).GetField(
+                    "deliverySessions", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board);
+                Assert.AreEqual(0, sessions.Count);
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+            }
+        }
+
+        [Test]
         public void DestroyedTruckCannotLeavePendingDeliveryProgressOrSessionBehind()
         {
             Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
