@@ -175,6 +175,39 @@ namespace HeavyHaulers.Vehicle
             return peakTorqueNm * Mathf.Clamp01(normalized);
         }
 
+        public bool TryConfigureForwardGears(int gearCount, float[] sourcedRatios, out string reason)
+        {
+            reason = string.Empty;
+            if (gearCount < 1 || gearCount > 16)
+            {
+                reason = "Forward gear count must be between 1 and 16.";
+                return false;
+            }
+
+            float[] ratios = sourcedRatios == null ? Array.Empty<float>() : (float[])sourcedRatios.Clone();
+            if (ratios.Length != 0)
+            {
+                if (ratios.Length != gearCount)
+                {
+                    reason = "Sourced forward ratio count must match the selected gearbox.";
+                    return false;
+                }
+                for (int i = 0; i < ratios.Length; i++)
+                {
+                    if (!IsFinite(ratios[i]) || ratios[i] <= 0f ||
+                        (i > 0 && ratios[i] >= ratios[i - 1]))
+                    {
+                        reason = "Sourced gearbox ratios must be positive and strictly descending.";
+                        return false;
+                    }
+                }
+            }
+
+            forwardGears = gearCount;
+            forwardGearRatios = ratios;
+            return true;
+        }
+
         public float GetForwardGearRatio(int gear)
         {
             if (gear < 1 || gear > forwardGears)
