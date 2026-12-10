@@ -15,7 +15,9 @@ namespace HeavyHaulers.World
             WorldRegionCatalog regions,
             RoadNetworkCatalog roads,
             IReadOnlyList<WorldWorkSiteIdentity> workSites,
-            IReadOnlyList<DeliveryContractDefinition> contracts)
+            IReadOnlyList<DeliveryContractDefinition> contracts,
+            ISet<string> deliveryZoneSiteIds = null,
+            ISet<PayloadMaterialType> suppliedMaterialTypes = null)
         {
             var issues = new List<string>();
 
@@ -105,6 +107,12 @@ namespace HeavyHaulers.World
                     if (!destination.AcceptsContractDeliveries)
                         issues.Add("Contract '" + contract.ContractId + "' targets work site '" +
                             destination.SiteId + "' which is not marked as a delivery destination.");
+                    if (deliveryZoneSiteIds != null && !deliveryZoneSiteIds.Contains(destination.SiteId))
+                        issues.Add("Contract '" + contract.ContractId + "' has no physical ContractDeliveryZone at destination '" +
+                            destination.SiteId + "'.");
+                    if (suppliedMaterialTypes != null && !suppliedMaterialTypes.Contains(contract.RequiredMaterial))
+                        issues.Add("Contract '" + contract.ContractId + "' requires material '" +
+                            contract.RequiredMaterial + "' but no linked supplier station provides it.");
                 }
             }
 
