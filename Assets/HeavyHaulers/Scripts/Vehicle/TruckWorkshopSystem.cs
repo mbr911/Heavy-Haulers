@@ -1138,17 +1138,9 @@ namespace HeavyHaulers.Vehicle
                 TruckPartFitmentRecord fitment = FindFitmentRecord(part, vehicle.Profile.truckId);
                 if (fitment != null && fitment.fitmentType == TruckPartFitmentType.RequiresFabrication)
                 {
-                    string adapterId = fitment.requiredAdapterPartId;
-                    if (string.IsNullOrWhiteSpace(adapterId) || !ids.Contains(adapterId))
+                    if (!TryGetRequiredFitmentAdapter(fitment, parts, out TruckWorkshopPart adapter, out error))
                     {
-                        error = part.displayName + " requires workshop adapter " + (string.IsNullOrWhiteSpace(adapterId) ? "(undefined)" : adapterId) + ".";
-                        return false;
-                    }
-                    if (!TryGetPart(adapterId, out TruckWorkshopPart adapter) ||
-                        adapter.category != TruckPartCategory.MountingAdapter ||
-                        !string.Equals(adapter.adapterInterfaceId, fitment.fabricationAdapterId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        error = part.displayName + " references a missing mounting adapter or an adapter with the wrong interface: " + adapterId;
+                        error = part.displayName + " fitment: " + error;
                         return false;
                     }
                     if (!IsCompatible(adapter, out string adapterError))
@@ -1293,6 +1285,48 @@ namespace HeavyHaulers.Vehicle
                 if (string.Equals(installedPartIds[i], partId, StringComparison.OrdinalIgnoreCase))
                     return i;
             return -1;
+        }
+
+        public static bool TryGetRequiredFitmentAdapter(
+            TruckPartFitmentRecord fitment,
+            IEnumerable<TruckWorkshopPart> installedParts,
+            out TruckWorkshopPart adapter,
+            out string error)
+        {
+            adapter = null;
+            error = string.Empty;
+            if (fitment == null || fitment.fitmentType != TruckPartFitmentType.RequiresFabrication)
+                return true;
+
+            if (string.IsNullOrWhiteSpace(fitment.requiredAdapterPartId) ||
+                string.IsNullOrWhiteSpace(fitment.fabricationAdapterId))
+            {
+                error = "A fabricated fitment must identify its required adapter part and interface.";
+                return false;
+            }
+
+            if (installedParts != null)
+            {
+                foreach (TruckWorkshopPart candidate in installedParts)
+                {
+                    if (candidate == null ||
+                        !string.Equals(candidate.partId, fitment.requiredAdapterPartId, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    if (candidate.category != TruckPartCategory.MountingAdapter ||
+                        !string.Equals(candidate.adapterInterfaceId, fitment.fabricationAdapterId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        error = "The installed adapter category or interface does not match the fabricated fitment.";
+                        return false;
+                    }
+
+                    adapter = candidate;
+                    return true;
+                }
+            }
+
+            error = "The required mounting adapter is not installed in this build.";
+            return false;
         }
 
         public static bool HasDependencyOnPart(
