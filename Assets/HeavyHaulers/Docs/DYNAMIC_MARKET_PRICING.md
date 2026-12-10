@@ -16,6 +16,7 @@ The market is offline-first. The game can be played without an internet connecti
 - Invalid, stale, future-dated, duplicate or incomplete data is rejected. Failed refreshes preserve the previous cached snapshot.
 - The price engine keeps source currency, source minor units, exchange rate, shipping, customs, local fees, availability and retail margin as separate inputs.
 - `MarketPriceStatusUI` displays the latest/cache state, last snapshot time, current price and latest recorded movement for a selected product.
+- Workshop replacement parts now require a market product ID and a current verified quote; the resolved price is charged atomically with the saved installed build. Configuration-only factory selections do not charge for a physical part.
 - Fuel stations can resolve a per-litre quote by product ID; maintenance stations can resolve engine and clutch service quotes by product ID. Their existing serialized prices remain fallback values until a feed is configured. Garage truck offers can also opt into a product quote by setting `marketProductId`; a missing configured quote blocks purchase instead of silently using a stale static value.
 - Workshop fitment and market price are independent: a price quote never makes an incompatible or unverified part installable.
 
@@ -79,11 +80,11 @@ Every accepted snapshot contributes a timestamped price observation per product.
 
 The runtime feed client and calculation contract are implemented, but the online source is intentionally unconfigured. The repository does not yet contain a configured normalized feed adapter or a complete reliable supplier-price feed for Sudanese truck parts, fuel, labour and used vehicles. Rate Sudan and CBOS are documented as separate exchange-rate source candidates, not as an activated game feed. No production truck/part/fuel prices are seeded from guesses. Existing inspector-configured station prices remain the fallback until market product IDs and verified snapshots are connected. The garage, fuel, maintenance, material-restock and contract UI now labels company-money values as SDG; no historical transaction is recalculated.
 
-The garage now supports quote-based purchase prices for configured truck offers, but its offer catalogue still needs sourced product IDs and market observations for each new/used vehicle. The workshop's per-part purchase transaction and invoice/history wiring remain outstanding; installation previews are not a completed paid-purchase flow. Unity Editor tests are authored but must be executed in a Unity 6.6 Editor before claiming runtime/build verification.
+The garage now supports quote-based purchase prices for configured truck offers, but its offer catalogue still needs sourced product IDs and market observations for each new/used vehicle. Workshop part installation now charges a verified quote atomically with the career save. Per-purchase invoice/receipt history and complete market product IDs for every physical part remain outstanding. Unity Editor tests are authored but must be executed in a Unity 6.6 Editor before claiming runtime/build verification.
 
 ## Verification status
 
-- Source implementation: market quote model with explicit FX lanes and source provenance, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, recoverable offline cache, bounded product price movement, fuel and maintenance station quote hooks, and garage truck-offer quote resolution.
+- Source implementation: market quote model with explicit FX lanes and source provenance, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, recoverable offline cache, bounded product price movement, fuel and maintenance station quote hooks, garage truck-offer quote resolution, and atomic quote-based workshop part purchases.
 - Tests authored: currency conversion, landed-cost arithmetic, missing-rate rejection, invalid-factor rejection, daily movement bounds and snapshot freshness.
 - Unity compilation and Edit Mode execution: not run in this environment.
 - Live provider: not configured; therefore online refresh has no real feed until a verified HTTPS endpoint is supplied.
