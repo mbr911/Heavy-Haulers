@@ -32,6 +32,19 @@ Perform a thorough, evidence-based audit of the current Heavy Haulers project. T
 8. Search the repository for production scenes, truck prefabs, imported truck models, terrain assets, materials, shaders and audio. Report exactly what exists. The DAF 1600 F218 model has been reported as completed outside the repository; do not claim it is imported unless the asset is present.
 9. Check for hidden assumptions, placeholder values, unapproved prices, unsupported factory specifications, incomplete equipment and systems that are described as complete but are not actually connected.
 
+## Sixth launch truck — Ural NEXT
+
+The approved launch fleet now contains six vehicles. Ural NEXT 55571-5121-74 is a launch truck, not a research-only vehicle. Review these recent changes as part of the current audit:
+
+- `TruckFleetSpecifications` selects the factory-listed ZF 9S1310TO 9-speed gearbox option for the game configuration; KP-1105 5-speed remains a distinct factory alternative. The two-speed transfer case is separate (High 1.04 / Low 2.15); 7.49 is the drive axle ratio.
+- The source-backed Ural record includes 6×6, three driven axles, six wheel-end colliders, two steerable front wheel ends, 10,000 kg current factory payload, YaMZ-53613-10 6.65 L / 310 hp / approximately 1,226 Nm, four factory body configurations, pneumatic brakes/ABS and documented inter-axle plus middle/rear inter-wheel locks.
+- The starter workshop compatibility lists now include Ural for generic prototype parts, turbo/charge-air packages and confirmed pneumatic brake service parts. This is catalogue eligibility only; prototype parts are not proof of measured physical fitment.
+- Editor regression tests were added/updated for six launch trucks, selected gearbox metadata and Ural workshop eligibility. These tests are authored, not executed unless Unity test-run evidence is available.
+- The fleet baseline, technical catalog and JSON catalog now describe six launch vehicles and include Ural factory/dealer source URLs.
+- Do not report the Ural as production-ready: the repository currently contains no imported truck prefabs or model assets for any of the six trucks. Ural body meshes/tare masses, chassis/axle geometry, full engine torque curve, nine individual gear ratios, reverse ratio, transfer-case control/physics, dedicated differential-lock physics/controls, and Unity prefab/scene wiring remain unimplemented or unverified.
+- Keep the 10,000 kg factory payload reference. Some dealer/build pages publish 11,200 kg for variant-dependent configurations; do not silently substitute that value.
+- Do not invent a full torque curve from the 1,300–1,600 rpm peak-torque band or infer cab switch layout from the existence of lock hardware.
+
 ## Recent implementation additions to include in this audit
 
 - Company/garage/contract UI source controllers, fuel/loading/restock/maintenance UI controllers, and active-truck gameplay HUD rebinding have been added. Their production Canvas wiring remains pending.
