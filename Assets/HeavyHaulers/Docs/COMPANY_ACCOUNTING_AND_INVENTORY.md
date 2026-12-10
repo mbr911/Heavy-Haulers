@@ -11,6 +11,14 @@
 - Payroll is based on business days, not device wall-clock time. A dismissed employee stops accruing new daily wages but any outstanding wage liability remains payable on subsequent business-day payroll runs.
 - If funds are insufficient, the system pays what it can and carries the remaining wages as liabilities. Company funds remain authoritative in `CompanySaveSystem`.
 
+## Supplier purchase orders and receipts
+
+- Business save schema 2 adds a purchase-order collection and upgrades schema-1 saves in memory without discarding employees, inventory, or ledger history.
+- A procurement officer can place an order against the stock item's configured supplier and its exact mapped, fresh market quote. Payment is reserved/deducted when the order is placed; the expected delivery business day is derived from that item's configured lead time.
+- Receipts support partial quantities and require a globally unique delivery reference. Each receipt increases physical stock and creates a quantity-aware ledger entry without charging the company a second time.
+- An order can be fully refunded and cancelled only before any quantity has been received. Partially received orders remain open for their outstanding balance; cancellation/refund of only the unreceived portion is not implemented yet.
+- The current supplier model stores one configured supplier name, lead time and reliability per inventory item. A multi-supplier directory, supplier-specific quote comparison, dispatch simulation, automatic arrival, and production order/receipt UI still require implementation and scene wiring. No supplier prices or delivery performance are fabricated.
+
 ## Workshop spare-parts stock integration
 
 - A workshop catalogue part may optionally declare a company inventory product ID and required quantity. Unconfigured parts retain their existing purchase/install flow and do not invent stock requirements.
