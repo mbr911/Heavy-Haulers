@@ -28,6 +28,8 @@ Research log for the launch fleet and common tyre market. These are observed pub
 
 - Dunlop's Sudan truck/bus range lists the ST506 in 12.00R20 and 12.00R24, plus other commercial sizes. The public page does not publish prices.
 - The Ural's 425/85 R21 tyre size still needs a dated supplier quote for that exact size/load index.
+- A Chinese supplier listing shows 12.00R20 22PR TBR truck tyres at US$97.50–98.00 each, MOQ 240, FOB supplier context. This is a wholesale benchmark only: brand/specification and freight to Sudan must be matched before use.
+- A YaMZ dealer listing for a new YaMZ-53613-10 engine shows 1,076,584 RUB for factory code 53613.1000186-10, while the official shop listing for that same code says out of stock and shows an alternative package at 1,453,996 RUB. Treat these as dealer reference observations, not a guaranteed in-stock price or the exact engine assembly until the build code is confirmed.
 - No reliable public Sudan retail prices were found for the exact tyre sizes, tubes, rims, batteries, filters, brake linings or clutch parts in the launch fleet.
 
 ## Sources
@@ -40,6 +42,9 @@ Research log for the launch fleet and common tyre market. These are observed pub
 - Shacman F3000 FOB listing: https://www.wanchigroup.com/inventory/shacman-delong-f3000-6x4-dump
 - Ural NEXT dealer listing: https://ulan-ude.km124.ru/catalog/_samosvaly/samosval_ural_next_55571_5121_74/
 - Dunlop Sudan truck/bus tyre range: https://sudan.dunloptyresafrica.com/pages/Tyre-Range/Truck-Bus.html
+- 12.00R20 wholesale tyre benchmark: https://www.made-in-china.com/products-search/hot-china-products/Tyre_12_00r20.html
+- YaMZ-53613-10 dealer listing: https://yarmotor.com/engines-yamz/536/53613-10/
+- YaMZ official shop stock/alternative listing: https://ymzmarket.ru/catalog/dvigateli-yamz-530/53613-1000186-10-dvigatel-s-oborudovaniem-komplekt-dlya-zapasnykh-chastey/
 
 ## Pricing decision
 
