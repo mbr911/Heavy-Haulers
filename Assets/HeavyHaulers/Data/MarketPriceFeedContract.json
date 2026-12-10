@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "status": "integration-contract-not-live-market-data",
+  "localCurrencyCode": "SDG",
+  "companyFundUnit": "1 company fund unit equals 1 SDG for market-priced transactions",
+  "refreshPolicy": {
+    "automaticRefreshHours": 24,
+    "maximumCachedSnapshotAgeHours": 72,
+    "maximumDailyProductPriceChangePercent": 20,
+    "requestTimeoutSeconds": 12,
+    "maximumResponseBytes": 524288,
+    "transport": "HTTPS only"
+  },
+  "feedPayload": {
+    "capturedAtUnixSeconds": "Required UTC Unix timestamp for the source snapshot",
+    "localCurrencyCode": "Required ISO 4217 currency code; SDG for the launch economy",
+    "currencyRates": [
+      {
+        "currencyCode": "ISO 4217 source currency code",
+        "localUnitsPerCurrencyUnit": "Positive finite number of SDG for one major unit of source currency"
+      }
+    ],
+    "productQuotes": [
+      {
+        "productId": "Stable product/service identifier consumed by a station or shop",
+        "sourceCurrencyCode": "ISO 4217 currency code used by the supplier quote",
+        "sourceUnitPriceMinor": "Positive integer supplier price in minor currency units",
+        "sourceMinorUnitsPerMajor": "100 for USD/EUR and 1 for SDG",
+        "shippingPercent": "Non-negative shipping and freight uplift",
+        "customsPercent": "Non-negative customs/import uplift",
+        "localFeesPercent": "Non-negative local handling and tax uplift",
+        "availabilityFactor": "Positive scarcity/availability multiplier; 1.0 means no adjustment",
+        "retailMarginPercent": "Non-negative shop margin"
+      }
+    ]
+  },
+  "sourcePolicy": {
+    "provider": null,
+    "providerEndpoint": null,
+    "providerStatus": "Not configured; do not treat this contract as a live quote source",
+    "requiredEvidence": [
+      "Published source identity and terms of use",
+      "Timestamped SDG exchange-rate observations with a clear rate type",
+      "Supplier or market quote source, location, condition and currency",
+      "Separate freight, customs, local fee and retail margin evidence",
+      "A fallback source and outage policy"
+    ]
+  },
+  "priceCategories": [
+    "trucks-new-and-used",
+    "tyres-and-wheels",
+    "engine-and-powertrain-parts",
+    "brakes-and-suspension",
+    "dump-body-and-hydraulics",
+    "fuel-and-consumables",
+    "maintenance-and-labour",
+    "construction-materials",
+    "transport-and-import-costs"
+  ],
+  "rules": [
+    "Never invent a missing exchange rate or supplier quote.",
+    "Never use one exchange-rate type for every market transaction without recording its source.",
+    "Keep source price, exchange rate, landed cost and retail margin separately auditable.",
+    "Imported items use their supplier currency; local services and local goods may be quoted directly in SDG.",
+    "No internet connection means use the last valid cached snapshot; gameplay must not require a live connection.",
+    "Reject stale, future-dated, duplicate, malformed or oversized snapshots.",
+    "Apply a bounded daily change to each product price after its first valid baseline.",
+    "Historical company transactions retain the price paid at the time; market updates never rewrite old invoices or balances.",
+    "A market quote is not proof that a mechanical part fits a truck; fitment gates remain independent."
+  ]
+}
