@@ -84,8 +84,11 @@ namespace HeavyHaulers.World
         public bool Validate(out List<string> errors)
         {
             errors = new List<string>();
-            if (regions == null)
-                return true;
+            if (regions == null || regions.Length == 0)
+            {
+                errors.Add("The world region catalog contains no regions.");
+                return false;
+            }
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
             var chunkOwners = new Dictionary<Vector2Int, string>();
