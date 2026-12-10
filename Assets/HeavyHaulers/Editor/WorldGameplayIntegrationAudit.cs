@@ -169,10 +169,15 @@ namespace HeavyHaulers.Editor
                             missingSupplierIdentity++;
                             continue;
                         }
+                        if (station.WorkSiteIdentity.Kind != WorldWorkSiteKind.Supplier &&
+                            station.WorkSiteIdentity.Kind != WorldWorkSiteKind.Quarry)
+                            report.AppendLine("- [!] Scene loading station '" + station.name +
+                                "' is attached to non-supplier work-site kind " + station.WorkSiteIdentity.Kind + ".");
                         if (station.Material != null)
                             suppliedMaterialTypes.Add(station.Material.MaterialType);
-                        if (!string.IsNullOrWhiteSpace(station.StockpileId) && !sceneStockpileIds.Add(station.StockpileId))
-                            report.AppendLine("- [!] Duplicate supplier stockpile ID in loaded scene: " + station.StockpileId + ".");
+                        if (string.IsNullOrWhiteSpace(station.StockpileId) || !sceneStockpileIds.Add(station.StockpileId))
+                            report.AppendLine("- [!] Scene loading station '" + station.name +
+                                "' has an empty or duplicate stockpile ID: " + station.StockpileId + ".");
                     }
                 }
             }
@@ -215,6 +220,8 @@ namespace HeavyHaulers.Editor
                 "Delivery contract definitions found: " + contracts.Count + ".");
             report.AppendLine("- " + (contractBoardCount > 0 ? "[x] " : "[ ] ") +
                 "Company contract boards inspected: " + contractBoardCount + ".");
+            if (sceneContractBoardCount > 1)
+                report.AppendLine("- [!] Multiple company contract boards are present in the active scene; career startup will reject this split authority.");
             if (deliveryZonesWithoutDirectBoard > 0)
             {
                 if (sceneContractBoardCount == 1)
