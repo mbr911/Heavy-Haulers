@@ -44,6 +44,20 @@ public sealed class DAF1600F218Setup : EditorWindow
     [MenuItem("Heavy Haulers/Vehicle Tools/Build DAF 1600 F218 Production Truck")]
     private static void Open() => GetWindow<DAF1600F218Setup>("DAF 1600 F218");
 
+    public static void BuildForCI()
+    {
+        DAF1600F218Setup setup = CreateInstance<DAF1600F218Setup>();
+        setup.targetWidthMetres = 2.3f;
+        setup.createTestScene = true;
+        setup.Build();
+        DestroyImmediate(setup);
+
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null ||
+            !System.IO.File.Exists(TestScenePath))
+            throw new InvalidOperationException(
+                "DAF CI authoring did not produce the expected prefab and test scene. Confirm all 24 OBJ parts are imported under " + PartsFolder + ".");
+    }
+
     private void OnGUI()
     {
         EditorGUILayout.LabelField("DAF 1600 F218 — playable truck setup", EditorStyles.boldLabel);
@@ -81,6 +95,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         }
         catch (Exception exception)
         {
+            if (Application.isBatchMode)
+                throw;
             EditorUtility.DisplayDialog("DAF model import", exception.Message, "OK");
             return;
         }
@@ -227,6 +243,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         catch (Exception exception)
         {
             Debug.LogException(exception);
+            if (Application.isBatchMode)
+                throw;
             EditorUtility.DisplayDialog("DAF build failed", exception.Message, "OK");
         }
         finally
