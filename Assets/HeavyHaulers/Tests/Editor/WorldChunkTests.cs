@@ -146,6 +146,45 @@ namespace HeavyHaulers.World.Tests
             Object.DestroyImmediate(catalog);
         }
 
+
+        [Test]
+        public void CatalogValidationRejectsMissingPrefabsAndDuplicateCoordinates()
+        {
+            WorldChunkCatalog catalog = ScriptableObject.CreateInstance<WorldChunkCatalog>();
+            catalog.chunks = new[]
+            {
+                new WorldChunkEntry { coordinate = Vector2Int.zero },
+                new WorldChunkEntry { coordinate = Vector2Int.zero, prefab = new GameObject("Duplicate") }
+            };
+
+            Assert.That(catalog.Validate(out var errors), Is.False);
+            Assert.That(errors.Exists(error => error.Contains("Duplicate chunk coordinate")), Is.True);
+            Assert.That(errors.Exists(error => error.Contains("has no prefab")), Is.True);
+
+            Object.DestroyImmediate(catalog);
+            Object.DestroyImmediate(catalog.chunks[1].prefab);
+        }
+
+        [Test]
+        public void CatalogValidationAcceptsCompleteUniqueChunkEntries()
+        {
+            WorldChunkCatalog catalog = ScriptableObject.CreateInstance<WorldChunkCatalog>();
+            GameObject first = new GameObject("FirstChunk");
+            GameObject second = new GameObject("SecondChunk");
+            catalog.chunkSizeMetres = 256f;
+            catalog.chunks = new[]
+            {
+                new WorldChunkEntry { coordinate = new Vector2Int(-1, 0), prefab = first },
+                new WorldChunkEntry { coordinate = new Vector2Int(0, 0), prefab = second }
+            };
+
+            Assert.That(catalog.Validate(out var errors), Is.True, string.Join("\\n", errors));
+
+            Object.DestroyImmediate(first);
+            Object.DestroyImmediate(second);
+            Object.DestroyImmediate(catalog);
+        }
+
         [Test]
         public void CatalogRejectsDuplicateChunkCoordinates()
         {
