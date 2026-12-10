@@ -93,6 +93,50 @@
       ]
     },
     {
+      "id": "ural-next-55571-5121-74",
+      "displayName": "Ural NEXT 55571-5121-74",
+      "drive": "6x6",
+      "bodyVolumeM3": [
+        8,
+        8.5,
+        10,
+        11.5
+      ],
+      "engine": {
+        "model": "YaMZ-53613-10",
+        "displacementL": 6.65,
+        "cylinderCount": 6,
+        "powerHp": 310,
+        "torqueNm": 1226,
+        "torqueCurve": null
+      },
+      "transmission": {
+        "modelOptions": [
+          "Mechanical 9-speed",
+          "KP-1105 mechanical 5-speed"
+        ],
+        "forwardGears": [
+          9,
+          5
+        ],
+        "ratios": null,
+        "finalDriveRatio": null
+      },
+      "dimensions": {
+        "overallLengthMm": null,
+        "wheelbaseMm": null
+      },
+      "gamePerformance": {
+        "topSpeedKmh": null,
+        "acceleration0To60Sec": null,
+        "fuelLitresPer100Km": null,
+        "loadedBrakeDistance100To0M": null,
+        "gradeabilityPercent": null
+      },
+      "confidence": "The approved 55571-5121-74 variant is 6x6 with the YaMZ-53613-10 6.65 L engine rated at 310 hp and 1,226 Nm. Factory-listed 9-speed mechanical and KP-1105 5-speed options remain separate compatible configurations; do not combine their gearing. Factory body options include 8 m3 and 10 m3 buckets plus 8.5 m3 and 11.5 m3 boxes with documented body-specific tipping limits. Exact installed gearbox and body pairing require build-sheet confirmation.",
+      "sources": []
+    },
+    {
       "id": "shacman-f3000",
       "displayName": "Shacman F3000",
       "drive": "6x4",
