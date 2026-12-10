@@ -4,7 +4,7 @@ Target editor: Unity 6000.6.0f1 (Unity 6.6).
 
 ## What happens automatically
 
-On the first editor load in a session, `HeavyHaulersFirstOpenSetup` creates a non-destructive workspace layout for:
+On the first editor load in a session, `HeavyHaulersFirstOpenSetup` creates a non-destructive workspace layout and, only when the world catalog is absent, generates the deterministic 5×5 prototype terrain (25 terrain chunks, provisional surface profiles and chunk catalog). It also creates a workspace layout for:
 - original model intake, working copies, references and source documents;
 - the six approved truck identities;
 - shared visual resources and truck-specific workshop definitions;
@@ -16,7 +16,7 @@ It writes `Assets/HeavyHaulers/Generated/Setup/UNITY_FIRST_OPEN_REPORT.md` with 
 
 - **Heavy Haulers → Project → Prepare First Unity Session** — reruns folder preparation and refreshes the report.
 - **Heavy Haulers → Project → Run Project Readiness Check** — refreshes the report and selects it.
-- **Heavy Haulers → Project → Generate Approved Prototype World** — invokes the existing deterministic 5×5 terrain generator. This is deliberately explicit because it creates/updates generated TerrainData, chunk prefabs, SurfaceGrip profiles and the chunk catalog.
+- **Heavy Haulers → Project → Generate Approved Prototype World** — manually regenerates the deterministic 5×5 terrain after confirmation. First-open setup creates it automatically only when the chunk catalog is missing.
 
 ## First-session sequence
 
