@@ -997,9 +997,6 @@ namespace HeavyHaulers.Vehicle
         private bool TryFlushPendingDeliveryBeforePersistence(out string error)
         {
             error = string.Empty;
-            if (vehicle == null)
-                return true;
-
             CompanyContractBoard[] contractBoards = FindObjectsOfType<CompanyContractBoard>(true);
             foreach (CompanyContractBoard contractBoard in contractBoards)
             {
