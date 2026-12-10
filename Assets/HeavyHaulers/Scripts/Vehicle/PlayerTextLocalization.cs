@@ -25,6 +25,7 @@ namespace HeavyHaulers.Vehicle
         private const string SettingsFileName = "player-language.json";
         private static readonly Dictionary<string, Entry> Entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
         private static readonly Dictionary<char, List<Entry>> TemplateEntriesByFirstCharacter = new Dictionary<char, List<Entry>>();
+        private static readonly List<Entry> UnprefixedTemplateEntries = new List<Entry>();
         private static bool loaded;
         private static PlayerInterfaceLanguage savedLanguage;
         private static PlayerInterfaceLanguage initialLanguage = PlayerInterfaceLanguage.Unselected;
@@ -175,27 +176,17 @@ namespace HeavyHaulers.Vehicle
             Match bestMatch = null;
             int bestSpecificity = -1;
 
-            if (string.IsNullOrEmpty(source) ||
-                !TemplateEntriesByFirstCharacter.TryGetValue(source[0], out List<Entry> candidates))
+            if (string.IsNullOrEmpty(source))
                 return null;
 
-            foreach (Entry candidate in candidates)
+            if (TemplateEntriesByFirstCharacter.TryGetValue(source[0], out List<Entry> candidates))
             {
-                if (!source.StartsWith(candidate.Prefix, StringComparison.Ordinal) || candidate.Pattern == null)
-                    continue;
-
-                Match match = candidate.Pattern.Match(source);
-                if (!match.Success)
-                    continue;
-
-                int specificity = candidate.English.Length;
-                if (specificity > bestSpecificity)
-                {
-                    bestSpecificity = specificity;
-                    bestEntry = candidate;
-                    bestMatch = match;
-                }
+                foreach (Entry candidate in candidates)
+                    ConsiderTemplateMatch(source, candidate, ref bestEntry, ref bestMatch, ref bestSpecificity);
             }
+
+            foreach (Entry candidate in UnprefixedTemplateEntries)
+                ConsiderTemplateMatch(source, candidate, ref bestEntry, ref bestMatch, ref bestSpecificity);
 
             if (bestEntry != null && bestMatch != null)
             {
@@ -205,6 +196,28 @@ namespace HeavyHaulers.Vehicle
             }
 
             return bestEntry;
+        }
+
+
+        private static void ConsiderTemplateMatch(
+            string source, Entry candidate, ref Entry bestEntry, ref Match bestMatch, ref int bestSpecificity)
+        {
+            if (candidate.Pattern == null ||
+                (!string.IsNullOrEmpty(candidate.Prefix) &&
+                 !source.StartsWith(candidate.Prefix, StringComparison.Ordinal)))
+                return;
+
+            Match match = candidate.Pattern.Match(source);
+            if (!match.Success)
+                return;
+
+            int specificity = candidate.English.Length;
+            if (specificity > bestSpecificity)
+            {
+                bestSpecificity = specificity;
+                bestEntry = candidate;
+                bestMatch = match;
+            }
         }
 
         private static void RefreshBoundTexts()
@@ -262,6 +275,7 @@ namespace HeavyHaulers.Vehicle
 
             loaded = true;
             TemplateEntriesByFirstCharacter.Clear();
+            UnprefixedTemplateEntries.Clear();
             TextAsset asset = Resources.Load<TextAsset>(ResourcePath);
             if (asset == null)
                 return;
@@ -284,7 +298,7 @@ namespace HeavyHaulers.Vehicle
                 Entries[columns[0]] = entry;
 
                 int placeholderIndex = entry.English.IndexOf('{');
-                if (placeholderIndex > 0)
+                if (placeholderIndex >= 0)
                 {
                     entry.Prefix = entry.English.Substring(0, placeholderIndex);
                     string pattern = "^" + Regex.Replace(
@@ -293,13 +307,20 @@ namespace HeavyHaulers.Vehicle
                         "(.+?)") + "$";
                     entry.Pattern = new Regex(pattern, RegexOptions.CultureInvariant |
                         RegexOptions.Singleline | RegexOptions.Compiled);
-                    char firstCharacter = entry.Prefix[0];
-                    if (!TemplateEntriesByFirstCharacter.TryGetValue(firstCharacter, out List<Entry> candidates))
+                    if (string.IsNullOrEmpty(entry.Prefix))
                     {
-                        candidates = new List<Entry>();
-                        TemplateEntriesByFirstCharacter.Add(firstCharacter, candidates);
+                        UnprefixedTemplateEntries.Add(entry);
                     }
-                    candidates.Add(entry);
+                    else
+                    {
+                        char firstCharacter = entry.Prefix[0];
+                        if (!TemplateEntriesByFirstCharacter.TryGetValue(firstCharacter, out List<Entry> candidates))
+                        {
+                            candidates = new List<Entry>();
+                            TemplateEntriesByFirstCharacter.Add(firstCharacter, candidates);
+                        }
+                        candidates.Add(entry);
+                    }
                 }
             }
         }
