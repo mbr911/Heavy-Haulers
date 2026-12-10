@@ -14,6 +14,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text employeeListText;
         [SerializeField] private Text inventoryListText;
         [SerializeField] private Text recentLedgerText;
+        [SerializeField] private Text purchaseOrdersText;
         [SerializeField] private Text feedbackText;
         [Header("Optional controls")]
         [SerializeField] private Button refreshButton;
@@ -35,6 +36,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private InputField purchaseProductIdInput, purchaseMarketQuoteIdInput;
         [SerializeField] private InputField purchaseQuantityInput, procurementEmployeeIdInput;
         [SerializeField] private Button purchaseInventoryButton;
+        [Header("Supplier purchase orders")]
+        [SerializeField] private InputField orderIdInput, deliveryReferenceInput, deliveryQuantityInput;
+        [SerializeField] private Button placeInventoryOrderButton, receiveInventoryOrderButton, cancelInventoryOrderButton;
 
         private void Awake()
         {
@@ -47,6 +51,9 @@ namespace HeavyHaulers.Vehicle
             if (registerInventoryButton != null) registerInventoryButton.onClick.AddListener(RegisterInventoryItem);
             if (assignMarketQuoteButton != null) assignMarketQuoteButton.onClick.AddListener(AssignInventoryMarketQuote);
             if (purchaseInventoryButton != null) purchaseInventoryButton.onClick.AddListener(PurchaseInventory);
+            if (placeInventoryOrderButton != null) placeInventoryOrderButton.onClick.AddListener(PlaceInventoryOrder);
+            if (receiveInventoryOrderButton != null) receiveInventoryOrderButton.onClick.AddListener(ReceiveInventoryOrder);
+            if (cancelInventoryOrderButton != null) cancelInventoryOrderButton.onClick.AddListener(CancelInventoryOrder);
         }
 
         private bool hasRefreshedReadyState;
@@ -96,6 +103,9 @@ namespace HeavyHaulers.Vehicle
             if (registerInventoryButton != null) registerInventoryButton.onClick.RemoveListener(RegisterInventoryItem);
             if (assignMarketQuoteButton != null) assignMarketQuoteButton.onClick.RemoveListener(AssignInventoryMarketQuote);
             if (purchaseInventoryButton != null) purchaseInventoryButton.onClick.RemoveListener(PurchaseInventory);
+            if (placeInventoryOrderButton != null) placeInventoryOrderButton.onClick.RemoveListener(PlaceInventoryOrder);
+            if (receiveInventoryOrderButton != null) receiveInventoryOrderButton.onClick.RemoveListener(ReceiveInventoryOrder);
+            if (cancelInventoryOrderButton != null) cancelInventoryOrderButton.onClick.RemoveListener(CancelInventoryOrder);
         }
 
         public void Refresh()
@@ -110,6 +120,7 @@ namespace HeavyHaulers.Vehicle
                 SetText(employeeListText, string.Empty);
                 SetText(inventoryListText, string.Empty);
                 SetText(recentLedgerText, string.Empty);
+                SetText(purchaseOrdersText, string.Empty);
                 return;
             }
 
@@ -169,6 +180,25 @@ namespace HeavyHaulers.Vehicle
                 inventory.AppendLine();
             }
 
+            var orders = new StringBuilder();
+            int activeOrders = 0;
+            foreach (CompanyPurchaseOrderRecord order in businessSystem.PurchaseOrders)
+            {
+                if (order == null) continue;
+                string status = order.cancelled ? "CANCELLED" :
+                    order.receivedQuantity + 0.0001f >= order.orderedQuantity ? "RECEIVED" :
+                    order.receivedQuantity > 0f ? "PARTIAL" : "AWAITING DELIVERY";
+                if (!order.cancelled && order.receivedQuantity + 0.0001f < order.orderedQuantity) activeOrders++;
+                orders.Append(order.orderId).Append(" | ").Append(order.productId)
+                    .Append(" | ").Append(order.supplierName)
+                    .Append(" | ").Append(status)
+                    .Append(" | Received ").Append(order.receivedQuantity.ToString("0.###"))
+                    .Append('/').Append(order.orderedQuantity.ToString("0.###"))
+                    .Append(" | Expected day ").Append(order.expectedDeliveryBusinessDay)
+                    .Append(" | Paid ").Append(order.totalCostFundUnits.ToString("N0")).Append(" SDG")
+                    .AppendLine();
+            }
+
             var ledger = new StringBuilder();
             int start = Mathf.Max(0, businessSystem.Ledger.Count - 12);
             for (int i = businessSystem.Ledger.Count - 1; i >= start; i--)
@@ -189,10 +219,12 @@ namespace HeavyHaulers.Vehicle
                 "\nActive employees: " + employed +
                 "\nDaily payroll: " + dailyPayroll.ToString("N0") + " SDG" +
                 "\nUnpaid wage liabilities: " + arrears.ToString("N0") + " SDG" +
-                "\nInventory reorder alerts: " + reorderAlerts);
+                "\nInventory reorder alerts: " + reorderAlerts +
+                "\nOpen supplier orders: " + activeOrders);
             SetText(employeeListText, employees.Length == 0 ? "No employees have been hired." : employees.ToString());
             SetText(inventoryListText, inventory.Length == 0 ? "No company inventory has been registered." : inventory.ToString());
             SetText(recentLedgerText, ledger.Length == 0 ? "No accounting entries yet." : ledger.ToString());
+            SetText(purchaseOrdersText, orders.Length == 0 ? "No supplier purchase orders." : orders.ToString());
         }
 
         public void HireEmployee()
@@ -246,6 +278,38 @@ namespace HeavyHaulers.Vehicle
                 quantity, Read(supplierNameInput), Read(procurementEmployeeIdInput),
                 out long totalCost, out string error))
                 SetText(feedbackText, "Inventory purchased for " + totalCost.ToString("N0") + " SDG.");
+            else SetText(feedbackText, error);
+            Refresh();
+        }
+
+        public void PlaceInventoryOrder()
+        {
+            if (!TryGetBusinessSystem(out CompanyBusinessSystem business)) return;
+            if (!TryFloat(purchaseQuantityInput, out float quantity) || quantity <= 0f)
+            { SetText(feedbackText, "Enter a positive purchase-order quantity."); return; }
+            if (business.TryPlaceInventoryOrder(Read(purchaseProductIdInput), Read(supplierNameInput),
+                Read(procurementEmployeeIdInput), quantity, out string orderId, out long totalCost, out string error))
+                SetText(feedbackText, "Order " + orderId + " placed. " + totalCost.ToString("N0") + " SDG paid; delivery is pending.");
+            else SetText(feedbackText, error);
+            Refresh();
+        }
+
+        public void ReceiveInventoryOrder()
+        {
+            if (!TryGetBusinessSystem(out CompanyBusinessSystem business)) return;
+            if (!TryFloat(deliveryQuantityInput, out float quantity) || quantity <= 0f)
+            { SetText(feedbackText, "Enter a positive received quantity."); return; }
+            if (business.TryReceiveInventoryOrder(Read(orderIdInput), Read(deliveryReferenceInput), quantity, out string error))
+                SetText(feedbackText, "Supplier delivery received and added to company stock.");
+            else SetText(feedbackText, error);
+            Refresh();
+        }
+
+        public void CancelInventoryOrder()
+        {
+            if (!TryGetBusinessSystem(out CompanyBusinessSystem business)) return;
+            if (business.TryCancelInventoryOrder(Read(orderIdInput), out long refund, out string error))
+                SetText(feedbackText, "Order cancelled and " + refund.ToString("N0") + " SDG refunded.");
             else SetText(feedbackText, error);
             Refresh();
         }
