@@ -252,6 +252,29 @@ namespace HeavyHaulers.Vehicle
                 Finite(item.quantity) && item.quantity + 0.0001f >= requiredQuantity;
         }
 
+        public bool TryCanConsumeStock(string productId, float requiredQuantity,
+            out bool canConsume, out float availableQuantity, out string error)
+        {
+            canConsume = false;
+            availableQuantity = 0f;
+            error = string.Empty;
+            if (!EnsureReady(out error)) return false;
+            CompanyInventoryRecord item = FindInventory(productId);
+            if (item == null)
+            {
+                error = "Inventory item was not found.";
+                return false;
+            }
+            availableQuantity = item.quantity;
+            canConsume = HasStockForRequirement(item, requiredQuantity);
+            if (!Finite(requiredQuantity) || requiredQuantity <= 0f)
+            {
+                error = "Required stock quantity must be finite and positive.";
+                return false;
+            }
+            return true;
+        }
+
         public bool TryConsumeStock(string productId, float quantity, out string error)
         {
             error = string.Empty;
