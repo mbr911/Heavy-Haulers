@@ -1,0 +1,72 @@
+using HeavyHaulers.Vehicle;
+using HeavyHaulers.World;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HeavyHaulers.Tests
+{
+    public sealed class CompanyBusinessAndUnmappedRoadTests
+    {
+        [Test]
+        public void EmptyCompanyBusinessSaveIsValid()
+        {
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(
+                new CompanyBusinessSaveData(), out string error), Is.True, error);
+        }
+
+        [Test]
+        public void BusinessSaveRejectsDuplicateEmployeeAndInventoryIds()
+        {
+            var data = new CompanyBusinessSaveData();
+            data.employees.Add(new CompanyEmployeeRecord { employeeId = "accountant-1", displayName = "Accountant", role = CompanyEmployeeRole.Accountant });
+            data.employees.Add(new CompanyEmployeeRecord { employeeId = "ACCOUNTANT-1", displayName = "Duplicate", role = CompanyEmployeeRole.Accountant });
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out string error), Is.False);
+            Assert.That(error, Does.Contain("Employee record"));
+        }
+
+        [Test]
+        public void BusinessSaveRejectsInvalidSkillProgressionAndNegativeInventory()
+        {
+            var data = new CompanyBusinessSaveData();
+            data.employees.Add(new CompanyEmployeeRecord {
+                employeeId = "accountant-1", displayName = "Accountant", role = CompanyEmployeeRole.Accountant,
+                experiencePoints = 150, skillLevel = 0
+            });
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out _), Is.False);
+
+            data.employees[0].skillLevel = 1;
+            data.inventory.Add(new CompanyInventoryRecord {
+                productId = "tyre-1200r20", displayName = "Truck tyre",
+                quantity = -1f, reorderPoint = 2f, targetQuantity = 10f,
+                averageDailyUsage = 0.5f, supplierLeadTimeDays = 14, supplierReliability = 0.8f
+            });
+            Assert.That(CompanyBusinessSystem.ValidateBusinessData(data, out string error), Is.False);
+            Assert.That(error, Does.Contain("Inventory"));
+        }
+
+        [Test]
+        public void UnmappedTrackCurveBeginsAndEndsAtAuthoredWorldAnchors()
+        {
+            Vector3 start = new Vector3(2f, 3f, 4f);
+            Vector3 controlA = new Vector3(5f, 6f, 8f);
+            Vector3 controlB = new Vector3(12f, 7f, 9f);
+            Vector3 end = new Vector3(20f, 4f, 14f);
+            Assert.That(Vector3.Distance(UnmappedTrackGenerator.EvaluateCurve(start, controlA, controlB, end, 0f), start), Is.LessThan(0.0001f));
+            Assert.That(Vector3.Distance(UnmappedTrackGenerator.EvaluateCurve(start, controlA, controlB, end, 1f), end), Is.LessThan(0.0001f));
+        }
+
+        [Test]
+        public void UnmappedTrackCurveHasFiniteInteriorSamplesAndTangent()
+        {
+            Vector3 a = Vector3.zero, b = Vector3.right * 5f, c = Vector3.forward * 5f, d = Vector3.forward * 10f;
+            for (int i = 0; i <= 20; i++)
+            {
+                Vector3 point = UnmappedTrackGenerator.EvaluateCurve(a, b, c, d, i / 20f);
+                Assert.That(float.IsNaN(point.x) || float.IsInfinity(point.x), Is.False);
+                Assert.That(float.IsNaN(point.z) || float.IsInfinity(point.z), Is.False);
+            }
+            Vector3 tangent = UnmappedTrackGenerator.EvaluateCurveTangent(a, b, c, d, 0.5f);
+            Assert.That(tangent.sqrMagnitude, Is.GreaterThan(0f));
+        }
+    }
+}
