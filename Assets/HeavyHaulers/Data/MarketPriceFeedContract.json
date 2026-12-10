@@ -46,9 +46,9 @@
     ]
   },
   "sourcePolicy": {
-    "provider": null,
+    "provider": "Rate Sudan (exchange-rate lanes only)",
     "providerEndpoint": null,
-    "providerStatus": "Not configured; do not treat this contract as a live quote source",
+    "providerStatus": "RateSudanCsvAdapter is configured for the public parallel.csv and banks.csv sources; live Android fetch is not yet verified. Product-level supplier quotes still require a separate normalized feed.",
     "requiredEvidence": [
       "Published source identity and terms of use",
       "Timestamped SDG exchange-rate observations with a clear rate type",
