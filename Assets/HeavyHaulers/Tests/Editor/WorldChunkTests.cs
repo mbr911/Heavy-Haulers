@@ -161,8 +161,8 @@ namespace HeavyHaulers.World.Tests
             Assert.That(errors.Exists(error => error.Contains("Duplicate chunk coordinate")), Is.True);
             Assert.That(errors.Exists(error => error.Contains("has no prefab")), Is.True);
 
-            Object.DestroyImmediate(catalog);
             Object.DestroyImmediate(catalog.chunks[1].prefab);
+            Object.DestroyImmediate(catalog);
         }
 
         [Test]
