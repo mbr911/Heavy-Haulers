@@ -28,6 +28,7 @@ namespace HeavyHaulers.Vehicle
         private float pendingDeliveryVolume;
         private PayloadMaterialType pendingDeliveryMaterial;
         private bool hasPendingDeliveryMaterial;
+        private bool flushingPendingDeliveryProgress;
 
         public DeliveryContractDefinition ActiveContract
         {
@@ -435,52 +436,60 @@ namespace HeavyHaulers.Vehicle
         private bool FlushPendingDeliveryProgress(out string error)
         {
             error = string.Empty;
-            if (pendingDeliveryVolume <= 0f)
+            if (flushingPendingDeliveryProgress || pendingDeliveryVolume <= 0f)
                 return true;
 
-            if (companySave == null || !companySave.IsInitialized)
+            flushingPendingDeliveryProgress = true;
+            try
             {
-                error = "The company career save is unavailable for delivery progress.";
+                if (companySave == null || !companySave.IsInitialized)
+                {
+                    error = "The company career save is unavailable for delivery progress.";
+                    return false;
+                }
+
+                if (deliverySessions.Count != 1)
+                {
+                    error = "A single active delivery truck is required to commit physical discharge progress.";
+                    return false;
+                }
+
+                foreach (KeyValuePair<TruckVehicleController, DeliverySession> pair in deliverySessions)
+                {
+                    if (pair.Key == null)
+                    {
+                        error = "The active delivery truck no longer exists.";
+                        return false;
+                    }
+
+                    TruckWorkshopSystem workshop = pair.Key.GetComponent<TruckWorkshopSystem>();
+                    if (workshop == null)
+                    {
+                        error = "The delivery truck has no workshop persistence component.";
+                        return false;
+                    }
+
+                    if (!workshop.UsesCareerSaveSystem(companySave))
+                    {
+                        error = "The delivery truck is not connected to the active company career save.";
+                        return false;
+                    }
+
+                    if (!workshop.TryCommitDeliveryProgress(
+                        pendingDeliveryMaterial, pendingDeliveryVolume, out error))
+                        return false;
+
+                    ClearPendingDeliveryProgress();
+                    return true;
+                }
+
+                error = "No active delivery truck is available.";
                 return false;
             }
-
-            if (deliverySessions.Count != 1)
+            finally
             {
-                error = "A single active delivery truck is required to commit physical discharge progress.";
-                return false;
+                flushingPendingDeliveryProgress = false;
             }
-
-            foreach (KeyValuePair<TruckVehicleController, DeliverySession> pair in deliverySessions)
-            {
-                if (pair.Key == null)
-                {
-                    error = "The active delivery truck no longer exists.";
-                    return false;
-                }
-
-                TruckWorkshopSystem workshop = pair.Key.GetComponent<TruckWorkshopSystem>();
-                if (workshop == null)
-                {
-                    error = "The delivery truck has no workshop persistence component.";
-                    return false;
-                }
-
-                if (!workshop.UsesCareerSaveSystem(companySave))
-                {
-                    error = "The delivery truck is not connected to the active company career save.";
-                    return false;
-                }
-
-                if (!workshop.TryCommitDeliveryProgress(
-                    pendingDeliveryMaterial, pendingDeliveryVolume, out error))
-                    return false;
-
-                ClearPendingDeliveryProgress();
-                return true;
-            }
-
-            error = "No active delivery truck is available.";
-            return false;
         }
 
         private void ClearPendingDeliveryProgress()
