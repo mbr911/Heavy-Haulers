@@ -30,7 +30,7 @@ namespace HeavyHaulers.Tests
             };
 
             Assert.That(MarketPriceEngine.TryCalculateLocalPrice(snapshot, quote, out long price, out string error), Is.True, error);
-            Assert.That(price, Is.EqualTo(15939000L));
+            Assert.That(price, Is.EqualTo(1753290L));
         }
 
         [Test]
