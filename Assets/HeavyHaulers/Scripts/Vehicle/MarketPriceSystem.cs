@@ -613,7 +613,9 @@ namespace HeavyHaulers.Vehicle
 
                 CurrentSnapshot = cached;
                 IsUsingCachedSnapshot = true;
-                LastRefreshMessage = "Using the last valid cached market snapshot.";
+                LastRefreshMessage = MarketPriceEngine.IsSnapshotFresh(cached, now, MaximumSnapshotAgeSeconds)
+                    ? "Using the last valid cached market snapshot."
+                    : "Using the last cached market snapshot; exchange rates may be stale while offline.";
                 SnapshotUpdated?.Invoke(CurrentSnapshot);
                 return true;
             }
