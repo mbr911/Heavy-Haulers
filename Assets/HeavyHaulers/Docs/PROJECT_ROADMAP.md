@@ -160,4 +160,5 @@ The first-open workflow deliberately does not fetch unverified third-party model
 - Region catalog validation now rejects empty catalogs, and road catalog validation requires start/end region identifiers on every route.
 - Expanded first-open readiness reporting to inspect generated terrain prefab components and the presence/validity of region and road catalogs.
 - Aligned the DAF model assembly wizard's default folders with the shared asset pipeline and expanded the six-truck workspace layout, including per-truck LOD part-export folders.
+- Added a persistent gameplay-driven company calendar that advances daily payroll without dashboard interaction (provisional 3,600-second business day; no offline progression or partial-day persistence yet).
 - These changes are source-level preparation only. The repository's latest successful Action packages a review ZIP; Unity compilation, Editor tests, generated assets, Play Mode and Android validation have not yet run.
