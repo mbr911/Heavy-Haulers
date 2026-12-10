@@ -33,6 +33,8 @@
 - [x] Add a reusable borderless minimap HUD with a truck-following top-down camera, softly faded map edges, route overlay, off-road bearing cue and destination marker.
 - [x] Add a Unity Editor setup wizard and Inspector diagnostics for creating the minimap under a gameplay Canvas and assigning navigation references.
 - [ ] Wire the minimap HUD into the production gameplay Canvas/scene and validate camera framing, map readability and performance on target Android devices.
+- [x] Add deterministic procedural unmapped side tracks between authored world anchors; generated meshes have physical collision but are deliberately excluded from the road graph and minimap route.
+- [ ] Author side-track anchors at real road shoulders, informal paths and worksite entrances; validate terrain clearance and collision in Unity.
 - [x] Add a bounded A* off-road terrain planner that samples loaded colliders, slope, step height, clearance and SurfaceGrip penalties.
 - [x] Prevent diagonal corner-cutting through blocked terrain cells and use a grid-spacing-aware octile A* heuristic.
 - [x] Recalculate off-road suggestions on meaningful truck/destination movement, with a slower dynamic-terrain refresh and bounded retry cadence; expose the path separately to the minimap.
@@ -46,6 +48,7 @@
 - [ ] Profile main-thread A* search hitches on target Android devices; move to an incremental planner only if measured frame-time requires it.
 - [ ] Add route cost inputs based on authored distance, surface condition, slope, obstacles and truck capability after those systems provide validated data.
 - [ ] Author production road networks with mixed asphalt, dirt, gravel, erosion and broken/missing stretches; retain unrestricted off-road travel.
+- [ ] Populate procedural unmapped side-track anchors, including branches that reconnect to the same road, connect two mapped roads, or lead to work areas without navigation registration.
 - [ ] Validate junction-to-road mouth alignment and author final non-convex/complex junction layouts in Unity.
 - [ ] Add fixed loading sites by material category.
 
@@ -80,6 +83,11 @@
 - [x] Add configurable engine wear, clutch wear persistence and a priced powertrain maintenance station for engine/clutch service.
 - [x] Add a maintenance UI controller for engine/clutch wear selection, cost estimate and service confirmation.
 - [ ] Add tyre/brake/gearbox wear, component faults, service intervals and validated subsystem repair.
+- [x] Add a separate versioned company business save for employees, roles, wages, wage arrears, stock records, supplier lead time/reliability and a bounded accounting ledger.
+- [x] Add business-day payroll charged against company funds, with unpaid wage liabilities and rollback if business records cannot be saved.
+- [x] Add accountant/procurement staff experience progression and quote-aware stock/reorder advice based on stock cover, supplier lead time/reliability and recent market movement.
+- [x] Add verified-market-quote inventory purchases with company-fund deduction and rollback; stock receipt and purchase ledger are persisted.
+- [ ] Connect the game calendar to `TryAdvanceBusinessDay`, author actual staff/salary/stock records and build the accounting/inventory UI.
 - [ ] Add employee drivers, wages and offline job simulation.
 
 ## Milestone 4.5 — Context-aware vehicle controls
