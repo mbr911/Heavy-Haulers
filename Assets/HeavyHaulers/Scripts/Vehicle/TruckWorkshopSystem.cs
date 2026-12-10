@@ -38,6 +38,7 @@ namespace HeavyHaulers.Vehicle
         [TextArea] public string fitmentNote;
         public GameObject visualPrefab;
         public string visualMountPath;
+        public string adapterInterfaceId;
         public string[] compatibleTruckIds = Array.Empty<string>();
         public string[] requiredPartIds = Array.Empty<string>();
         public string[] incompatiblePartIds = Array.Empty<string>();
@@ -1144,9 +1145,10 @@ namespace HeavyHaulers.Vehicle
                         return false;
                     }
                     if (!TryGetPart(adapterId, out TruckWorkshopPart adapter) ||
-                        adapter.category != TruckPartCategory.MountingAdapter)
+                        adapter.category != TruckPartCategory.MountingAdapter ||
+                        !string.Equals(adapter.adapterInterfaceId, fitment.fabricationAdapterId, StringComparison.OrdinalIgnoreCase))
                     {
-                        error = part.displayName + " references a missing or invalid mounting-adapter part: " + adapterId;
+                        error = part.displayName + " references a missing mounting adapter or an adapter with the wrong interface: " + adapterId;
                         return false;
                     }
                     if (!IsCompatible(adapter, out string adapterError))
