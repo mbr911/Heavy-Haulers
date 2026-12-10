@@ -49,6 +49,12 @@ These are source-level foundations. They are not evidence of a finished producti
 
 ## 3. Gameplay systems not yet complete
 
+### Mobile graphics options
+- [x] Add Low/Medium/High/Ultra mobile graphics presets with explicit frame-rate, shadow, LOD, anti-aliasing, texture mip limit, anisotropic filtering, soft-particle and reflection-probe controls.
+- [x] Add validated manual overrides and persistent settings storage at source level.
+- [ ] Wire the graphics controller to the production options Canvas and expose device-appropriate frame-rate choices.
+- [ ] Validate actual GPU cost and visual quality on the target Android phone and a weaker supported device; tune preset budgets from profiling rather than assumptions.
+
 ### Vehicle interaction and HUD
 - [x] Implement a reusable contextual HUD source foundation for dump-body raise/lower and parking-brake controls, including shared safety gates and availability feedback.
 - [ ] Wire the contextual HUD into the production gameplay Canvas and validate touch interaction/layout in Unity.
@@ -118,6 +124,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 now has a verified mobile geometry kit outside the Unity Assets tree: 24 separate parts in each of three LODs (92,071 / 55,349 / 24,796 triangles), 72 OBJ parts, GLB previews, a per-part geometry report and visual part-review sheets. The Unity Editor setup wizard is in the repository and requires a measured overall length; the model is not yet imported or built as a production prefab, and physical scale remains unverified.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
+- Mobile graphics preset/manual settings source and focused Edit Mode test source have been added; actual frame pacing, GPU cost, visual quality and Android compatibility remain unverified until Unity/device profiling.
 - Unity compilation, Edit Mode tests, Play Mode, Android build and target-device profiling have not been run in this environment.
 
 ## Definition of project completion
