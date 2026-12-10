@@ -1378,9 +1378,10 @@ namespace HeavyHaulers.Vehicle
                 dispatchingBeforeSave = true;
                 try
                 {
-                    foreach (Func<bool> callback in BeforeSaveRequested.GetInvocationList())
+                    foreach (Delegate callback in BeforeSaveRequested.GetInvocationList())
                     {
-                        if (callback != null && !callback())
+                        Func<bool> beforeSave = callback as Func<bool>;
+                        if (beforeSave != null && !beforeSave())
                         {
                             error = "A pending gameplay transaction could not be committed; the career save was not written.";
                             return false;
