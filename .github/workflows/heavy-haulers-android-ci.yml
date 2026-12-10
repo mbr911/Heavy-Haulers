@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: heavy-haulers-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   editmode-and-android:
     name: Edit Mode tests and DAF Android APK
