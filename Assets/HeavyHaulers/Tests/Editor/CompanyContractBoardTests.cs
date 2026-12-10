@@ -194,7 +194,7 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
-        public void UnregisterRetainsPendingDeliveryUntilSharedCareerSaveCanCommit()
+        public void WorkshopSaveReassignmentCommitsPendingDeliveryBeforeSwitchingCareer()
         {
             Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
             GameObject truckObject = CreateDeliveryTruck("DeferredUnregisterTruck");
@@ -223,23 +223,14 @@ namespace HeavyHaulers.Tests
                 recordMethod.Invoke(board, new object[] { first.DeliverySiteId, PayloadMaterialType.Sand, 1f });
 
                 workshop.ConfigureCareerSaveSystem(otherSave);
-                board.UnregisterTruckAtDeliverySite(truck);
+                Assert.IsTrue(workshop.UsesCareerSaveSystem(otherSave));
+                Assert.AreEqual(1f, sharedSave.ActiveContractDeliveredVolumeCubicMetres,
+                    "Pending physical delivery must commit to its original career before save ownership changes.");
+                Assert.AreEqual(0f, otherSave.ActiveContractDeliveredVolumeCubicMetres);
 
+                board.UnregisterTruckAtDeliverySite(truck);
                 var sessions = (System.Collections.IDictionary)typeof(CompanyContractBoard).GetField(
                     "deliverySessions", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board);
-                Assert.AreEqual(1, sessions.Count, "The session must remain available while its progress is unsaved.");
-                Assert.AreEqual(1f, (float)typeof(CompanyContractBoard).GetField(
-                    "pendingDeliveryVolume", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board));
-                Assert.IsNull(((object)sessions[truck]).GetType().GetField(
-                    "DischargeHandler", BindingFlags.Instance | BindingFlags.Public).GetValue(sessions[truck]),
-                    "A deferred session must stop accepting additional discharge events.");
-
-                workshop.ConfigureCareerSaveSystem(sharedSave);
-                MethodInfo flushMethod = typeof(CompanyContractBoard).GetMethod(
-                    "FlushPendingDeliveryProgress", BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.IsTrue((bool)flushMethod.Invoke(board, new object[] { null }), "Pending progress should commit after the shared save is restored.");
-                typeof(CompanyContractBoard).GetMethod(
-                    "FinalizePendingUnregisters", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(board, null);
                 Assert.AreEqual(0, sessions.Count);
                 Assert.AreEqual(1f, sharedSave.ActiveContractDeliveredVolumeCubicMetres);
             }
