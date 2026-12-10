@@ -256,6 +256,8 @@ namespace HeavyHaulers.Editor
             report.AppendLine("- " + (AssetDatabase.LoadAssetAtPath<SceneAsset>(testScenePath) != null ? "[x] " : "[ ] ") +
                 "Vehicle physics test scene asset: " + testScenePath);
             report.AppendLine("- This audit checks authored assets and references only; it does not run Unity Play Mode or prove runtime behaviour.");
+            report.AppendLine();
+            WorldGameplayIntegrationAudit.AppendTo(report);
         }
 
         private static void WriteReadinessReport()
