@@ -26,6 +26,14 @@ namespace HeavyHaulers.Vehicle
         private static bool loaded;
         private static PlayerInterfaceLanguage savedLanguage;
         private static PlayerInterfaceLanguage initialLanguage = PlayerInterfaceLanguage.Unselected;
+        private static readonly Dictionary<Text, TextBinding> Bindings = new Dictionary<Text, TextBinding>();
+        public static event Action LanguageChanged;
+
+        private sealed class TextBinding
+        {
+            public string Key;
+            public object[] Arguments;
+        }
 
         [Serializable]
         private sealed class Entry
@@ -75,6 +83,8 @@ namespace HeavyHaulers.Vehicle
                     language = language.ToString()
                 }), System.Text.Encoding.UTF8);
                 savedLanguage = language;
+                RefreshBoundTexts();
+                LanguageChanged?.Invoke();
                 return true;
             }
             catch (Exception exception)
@@ -117,8 +127,35 @@ namespace HeavyHaulers.Vehicle
 
         public static void Set(Text target, string key, params object[] arguments)
         {
-            if (target != null)
-                target.text = Resolve(key, arguments);
+            if (target == null)
+                return;
+            Bindings[target] = new TextBinding
+            {
+                Key = key,
+                Arguments = arguments == null ? Array.Empty<object>() : (object[])arguments.Clone()
+            };
+            target.text = Resolve(key, arguments);
+        }
+
+
+        private static void RefreshBoundTexts()
+        {
+            List<Text> stale = null;
+            foreach (KeyValuePair<Text, TextBinding> binding in Bindings)
+            {
+                if (binding.Key == null)
+                {
+                    if (stale == null) stale = new List<Text>();
+                    stale.Add(binding.Key);
+                    continue;
+                }
+
+                binding.Key.text = Resolve(binding.Value.Key, binding.Value.Arguments);
+            }
+
+            if (stale != null)
+                foreach (Text target in stale)
+                    Bindings.Remove(target);
         }
 
         private static void LoadSettings()
