@@ -10,6 +10,7 @@ namespace HeavyHaulers.Vehicle
         public string truckId;
         public bool availableForPurchase;
         public long purchasePrice;
+        public string marketProductId;
     }
 
     [CreateAssetMenu(menuName = "Heavy Haulers/Garage/Truck Offer Catalog", fileName = "TruckGarageOfferCatalog")]
