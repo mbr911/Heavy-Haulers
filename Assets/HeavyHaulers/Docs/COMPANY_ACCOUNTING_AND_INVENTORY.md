@@ -17,7 +17,7 @@
 - A procurement officer can place an order against the stock item's configured supplier and its exact mapped, fresh market quote. Payment is reserved/deducted when the order is placed; the expected delivery business day is derived from that item's configured lead time.
 - Receipts support partial quantities and require a globally unique delivery reference. Each receipt increases physical stock and creates a quantity-aware ledger entry without charging the company a second time.
 - An order can be fully refunded and cancelled only before any quantity has been received. Partially received orders remain open for their outstanding balance; cancellation/refund of only the unreceived portion is not implemented yet.
-- The current supplier model stores one configured supplier name, lead time and reliability per inventory item. A multi-supplier directory, supplier-specific quote comparison, dispatch simulation, automatic arrival, and production order/receipt UI still require implementation and scene wiring. No supplier prices or delivery performance are fabricated.
+- The current supplier model stores one configured supplier name, lead time and reliability per inventory item. A dashboard controller now exposes order placement, order listing, partial receipt and cancellation controls, but its production Canvas wiring is still pending. A multi-supplier directory, supplier-specific quote comparison, dispatch simulation and automatic arrival remain future integration work. No supplier prices or delivery performance are fabricated.
 
 ## Workshop spare-parts stock integration
 
