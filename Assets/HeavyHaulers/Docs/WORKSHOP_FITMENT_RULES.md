@@ -7,7 +7,7 @@ The workshop supports both manufacturer-listed equipment and non-original parts.
 ## Fitment classifications
 
 - **Direct bolt-on**: measured part envelope fits the verified installation envelope, and the part/truck mounting-interface identifiers match.
-- **Requires fabrication**: measured envelope fits, and the record identifies the adapter plus the fabrication procedure required before installation.
+- **Requires fabrication**: measured envelope fits, and the record identifies a concrete workshop adapter part ID plus the fabrication procedure required before installation. The adapter must be installed in the same candidate build and must pass its own truck-specific fitment validation.
 - **Unverified**: rejected until dimensions and interface evidence are supplied.
 - **Incompatible**: rejected.
 
@@ -21,15 +21,15 @@ A part may carry multiple fitment records, one per truck. Each record identifies
 - measured part envelope in metres;
 - verified available installation envelope in metres;
 - mounting-interface IDs for direct-fit parts; or
-- adapter ID and fabrication description for modified installations.
+- adapter ID, required workshop adapter part ID, and fabrication description for modified installations.
 
 If a part contains fitment records, the workshop requires a matching record for the selected truck and validates it before preview, installation, build restore, or removal validation. A broad compatible-truck list cannot override a failed engineering record.
 
 ## Current implementation boundary
 
-The engineering validator and workshop integration are in place. Existing generic starter-catalogue entries still use legacy compatibility lists and remain marked as prototype gameplay parts. They have no measured dimensions or mounting-interface evidence and are now blocked from installation. They must receive measured per-truck records before being promoted to production workshop upgrades.
+The engineering validator and workshop integration are in place. Fabricated fitments now require a concrete `requiredAdapterPartId`; build validation rejects the main part unless that adapter exists in the catalogue, uses the mounting-adapter category, is installed in the same build, and passes its own fitment check. Existing generic starter-catalogue entries still use legacy compatibility lists and remain marked as prototype gameplay parts. They have no measured dimensions or mounting-interface evidence and are blocked from installation. They must receive measured per-truck records before being promoted to production workshop upgrades.
 
-The HILO KT666 is currently the only Ural-specific aftermarket component declared compatible: it is a tyre fitment validated against the documented 425/85R21 size, 310-533 rim, load index, speed rating, overall diameter and section width. It does not change wheel visuals or physics yet. No non-tyre aftermarket part is declared compatible for Ural until its mounting points, clearances, load paths and any adapter requirements are evidenced.
+The Ural workshop contains three measured tyre configurations: factory replacement KAMA-1260-2, O-184 and aftermarket HILO KT666. Each is validated against the documented 425/85R21 size, 310-533 rim, load index, speed rating, overall diameter and section width. The Ural also has the two factory-listed gearbox configurations (ZF 9S1310TO and KP-1105); their exact ratios and physical clutch/bellhousing installation interfaces remain open. Tyre selections do not yet change wheel visuals or physics. No other non-tyre aftermarket part is approved until its mounting points, clearances, load paths and any adapter requirements are evidenced.
 
 ## Physical-effects requirement
 
@@ -58,3 +58,8 @@ Both meet the truck's 425/85R21 size, 310-533 rim, 156 load-index and 85 km/h ve
 - Ural NEXT family manual tyre alternatives for 55571 series: https://ural-tsvostok.ru/servis-zapchasti/servisnoe-obslujivanie/tech-dokumentaciya/rukovodstva/docs/re_21.02.20.pdf
 - O-184 manufacturer technical data: https://www.truck-sc.ru/katalogi-proizvoditeley/Tyrex.pdf
 - HILO KT666 tyre technical data: https://www.tnr-international.com/products/radial-otr/hilo-425-85r21-kt666/
+
+
+## Whole-fleet fitment inventory
+
+The six-truck component-by-component inventory, including known interfaces, unresolved build variants, candidate adapter families and release gates, is maintained in [WORKSHOP_FLEET_FITMENT_MATRIX.md](WORKSHOP_FLEET_FITMENT_MATRIX.md). Do not expose candidate adapters as purchasable parts until their dimensions, materials, fasteners, load/pressure ratings and installation procedure are documented.
