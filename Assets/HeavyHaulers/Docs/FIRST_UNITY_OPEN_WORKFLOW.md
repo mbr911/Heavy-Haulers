@@ -26,7 +26,7 @@ It writes `Assets/HeavyHaulers/Generated/Setup/UNITY_FIRST_OPEN_REPORT.md` with 
 4. Select the imported FBX and run **Heavy Haulers → Assets → Analyze Selected Model**.
 5. Review the generated report. Confirm real dimensions against a trusted measurement before changing import scale.
 6. Create a separate working copy for mesh cleanup, separation, material consolidation and LOD authoring.
-7. Generate the 5×5 prototype world from the menu and inspect terrain seams, colliders and surface assignments.
+7. Confirm the automatically generated 5×5 prototype world exists, then inspect terrain seams, colliders and surface assignments. Use the menu only if you intentionally need to regenerate it.
 8. Build the first playable test scene only after a production-intent truck prefab and input bindings are validated.
 
 ## What is intentionally not automatic
