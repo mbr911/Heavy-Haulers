@@ -156,6 +156,16 @@ Also inspect the offline-first market pricing implementation:
 - Workshop per-part purchase transactions and invoice/history wiring remain incomplete. A market quote never overrides mechanical fitment validation.
 - Editor tests for pricing arithmetic and snapshot freshness are authored, not executed unless Unity test-run evidence is available.
 
+## Company accounting, inventory and unmapped side tracks
+
+Also inspect:
+- `Assets/HeavyHaulers/Scripts/Vehicle/CompanyBusinessSystem.cs`: separate versioned business save, employee/role/wage records, wage arrears, payroll transaction rollback, inventory validation, verified-quote purchasing, supplier receipts, ledger bounds, accountant/procurement XP and procurement advice. Verify save recovery and all cross-file funds rollback paths.
+- `Assets/HeavyHaulers/Tests/Editor/CompanyBusinessAndUnmappedRoadTests.cs`: business save validation and deterministic track-curve tests. These are authored source tests, not executed unless Unity test-run evidence exists.
+- `Assets/HeavyHaulers/Scripts/World/UnmappedTrackGenerator.cs`: deterministic curved dirt-track meshes between authored anchors, terrain raycasts, collision and mesh cleanup. Confirm that it does not register paths in `RoadNetworkCatalog` or navigation graph.
+- `Assets/HeavyHaulers/Docs/COMPANY_ACCOUNTING_AND_INVENTORY.md`: business-day integration, staff progression, inventory and scene-authoring boundaries.
+- The game-day system must explicitly call `TryAdvanceBusinessDay`; no wall-clock payroll should run while the app is offline. Production staff/stock data and accounting UI remain scene/content integration tasks.
+- Side-track start/end anchors, material, ground mask and world-scene placement remain unconfigured. Do not claim the production world already contains these paths.
+
 ## Review boundary
 
 This checkpoint requests findings only. Claude must not edit the project, create commits, alter game-design decisions, invent prices/specifications, or mark unexecuted Unity/device tests as passed. The owner will decide which findings become the next implementation batch.
