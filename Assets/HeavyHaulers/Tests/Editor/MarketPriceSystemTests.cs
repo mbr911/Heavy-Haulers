@@ -37,6 +37,58 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void ProductMustSelectTheCorrectRateLaneWhenSeveralRatesExist()
+        {
+            var snapshot = new MarketPriceSnapshot
+            {
+                localCurrencyCode = "SDG",
+                currencyRates = new[]
+                {
+                    new MarketCurrencyRate { currencyCode = "USD", rateType = "parallel-market-sell", localUnitsPerCurrencyUnit = 12000d },
+                    new MarketCurrencyRate { currencyCode = "USD", rateType = "bank-sell", localUnitsPerCurrencyUnit = 9000d }
+                }
+            };
+            var quote = new MarketProductQuote
+            {
+                productId = "bank-imported-part",
+                sourceCurrencyCode = "USD",
+                exchangeRateType = "bank-sell",
+                sourceName = "Test supplier",
+                priceUnit = "part",
+                sourceUnitPriceMinor = 10000L,
+                sourceMinorUnitsPerMajor = 100
+            };
+
+            Assert.That(MarketPriceEngine.TryCalculateLocalPrice(snapshot, quote, out long price, out string error), Is.True, error);
+            Assert.That(price, Is.EqualTo(900000L));
+        }
+
+        [Test]
+        public void ImportedQuoteCannotSilentlyChooseAnExchangeRateLane()
+        {
+            var snapshot = new MarketPriceSnapshot
+            {
+                localCurrencyCode = "SDG",
+                currencyRates = new[]
+                {
+                    new MarketCurrencyRate { currencyCode = "USD", rateType = "parallel-market-sell", localUnitsPerCurrencyUnit = 12000d }
+                }
+            };
+            var quote = new MarketProductQuote
+            {
+                productId = "untyped-imported-part",
+                sourceCurrencyCode = "USD",
+                sourceName = "Test supplier",
+                priceUnit = "part",
+                sourceUnitPriceMinor = 10000L,
+                sourceMinorUnitsPerMajor = 100
+            };
+
+            Assert.That(MarketPriceEngine.TryCalculateLocalPrice(snapshot, quote, out _, out string error), Is.False);
+            Assert.That(error, Does.Contain("explicit exchange-rate type"));
+        }
+
+        [Test]
         public void LocalCurrencyQuoteDoesNotRequireAnExchangeRate()
         {
             var snapshot = new MarketPriceSnapshot { localCurrencyCode = "SDG" };
