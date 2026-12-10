@@ -210,6 +210,7 @@ namespace HeavyHaulers.Vehicle
         public IReadOnlyList<TruckWorkshopPart> Catalogue => catalogue;
         public IReadOnlyList<string> InstalledPartIds => installedPartIds;
         public bool WorkshopSessionOpen => workshopSessionOpen;
+        public bool PersistenceBlocked => persistenceBlocked;
         public string SelectedDumpBodyConfigurationId => selectedDumpBodyConfigurationId;
         public IReadOnlyList<TruckDumpBodyOption> AvailableDumpBodyOptions => GetDumpBodyOptions();
 
@@ -733,6 +734,9 @@ namespace HeavyHaulers.Vehicle
 
         public bool TryCommitFundsDelta(long fundsDelta, out string error)
         {
+            if (!CanPersistVehicleState(out error))
+                return false;
+
             if (!UsesCareerSave)
             {
                 error = "Central career save is not configured for this truck.";
@@ -746,6 +750,9 @@ namespace HeavyHaulers.Vehicle
         public bool TryCommitStockpileDelta(
             string stockpileId, PayloadMaterialType materialType, float volumeDelta, out string error)
         {
+            if (!CanPersistVehicleState(out error))
+                return false;
+
             if (!UsesCareerSave)
             {
                 error = "Central career save is not configured for this truck.";
@@ -759,6 +766,9 @@ namespace HeavyHaulers.Vehicle
         public bool TryCommitDeliveryProgress(
             PayloadMaterialType materialType, float deliveredVolumeCubicMetres, out string error)
         {
+            if (!CanPersistVehicleState(out error))
+                return false;
+
             if (!UsesCareerSave)
             {
                 error = "Central career save is not configured for this truck.";
@@ -771,6 +781,9 @@ namespace HeavyHaulers.Vehicle
 
         public bool TryCommitContractCompletion(long rewardFunds, out string error)
         {
+            if (!CanPersistVehicleState(out error))
+                return false;
+
             if (!UsesCareerSave)
             {
                 error = "Central career save is not configured for this truck.";
@@ -783,6 +796,9 @@ namespace HeavyHaulers.Vehicle
 
         public bool SaveVehicleStateNow(out string error)
         {
+            if (!CanPersistVehicleState(out error))
+                return false;
+
             if (string.IsNullOrEmpty(GetSaveKey()))
             {
                 error = "A stable owned-truck ID is required to save vehicle condition.";
@@ -849,6 +865,18 @@ namespace HeavyHaulers.Vehicle
             }
 
             return true;
+        }
+
+        private bool CanPersistVehicleState(out string error)
+        {
+            if (!persistenceBlocked)
+            {
+                error = string.Empty;
+                return true;
+            }
+
+            error = "Vehicle persistence is blocked because an existing saved build or vehicle state was rejected. Resolve the saved state before committing further vehicle transactions.";
+            return false;
         }
 
         private bool SaveInstalledPartIds()
