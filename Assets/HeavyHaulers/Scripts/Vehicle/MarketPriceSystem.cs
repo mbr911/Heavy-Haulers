@@ -1,0 +1,463 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace HeavyHaulers.Vehicle
+{
+    [Serializable]
+    public sealed class MarketCurrencyRate
+    {
+        public string currencyCode;
+        public double localUnitsPerCurrencyUnit;
+    }
+
+    [Serializable]
+    public sealed class MarketProductQuote
+    {
+        public string productId;
+        public string sourceCurrencyCode;
+        public long sourceUnitPriceMinor;
+        public int sourceMinorUnitsPerMajor = 100;
+        public double shippingPercent;
+        public double customsPercent;
+        public double localFeesPercent;
+        public double availabilityFactor = 1d;
+        public double retailMarginPercent;
+    }
+
+    [Serializable]
+    public sealed class MarketPriceSnapshot
+    {
+        public int schemaVersion = 1;
+        public long capturedAtUnixSeconds;
+        public string localCurrencyCode = "SDG";
+        public MarketCurrencyRate[] currencyRates = Array.Empty<MarketCurrencyRate>();
+        public MarketProductQuote[] productQuotes = Array.Empty<MarketProductQuote>();
+    }
+
+    public static class MarketPriceEngine
+    {
+        public static bool TryCalculateLocalPrice(
+            MarketPriceSnapshot snapshot,
+            MarketProductQuote quote,
+            out long localPriceFundUnits,
+            out string error)
+        {
+            localPriceFundUnits = 0L;
+            error = string.Empty;
+
+            if (snapshot == null || quote == null)
+            {
+                error = "A market snapshot and product quote are required.";
+                return false;
+            }
+
+            if (snapshot.schemaVersion != 1 ||
+                string.IsNullOrWhiteSpace(snapshot.localCurrencyCode) ||
+                string.IsNullOrWhiteSpace(quote.productId) ||
+                string.IsNullOrWhiteSpace(quote.sourceCurrencyCode))
+            {
+                error = "The market snapshot or product quote has an unsupported or incomplete schema.";
+                return false;
+            }
+
+            if (quote.sourceUnitPriceMinor <= 0L ||
+                quote.sourceMinorUnitsPerMajor <= 0 ||
+                !IsFiniteNonNegative(quote.shippingPercent) ||
+                !IsFiniteNonNegative(quote.customsPercent) ||
+                !IsFiniteNonNegative(quote.localFeesPercent) ||
+                !IsFinitePositive(quote.availabilityFactor) ||
+                !IsFiniteNonNegative(quote.retailMarginPercent))
+            {
+                error = "The product quote contains an invalid price or cost factor.";
+                return false;
+            }
+
+            double exchangeRate = 1d;
+            if (!string.Equals(quote.sourceCurrencyCode, snapshot.localCurrencyCode, StringComparison.OrdinalIgnoreCase))
+            {
+                MarketCurrencyRate matchingRate = null;
+                if (snapshot.currencyRates != null)
+                {
+                    for (int i = 0; i < snapshot.currencyRates.Length; i++)
+                    {
+                        MarketCurrencyRate candidate = snapshot.currencyRates[i];
+                        if (candidate != null && string.Equals(
+                            candidate.currencyCode, quote.sourceCurrencyCode, StringComparison.OrdinalIgnoreCase))
+                        {
+                            matchingRate = candidate;
+                            break;
+                        }
+                    }
+                }
+
+                if (matchingRate == null || !IsFinitePositive(matchingRate.localUnitsPerCurrencyUnit))
+                {
+                    error = "No valid exchange rate exists for " + quote.sourceCurrencyCode + ".";
+                    return false;
+                }
+
+                exchangeRate = matchingRate.localUnitsPerCurrencyUnit;
+            }
+
+            double sourceMajorUnits = (double)quote.sourceUnitPriceMinor / quote.sourceMinorUnitsPerMajor;
+            double landedCost = sourceMajorUnits * exchangeRate;
+            landedCost *= 1d + quote.shippingPercent / 100d;
+            landedCost *= 1d + quote.customsPercent / 100d;
+            landedCost *= 1d + quote.localFeesPercent / 100d;
+            landedCost *= quote.availabilityFactor;
+            double retailPrice = landedCost * (1d + quote.retailMarginPercent / 100d);
+
+            if (!IsFinitePositive(retailPrice) || retailPrice > long.MaxValue)
+            {
+                error = "The calculated local price is outside the supported company-fund range.";
+                return false;
+            }
+
+            localPriceFundUnits = (long)Math.Ceiling(retailPrice);
+            return localPriceFundUnits > 0L;
+        }
+
+        public static bool TryApplyDailyChangeLimit(
+            long previousPrice,
+            long calculatedPrice,
+            double maximumDailyChangePercent,
+            out long limitedPrice,
+            out string error)
+        {
+            limitedPrice = 0L;
+            error = string.Empty;
+
+            if (previousPrice <= 0L || calculatedPrice <= 0L ||
+                !IsFinitePositive(maximumDailyChangePercent) ||
+                maximumDailyChangePercent > 100d)
+            {
+                error = "A valid previous price, calculated price and daily change limit are required.";
+                return false;
+            }
+
+            double fraction = maximumDailyChangePercent / 100d;
+            double minimum = previousPrice * (1d - fraction);
+            double maximum = previousPrice * (1d + fraction);
+            limitedPrice = (long)Math.Ceiling(Math.Max(minimum, Math.Min(maximum, calculatedPrice)));
+            return true;
+        }
+
+        public static bool IsSnapshotFresh(MarketPriceSnapshot snapshot, long nowUnixSeconds, long maximumAgeSeconds)
+        {
+            if (snapshot == null || snapshot.capturedAtUnixSeconds <= 0L ||
+                maximumAgeSeconds <= 0L || nowUnixSeconds <= 0L)
+                return false;
+
+            long age = nowUnixSeconds - snapshot.capturedAtUnixSeconds;
+            return age >= -600L && age <= maximumAgeSeconds;
+        }
+
+        private static bool IsFinitePositive(double value)
+        {
+            return !double.IsNaN(value) && !double.IsInfinity(value) && value > 0d;
+        }
+
+        private static bool IsFiniteNonNegative(double value)
+        {
+            return !double.IsNaN(value) && !double.IsInfinity(value) && value >= 0d;
+        }
+    }
+
+    [DisallowMultipleComponent]
+    public sealed class MarketPriceFeedClient : MonoBehaviour
+    {
+        private const long MaximumSnapshotAgeSeconds = 72L * 60L * 60L;
+        private const int MaximumPayloadBytes = 512 * 1024;
+        private const string CacheFileName = "market-price-snapshot.json";
+
+        [SerializeField] private string snapshotEndpointUrl;
+        [SerializeField, Min(1)] private int requestTimeoutSeconds = 12;
+        [SerializeField, Min(1f)] private float refreshIntervalHours = 24f;
+        [SerializeField, Min(0f)] private float maximumDailyPriceChangePercent = 20f;
+
+        public MarketPriceSnapshot CurrentSnapshot { get; private set; }
+        public bool IsUsingCachedSnapshot { get; private set; }
+        public string LastRefreshMessage { get; private set; } = "Market prices have not been loaded.";
+        public event Action<MarketPriceSnapshot> SnapshotUpdated;
+
+        private Coroutine refreshRoutine;
+
+        private void OnEnable()
+        {
+            LoadCachedSnapshot();
+            if (refreshRoutine == null)
+                refreshRoutine = StartCoroutine(RefreshLoop());
+        }
+
+        private void OnDisable()
+        {
+            if (refreshRoutine != null)
+            {
+                StopCoroutine(refreshRoutine);
+                refreshRoutine = null;
+            }
+        }
+
+        public void RefreshNow()
+        {
+            if (!isActiveAndEnabled || refreshRoutine != null)
+                return;
+            refreshRoutine = StartCoroutine(RefreshOnce());
+        }
+
+        public bool TryGetProductPrice(string productId, out long priceFundUnits)
+        {
+            priceFundUnits = 0L;
+            if (CurrentSnapshot == null || string.IsNullOrWhiteSpace(productId) ||
+                CurrentSnapshot.productQuotes == null)
+                return false;
+
+            for (int i = 0; i < CurrentSnapshot.productQuotes.Length; i++)
+            {
+                MarketProductQuote quote = CurrentSnapshot.productQuotes[i];
+                if (quote == null || !string.Equals(quote.productId, productId, StringComparison.Ordinal))
+                    continue;
+
+                return MarketPriceEngine.TryCalculateLocalPrice(
+                    CurrentSnapshot, quote, out priceFundUnits, out _);
+            }
+
+            return false;
+        }
+
+        private IEnumerator RefreshLoop()
+        {
+            while (true)
+            {
+                yield return RefreshOnce();
+                float interval = Mathf.Max(1f, refreshIntervalHours) * 3600f;
+                yield return new WaitForSecondsRealtime(interval);
+            }
+        }
+
+        private IEnumerator RefreshOnce()
+        {
+            if (string.IsNullOrWhiteSpace(snapshotEndpointUrl) ||
+                !Uri.TryCreate(snapshotEndpointUrl, UriKind.Absolute, out Uri endpoint) ||
+                endpoint.Scheme != Uri.UriSchemeHttps)
+            {
+                LastRefreshMessage = "Online market feed is not configured with a valid HTTPS endpoint; cached prices remain active.";
+                refreshRoutine = null;
+                yield break;
+            }
+
+            using (UnityWebRequest request = UnityWebRequest.Get(endpoint.AbsoluteUri))
+            {
+                request.timeout = Mathf.Clamp(requestTimeoutSeconds, 1, 60);
+                request.downloadHandler = new DownloadHandlerBuffer();
+                yield return request.SendWebRequest();
+
+                if (request.result != UnityWebRequest.Result.Success)
+                {
+                    LastRefreshMessage = "Market feed unavailable; cached prices remain active. " + request.error;
+                    refreshRoutine = null;
+                    yield break;
+                }
+
+                if (request.downloadedBytes > MaximumPayloadBytes)
+                {
+                    LastRefreshMessage = "Market feed response exceeded the permitted size; cached prices remain active.";
+                    refreshRoutine = null;
+                    yield break;
+                }
+
+                MarketPriceSnapshot incoming = null;
+                try
+                {
+                    incoming = JsonUtility.FromJson<MarketPriceSnapshot>(request.downloadHandler.text);
+                }
+                catch (Exception exception)
+                {
+                    LastRefreshMessage = "Market feed response could not be parsed: " + exception.Message;
+                    refreshRoutine = null;
+                    yield break;
+                }
+
+                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                if (!MarketPriceEngine.IsSnapshotFresh(incoming, now, MaximumSnapshotAgeSeconds))
+                {
+                    LastRefreshMessage = "Market feed snapshot is stale or has an invalid timestamp; cached prices remain active.";
+                    refreshRoutine = null;
+                    yield break;
+                }
+
+                if (CurrentSnapshot != null && incoming.capturedAtUnixSeconds <= CurrentSnapshot.capturedAtUnixSeconds)
+                {
+                    LastRefreshMessage = "Market feed did not provide a newer snapshot; cached prices remain active.";
+                    refreshRoutine = null;
+                    yield break;
+                }
+
+                if (!ValidateSnapshot(incoming, out string validationError))
+                {
+                    LastRefreshMessage = "Market feed snapshot rejected: " + validationError;
+                    refreshRoutine = null;
+                    yield break;
+                }
+
+                if (CurrentSnapshot != null)
+                    ApplyDailyCaps(CurrentSnapshot, incoming);
+
+                if (!TrySaveSnapshot(incoming, out string saveError))
+                {
+                    LastRefreshMessage = "New market snapshot could not be cached: " + saveError;
+                    refreshRoutine = null;
+                    yield break;
+                }
+
+                CurrentSnapshot = incoming;
+                IsUsingCachedSnapshot = false;
+                LastRefreshMessage = "Market prices updated from the configured online source.";
+                SnapshotUpdated?.Invoke(CurrentSnapshot);
+            }
+
+            refreshRoutine = null;
+        }
+
+        private void LoadCachedSnapshot()
+        {
+            string path = GetCachePath();
+            if (!File.Exists(path))
+                return;
+
+            try
+            {
+                MarketPriceSnapshot cached = JsonUtility.FromJson<MarketPriceSnapshot>(File.ReadAllText(path));
+                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                if (MarketPriceEngine.IsSnapshotFresh(cached, now, MaximumSnapshotAgeSeconds) &&
+                    ValidateSnapshot(cached, out _))
+                {
+                    CurrentSnapshot = cached;
+                    IsUsingCachedSnapshot = true;
+                    LastRefreshMessage = "Using the last valid cached market snapshot.";
+                    SnapshotUpdated?.Invoke(CurrentSnapshot);
+                }
+            }
+            catch (Exception exception)
+            {
+                LastRefreshMessage = "Cached market snapshot could not be read: " + exception.Message;
+            }
+        }
+
+        private static bool ValidateSnapshot(MarketPriceSnapshot snapshot, out string error)
+        {
+            error = string.Empty;
+            if (snapshot == null || snapshot.schemaVersion != 1 ||
+                string.IsNullOrWhiteSpace(snapshot.localCurrencyCode) ||
+                snapshot.currencyRates == null || snapshot.productQuotes == null)
+            {
+                error = "Required snapshot fields are missing.";
+                return false;
+            }
+
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < snapshot.productQuotes.Length; i++)
+            {
+                MarketProductQuote quote = snapshot.productQuotes[i];
+                if (quote == null || string.IsNullOrWhiteSpace(quote.productId) || !ids.Add(quote.productId) ||
+                    !MarketPriceEngine.TryCalculateLocalPrice(snapshot, quote, out _, out error))
+                {
+                    if (string.IsNullOrEmpty(error))
+                        error = "Product quote IDs must be present and unique.";
+                    return false;
+                }
+            }
+
+            for (int i = 0; i < snapshot.currencyRates.Length; i++)
+            {
+                MarketCurrencyRate rate = snapshot.currencyRates[i];
+                if (rate == null || string.IsNullOrWhiteSpace(rate.currencyCode) ||
+                    double.IsNaN(rate.localUnitsPerCurrencyUnit) ||
+                    double.IsInfinity(rate.localUnitsPerCurrencyUnit) || rate.localUnitsPerCurrencyUnit <= 0d)
+                {
+                    error = "Currency rates must have unique codes and positive finite values.";
+                    return false;
+                }
+                for (int j = 0; j < i; j++)
+                {
+                    if (string.Equals(snapshot.currencyRates[j].currencyCode, rate.currencyCode, StringComparison.OrdinalIgnoreCase))
+                    {
+                        error = "Duplicate currency rate: " + rate.currencyCode;
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private void ApplyDailyCaps(MarketPriceSnapshot previous, MarketPriceSnapshot incoming)
+        {
+            if (previous == null || incoming == null || previous.productQuotes == null ||
+                incoming.productQuotes == null || maximumDailyPriceChangePercent <= 0f)
+                return;
+
+            double cap = Mathf.Clamp(maximumDailyPriceChangePercent, 0.1f, 100f);
+            for (int i = 0; i < incoming.productQuotes.Length; i++)
+            {
+                MarketProductQuote nextQuote = incoming.productQuotes[i];
+                if (nextQuote == null)
+                    continue;
+
+                MarketProductQuote previousQuote = Array.Find(
+                    previous.productQuotes, item => item != null && item.productId == nextQuote.productId);
+                if (previousQuote == null ||
+                    !MarketPriceEngine.TryCalculateLocalPrice(previous, previousQuote, out long oldPrice, out _) ||
+                    !MarketPriceEngine.TryCalculateLocalPrice(incoming, nextQuote, out long newPrice, out _))
+                    continue;
+
+                if (MarketPriceEngine.TryApplyDailyChangeLimit(oldPrice, newPrice, cap, out long cappedPrice, out _))
+                {
+                    // Keep the quote's source cost unchanged; convert the cap into an explicit availability factor.
+                    double uncappedPrice = newPrice;
+                    if (uncappedPrice > 0d && cappedPrice > 0L)
+                        nextQuote.availabilityFactor *= cappedPrice / uncappedPrice;
+                }
+            }
+        }
+
+        private static bool TrySaveSnapshot(MarketPriceSnapshot snapshot, out string error)
+        {
+            error = string.Empty;
+            string path = GetCachePath();
+            string temporaryPath = path + ".tmp";
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(temporaryPath, JsonUtility.ToJson(snapshot, true));
+                if (File.Exists(path))
+                    File.Delete(path);
+                File.Move(temporaryPath, path);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+                try
+                {
+                    if (File.Exists(temporaryPath))
+                        File.Delete(temporaryPath);
+                }
+                catch (Exception)
+                {
+                    // Keep the cache recoverable on the next launch.
+                }
+                return false;
+            }
+        }
+
+        private static string GetCachePath()
+        {
+            return Path.Combine(Application.persistentDataPath, CacheFileName);
+        }
+    }
+}
