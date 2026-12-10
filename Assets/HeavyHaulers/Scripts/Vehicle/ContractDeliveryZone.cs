@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HeavyHaulers.World;
 using UnityEngine;
 
 namespace HeavyHaulers.Vehicle
@@ -9,12 +10,21 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private CompanyContractBoard contractBoard;
         [SerializeField] private string deliverySiteId;
+        [SerializeField] private WorldWorkSiteIdentity workSiteIdentity;
+
+        public string DeliverySiteId => workSiteIdentity != null ? workSiteIdentity.SiteId : deliverySiteId;
+        public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity;
 
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 
         private void Awake()
         {
+            if (workSiteIdentity == null)
+                workSiteIdentity = GetComponentInParent<WorldWorkSiteIdentity>();
+            if (workSiteIdentity != null)
+                deliverySiteId = workSiteIdentity.SiteId;
+
             Collider zoneCollider = GetComponent<Collider>();
             if (zoneCollider != null)
                 zoneCollider.isTrigger = true;
@@ -22,6 +32,11 @@ namespace HeavyHaulers.Vehicle
 
         private void Reset()
         {
+            if (workSiteIdentity == null)
+                workSiteIdentity = GetComponentInParent<WorldWorkSiteIdentity>();
+            if (workSiteIdentity != null)
+                deliverySiteId = workSiteIdentity.SiteId;
+
             Collider zoneCollider = GetComponent<Collider>();
             if (zoneCollider != null)
                 zoneCollider.isTrigger = true;
@@ -75,14 +90,15 @@ namespace HeavyHaulers.Vehicle
 
         private void RegisterAndTryComplete(TruckVehicleController truck)
         {
-            if (contractBoard == null || string.IsNullOrWhiteSpace(deliverySiteId))
+            string siteId = DeliverySiteId;
+            if (contractBoard == null || string.IsNullOrWhiteSpace(siteId))
                 return;
 
-            if (!contractBoard.RegisterTruckAtDeliverySite(truck, deliverySiteId, out _))
+            if (!contractBoard.RegisterTruckAtDeliverySite(truck, siteId, out _))
                 return;
 
             if (truck.SpeedKph <= 0.5f)
-                contractBoard.TryCompleteDelivery(truck, deliverySiteId, out _);
+                contractBoard.TryCompleteDelivery(truck, siteId, out _);
         }
 
         private static TruckVehicleController GetTruck(Collider other)
