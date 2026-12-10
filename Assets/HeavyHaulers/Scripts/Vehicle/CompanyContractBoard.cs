@@ -45,6 +45,12 @@ namespace HeavyHaulers.Vehicle
         public IReadOnlyList<DeliveryContractDefinition> AvailableContracts => availableContracts;
         public CompanySaveSystem CareerSave => companySave;
 
+        public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
+        {
+            companySave = saveSystem;
+            activeContract = null;
+        }
+
         public event Action<DeliveryContractDefinition> ContractAccepted;
         public event Action<DeliveryContractDefinition> ContractCompleted;
 

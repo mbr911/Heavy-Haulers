@@ -27,6 +27,13 @@ namespace HeavyHaulers.Vehicle
         public bool IsTruckInsideZone(TruckVehicleController truck) =>
             truck != null && trucksInZone.ContainsKey(truck);
         public bool IsInitialized { get; private set; }
+
+        public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
+        {
+            companySave = saveSystem;
+            IsInitialized = false;
+        }
+
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 

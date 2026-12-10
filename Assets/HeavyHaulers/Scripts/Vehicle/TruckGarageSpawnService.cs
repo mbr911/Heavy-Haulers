@@ -17,6 +17,11 @@ namespace HeavyHaulers.Vehicle
 
         public event Action<TruckVehicleController> ActiveTruckChanged;
 
+        public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
+        {
+            companySave = saveSystem;
+        }
+
         public bool TrySpawnActiveTruck(Transform spawnPoint, out GameObject spawnedTruck, out string error)
         {
             spawnedTruck = null;
