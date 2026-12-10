@@ -58,6 +58,9 @@ namespace HeavyHaulers.Vehicle
         public string sourceName;
         public string sourceCurrencyCode;
         public string exchangeRateType;
+        public string sourceLocation;
+        public string itemCondition;
+        public string priceUnit;
     }
 
     [Serializable]
@@ -491,7 +494,7 @@ namespace HeavyHaulers.Vehicle
         {
             error = string.Empty;
             if (snapshot == null || snapshot.schemaVersion != 1 ||
-                string.IsNullOrWhiteSpace(snapshot.localCurrencyCode) ||
+                !string.Equals(snapshot.localCurrencyCode, "SDG", StringComparison.OrdinalIgnoreCase) ||
                 snapshot.currencyRates == null || snapshot.productQuotes == null)
             {
                 error = "Required snapshot fields are missing.";
@@ -504,7 +507,10 @@ namespace HeavyHaulers.Vehicle
             {
                 MarketProductQuote quote = snapshot.productQuotes[i];
                 if (quote == null || string.IsNullOrWhiteSpace(quote.productId) || !ids.Add(quote.productId) ||
-                    string.IsNullOrWhiteSpace(quote.sourceName) || string.IsNullOrWhiteSpace(quote.priceUnit) ||
+                    string.IsNullOrWhiteSpace(quote.sourceName) ||
+                    string.IsNullOrWhiteSpace(quote.sourceLocation) ||
+                    string.IsNullOrWhiteSpace(quote.itemCondition) ||
+                    string.IsNullOrWhiteSpace(quote.priceUnit) ||
                     !IsSecureSourceUrl(quote.sourceUrl) ||
                     !MarketPriceEngine.IsSnapshotFresh(
                         new MarketPriceSnapshot { capturedAtUnixSeconds = quote.observedAtUnixSeconds }, now, MaximumSnapshotAgeSeconds) ||
@@ -666,7 +672,10 @@ namespace HeavyHaulers.Vehicle
                             localPriceFundUnits = price,
                             sourceName = quote.sourceName,
                             sourceCurrencyCode = quote.sourceCurrencyCode,
-                            exchangeRateType = quote.exchangeRateType
+                            exchangeRateType = quote.exchangeRateType,
+                            sourceLocation = quote.sourceLocation,
+                            itemCondition = quote.itemCondition,
+                            priceUnit = quote.priceUnit
                         });
                     }
                 }
