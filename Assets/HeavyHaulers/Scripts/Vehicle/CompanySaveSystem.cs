@@ -1409,7 +1409,15 @@ namespace HeavyHaulers.Vehicle
             if (index < 0)
                 return false;
 
-            truck = data.ownedTrucks[index];
+            OwnedTruckSaveData stored = data.ownedTrucks[index];
+            truck = new OwnedTruckSaveData
+            {
+                ownershipId = stored.ownershipId,
+                truckId = stored.truckId,
+                acquisitionCost = stored.acquisitionCost,
+                acquiredAtUnixSeconds = stored.acquiredAtUnixSeconds,
+                vehicleStateJson = stored.vehicleStateJson
+            };
             return true;
         }
 
