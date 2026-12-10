@@ -264,8 +264,11 @@ namespace HeavyHaulers.Vehicle
                 !TryGetUsableMarketPrice(marketProductId, out long unitPrice) || unitPrice <= 0L)
             { error = "A valid inventory item, procurement officer, quantity and verified market quote are required."; return false; }
 
-            double rawCost = Math.Ceiling(unitPrice * (double)quantity);
-            if (double.IsNaN(rawCost) || double.IsInfinity(rawCost) || rawCost <= 0d || rawCost > long.MaxValue)
+            decimal rawCost;
+            try { rawCost = decimal.Ceiling((decimal)unitPrice * (decimal)quantity); }
+            catch (OverflowException)
+            { error = "Purchase total is outside the supported currency range."; return false; }
+            if (rawCost <= 0m || rawCost > long.MaxValue)
             { error = "Purchase total is outside the supported currency range."; return false; }
             totalCostFundUnits = (long)rawCost;
             if (totalCostFundUnits > companySave.CompanyFunds)
