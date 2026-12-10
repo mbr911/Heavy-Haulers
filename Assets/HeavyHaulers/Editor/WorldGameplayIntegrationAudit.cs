@@ -26,6 +26,7 @@ namespace HeavyHaulers.Editor
             int sceneContractBoardCount = 0;
             int deliveryZonesWithoutDirectBoard = 0;
             var prefabSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            var sceneSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             var deliveryZoneSiteIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             var suppliedMaterialTypes = new HashSet<PayloadMaterialType>();
             var prefabStockpileIds = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
@@ -128,6 +129,9 @@ namespace HeavyHaulers.Editor
                     for (int i = 0; i < identities.Length; i++)
                     {
                         if (identities[i] == null) continue;
+                        if (!string.IsNullOrWhiteSpace(identities[i].SiteId) &&
+                            !sceneSiteIds.Add(identities[i].SiteId))
+                            report.AppendLine("- [!] Duplicate placed work-site ID in the active scene: " + identities[i].SiteId + ".");
                         sceneSites.Add(identities[i]);
                         sceneSiteCount++;
                     }
@@ -173,7 +177,31 @@ namespace HeavyHaulers.Editor
                 }
             }
 
-            IReadOnlyList<WorldWorkSiteIdentity> sitesForValidation = sceneSiteCount > 0 ? sceneSites : prefabSites;
+            var mergedSitesById = new System.Collections.Generic.Dictionary<string, WorldWorkSiteIdentity>(
+                System.StringComparer.OrdinalIgnoreCase);
+            var sitesForValidation = new List<WorldWorkSiteIdentity>();
+            foreach (WorldWorkSiteIdentity site in prefabSites)
+            {
+                if (site == null || string.IsNullOrWhiteSpace(site.SiteId))
+                {
+                    sitesForValidation.Add(site);
+                    continue;
+                }
+                if (!mergedSitesById.ContainsKey(site.SiteId))
+                    mergedSitesById.Add(site.SiteId, site);
+            }
+            foreach (WorldWorkSiteIdentity site in sceneSites)
+            {
+                if (site == null || string.IsNullOrWhiteSpace(site.SiteId))
+                {
+                    sitesForValidation.Add(site);
+                    continue;
+                }
+                // A placed prefab instance replaces its template entry; repeated placed IDs are reported above.
+                mergedSitesById[site.SiteId] = site;
+            }
+            sitesForValidation.AddRange(mergedSitesById.Values);
+
             List<string> issues = WorldGameplayLinkValidator.Validate(
                 chunks, regions, roads, sitesForValidation, contracts, deliveryZoneSiteIds, suppliedMaterialTypes);
             report.AppendLine("- " + (prefabCount > 0 ? "[x] " : "[ ] ") + "Inspected " + prefabCount + " Heavy Haulers prefabs.");
