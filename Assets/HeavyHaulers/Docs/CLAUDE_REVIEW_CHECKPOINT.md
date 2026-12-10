@@ -139,6 +139,17 @@ Verify validation of company name, local logo key and hexadecimal brand colors; 
 - The owner will upload the ZIP to Claude. This checkpoint file is included inside the ZIP, so no separate checkpoint upload or repository URL is required.
 - The reviewer must report the exact commit SHA found in the package before starting. If it differs from the manifest, stop and report the mismatch.
 
+## Dynamic market pricing additions
+
+Also inspect the offline-first market pricing implementation:
+- `Assets/HeavyHaulers/Scripts/Vehicle/MarketPriceSystem.cs`: currency conversion, landed-cost calculation, HTTPS feed refresh, snapshot freshness/validation, daily product price movement cap, offline cache and error handling.
+- `Assets/HeavyHaulers/Data/MarketPriceFeedContract.json` and `Assets/HeavyHaulers/Docs/DYNAMIC_MARKET_PRICING.md`: feed payload contract, currency/fund denomination and activation boundary.
+- `TruckFuelStation` and `TruckMaintenanceStation` can resolve product IDs from a market feed, retaining serialized configured values as fallback.
+- `TruckGarageOffer` can specify a `marketProductId`; a configured but missing quote blocks the offer purchase. Verify that the resolved price is the same price revalidated at purchase time.
+- The live provider endpoint is intentionally blank. Do not claim live internet pricing is active, and do not invent a provider, exchange rate or supplier quote.
+- Workshop per-part purchase transactions and invoice/history wiring remain incomplete. A market quote never overrides mechanical fitment validation.
+- Editor tests for pricing arithmetic and snapshot freshness are authored, not executed unless Unity test-run evidence is available.
+
 ## Review boundary
 
 This checkpoint requests findings only. Claude must not edit the project, create commits, alter game-design decisions, invent prices/specifications, or mark unexecuted Unity/device tests as passed. The owner will decide which findings become the next implementation batch.
