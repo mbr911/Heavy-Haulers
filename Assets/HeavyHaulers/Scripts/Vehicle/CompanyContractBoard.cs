@@ -465,8 +465,17 @@ namespace HeavyHaulers.Vehicle
                 {
                     if (pair.Key == null)
                     {
-                        error = "The active delivery truck no longer exists.";
-                        return false;
+                        // The truck may have been destroyed after its final flush was blocked.
+                        // Commit the recorded delivery directly so orphaned progress cannot remain pending forever.
+                        DeliverySession orphanedSession = pair.Value;
+                        DetachDischargeHandler(orphanedSession);
+                        if (!companySave.TryRecordActiveContractDelivery(
+                            pendingDeliveryMaterial, pendingDeliveryVolume, out error))
+                            return false;
+
+                        deliverySessions.Remove(pair.Key);
+                        ClearPendingDeliveryProgress();
+                        return true;
                     }
 
                     TruckWorkshopSystem workshop = pair.Key.GetComponent<TruckWorkshopSystem>();
