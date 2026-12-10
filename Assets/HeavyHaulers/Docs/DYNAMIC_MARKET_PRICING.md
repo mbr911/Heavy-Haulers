@@ -1,0 +1,70 @@
+# Dynamic Market and Pricing System
+
+## Product decision
+
+The launch economy uses the Sudanese pound (SDG) as its local display and transaction currency. For market-priced transactions, one company-fund unit is defined as one SDG. Source prices remain in their supplier currency and are converted only after a valid exchange rate is available.
+
+The market is offline-first. The game can be played without an internet connection. It loads the last valid cached market snapshot and attempts a refresh when a configured HTTPS feed is available.
+
+## Runtime implementation
+
+- `MarketPriceSystem.cs` contains the quote model, price calculation engine and `MarketPriceFeedClient`.
+- Refresh cadence defaults to 24 hours.
+- A cached snapshot is accepted for up to 72 hours.
+- Feed requests require HTTPS, have a 12-second default timeout and are limited to 512 KiB.
+- Product prices are bounded to a maximum 20% daily move after an initial valid baseline.
+- Invalid, stale, future-dated, duplicate or incomplete data is rejected. Failed refreshes preserve the previous cached snapshot.
+- The price engine keeps source currency, source minor units, exchange rate, shipping, customs, local fees, availability and retail margin as separate inputs.
+- Fuel stations can resolve a per-litre quote by product ID; maintenance stations can resolve engine and clutch service quotes by product ID. Their existing serialized prices remain fallback values until a feed is configured.
+- Workshop fitment and market price are independent: a price quote never makes an incompatible or unverified part installable.
+
+## Feed contract
+
+The machine-readable contract is `Assets/HeavyHaulers/Data/MarketPriceFeedContract.json`. The endpoint must return a JSON object matching the `MarketPriceSnapshot` model:
+
+- `schemaVersion`: currently 1.
+- `capturedAtUnixSeconds`: UTC Unix timestamp.
+- `localCurrencyCode`: SDG for the launch economy.
+- `currencyRates[]`: source currency and SDG per one major unit.
+- `productQuotes[]`: stable product ID, source currency, supplier price in minor units, freight/customs/local cost uplifts, availability factor and retail margin.
+
+The feed is deliberately not pointed at an invented endpoint. No provider is activated until its API terms, rate definition, timestamps, reliability, Sudan market coverage and product quote provenance are checked. The client has no embedded API key or secret.
+
+## Pricing provenance and category coverage
+
+The planned catalogue covers:
+- New and used trucks, with condition and model-year bands.
+- Tyres, tubes, rims and wheel assemblies.
+- Engines, gearboxes, clutches, axles, differentials and drivetrain parts.
+- Brakes, suspension, steering, electrical parts and batteries.
+- Dump bodies, PTOs, hydraulic pumps, cylinders, hoses and valves.
+- Fuel, lubricants, filters and other consumables.
+- Workshop labour, maintenance, repairs and towing/recovery services.
+- Construction materials and supplier-yard prices.
+- Freight, customs, handling and local distribution.
+
+A product record must identify its source, location/market, condition (new/used/remanufactured), observation date, currency, unit, supplier and confidence. Used trucks and parts additionally require condition/age/usage attributes. Factory list prices, retail listings, dealer quotes and actual transaction prices must not be mixed as if they were the same type of observation.
+
+## Economic rules
+
+1. Use separate exchange-rate observations for official bank, customs/reference and market cash/parallel rates. The selected rate type must match the transaction being modelled and be disclosed in the quote record.
+2. Imported goods are priced from supplier currency plus documented freight, customs, local fees and shop margin.
+3. Locally sourced goods and services may be quoted directly in SDG and must not automatically inherit the full FX movement.
+4. Supplier availability and scarcity may affect retail price independently from FX.
+5. Existing company transactions and purchase history are immutable. A new market snapshot affects future purchases only.
+6. A failed feed refresh never resets a valid cached price or blocks driving, contracts, saves or offline play.
+7. Initial market baselines must be source-backed. Daily change caps prevent sudden swings after a baseline exists; they are not a substitute for credible source data.
+8. Market price changes never bypass truck/part compatibility, rated payload, axle, tyre, brake or fitment checks.
+
+## Current activation boundary
+
+The runtime feed client and calculation contract are implemented, but the online source is intentionally unconfigured. The repository does not yet contain an approved live SDG exchange-rate provider plus a reliable, licensed supplier-price feed for Sudanese truck parts, fuel, labour and used vehicles. No production truck/part/fuel prices are seeded from guesses. Existing inspector-configured station prices remain the fallback until market product IDs and verified snapshots are connected.
+
+The garage's full new/used truck valuation and the workshop's per-part purchase transactions still need their own price-ID wiring. Unity Editor tests are authored but must be executed in a Unity 6.6 Editor before claiming runtime/build verification.
+
+## Verification status
+
+- Source implementation: market quote model, conversion/landed-cost engine, stale-snapshot checks, HTTPS refresh, offline cache, bounded product price movement, fuel and maintenance station quote hooks.
+- Tests authored: currency conversion, landed-cost arithmetic, missing-rate rejection, invalid-factor rejection, daily movement bounds and snapshot freshness.
+- Unity compilation and Edit Mode execution: not run in this environment.
+- Live provider: not configured; therefore online refresh has no real feed until a verified HTTPS endpoint is supplied.
