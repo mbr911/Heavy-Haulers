@@ -71,7 +71,10 @@ Two complementary job-discovery ideas are part of the intended direction:
 - A direct contract interface for browsing available jobs.
 - Discovering work naturally while driving: entering a quarry, supplier yard, demolition site, construction project or other facility and interacting with its work point.
 
-**Open first-release decision:** the exact way the player opens or receives the contract list (HUD/menu, physical company office, or both) has not been decided. Do not choose on the owner's behalf.
+**Open first-release decision (historical wording; superseded):** the exact way the player opens or receives the contract list (HUD/menu, physical company office, or both) has not been decided. Do not choose on the owner's behalf.
+
+**Owner decision (2026-12-10):** The first-release contract-entry method is resolved: use the existing in-game `CompanyContractBoardUI` list; there is no physical company office in the first release. See [`Docs/OWNER_DECISIONS.md`](../../../Docs/OWNER_DECISIONS.md). This owner decision supersedes the open wording above; the original text is retained for history.
+
 
 The world should support work that fits dump trucks: delivering sand or aggregate to a site, moving fill, transporting excavated earth, clearing demolition rubble, and supplying road-building materials.
 
@@ -258,10 +261,14 @@ The exact first-release job-discovery interface remains undecided.
 7. No magical vehicle recovery or teleport-based rescue.
 8. The freight identity remains dump-truck construction-material transport.
 
+
+
+**Owner decision (2026-12-10):** The first region uses Khartoum as a design reference only. This does not define a world boundary, geographic scale, travel distance or fixed city list. All remaining geographic decisions stay open as specified in [`WORLD_REGIONS_AND_SCALE.md`](WORLD_REGIONS_AND_SCALE.md) and [`Docs/OWNER_DECISIONS.md`](../../../Docs/OWNER_DECISIONS.md).
+
 ## 16. Deferred owner decisions
 
 The following decisions must be brought back to the owner rather than silently assumed:
-- How the player accesses/receives contracts in the first release: in-game list, physical company office, or both.
+- Contract access in the first release is resolved by the owner: the existing in-game `CompanyContractBoardUI` list only; no physical company office. See [`Docs/OWNER_DECISIONS.md`](../../../Docs/OWNER_DECISIONS.md).
 - Exact first-city geography, footprint and world scale.
 - Exact first-release job/site roster and material catalogue.
 - Which advanced future systems should be promoted into a later milestone and when.
