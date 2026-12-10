@@ -5,11 +5,14 @@
   "companyFundUnit": "1 company fund unit equals 1 SDG for market-priced transactions",
   "refreshPolicy": {
     "automaticRefreshHours": 24,
-    "maximumCachedSnapshotAgeHours": 72,
+    "maximumCachedSnapshotAgeHours": 180,
     "maximumDailyProductPriceChangePercent": 20,
     "requestTimeoutSeconds": 12,
     "maximumResponseBytes": 524288,
-    "transport": "HTTPS only"
+    "transport": "HTTPS only",
+    "maximumIncomingSnapshotAgeHours": 72,
+    "maximumExchangeRateObservationAgeHours": 72,
+    "maximumProductQuoteAgeDays": 30
   },
   "feedPayload": {
     "capturedAtUnixSeconds": "Required UTC Unix timestamp for the source snapshot",
