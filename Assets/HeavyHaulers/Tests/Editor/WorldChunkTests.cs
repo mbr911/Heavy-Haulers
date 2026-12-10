@@ -185,6 +185,22 @@ namespace HeavyHaulers.World.Tests
             Object.DestroyImmediate(catalog);
         }
 
+
+        [Test]
+        public void CatalogValidationRejectsEmptyOrMissingChunkCollections()
+        {
+            WorldChunkCatalog catalog = ScriptableObject.CreateInstance<WorldChunkCatalog>();
+
+            Assert.That(catalog.Validate(out var emptyErrors), Is.False);
+            Assert.That(emptyErrors.Exists(error => error.Contains("contains no chunks")), Is.True);
+
+            catalog.chunks = null;
+            Assert.That(catalog.Validate(out var missingErrors), Is.False);
+            Assert.That(missingErrors.Exists(error => error.Contains("contains no chunks")), Is.True);
+
+            Object.DestroyImmediate(catalog);
+        }
+
         [Test]
         public void CatalogRejectsDuplicateChunkCoordinates()
         {
