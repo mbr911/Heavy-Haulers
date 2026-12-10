@@ -50,6 +50,8 @@ Rate Sudan exchange rates are now normalized directly by the in-game CSV adapter
 
 The current public Rate Sudan page displays parallel-market and bank rates as different lanes. Never average them together or silently use the official bank rate as the parallel-market replacement-cost rate. The raw Rate Sudan JSON response must still be mapped and schema-verified by a normalized adapter before the game consumes it.
 
+See `Assets/HeavyHaulers/Docs/MARKET_PRICE_SOURCE_RESEARCH.md` for the current sourced fleet and tyre benchmark log. It records public listing observations but deliberately does not seed them as Sudan retail prices until configuration, condition and landed-cost evidence match.
+
 ## Pricing provenance and category coverage
 
 The planned catalogue covers:
