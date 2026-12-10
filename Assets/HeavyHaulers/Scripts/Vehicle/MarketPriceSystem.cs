@@ -213,6 +213,7 @@ namespace HeavyHaulers.Vehicle
     {
         private const long MaximumSnapshotAgeSeconds = 72L * 60L * 60L;
         private const long MaximumProductQuoteAgeSeconds = 30L * 24L * 60L * 60L;
+        private const long MaximumOfflineSnapshotAgeSeconds = 180L * 24L * 60L * 60L;
         private const int MaximumPayloadBytes = 512 * 1024;
         private const string CacheFileName = "market-price-snapshot.json";
         private const string HistoryFileName = "market-price-history.json";
@@ -598,13 +599,13 @@ namespace HeavyHaulers.Vehicle
             {
                 MarketPriceSnapshot cached = JsonUtility.FromJson<MarketPriceSnapshot>(File.ReadAllText(path));
                 long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                if (!MarketPriceEngine.IsSnapshotFresh(cached, now, MaximumSnapshotAgeSeconds))
+                if (!MarketPriceEngine.IsSnapshotFresh(cached, now, MaximumOfflineSnapshotAgeSeconds))
                 {
-                    LastRefreshMessage = "Cached market snapshot is stale.";
+                    LastRefreshMessage = "Cached market snapshot is older than the offline retention window.";
                     return false;
                 }
 
-                if (!ValidateSnapshot(cached, out string validationError))
+                if (!ValidateSnapshot(cached, out string validationError, false))
                 {
                     LastRefreshMessage = "Cached market snapshot is invalid: " + validationError;
                     return false;
@@ -624,6 +625,11 @@ namespace HeavyHaulers.Vehicle
         }
 
         private static bool ValidateSnapshot(MarketPriceSnapshot snapshot, out string error)
+        {
+            return ValidateSnapshot(snapshot, out error, true);
+        }
+
+        private static bool ValidateSnapshot(MarketPriceSnapshot snapshot, out string error, bool requireFreshObservations)
         {
             error = string.Empty;
             if (snapshot == null || snapshot.schemaVersion != 1 ||
@@ -645,8 +651,8 @@ namespace HeavyHaulers.Vehicle
                     string.IsNullOrWhiteSpace(quote.itemCondition) ||
                     string.IsNullOrWhiteSpace(quote.priceUnit) ||
                     !IsSecureSourceUrl(quote.sourceUrl) ||
-                    !MarketPriceEngine.IsSnapshotFresh(
-                        new MarketPriceSnapshot { capturedAtUnixSeconds = quote.observedAtUnixSeconds }, now, MaximumProductQuoteAgeSeconds) ||
+                    (requireFreshObservations && !MarketPriceEngine.IsSnapshotFresh(
+                        new MarketPriceSnapshot { capturedAtUnixSeconds = quote.observedAtUnixSeconds }, now, MaximumProductQuoteAgeSeconds)) ||
                     !MarketPriceEngine.TryCalculateLocalPrice(snapshot, quote, out _, out error))
                 {
                     if (string.IsNullOrEmpty(error))
@@ -661,8 +667,8 @@ namespace HeavyHaulers.Vehicle
                 if (rate == null || string.IsNullOrWhiteSpace(rate.currencyCode) ||
                     string.IsNullOrWhiteSpace(rate.rateType) || string.IsNullOrWhiteSpace(rate.sourceName) ||
                     !IsSecureSourceUrl(rate.sourceUrl) ||
-                    !MarketPriceEngine.IsSnapshotFresh(
-                        new MarketPriceSnapshot { capturedAtUnixSeconds = rate.observedAtUnixSeconds }, now, MaximumSnapshotAgeSeconds) ||
+                    (requireFreshObservations && !MarketPriceEngine.IsSnapshotFresh(
+                        new MarketPriceSnapshot { capturedAtUnixSeconds = rate.observedAtUnixSeconds }, now, MaximumSnapshotAgeSeconds)) ||
                     double.IsNaN(rate.localUnitsPerCurrencyUnit) ||
                     double.IsInfinity(rate.localUnitsPerCurrencyUnit) || rate.localUnitsPerCurrencyUnit <= 0d)
                 {
