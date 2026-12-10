@@ -30,6 +30,7 @@ namespace HeavyHaulers.Vehicle
 
         private Quaternion loweredLocalRotation;
         private float prefabDefaultMaximumDumpAngleDegrees;
+        private bool hasCapturedPrefabDefaultMaximumDumpAngle;
         private float currentAngleDegrees;
         private bool raiseCommand;
         private PayloadMassModel activePayload;
@@ -54,6 +55,7 @@ namespace HeavyHaulers.Vehicle
                 ? Mathf.Clamp(maximumDumpAngleDegrees, 1f, 85f)
                 : 48f;
             prefabDefaultMaximumDumpAngleDegrees = maximumDumpAngleDegrees;
+            hasCapturedPrefabDefaultMaximumDumpAngle = true;
             dischargeStartAngleDegrees = IsFinite(dischargeStartAngleDegrees)
                 ? Mathf.Clamp(dischargeStartAngleDegrees, 0f, maximumDumpAngleDegrees - 0.1f)
                 : maximumDumpAngleDegrees * 0.5f;
@@ -187,6 +189,11 @@ namespace HeavyHaulers.Vehicle
 
         public void ResetMaximumDumpAngleToPrefabDefault()
         {
+            if (!hasCapturedPrefabDefaultMaximumDumpAngle)
+            {
+                prefabDefaultMaximumDumpAngleDegrees = maximumDumpAngleDegrees;
+                hasCapturedPrefabDefaultMaximumDumpAngle = true;
+            }
             maximumDumpAngleDegrees = prefabDefaultMaximumDumpAngleDegrees;
             dischargeStartAngleDegrees = Mathf.Clamp(
                 dischargeStartAngleDegrees, 0f, maximumDumpAngleDegrees - 0.1f);
