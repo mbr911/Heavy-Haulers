@@ -74,10 +74,10 @@ namespace HeavyHaulers.Vehicle
                     if (label != null)
                     {
                         string state = completed ? "COMPLETED" : selected ? "ACTIVE" : "AVAILABLE";
-                        label.text = definition.DisplayName + " | " +
+                        label.text = PlayerTextLocalization.Resolve(definition.DisplayName + " | " +
                                      definition.RequiredMaterial + " | " +
                                      definition.RequiredVolumeCubicMetres.ToString("0.##") + " m3 | Reward " +
-                                     definition.RewardFunds.ToString("N0") + " SDG | " + state;
+                                     definition.RewardFunds.ToString("N0") + " SDG | " + state);
                     }
 
                     row.onClick.AddListener(() => AcceptContract(contractId));
@@ -169,7 +169,7 @@ namespace HeavyHaulers.Vehicle
         private static void SetText(Text target, string value)
         {
             if (target != null)
-                target.text = value ?? string.Empty;
+                PlayerTextLocalization.Set(target, value);
         }
     }
 }
