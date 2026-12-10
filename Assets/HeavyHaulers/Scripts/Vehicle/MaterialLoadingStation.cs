@@ -53,6 +53,36 @@ namespace HeavyHaulers.Vehicle
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 
+        private void OnEnable()
+        {
+            CompanyCareerRuntimeServices.ServicesChanged -= HandleCareerServicesChanged;
+            CompanyCareerRuntimeServices.ServicesChanged += HandleCareerServicesChanged;
+            if (companySave == null)
+                companySave = CompanyCareerRuntimeServices.CareerSave;
+            TryInitializeFromCareerServices();
+        }
+
+        private void OnDisable()
+        {
+            CompanyCareerRuntimeServices.ServicesChanged -= HandleCareerServicesChanged;
+        }
+
+        private void HandleCareerServicesChanged()
+        {
+            CompanySaveSystem currentSave = CompanyCareerRuntimeServices.CareerSave;
+            if (currentSave != null && companySave != currentSave)
+                ConfigureCareerSaveSystem(currentSave);
+            TryInitializeFromCareerServices();
+        }
+
+        private void TryInitializeFromCareerServices()
+        {
+            if (IsInitialized || companySave == null || !companySave.IsInitialized)
+                return;
+            if (!InitializeStockpile(out string error) && !string.IsNullOrEmpty(error))
+                Debug.LogWarning("[MaterialLoadingStation] " + name + ": " + error, this);
+        }
+
         private void Awake()
         {
             if (workSiteIdentity == null)
