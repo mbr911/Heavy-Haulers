@@ -1,6 +1,6 @@
 # Launch Fleet — Technical Catalog (Draft)
 
-This catalog is the next mobile-feasible project workstream after the DAF mesh preparation. It is structured data, not a claim that all five vehicles have been fully performance-calibrated.
+This is the structured technical catalog for all six approved launch vehicles. It is not a claim that every vehicle has been fully performance-calibrated or has a production-ready 3D prefab.
 
 ## Fleet identity and fixed game configuration
 
@@ -8,15 +8,17 @@ This catalog is the next mobile-feasible project workstream after the DAF mesh p
 |---|---:|---:|---|
 | DAF 1600 F218 | 4×2 | 6 m³ | DAF 615: DF615 / DT615 variants |
 | Toyota DA116 | 4×2 | 6 m³ | Toyota 2D diesel |
-| Shacman F3000 | 6×4 | 16 / 18 m³ | Weichai WP10.380E22 |
+| Ural NEXT 55571-5121-74 | 6×6 | 8 / 8.5 / 10 / 11.5 m³ factory body options | YaMZ-53613-10, 6.65 L, 310 hp, approx. 1,226 Nm |
+| Shacman F3000 | 6×4 | 16 m³ | Weichai WP10.380E22 |
 | Renault Kerax 380.34 | 6×4 | 16 m³ | Renault DXi 11 |
 | Hino 700 ZS 4041 | 6×4 | 18 m³ | Hino E13C-YR |
 
-Body volumes above are the game's chosen configurations, not certified payload capacities.
+Body volumes above are configuration choices, not certified payload capacities. Ural's four entries are distinct factory body types/capacities; Shacman's approved game body remains 16 m³.
 
 ## Research findings currently safe to encode
 
 - **Toyota DA116:** parts/catalog references identify the 2D engine as a 6,494 cc six-cylinder diesel; the DA116-Q catalog lists a 5-speed manual transmission. A 4,500 mm wheelbase is listed for the DA116 family in a secondary overview, so it remains a provisional family-level dimension.
+- **Ural NEXT 55571-5121-74:** 6×6, YaMZ-53613-10, 6.65 L, 310 hp and 125 kgf·m (about 1,226 Nm) in the 1,300–1,600 rpm band. The launch game configuration selects the factory-listed ZF 9S1310TO 9-speed option; KP-1105 5-speed is an alternative, not combined gearing. Transfer case High 1.04 / Low 2.15, drive-axle ratio 7.49, pneumatic brakes and ABS. The 10,000 kg current factory payload is retained; other published dealer variants can differ. Four factory body configurations are represented in code. Full torque curve, individual gearbox ratios, transfer-case controls, axle geometry, body tare masses and production meshes remain open.
 - **Shacman F3000:** the WP10.380E22 is listed at 9.726 L, 279 kW / 380 hp and 1,600 Nm. Published 6×4 configurations show differing FAST gearboxes and axle ratios; these are not interchangeable without selecting the exact truck variant.
 - **Renault Kerax 380.34 6×4:** DXi 11 is listed at 10.8 L, about 380 hp and 1,800 Nm; a 16-forward / 2-reverse ZF transmission is reported for the tested 380.34 configuration.
 - **Hino 700:** the E13C family displacement is 12.913 L. A retrieved ZS 4141 sheet lists E13C-YR and its ratings, but this is not silently assigned to the project's ZS 4041. Exact 4041 ratings remain unverified.
@@ -41,15 +43,16 @@ Acceleration, top speed, gradeability, loaded braking distance, and fuel consump
 - Toyota 2D displacement and DA116 family application: [NPR Toyota diesel catalog](https://www.npramerica.com/attachement/export_pr/TOYOTADIESEL.pdf)
 - Shacman WP10.380E22 specifications and variant examples: [Shacman F3000 6×4 tipper](https://www.shacman.co/shacman-f3000-6x4-u-shape-dump-truck-380hp/), [HS Group F3000 6×4](https://hsg.com.my/product/shacman-4/)
 - Renault Kerax 380.34 6×4 road-test specification: [Truck Press](https://gruzovikpress.ru/article/9845-samosval-renault-kerax-380-34-6x4-hd-2010-goda-assimilirovanniy-frantsuz/)
+- Ural NEXT factory model page: [Ural factory specification](https://uralaz.ru/models/ural-next/ural-next-samosval/?modif=9937); [authorized dealer exact-model specification](https://www.ural.apksouz.ru/products/avtomobili-ural/ural-next/ural-next-samosval-55571-5121-74); [factory technical document RDR No. 505](https://shop.uralaz.ru/upload/iblock/206/8rdllnfd5nirsqqcfghn5q249yl1tmxv.pdf).
 - Hino 700 ZS 4141 reference (not assumed identical to 4041): [Hino ZS brochure](https://hino.grupomavesa.com.ec/hubfs/FICHA%20TECNICA/HINO/FT%2BH700%2BZS1EPVD%2B-%2B4141.pdf?hsLang=es-ec)
 - DAF 615 variants: project technical reference; source confirmation still pending.
 
 ## Status
 
-- [x] Establish a structured five-truck catalog.
+- [x] Establish a structured six-truck catalog.
 - [x] Separate fixed game body volumes from factory payload ratings.
 - [x] Separate sourced specifications from unknown values.
-- [ ] Confirm exact variant-specific gearbox and axle ratios for every truck.
+- [ ] Confirm exact variant-specific gearbox ratios and axle/build data for every truck; Ural's launch game selects the sourced 9-speed option but its individual ratios remain unpopulated.
 - [ ] Obtain torque curves / rated power curves for each engine.
 - [ ] Populate masses, tire dimensions, and brake data.
 - [ ] Connect catalog and tuning layer to the Unity vehicle physics implementation.
