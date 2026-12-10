@@ -57,7 +57,7 @@
       "sources": []
     },
     {
-      "id": "toyota_da116",
+      "id": "toyota-da116-1976",
       "displayName": "Toyota DA116",
       "drive": "4x2",
       "bodyVolumeM3": 6,
@@ -93,7 +93,7 @@
       ]
     },
     {
-      "id": "shacman_f3000",
+      "id": "shacman-f3000",
       "displayName": "Shacman F3000",
       "drive": "6x4",
       "bodyVolumeM3": [
@@ -143,7 +143,7 @@
       ]
     },
     {
-      "id": "renault_kerax_380_34",
+      "id": "renault-kerax-380-34",
       "displayName": "Renault Kerax 380.34",
       "drive": "6x4",
       "bodyVolumeM3": 16,
@@ -182,7 +182,7 @@
       ]
     },
     {
-      "id": "hino_700_zs_4041",
+      "id": "hino-700-zs-4041",
       "displayName": "Hino 700 ZS 4041",
       "drive": "6x4",
       "bodyVolumeM3": 18,
