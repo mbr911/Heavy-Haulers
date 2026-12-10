@@ -179,10 +179,7 @@
       "id": "shacman-f3000",
       "displayName": "Shacman F3000",
       "drive": "6x4",
-      "bodyVolumeM3": [
-        16,
-        18
-      ],
+      "bodyVolumeM3": 16,
       "engine": {
         "model": "Weichai WP10.380E22",
         "displacementL": 9.726,
@@ -218,7 +215,7 @@
         "loadedBrakeDistance100To0M": null,
         "gradeabilityPercent": null
       },
-      "confidence": "engine rating is documented; gearbox and axle ratios differ between published 6x4 variants and must be selected against the exact game reference configuration",
+      "confidence": "engine rating is documented; gearbox and axle ratios differ between published 6x4 variants and must be selected against the exact game reference configuration The approved launch game configuration is 16 m3 only; do not expose an 18 m3 Shacman body.",
       "sources": [
         "https://www.shacman.co/shacman-f3000-6x4-u-shape-dump-truck-380hp/",
         "https://hsg.com.my/product/shacman-4/",
