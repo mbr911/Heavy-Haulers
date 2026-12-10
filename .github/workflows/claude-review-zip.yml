@@ -24,9 +24,10 @@ jobs:
           mkdir -p ReviewPackages
           git archive --format=zip --prefix=Heavy-Haulers/ HEAD -o ReviewPackages/Heavy-Haulers-Claude-Review.zip
           zip -d ReviewPackages/Heavy-Haulers-Claude-Review.zip 'Heavy-Haulers/ReviewPackages/*' || true
-          sha256sum ReviewPackages/Heavy-Haulers-Claude-Review.zip > ReviewPackages/Heavy-Haulers-Claude-Review.zip.sha256
           SOURCE_SHA="$(git rev-parse HEAD)"
           printf 'Branch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$SOURCE_SHA" > ReviewPackages/REVIEW_PACKAGE_INFO.txt
+          zip -j ReviewPackages/Heavy-Haulers-Claude-Review.zip ReviewPackages/REVIEW_PACKAGE_INFO.txt
+          sha256sum ReviewPackages/Heavy-Haulers-Claude-Review.zip > ReviewPackages/Heavy-Haulers-Claude-Review.zip.sha256
       - name: Commit review archive to branch
         run: |
           git config user.name "github-actions[bot]"
