@@ -8,6 +8,63 @@ namespace HeavyHaulers.Tests
 {
     public sealed class WorldGameplayLinkValidatorTests
     {
+
+        [Test]
+        public void ValidatorRejectsRoadRoutesThatReferenceUnknownRegions()
+        {
+            WorldChunkCatalog chunks = ScriptableObject.CreateInstance<WorldChunkCatalog>();
+            GameObject chunkPrefab = new GameObject("ChunkPrefab");
+            chunks.chunks = new[] { new WorldChunkEntry { coordinate = Vector2Int.zero, prefab = chunkPrefab } };
+
+            WorldRegionCatalog regions = ScriptableObject.CreateInstance<WorldRegionCatalog>();
+            WorldRegionEntry knownRegion = new WorldRegionEntry();
+            SetField(knownRegion, "regionId", "known-region");
+            SetField(knownRegion, "displayName", "Known Region");
+            SetField(knownRegion, "chunkCoordinates", new[] { Vector2Int.zero });
+            SetField(knownRegion, "connectedRegionIds", new string[0]);
+            SetField(regions, "regions", new[] { knownRegion });
+
+            GameObject sectionObject = new GameObject("RoadSection");
+            RoadSurfaceSection section = sectionObject.AddComponent<RoadSurfaceSection>();
+            RoadRouteDefinition route = new RoadRouteDefinition();
+            SetField(route, "routeId", "route-01");
+            SetField(route, "startRegionId", "missing-region");
+            SetField(route, "endRegionId", "known-region");
+            SetField(route, "sections", new[] { section });
+            RoadNetworkCatalog roads = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
+            SetField(roads, "routes", new[] { route });
+
+            var issues = WorldGameplayLinkValidator.Validate(
+                chunks, regions, roads,
+                new List<WorldWorkSiteIdentity>(),
+                new List<DeliveryContractDefinition>());
+
+            Assert.That(issues.Exists(issue => issue.Contains("references missing start region 'missing-region'")), Is.True);
+            Assert.That(issues.Exists(issue => issue.Contains("references missing end region")), Is.False);
+
+            Object.DestroyImmediate(roads);
+            Object.DestroyImmediate(sectionObject);
+            Object.DestroyImmediate(regions);
+            Object.DestroyImmediate(chunks);
+            Object.DestroyImmediate(chunkPrefab);
+        }
+
+        [Test]
+        public void WorkSiteIdentityRequiresStableSiteAndRegionIds()
+        {
+            GameObject siteObject = new GameObject("WorkSite");
+            WorldWorkSiteIdentity site = siteObject.AddComponent<WorldWorkSiteIdentity>();
+
+            Assert.That(site.Validate(out string missingError), Is.False);
+            Assert.That(missingError.Contains("Work-site ID"), Is.True);
+
+            SetField(site, "siteId", "quarry-north-01");
+            SetField(site, "regionId", "industrial-north");
+            Assert.That(site.Validate(out string validError), Is.True, validError);
+
+            Object.DestroyImmediate(siteObject);
+        }
+
         [Test]
         public void ValidatorRejectsContractsPointingToMissingOrNonDeliverySites()
         {
