@@ -201,6 +201,43 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void ProductionWorkshopPartsRequireRealVisualPrefabAndTraceableSource()
+        {
+            var part = new TruckWorkshopPart {
+                partId = "turbo-reference", displayName = "Turbocharger",
+                requiresVisualPrefabForInstallation = true,
+                visualFidelity = TruckPartVisualFidelity.ReferenceBased
+            };
+            Assert.That(TruckWorkshopSystem.ValidateVisualAssetRequirements(part, out _), Is.False);
+
+            var visual = new GameObject("TestTurbochargerVisual");
+            try
+            {
+                part.visualPrefab = visual;
+                Assert.That(TruckWorkshopSystem.ValidateVisualAssetRequirements(part, out _), Is.False,
+                    "Reference-based assets need a traceable source.");
+                part.visualSourceReference = "approved drawing reference";
+                Assert.That(TruckWorkshopSystem.ValidateVisualAssetRequirements(part, out string error), Is.True, error);
+                part.visualFidelity = TruckPartVisualFidelity.ManufacturerVerified;
+                Assert.That(TruckWorkshopSystem.ValidateVisualAssetRequirements(part, out error), Is.True, error);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(visual);
+            }
+        }
+
+        [Test]
+        public void GameplayPrototypeWorkshopPartMayRemainUnverified()
+        {
+            var part = new TruckWorkshopPart {
+                partId = "prototype-bracket", displayName = "Prototype bracket",
+                visualFidelity = TruckPartVisualFidelity.GameplayPrototype
+            };
+            Assert.That(TruckWorkshopSystem.ValidateVisualAssetRequirements(part, out string error), Is.True, error);
+        }
+
+        [Test]
         public void UnmappedTrackCurveBeginsAndEndsAtAuthoredWorldAnchors()
         {
             Vector3 start = new Vector3(2f, 3f, 4f);
