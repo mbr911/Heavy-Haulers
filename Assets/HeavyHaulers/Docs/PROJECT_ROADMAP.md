@@ -130,3 +130,11 @@
 - The player remains the active dump-truck driver at every company size. Hired staff and fleet growth support additional company operations; they never replace or force the player out of personally driving and completing jobs.
 - Do not simulate every grain or stone as an independent rigidbody.
 - Keep all economy, truck, and payload values data-driven and testable.
+
+## 3D asset production tooling — 2026-12-10
+
+- Added `TruckPartAssetDefinition` ScriptableObject as a truck-specific authoring record for workshop part prefabs, provenance, measured envelope, mounting interface, dependencies, fitment evidence and Android LOD/material targets.
+- Added Unity Editor commands to create/validate part definitions and to analyze selected FBX/OBJ/prefab assets into a Markdown report (mesh/triangle/material/texture/bounds/LOD inventory).
+- Added editor tests for missing production visuals, missing source provenance and unverified fitment.
+- Added the mobile-first production workflow guide at `3D_ASSET_PRODUCTION_PIPELINE.md`.
+- This is tooling and data-structure progress only. It does not create truck or part geometry, convert the supplied DAF FBX, generate LODs, or prove Android performance. Unity compilation and Editor tests remain unexecuted in this environment.
