@@ -360,9 +360,9 @@ public sealed class DAF1600F218Setup : EditorWindow
     {
         Material selected = (partId == 19 || partId == 22)
             ? paint
-            : (partId == 2 || partId == 3 || partId == 7 || partId == 8 || partId == 9 || partId == 20)
+            : (partId == 2 || partId == 3 || partId == 7 || partId == 8 || partId == 20)
                 ? rubber
-                : (partId == 14 || partId == 21 || partId == 23)
+                : (partId == 9 || partId == 14 || partId == 21 || partId == 23)
                     ? chassis
                     : trim;
 
@@ -539,6 +539,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
 
+            EnsureFolder("Assets/HeavyHaulers/Scenes");
             EditorSceneManager.SaveScene(scene, TestScenePath);
             AddSceneToBuildSettings(TestScenePath);
             AssetDatabase.SaveAssets();
@@ -701,6 +702,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         fillRect.offsetMax = new Vector2(-8f, -8f);
         Image fillImage = fillObject.GetComponent<Image>();
         fillImage.color = new Color(0.92f, 0.58f, 0.12f, 0.9f);
+        fillImage.raycastTarget = false;
         fillImage.type = Image.Type.Filled;
         fillImage.fillMethod = direction == Slider.Direction.BottomToTop
             ? Image.FillMethod.Vertical
