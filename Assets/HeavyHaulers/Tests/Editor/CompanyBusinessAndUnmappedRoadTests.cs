@@ -86,6 +86,18 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void UnmappedTrackHasTwoTyreRutsAndAHighCentreRidge()
+        {
+            float leftRut = UnmappedTrackGenerator.CalculateTyreRutDepth(0.28f, 0.05f);
+            float rightRut = UnmappedTrackGenerator.CalculateTyreRutDepth(0.72f, 0.05f);
+            float centre = UnmappedTrackGenerator.CalculateTyreRutDepth(0.5f, 0.05f);
+            Assert.That(leftRut, Is.EqualTo(0.05f).Within(0.0001f));
+            Assert.That(rightRut, Is.EqualTo(0.05f).Within(0.0001f));
+            Assert.That(centre, Is.LessThan(leftRut));
+            Assert.That(UnmappedTrackGenerator.CalculateTyreRutDepth(0.28f, -1f), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void UnmappedTrackCurveHasFiniteInteriorSamplesAndTangent()
         {
             Vector3 a = Vector3.zero, b = Vector3.right * 5f, c = Vector3.forward * 5f, d = Vector3.forward * 10f;
