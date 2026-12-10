@@ -666,5 +666,35 @@ namespace HeavyHaulers.Tests
             }
         }
 
+        [Test]
+        public void SavingAfterBackupRecoveryPreservesTheLastKnownGoodBackup()
+        {
+            Assert.That(CompanySaveFile.TrySave(savePath,
+                new CompanyCareerSaveData { companyFunds = 1000 }, out string firstError), Is.True, firstError);
+            Assert.That(CompanySaveFile.TrySave(savePath,
+                new CompanyCareerSaveData { companyFunds = 2000 }, out string secondError), Is.True, secondError);
+            File.WriteAllText(savePath, "{ corrupt primary");
+            Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData recovered, out string loadError),
+                Is.True, loadError);
+            Assert.That(recovered.companyFunds, Is.EqualTo(1000));
+            Assert.That(CompanySaveFile.TrySave(savePath,
+                new CompanyCareerSaveData { companyFunds = 3000 }, out string thirdError), Is.True, thirdError);
+            File.WriteAllText(savePath, "{ corrupt again");
+            Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData recoveredAgain, out string reloadError),
+                Is.True, reloadError);
+            Assert.That(recoveredAgain.companyFunds, Is.EqualTo(1000));
+        }
+
+        [Test]
+        public void NewerPrimarySchemaIsNotSilentlyReplacedByAnOlderBackup()
+        {
+            Assert.That(CompanySaveFile.TrySave(savePath,
+                new CompanyCareerSaveData { companyFunds = 1000 }, out string saveError), Is.True, saveError);
+            File.Copy(savePath, savePath + ".bak", true);
+            File.WriteAllText(savePath, "{ \"schemaVersion\": 999, \"companyFunds\": 5000 }");
+            Assert.That(CompanySaveFile.TryLoad(savePath, out _, out string loadError), Is.False);
+            Assert.That(loadError, Does.Contain("Unsupported career save schema version"));
+        }
+
     }
 }
