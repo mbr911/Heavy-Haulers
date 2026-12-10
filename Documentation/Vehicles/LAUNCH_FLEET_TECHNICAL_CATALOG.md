@@ -28,7 +28,7 @@ The Ural's default launch gearbox is ZF 9S1310TO (9 forward gears). KP-1105 (5 f
 
 ## Ural implementation status
 
-The Ural is included in the launch roster and its source-backed identity, two mutually exclusive workshop-selectable gearbox options (ZF 9-speed default / KP-1105 5-speed), transfer-case ratios, lock hardware, brake architecture and five dump-body configurations are recorded in the runtime specification and data catalog. Workshop catalogue compatibility has also been extended to the Ural's confirmed turbocharged engine and pneumatic brake architecture.
+The Ural is included in the launch roster and its source-backed identity, two mutually exclusive workshop-selectable gearbox options (ZF 9-speed default / KP-1105 5-speed), transfer-case ratios, lock hardware, brake architecture and five dump-body configurations are recorded in the runtime specification and data catalog. Legacy generic prototype entries include the Ural in their research compatibility lists for its confirmed turbocharged engine and pneumatic brake architecture, but those entries remain blocked from production installation until measured per-truck fitment records are added.
 
 This is not yet a production vehicle integration. The repository has no truck prefabs or imported truck model assets for the launch fleet. Ural-specific mesh/prefab setup, body mesh swapping and tare masses, suspension/chassis geometry, nine individual gearbox ratios, reverse ratio, calibrated torque curve, transfer-case and differential-lock physics/controls, and Unity scene wiring remain open. Tests for the catalog and workshop coverage are authored but have not been executed in Unity in this workflow.
 
@@ -65,3 +65,6 @@ Acceleration, top speed, gradeability, loaded braking distance, and fuel consump
 - [ ] Populate masses, tire dimensions, and brake data.
 - [ ] Connect catalog and tuning layer to the Unity vehicle physics implementation.
 - [ ] Compile and validate in Unity; desktop-only.
+
+
+The current six-truck workshop part inventory, per-assembly fitment evidence, unresolved interfaces, and adapter requirements are tracked in [WORKSHOP_FLEET_FITMENT_MATRIX.md](../../Assets/HeavyHaulers/Docs/WORKSHOP_FLEET_FITMENT_MATRIX.md). A fabricated installation is not considered complete until its exact adapter part and interface are present in the installed build.
