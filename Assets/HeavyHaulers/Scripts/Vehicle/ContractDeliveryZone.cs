@@ -14,7 +14,7 @@ namespace HeavyHaulers.Vehicle
 
         public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity != null ? workSiteIdentity : GetComponentInParent<WorldWorkSiteIdentity>();
         public string DeliverySiteId => WorkSiteIdentity != null ? WorkSiteIdentity.SiteId : deliverySiteId;
-        public CompanyContractBoard ContractBoard => contractBoard;
+        public CompanyContractBoard ContractBoard => contractBoard != null ? contractBoard : GetComponentInParent<CompanyContractBoard>();
 
         public void ConfigureContractBoard(CompanyContractBoard board)
         {
