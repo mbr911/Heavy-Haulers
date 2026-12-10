@@ -35,8 +35,9 @@ namespace HeavyHaulers.Vehicle
 
         private void HandleCareerServicesChanged()
         {
-            if (contractBoard == null)
-                contractBoard = CompanyCareerRuntimeServices.ContractBoard;
+            CompanyContractBoard currentBoard = CompanyCareerRuntimeServices.ContractBoard;
+            if (contractBoard != currentBoard)
+                contractBoard = currentBoard;
         }
 
         private void Awake()
