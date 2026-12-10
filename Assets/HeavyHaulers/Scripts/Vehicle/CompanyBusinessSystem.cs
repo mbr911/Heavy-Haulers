@@ -65,6 +65,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private MarketPriceFeedClient marketFeed;
         [SerializeField] private string saveFileName = "heavy-haulers-business.json";
         private CompanyBusinessSaveData data;
+        private CompanySaveSystem subscribedCareerSave;
+        private bool suppressCareerLedgerEvents;
         public static CompanyBusinessSystem Instance { get; private set; }
 
         public bool IsInitialized => data != null;
@@ -110,6 +112,8 @@ namespace HeavyHaulers.Vehicle
 
         private void OnDestroy()
         {
+            if (subscribedCareerSave != null)
+                subscribedCareerSave.FundsTransactionCommitted -= OnCareerFundsTransactionCommitted;
             if (Instance == this) Instance = null;
         }
 
@@ -120,14 +124,37 @@ namespace HeavyHaulers.Vehicle
 
         private void BindDependencies()
         {
-            if (companySave == null) companySave = FindObjectOfType<CompanySaveSystem>();
-            if (marketFeed == null) marketFeed = MarketPriceFeedClient.Instance;
+            CompanySaveSystem discoveredSave = FindObjectOfType<CompanySaveSystem>();
+            if (discoveredSave != null && discoveredSave != companySave)
+                Configure(discoveredSave, MarketPriceFeedClient.Instance);
+            else if (marketFeed == null)
+                marketFeed = MarketPriceFeedClient.Instance;
+        }
+
+        private void OnCareerFundsTransactionCommitted(long amount, string category, string description)
+        {
+            if (suppressCareerLedgerEvents || data == null || amount == 0L) return;
+            AddLedger(category, description, string.Empty, amount);
+            if (!Save(out string error))
+                Debug.LogError("[CompanyBusiness] A company funds transaction committed but its accounting entry could not be saved: " + error, this);
+        }
+
+        private bool TryAdjustCompanyFunds(long delta, out string error)
+        {
+            suppressCareerLedgerEvents = true;
+            try { return companySave.TryAdjustFunds(delta, out error); }
+            finally { suppressCareerLedgerEvents = false; }
         }
 
         public void Configure(CompanySaveSystem saveSystem, MarketPriceFeedClient feed)
         {
+            if (subscribedCareerSave != null)
+                subscribedCareerSave.FundsTransactionCommitted -= OnCareerFundsTransactionCommitted;
             companySave = saveSystem;
             marketFeed = feed;
+            subscribedCareerSave = companySave;
+            if (subscribedCareerSave != null)
+                subscribedCareerSave.FundsTransactionCommitted += OnCareerFundsTransactionCommitted;
         }
 
         public bool TryAddEmployee(string employeeId, string displayName, CompanyEmployeeRole role, long dailyWageFundUnits, out string error)
@@ -222,7 +249,7 @@ namespace HeavyHaulers.Vehicle
             long oldPrice = item.lastPurchasePriceFundUnits, oldDay = item.lastPurchaseDay;
             string oldSupplier = item.supplierName;
             long oldXp = buyer.experiencePoints; int oldLevel = buyer.skillLevel;
-            if (!companySave.TryAdjustFunds(-totalCostFundUnits, out error)) return false;
+            if (!TryAdjustCompanyFunds(-totalCostFundUnits, out error)) return false;
 
             item.quantity += quantity;
             item.lastPurchasePriceFundUnits = unitPrice;
@@ -234,7 +261,7 @@ namespace HeavyHaulers.Vehicle
 
             if (Save(out error)) return true;
 
-            companySave.TryAdjustFunds(totalCostFundUnits, out string rollbackError);
+            TryAdjustCompanyFunds(totalCostFundUnits, out string rollbackError);
             item.quantity = oldQuantity; item.lastPurchasePriceFundUnits = oldPrice;
             item.lastPurchaseDay = oldDay; item.supplierName = oldSupplier;
             buyer.experiencePoints = oldXp; buyer.skillLevel = oldLevel;
@@ -308,7 +335,7 @@ namespace HeavyHaulers.Vehicle
                 }
                 long due = employee.unpaidWagesFundUnits + employee.dailyWageFundUnits;
                 long payment = Math.Min(due, companySave.CompanyFunds);
-                if (payment > 0L && !companySave.TryAdjustFunds(-payment, out error))
+                if (payment > 0L && !TryAdjustCompanyFunds(-payment, out error))
                 { RollbackPayroll(changed, oldArrears, previousDay, payrollPaid, previousLedgerCount, previousNextLedgerId); payrollPaid = 0L; payrollOutstanding = 0L; return false; }
                 changed.Add(employee); oldArrears.Add(employee.unpaidWagesFundUnits);
                 employee.unpaidWagesFundUnits = due - payment;
@@ -324,7 +351,7 @@ namespace HeavyHaulers.Vehicle
         private void RollbackPayroll(List<CompanyEmployeeRecord> employees, List<long> arrears,
             long previousDay, long paid, int ledgerCount, long nextLedgerId)
         {
-            if (paid > 0L && !companySave.TryAdjustFunds(paid, out string rollbackError))
+            if (paid > 0L && !TryAdjustCompanyFunds(paid, out string rollbackError))
                 Debug.LogError("[CompanyBusiness] Payroll funds rollback failed: " + rollbackError, this);
             for (int i = 0; i < employees.Count; i++) employees[i].unpaidWagesFundUnits = arrears[i];
             data.businessDay = previousDay;
@@ -372,12 +399,12 @@ namespace HeavyHaulers.Vehicle
             if (string.IsNullOrWhiteSpace(category) || string.IsNullOrWhiteSpace(description) || amountFundUnits == 0L)
             { error = "A category, description and non-zero amount are required."; return false; }
             long previousNextId = data.nextLedgerEntryId;
-            if (!companySave.TryAdjustFunds(amountFundUnits, out error)) return false;
+            if (!TryAdjustCompanyFunds(amountFundUnits, out error)) return false;
             AddLedger(category.Trim(), description.Trim(), employeeId, amountFundUnits);
             if (Save(out error)) return true;
             data.ledger.RemoveAt(data.ledger.Count - 1);
             data.nextLedgerEntryId = previousNextId;
-            if (!companySave.TryAdjustFunds(-amountFundUnits, out string rollbackError))
+            if (!TryAdjustCompanyFunds(-amountFundUnits, out string rollbackError))
                 error += " Funds rollback failed: " + rollbackError;
             return false;
         }
