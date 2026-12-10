@@ -301,3 +301,5 @@ Key,Arabic,English
 "A fabricated fitment must identify its required adapter part and interface.","يجب أن يحدد التوافق المصنّع وصلة التثبيت المطلوبة وواجهة الاتصال.","A fabricated fitment must identify its required adapter part and interface."
 "The installed adapter category or interface does not match the fabricated fitment.","فئة وصلة التثبيت المركبة أو واجهتها لا تطابق التوافق المصنّع.","The installed adapter category or interface does not match the fabricated fitment."
 "The required mounting adapter is not installed in this build.","وصلة التثبيت المطلوبة غير مركبة في هذا التجهيز.","The required mounting adapter is not installed in this build."
+"language.arabic","العربية","Arabic"
+"language.english","الإنجليزية","English"
