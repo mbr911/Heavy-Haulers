@@ -212,6 +212,7 @@ namespace HeavyHaulers.Vehicle
     public sealed class MarketPriceFeedClient : MonoBehaviour
     {
         private const long MaximumSnapshotAgeSeconds = 72L * 60L * 60L;
+        private const long MaximumProductQuoteAgeSeconds = 30L * 24L * 60L * 60L;
         private const int MaximumPayloadBytes = 512 * 1024;
         private const string CacheFileName = "market-price-snapshot.json";
         private const string HistoryFileName = "market-price-history.json";
@@ -294,6 +295,82 @@ namespace HeavyHaulers.Vehicle
                 return false;
 
             changePercent = ((double)currentPrice - previousPrice) / previousPrice * 100d;
+            return true;
+        }
+
+        public bool TryMergeExchangeRates(MarketCurrencyRate[] incomingRates, out string error)
+        {
+            error = string.Empty;
+            if (incomingRates == null || incomingRates.Length == 0)
+            {
+                error = "No current exchange-rate observations were supplied.";
+                return false;
+            }
+
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var mergedRates = new List<MarketCurrencyRate>();
+            if (CurrentSnapshot != null && CurrentSnapshot.currencyRates != null)
+            {
+                for (int i = 0; i < CurrentSnapshot.currencyRates.Length; i++)
+                {
+                    MarketCurrencyRate existing = CurrentSnapshot.currencyRates[i];
+                    if (existing != null && MarketPriceEngine.IsSnapshotFresh(
+                        new MarketPriceSnapshot { capturedAtUnixSeconds = existing.observedAtUnixSeconds },
+                        now, MaximumSnapshotAgeSeconds))
+                        mergedRates.Add(existing);
+                }
+            }
+
+            for (int i = 0; i < incomingRates.Length; i++)
+            {
+                MarketCurrencyRate incoming = incomingRates[i];
+                if (incoming == null)
+                    continue;
+
+                mergedRates.RemoveAll(existing =>
+                    string.Equals(existing.currencyCode, incoming.currencyCode, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(existing.rateType, incoming.rateType, StringComparison.OrdinalIgnoreCase));
+                mergedRates.Add(incoming);
+            }
+
+            var freshQuotes = new List<MarketProductQuote>();
+            if (CurrentSnapshot != null && CurrentSnapshot.productQuotes != null)
+            {
+                for (int i = 0; i < CurrentSnapshot.productQuotes.Length; i++)
+                {
+                    MarketProductQuote quote = CurrentSnapshot.productQuotes[i];
+                    if (quote != null && MarketPriceEngine.IsSnapshotFresh(
+                        new MarketPriceSnapshot { capturedAtUnixSeconds = quote.observedAtUnixSeconds },
+                        now, MaximumProductQuoteAgeSeconds))
+                        freshQuotes.Add(quote);
+                }
+            }
+
+            var updated = new MarketPriceSnapshot
+            {
+                schemaVersion = 1,
+                capturedAtUnixSeconds = now,
+                localCurrencyCode = "SDG",
+                currencyRates = mergedRates.ToArray(),
+                productQuotes = freshQuotes.ToArray()
+            };
+
+            if (!ValidateSnapshot(updated, out error))
+                return false;
+
+            if (CurrentSnapshot != null)
+                ApplyDailyCaps(CurrentSnapshot, updated);
+
+            if (!TrySaveSnapshot(updated, out error))
+                return false;
+
+            bool historySaved = TryAppendPriceHistory(updated, out string historyError);
+            CurrentSnapshot = updated;
+            IsUsingCachedSnapshot = false;
+            LastRefreshMessage = historySaved
+                ? "Sudanese exchange rates updated; market prices recalculated."
+                : "Exchange rates updated, but price history could not be saved: " + historyError;
+            SnapshotUpdated?.Invoke(CurrentSnapshot);
             return true;
         }
 
@@ -513,7 +590,7 @@ namespace HeavyHaulers.Vehicle
                     string.IsNullOrWhiteSpace(quote.priceUnit) ||
                     !IsSecureSourceUrl(quote.sourceUrl) ||
                     !MarketPriceEngine.IsSnapshotFresh(
-                        new MarketPriceSnapshot { capturedAtUnixSeconds = quote.observedAtUnixSeconds }, now, MaximumSnapshotAgeSeconds) ||
+                        new MarketPriceSnapshot { capturedAtUnixSeconds = quote.observedAtUnixSeconds }, now, MaximumProductQuoteAgeSeconds) ||
                     !MarketPriceEngine.TryCalculateLocalPrice(snapshot, quote, out _, out error))
                 {
                     if (string.IsNullOrEmpty(error))
