@@ -27,7 +27,7 @@ for asset in ASSETS.rglob("*"):
 for meta in ASSETS.rglob("*.meta"):
     try:
         raw_content = meta.read_bytes()
-        if not raw_content.endswith(b"\\n"):
+        if not raw_content.endswith(b"\n"):
             errors.append(f"Missing final newline: {meta}")
         content = raw_content.decode("utf-8")
     except Exception as exc:
@@ -42,7 +42,7 @@ for meta in ASSETS.rglob("*.meta"):
         except yaml.YAMLError as exc:
             errors.append(f"Invalid YAML in {meta}: {exc}")
 
-    match = re.search(r"^guid:\\s*([0-9a-fA-F]{32})\\s*$", content, re.MULTILINE)
+    match = re.search(r"^guid:\s*([0-9a-fA-F]{32})\s*$", content, re.MULTILINE)
     if not match:
         errors.append(f"Missing or malformed GUID: {meta}")
         continue
