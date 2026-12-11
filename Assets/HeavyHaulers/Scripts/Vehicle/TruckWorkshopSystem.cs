@@ -449,6 +449,23 @@ namespace HeavyHaulers.Vehicle
             if (condition != null) condition.ConfigureFactoryEngineTurbocharged(engine.configuredEngineTurbocharged);
         }
 
+        public string GetSelectedDafFinalDriveOptionId()
+        {
+            if (vehicle == null || vehicle.Profile == null ||
+                !string.Equals(vehicle.Profile.truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+            string installed = FindInstalledInSlot("final-drive-ratio");
+            return string.IsNullOrWhiteSpace(installed) ? "daf-final-drive-5-14" : installed;
+        }
+
+        public string GetSelectedDafAxleOptionId()
+        {
+            if (vehicle == null || vehicle.Profile == null ||
+                !string.Equals(vehicle.Profile.truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+            return FindInstalledInSlot("rear-axle-assembly") ?? string.Empty;
+        }
+
         private void ApplySelectedDafFinalDriveConfiguration()
         {
             if (vehicle == null || vehicle.Profile == null ||
