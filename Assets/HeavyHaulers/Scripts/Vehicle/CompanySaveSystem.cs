@@ -459,6 +459,117 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public bool CreateNewCareerPreservingExisting(
+            long startingFunds, string starterTruckId, out string archivePath, out string error)
+        {
+            archivePath = string.Empty;
+            error = string.Empty;
+
+            if (startingFunds < 0L)
+            {
+                error = "Starting funds cannot be negative.";
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(starterTruckId) &&
+                !TruckFleetSpecifications.TryGet(starterTruckId, out _))
+            {
+                error = "Starter truck is not part of the approved launch fleet.";
+                return false;
+            }
+
+            if (!PrepareForMutation(out error))
+                return false;
+
+            string primaryPath = SavePath;
+            string backupPath = primaryPath + ".bak";
+            bool hasPrimary = File.Exists(primaryPath);
+            bool hasBackup = File.Exists(backupPath);
+            if (!hasPrimary && !hasBackup)
+                return CreateNewCareer(startingFunds, starterTruckId, out error);
+
+            string archiveBasePath = primaryPath + ".archive-" + DateTime.UtcNow.Ticks;
+            int suffix = 1;
+            while (File.Exists(archiveBasePath) || File.Exists(archiveBasePath + ".bak"))
+            {
+                archiveBasePath = primaryPath + ".archive-" + DateTime.UtcNow.Ticks + "-" + suffix;
+                suffix++;
+            }
+
+            bool movedPrimary = false;
+            bool movedBackup = false;
+            bool creationAttempted = false;
+            try
+            {
+                if (hasPrimary)
+                {
+                    File.Move(primaryPath, archiveBasePath);
+                    movedPrimary = true;
+                }
+
+                if (hasBackup)
+                {
+                    File.Move(backupPath, archiveBasePath + ".bak");
+                    movedBackup = true;
+                }
+
+                data = null;
+                creationAttempted = true;
+                if (CreateNewCareer(startingFunds, starterTruckId, out error))
+                {
+                    archivePath = archiveBasePath;
+                    return true;
+                }
+
+                string creationError = error;
+                string restoreError = RestoreArchivedCareer(
+                    archiveBasePath, movedPrimary, movedBackup, true);
+                error = creationError;
+                if (!string.IsNullOrEmpty(restoreError))
+                    error += " Previous career remains archived at " + archiveBasePath +
+                             ". Restore failed: " + restoreError;
+                return false;
+            }
+            catch (Exception exception)
+            {
+                string restoreError = RestoreArchivedCareer(
+                    archiveBasePath, movedPrimary, movedBackup, creationAttempted);
+                error = "Could not create a new career safely: " + exception.Message;
+                if (!string.IsNullOrEmpty(restoreError))
+                    error += " Previous career remains archived at " + archiveBasePath +
+                             ". Restore failed: " + restoreError;
+                return false;
+            }
+        }
+
+        private string RestoreArchivedCareer(
+            string archiveBasePath, bool movedPrimary, bool movedBackup, bool removeNewSaveFiles)
+        {
+            try
+            {
+                if (removeNewSaveFiles)
+                {
+                    if (File.Exists(SavePath))
+                        File.Delete(SavePath);
+                    if (File.Exists(SavePath + ".bak"))
+                        File.Delete(SavePath + ".bak");
+                }
+
+                if (movedPrimary && File.Exists(archiveBasePath))
+                    File.Move(archiveBasePath, SavePath);
+                if (movedBackup && File.Exists(archiveBasePath + ".bak"))
+                    File.Move(archiveBasePath + ".bak", SavePath + ".bak");
+
+                if (removeNewSaveFiles || movedPrimary || movedBackup)
+                    data = null;
+                return string.Empty;
+            }
+            catch (Exception exception)
+            {
+                return exception.Message;
+            }
+        }
+
         public bool CreateNewCareer(long startingFunds, string starterTruckId, out string error)
         {
             error = string.Empty;
