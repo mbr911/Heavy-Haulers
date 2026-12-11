@@ -457,3 +457,6 @@ Key,Arabic,English
 "workshop.screen.select_part","اختر قطعة للمقارنة","Select a part to compare"
 "workshop.screen.select_part_hint","اختر أحد الخيارات لعرض الفروقات قبل التركيب.","Select an option to review its differences before installation."
 "SELECTED - current configuration","محدد - الإعداد الحالي","SELECTED - current configuration"
+"workshop.screen.restore_requires_session","أوقف الشاحنة داخل الورشة قبل استعادة إعداد المصنع.","Stop the truck inside the workshop before restoring the factory configuration."
+"workshop.screen.default_already_selected","إعداد المصنع محدد بالفعل لهذه المجموعة.","The factory default is already selected for this group."
+"workshop.screen.default_restored","تمت استعادة إعداد المصنع وحفظه.","Factory configuration restored and saved."
