@@ -275,10 +275,10 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
-        private static void SetText(Text target, string value)
+        private static void SetText(Text target, string value, params object[] arguments)
         {
             if (target != null)
-                PlayerTextLocalization.Set(target, value);
+                PlayerTextLocalization.Set(target, value, arguments);
         }
     }
 }
