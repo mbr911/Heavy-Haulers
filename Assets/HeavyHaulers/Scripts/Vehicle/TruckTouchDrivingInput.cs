@@ -34,6 +34,7 @@ namespace HeavyHaulers.Vehicle
 
             if (steeringSlider != null)
             {
+                EnsureSteeringHandle(steeringSlider);
                 steeringSlider.minValue = -1f;
                 steeringSlider.maxValue = 1f;
                 steeringSlider.wholeNumbers = false;
@@ -49,6 +50,38 @@ namespace HeavyHaulers.Vehicle
             if (transmissionModeButton != null) transmissionModeButton.onClick.AddListener(HandleToggleTransmissionMode);
 
             RefreshFeedback();
+        }
+
+        // Match the runtime safety check used by TruckPedalInput for generated pedal sliders.
+        private static void EnsureSteeringHandle(Slider slider)
+        {
+            if (slider == null || slider.handleRect != null)
+                return;
+
+            RectTransform sliderRect = slider.GetComponent<RectTransform>();
+            if (sliderRect == null)
+                return;
+
+            GameObject handleObject = new GameObject(
+                "RuntimeSteeringHandle",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image));
+            handleObject.transform.SetParent(slider.transform, false);
+
+            RectTransform handleRect = handleObject.GetComponent<RectTransform>();
+            handleRect.anchorMin = new Vector2(0.5f, 0.5f);
+            handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+            handleRect.pivot = new Vector2(0.5f, 0.5f);
+            handleRect.sizeDelta = new Vector2(42f, 42f);
+
+            Image handleImage = handleObject.GetComponent<Image>();
+            handleImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            handleImage.color = Color.white;
+            handleImage.raycastTarget = true;
+
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handleImage;
         }
 
         private void OnApplicationPause(bool paused)
