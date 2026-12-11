@@ -19,6 +19,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text statusText;
         [Header("Delivery receipt")]
         [SerializeField] private GameObject deliveryReceiptPanel;
+        [SerializeField] private GameObject deliveryFailurePanel;
+        [SerializeField] private Text deliveryFailureText;
+        [SerializeField] private Button retryDeliveryButton;
         [SerializeField] private Text deliveryTitleText;
         [SerializeField] private Text deliveryVolumeText;
         [SerializeField] private Text deliveryRewardText;
@@ -37,6 +40,7 @@ namespace HeavyHaulers.Vehicle
                 contractBoard.ContractAccepted += HandleContractChanged;
                 contractBoard.ContractCompleted += HandleContractCompleted;
                 contractBoard.DeliveryReceiptCommitted += HandleDeliveryReceiptCommitted;
+                contractBoard.DeliveryCompletionFailed += HandleDeliveryCompletionFailed;
             }
 
             if (cancelContractButton != null)
@@ -45,8 +49,12 @@ namespace HeavyHaulers.Vehicle
                 nextContractButton.onClick.AddListener(RequestNextContract);
             if (returnToHubButton != null)
                 returnToHubButton.onClick.AddListener(RequestReturnToHub);
+            if (retryDeliveryButton != null)
+                retryDeliveryButton.onClick.AddListener(RetryDeliveryCompletion);
             if (deliveryReceiptPanel != null)
                 deliveryReceiptPanel.SetActive(false);
+            if (deliveryFailurePanel != null)
+                deliveryFailurePanel.SetActive(false);
             PlayerTextLocalization.Set(nextContractButton == null ? null : nextContractButton.GetComponentInChildren<Text>(), "Next contract");
             PlayerTextLocalization.Set(returnToHubButton == null ? null : returnToHubButton.GetComponentInChildren<Text>(), "Back to hub");
 
@@ -60,6 +68,7 @@ namespace HeavyHaulers.Vehicle
                 contractBoard.ContractAccepted -= HandleContractChanged;
                 contractBoard.ContractCompleted -= HandleContractCompleted;
                 contractBoard.DeliveryReceiptCommitted -= HandleDeliveryReceiptCommitted;
+                contractBoard.DeliveryCompletionFailed -= HandleDeliveryCompletionFailed;
             }
 
             if (cancelContractButton != null)
@@ -68,6 +77,8 @@ namespace HeavyHaulers.Vehicle
                 nextContractButton.onClick.RemoveListener(RequestNextContract);
             if (returnToHubButton != null)
                 returnToHubButton.onClick.RemoveListener(RequestReturnToHub);
+            if (retryDeliveryButton != null)
+                retryDeliveryButton.onClick.RemoveListener(RetryDeliveryCompletion);
         }
 
         public void Refresh()
@@ -186,6 +197,8 @@ namespace HeavyHaulers.Vehicle
             if (definition == null)
                 return;
 
+            if (deliveryFailurePanel != null)
+                deliveryFailurePanel.SetActive(false);
             if (deliveryReceiptPanel != null)
                 deliveryReceiptPanel.SetActive(true);
 
@@ -198,6 +211,34 @@ namespace HeavyHaulers.Vehicle
             PlayerTextLocalization.Set(deliveryBalanceText, "New balance: {0}",
                 balanceAfterCommit.ToString("N0"));
             DeliveryReceiptShown?.Invoke();
+        }
+
+        private void HandleDeliveryCompletionFailed(string error)
+        {
+            if (deliveryReceiptPanel != null)
+                deliveryReceiptPanel.SetActive(false);
+            if (deliveryFailurePanel != null)
+                deliveryFailurePanel.SetActive(true);
+            PlayerTextLocalization.Set(deliveryFailureText, "delivery.completion.failed", error);
+            if (retryDeliveryButton != null)
+                PlayerTextLocalization.Set(retryDeliveryButton.GetComponentInChildren<Text>(), "Retry delivery save");
+        }
+
+        private void RetryDeliveryCompletion()
+        {
+            if (contractBoard == null)
+                return;
+
+            if (deliveryFailureText != null)
+                PlayerTextLocalization.Set(deliveryFailureText, "Retrying delivery completion...");
+            if (retryDeliveryButton != null)
+                retryDeliveryButton.interactable = false;
+
+            bool committed = contractBoard.RetryLastDeliveryCompletion(out string error);
+            if (retryDeliveryButton != null)
+                retryDeliveryButton.interactable = true;
+            if (!committed && deliveryFailurePanel != null)
+                deliveryFailurePanel.SetActive(true);
         }
 
         private void RequestNextContract()
