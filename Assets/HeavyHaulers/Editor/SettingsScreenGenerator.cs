@@ -87,12 +87,11 @@ namespace HeavyHaulers.Editor
 
             SettingsScreenUI settings = root.AddComponent<SettingsScreenUI>();
             if (graphics == null)
-                graphics = root.AddComponent<MobileGraphicsSettings>();
+                root.AddComponent<MobileGraphicsSettings>();
 
             SerializedObject settingsData = new SerializedObject(settings);
             Set(settingsData, "arabicButton", arabic);
             Set(settingsData, "englishButton", english);
-            Set(settingsData, "graphicsSettings", graphics);
             Set(settingsData, "lowGraphicsButton", low);
             Set(settingsData, "mediumGraphicsButton", medium);
             Set(settingsData, "highGraphicsButton", high);
@@ -100,7 +99,6 @@ namespace HeavyHaulers.Editor
             Set(settingsData, "editLayoutButton", editLayout);
             Set(settingsData, "resetLayoutButton", resetLayout);
             Set(settingsData, "feedbackLabel", feedback);
-            Set(settingsData, "screenRouter", router);
 
             HudLayoutCustomizer customizer = Object.FindAnyObjectByType<HudLayoutCustomizer>();
             if (customizer != null)
@@ -113,9 +111,6 @@ namespace HeavyHaulers.Editor
                 resetLayout.interactable = false;
             }
             settingsData.ApplyModifiedPropertiesWithoutUndo();
-
-            if (router != null)
-                WireRouter(router, root, back);
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
@@ -199,7 +194,6 @@ namespace HeavyHaulers.Editor
 
             HudLayoutEditorUI editorUI = editor.gameObject.AddComponent<HudLayoutEditorUI>();
             SerializedObject editorData = new SerializedObject(editorUI);
-            Set(editorData, "layoutCustomizer", customizer);
             Set(editorData, "controlSelector", selector);
             Set(editorData, "widthSlider", width);
             Set(editorData, "heightSlider", height);
@@ -219,14 +213,6 @@ namespace HeavyHaulers.Editor
             Set(settingsObject, "hudLayoutEditorPanel", editor.gameObject);
             Set(settingsObject, "closeLayoutButton", finish);
             settingsObject.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void WireRouter(CompanyCareerScreenRouter router, GameObject panel, Button back)
-        {
-            SerializedObject data = new SerializedObject(router);
-            Set(data, "settingsPanel", panel);
-            Set(data, "settingsBackButton", back);
-            data.ApplyModifiedProperties();
         }
 
         private static void Set(SerializedObject data, string propertyName, Object value)
