@@ -103,8 +103,7 @@ namespace HeavyHaulers.Editor
                 FindObjectsInactive.Include));
             Set(boundGarage, "spawnService", Object.FindAnyObjectByType<TruckGarageSpawnService>(
                 FindObjectsInactive.Include));
-            Set(boundGarage, "offerCatalog", Object.FindAnyObjectByType<TruckGarageOfferCatalog>(
-                FindObjectsInactive.Include));
+            Set(boundGarage, "offerCatalog", FindGarageOfferCatalog());
             Set(boundGarage, "marketPriceFeed", Object.FindAnyObjectByType<MarketPriceFeedClient>(
                 FindObjectsInactive.Include));
             Set(boundGarage, "prefabCatalog", Object.FindAnyObjectByType<TruckPrefabCatalog>(
@@ -159,6 +158,15 @@ namespace HeavyHaulers.Editor
                 Debug.LogWarning("[Heavy Haulers] Garage UI is connected, but no GarageSpawnPoint exists. Truck switching and purchases remain unavailable until a valid garage spawn point is assigned.", instance);
             else
                 Debug.Log("[Heavy Haulers] Garage screen generated and connected at " + PrefabPath, instance);
+        }
+
+        private static TruckGarageOfferCatalog FindGarageOfferCatalog()
+        {
+            string[] matches = AssetDatabase.FindAssets("t:TruckGarageOfferCatalog");
+            return matches.Length == 0
+                ? null
+                : AssetDatabase.LoadAssetAtPath<TruckGarageOfferCatalog>(
+                    AssetDatabase.GUIDToAssetPath(matches[0]));
         }
 
         private static Button[] ReadButtons(SerializedProperty property, Button button)
