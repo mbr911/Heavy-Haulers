@@ -25,6 +25,12 @@ namespace HeavyHaulers.Vehicle
         private bool pendingConfigurationOnly;
         private string pendingConfigurationEffectSummary;
 
+        public void Configure(TruckWorkshopSystem system, TruckWorkshopPartListUI list)
+        {
+            workshop = system;
+            partList = list;
+        }
+
         private void Awake()
         {
             if (installButton != null) installButton.onClick.AddListener(ConfirmPendingChange);
