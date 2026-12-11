@@ -59,6 +59,7 @@ namespace HeavyHaulers.Vehicle
             pendingPartId = partId;
             pendingRemoval = true;
             pendingConfigurationOnly = preview.IsConfigurationOnly;
+            pendingConfigurationEffectSummary = preview.ConfigurationEffectSummary;
             Render(preview);
             SetButtons(false, true);
             return true;
@@ -76,7 +77,11 @@ namespace HeavyHaulers.Vehicle
 
             if (partDetails != null)
             {
-                string prototypeLabel = preview.IsPrototypePart ? "PROTOTYPE FITMENT - verify exact truck compatibility" : "Verified fitment";
+                string prototypeLabel = preview.IsPrototypePart
+                    ? "PROTOTYPE FITMENT - verify exact truck compatibility"
+                    : preview.IsConfigurationOnly
+                        ? "Factory-family configuration - exact chassis fitment may remain unconfirmed"
+                        : "Verified fitment";
                 string priceLabel = pendingRemoval
                     ? "Removal selected. No replacement purchase is charged."
                     : preview.IsConfigurationOnly
