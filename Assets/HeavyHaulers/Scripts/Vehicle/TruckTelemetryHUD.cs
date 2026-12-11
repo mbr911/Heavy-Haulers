@@ -53,75 +53,79 @@ namespace HeavyHaulers.Vehicle
         {
             if (vehicle == null)
             {
-                SetText(speedText, "-- km/h");
-                SetText(engineRpmText, "-- rpm");
-                SetText(gearText, "--");
-                SetText(fuelText, "Fuel: unavailable");
+                SetLocalized(speedText, "HUD speed unavailable");
+                SetLocalized(engineRpmText, "HUD RPM unavailable");
+                SetLocalized(gearText, "HUD gear unavailable");
+                SetLocalized(fuelText, "HUD fuel unavailable");
                 SetFill(fuelLevelFill, 0f);
-                SetText(payloadText, "Payload: unavailable");
-                SetText(engineTemperatureText, "Engine: --");
-                SetText(clutchTemperatureText, "Clutch: --");
-                SetText(airPressureText, "Air: --");
-                SetText(warningsText, "Vehicle telemetry is unavailable.");
+                SetLocalized(payloadText, "HUD payload unavailable");
+                SetLocalized(engineTemperatureText, "HUD engine temperature unavailable");
+                SetLocalized(clutchTemperatureText, "HUD clutch temperature unavailable");
+                SetLocalized(airPressureText, "HUD air pressure unavailable");
+                SetLocalized(warningsText, "HUD telemetry unavailable");
                 return;
             }
 
             float speed = IsFinite(vehicle.SpeedKph) ? Mathf.Max(0f, vehicle.SpeedKph) : 0f;
             float rpm = IsFinite(vehicle.EngineRpm) ? Mathf.Max(0f, vehicle.EngineRpm) : 0f;
-            if (speedText != null) speedText.text = speed.ToString("0.0") + " km/h";
-            if (engineRpmText != null) engineRpmText.text = rpm.ToString("0") + " rpm";
-            if (gearText != null) gearText.text = FormatGear(vehicle.CurrentGear) +
-                (vehicle.IsAutomaticTransmission ? " | AUTO" : " | MANUAL");
+            SetLocalized(speedText, "HUD speed: {0} km/h", speed.ToString("0.0"));
+            SetLocalized(engineRpmText, "HUD RPM: {0}", rpm.ToString("0"));
+            SetLocalized(gearText, "HUD gear: {0} | {1}", FormatGear(vehicle.CurrentGear),
+                vehicle.IsAutomaticTransmission ? "Automatic" : "Manual");
 
             if (fuelSystem != null)
             {
                 float fuel = Mathf.Max(0f, vehicle.FuelLitres);
-                SetText(fuelText, "Fuel: " + fuel.ToString("0.0") + " L");
+                SetLocalized(fuelText, "HUD fuel: {0} L", fuel.ToString("0.0"));
                 SetFill(fuelLevelFill, vehicle.FuelLevel01);
             }
             else
             {
-                SetText(fuelText, "Fuel: not fitted");
+                SetLocalized(fuelText, "HUD fuel not fitted");
                 SetFill(fuelLevelFill, 0f);
             }
 
             PayloadMassModel payload = vehicle.CurrentPayload;
             if (payload != null && payload.HasValidPhysicalValues)
             {
-                SetText(payloadText, "Payload: " + payload.MassKg.ToString("N0") + " kg | " +
-                    payload.volumeCubicMetres.ToString("0.00") + " m3");
+                SetLocalized(payloadText, "HUD payload: {0} kg | {1} m3",
+                    payload.MassKg.ToString("N0"), payload.volumeCubicMetres.ToString("0.00"));
             }
             else
             {
-                SetText(payloadText, "Payload: 0 kg | 0.00 m3");
+                SetLocalized(payloadText, "HUD payload: {0} kg | {1} m3", "0", "0.00");
             }
 
             if (conditionSystem != null)
             {
-                SetText(engineTemperatureText,
-                    "Engine: " + vehicle.EngineTemperatureC.ToString("0") + " C");
-                SetText(clutchTemperatureText,
-                    "Clutch: " + vehicle.ClutchTemperatureC.ToString("0") + " C");
+                SetLocalized(engineTemperatureText, "HUD engine temperature: {0} C",
+                    vehicle.EngineTemperatureC.ToString("0"));
+                SetLocalized(clutchTemperatureText, "HUD clutch temperature: {0} C",
+                    vehicle.ClutchTemperatureC.ToString("0"));
             }
             else
             {
-                SetText(engineTemperatureText, "Engine: not monitored");
-                SetText(clutchTemperatureText, "Clutch: not monitored");
+                SetLocalized(engineTemperatureText, "HUD engine temperature not monitored");
+                SetLocalized(clutchTemperatureText, "HUD clutch temperature not monitored");
             }
 
             float airPressure = vehicle.AirPressureBar;
-            SetText(airPressureText, airBrakeSystem != null
-                ? "Air: " + airPressure.ToString("0.0") + " bar"
-                : "Air: not monitored");
+            if (airBrakeSystem != null)
+                SetLocalized(airPressureText, "HUD air pressure: {0} bar", airPressure.ToString("0.0"));
+            else
+                SetLocalized(airPressureText, "HUD air pressure not monitored");
 
-            string warnings = string.Empty;
+            var warningParts = new System.Collections.Generic.List<string>();
             if (vehicle.EngineOverheatWarning)
-                warnings = "ENGINE OVERHEAT";
+                warningParts.Add(PlayerTextLocalization.Resolve("HUD warning engine overheat"));
             if (vehicle.LowAirPressureWarning)
-                warnings = AppendWarning(warnings, "LOW AIR PRESSURE");
+                warningParts.Add(PlayerTextLocalization.Resolve("HUD warning low air pressure"));
             if (!vehicle.HasFuel)
-                warnings = AppendWarning(warnings, "OUT OF FUEL");
-            SetText(warningsText, warnings);
+                warningParts.Add(PlayerTextLocalization.Resolve("HUD warning out of fuel"));
+            if (warningParts.Count == 0)
+                SetLocalized(warningsText, string.Empty);
+            else
+                SetLocalized(warningsText, "HUD warnings: {0}", string.Join(" | ", warningParts));
         }
 
         private void ResolveVehicle()
@@ -151,10 +155,10 @@ namespace HeavyHaulers.Vehicle
             return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
-        private static void SetText(Text target, string value)
+        private static void SetLocalized(Text target, string key, params object[] arguments)
         {
-            if (target != null && target.text != value)
-                PlayerTextLocalization.Set(target, value);
+            if (target != null)
+                PlayerTextLocalization.Set(target, key, arguments);
         }
 
         private static void SetFill(Image target, float value)
