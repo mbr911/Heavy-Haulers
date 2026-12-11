@@ -12,6 +12,12 @@ A transparent, double-sided glass material is generated at:
 
 The builder automatically assigns it only when the cab source exposes a renderer or material slot whose name identifies it as glass, a window, windshield, windscreen or quarterlight. Other cab surfaces retain the cab paint material.
 
+## Inspection of the current cab source
+
+The committed `model_part19.obj` was inspected directly. It contains one OBJ object, 5,167 vertices and 10,930 faces, with no UV coordinates, no material library, no material assignments and no separate OBJ groups. Its geometry is one dominant connected component plus a tiny disconnected component. There is therefore no reliable window-only material slot or mesh object to which the new glass material can currently be assigned.
+
+The windows may be represented as faces merged into the main cab shell, but their boundaries cannot be identified safely from the available OBJ metadata alone. The builder deliberately does not guess which faces are glass.
+
 ## Source geometry requirement for visible windows
 
 The current 24-part source pack groups the cab as part 19. The builder must not paint the entire cab shell with transparent glass, because that would make the body disappear. If part 19 contains no separately identifiable window geometry or material slots, the builder logs a warning and leaves the cab opaque.
