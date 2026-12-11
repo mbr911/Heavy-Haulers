@@ -621,19 +621,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         if (prefab == null)
             throw new Exception("The DAF prefab is unavailable. Build the prefab first.");
 
-        // Ask before replacing any open scene so existing user edits are not discarded.
-        List<Scene> modifiedScenes = new List<Scene>();
-        for (int i = 0; i < SceneManager.sceneCount; i++)
-        {
-            Scene openScene = SceneManager.GetSceneAt(i);
-            if (openScene.IsValid() && openScene.isLoaded && openScene.isDirty)
-                modifiedScenes.Add(openScene);
-        }
-
-        if (modifiedScenes.Count > 0 &&
-            !EditorSceneManager.SaveModifiedScenesIfUserWants(modifiedScenes.ToArray()))
-            return;
-
+        // Keep unrelated open scenes untouched; only replace the generated DAF test scene.
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         EditorSceneManager.SetActiveScene(scene);
         try
@@ -696,11 +684,24 @@ public sealed class DAF1600F218Setup : EditorWindow
 
             EnsureFolder("Assets/HeavyHaulers/Scenes");
 
-            // A scene asset cannot be overwritten while another open scene uses the same path.
-            Scene existingTestScene = SceneManager.GetSceneByPath(TestScenePath);
-            if (existingTestScene.IsValid() && existingTestScene.isLoaded && existingTestScene != scene)
+            // Close every loaded instance of the destination scene before saving over its asset.
+            // If that generated scene has unsaved edits, ask before discarding those edits.
+            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
             {
-                if (!EditorSceneManager.CloseScene(existingTestScene, true))
+                Scene openScene = SceneManager.GetSceneAt(i);
+                if (!openScene.IsValid() || !openScene.isLoaded ||
+                    openScene.path != TestScenePath || openScene == scene)
+                    continue;
+
+                if (openScene.isDirty &&
+                    !EditorUtility.DisplayDialog(
+                        "Replace DAF test-drive scene?",
+                        "The currently open DAF test-drive scene has unsaved changes. Replacing it will discard those changes.",
+                        "Replace scene",
+                        "Cancel"))
+                    throw new OperationCanceledException("DAF test-drive scene replacement was cancelled.");
+
+                if (!EditorSceneManager.CloseScene(openScene, true))
                     throw new Exception("Could not close the previously open DAF test-drive scene before replacing it.");
             }
 
