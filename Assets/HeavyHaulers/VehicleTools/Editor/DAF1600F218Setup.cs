@@ -95,6 +95,10 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)
         {
+            EditorGUILayout.HelpBox(
+                "Important: model orientation changes are applied when you rebuild the DAF truck prefab. " +
+                "Rebuilding only the mobile test-drive scene reuses the existing prefab and will not update its model orientation.",
+                MessageType.Warning);
             if (GUILayout.Button("Rebuild DAF mobile test-drive scene"))
                 CreateMobileTestScene(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
         }
@@ -125,16 +129,29 @@ public sealed class DAF1600F218Setup : EditorWindow
             WheelSetup[] wheelSetups = BuildWheelSetups(parts);
             Vector3 sourceFrontAxle = (wheelSetups[0].sourceCenter + wheelSetups[1].sourceCenter) * 0.5f;
             Vector3 sourceRearAxle = (wheelSetups[2].sourceCenter + wheelSetups[3].sourceCenter) * 0.5f;
-            Vector3 sourceForward = sourceFrontAxle - sourceRearAxle;
-            sourceForward = Vector3.ProjectOnPlane(sourceForward, Vector3.up);
+            Vector3 sourceForward = Vector3.ProjectOnPlane(sourceFrontAxle - sourceRearAxle, Vector3.up);
+            Vector3 sourceCabForward = Vector3.ProjectOnPlane(parts[19].bounds.center - sourceFrontAxle, Vector3.up);
             if (sourceForward.sqrMagnitude < 0.0001f)
                 throw new Exception("Could not determine the DAF forward direction from its front and rear axle geometry.");
+            if (sourceCabForward.sqrMagnitude < 0.0001f ||
+                Vector3.Dot(sourceCabForward.normalized, sourceForward.normalized) < 0.5f)
+                throw new Exception(
+                    "DAF orientation validation failed: the cab geometry does not lie ahead of the configured front axle. " +
+                    "Check the imported part assignments before building the truck.");
 
-            // Derive the conversion from the imported axle positions instead of assuming an OBJ axis sign.
+            // Use the axle vector for orientation and the independent cab geometry as a cross-check.
             Quaternion sourceToUnity = Quaternion.FromToRotation(sourceForward.normalized, Vector3.forward);
             Vector3 verifiedForward = sourceToUnity * sourceForward.normalized;
-            if (Vector3.Dot(verifiedForward, Vector3.forward) < 0.999f)
-                throw new Exception("The DAF source-to-Unity forward-axis conversion failed validation.");
+            Vector3 verifiedCabForward = sourceToUnity * sourceCabForward.normalized;
+            if (Vector3.Dot(verifiedForward, Vector3.forward) < 0.999f ||
+                Vector3.Dot(verifiedCabForward, Vector3.forward) < 0.5f)
+                throw new Exception("The DAF source-to-Unity forward-axis conversion failed its axle/cab validation.");
+
+            Debug.Log(
+                "[DAF orientation] Front axle " + sourceFrontAxle +
+                ", rear axle " + sourceRearAxle +
+                ", cab centre " + parts[19].bounds.center +
+                "; verified vehicle forward maps to Unity +Z.");
 
             float scale = targetWidthMetres / sourceBounds.size.z;
             Vector3 ToTruckSpace(Vector3 sourcePoint) =>
@@ -632,7 +649,8 @@ public sealed class DAF1600F218Setup : EditorWindow
             camera.fieldOfView = 62f;
             PrototypeCameraFollow follow = cameraObject.AddComponent<PrototypeCameraFollow>();
             follow.SetTarget(truck.transform);
-            cameraObject.transform.position = truck.transform.position + new Vector3(0f, 4.5f, -8.5f);
+            cameraObject.transform.position =
+                truck.transform.position - truck.transform.forward * 8.5f + Vector3.up * 4.5f;
 
             CreateEventSystem();
             Canvas canvas = CreateCanvas();
