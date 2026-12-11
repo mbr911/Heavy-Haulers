@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heavy Haulers — UI Design Book</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f1c19;--pn:rgba(40,35,30,.88);--ln:#5b5144;--tx:#f2ebdc;--mu:#aa9e88;--am:#f0a82e;--ok:#8ab870;--bd:#d9573f}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 Cairo,"Segoe UI",Tahoma,sans-serif;padding:10px;max-width:1000px;margin:auto}
+html[lang=ar] en,html[lang=en] ar{display:none}
+nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:9}
+nav button{background:#38332c;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:4px 10px;font:inherit;font-size:13px}
+nav button.on{background:var(--am);color:#2b1c04;border-color:var(--am)}
+.w{container-type:inline-size;margin:8px 0}
+.f{position:relative;aspect-ratio:16/9;font-size:1.55cqw;line-height:1.35;overflow:hidden;border:1px solid var(--ln);border-radius:6px;background:linear-gradient(#46525c,#c59a66 56%,#7d6445 56%,#3d3226);display:flex;gap:1.2em;padding:1.4em}
+.p{background:var(--pn);border:1px solid var(--ln);border-radius:.5em;padding:.8em;backdrop-filter:blur(4px)}
+.b{display:block;width:100%;padding:.6em .9em;margin:.3em 0;background:#38332c;border:1px solid var(--ln);border-radius:.4em;color:var(--tx);font:inherit;text-align:start}
+.b.a{background:var(--am);border-color:var(--am);color:#2b1c04;font-weight:800}
+.b.x{opacity:.4}
+.b.d{border-color:var(--bd);color:#f3b3a6}
+.h{font-weight:800;font-size:1.2em;margin-bottom:.3em}
+.m{color:var(--mu);font-size:.85em}
+.bar{height:.6em;background:#3a352e;border-radius:.3em;overflow:hidden;margin:.2em 0 .5em}
+.bar i{display:block;height:100%;background:var(--am)}
+.bar.o i{background:var(--ok)}
+.col{display:flex;flex-direction:column}
+.g{display:grid;gap:.8em}
+.sp{flex:1;min-width:0}
+.tag{display:inline-block;border:1px solid var(--am);color:var(--am);border-radius:.3em;padding:0 .4em;font-size:.75em}
+.tk{width:100%;display:block}
+.row{display:flex;justify-content:space-between;gap:.5em}
+.sel{border-color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}
+.pin{position:absolute;width:1.6em;height:1.6em;border-radius:50%;background:var(--am);color:#2b1c04;font-weight:800;text-align:center;line-height:1.6em;font-size:.9em}
+.s{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--mu);direction:ltr;text-align:left;padding:4px 2px 12px}
+.abs{position:absolute}
+.arc{position:absolute;width:10em;height:10em;border-radius:50%;background:conic-gradient(from 230deg,var(--am) 0 70deg,#3b362f 70deg 260deg,transparent 260deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
+.c{display:inline-block;min-width:1.8em;text-align:center;border:1px solid var(--ln);background:var(--pn);border-radius:.3em;padding:.1em .3em}
+.c.on{background:var(--am);color:#2b1c04;font-weight:800}
+.pd{position:absolute;bottom:1.4em;border-radius:.5em;border:1px solid var(--ln);background:var(--pn);text-align:center;padding-top:.5em}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="tk" viewBox="0 0 300 110"><path fill="currentColor" d="M8 70V36l14-16h50l8 18v32zM86 26h186v38H86zM8 64h266v8H8z"/><g fill="currentColor"><circle cx="48" cy="86" r="20"/><circle cx="214" cy="86" r="20"/><circle cx="240" cy="86" r="20"/></g></symbol></svg>
+<nav></nav>
+
+<!-- 1 -->
+<section data-n="1 Main menu"><div class="w"><div class="f">
+<div class="col" style="width:32%;justify-content:flex-end">
+<div class="h" style="font-size:2.2em;line-height:1.1;margin-bottom:.5em">Heavy Haulers</div>
+<button class="b a"><ar>متابعة المسيرة</ar><en>Continue career</en><div class="m"><ar>آخر حفظ: —</ar><en>Last save: —</en></div></button>
+<button class="b"><ar>مسيرة جديدة</ar><en>New career</en></button>
+<button class="b"><ar>الإعدادات</ar><en>Settings</en></button>
+<button class="b"><ar>خروج</ar><en>Quit</en></button>
+</div>
+<div class="sp" style="align-self:flex-end"><svg class="tk" style="color:#2b2119"><use href="#tk"/></svg></div>
+</div></div>
+<p class="s">Unity: MainMenu scene. Continue → CompanyCareerBootstrap.Load; disabled (.x) when no save file. New career asks confirm if a save exists (CreateNewCareer refuses to overwrite). Settings → screen 9. Suggested mapping, verify in code.</p></section>
+
+<!-- 2 -->
+<section data-n="2 Hub" hidden><div class="w"><div class="f col">
+<div class="p row"><b><ar>شركتك</ar><en>Your company</en></b><span><ar>الرصيد</ar><en>Balance</en>: — SDG</span></div>
+<div style="display:flex;gap:1.2em;flex:1;min-height:0">
+<div class="g sp" style="grid-template-columns:1fr 1fr;align-content:start">
+<button class="b p"><div class="h"><ar>الورشة</ar><en>Workshop</en></div><div class="m"><ar>تخصيص الشاحنة</ar><en>Customize truck</en></div></button>
+<button class="b p"><div class="h"><ar>العقود</ar><en>Contracts</en></div><div class="m"><ar>اختر مهمة</ar><en>Pick a job</en></div></button>
+<button class="b p"><div class="h"><ar>الجراج</ar><en>Garage</en></div><div class="m"><ar>شاحناتك</ar><en>Your trucks</en></div></button>
+<button class="b a"><div class="h"><ar>ابدأ القيادة</ar><en>Start driving</en></div><div class="m" style="color:#2b1c04"><ar>إلى موقع التحميل</ar><en>To the loading site</en></div></button>
+</div>
+<div class="p" style="width:34%"><div class="h">DAF 1600 F218</div><svg class="tk" style="color:#d9c9a6;opacity:.8"><use href="#tk"/></svg>
+<div class="m"><ar>الوقود</ar><en>Fuel</en></div><div class="bar"><i style="width:60%"></i></div>
+<div class="m"><ar>التآكل</ar><en>Wear</en></div><div class="bar o"><i style="width:85%"></i></div></div>
+</div>
+<div class="p row"><span><ar>العقد النشط</ar><en>Active contract</en>: —</span><span class="tag">TEST_ONLY</span></div>
+</div></div>
+<p class="s">Unity: Hub scene. Tiles open TruckWorkshopPartListUI / CompanyContractBoardUI / TruckGarageUI. Start driving loads the game scene. Bar values bind to TruckFuelSystem and TruckPowertrainConditionSystem; the numbers shown are placeholders.</p></section>
+
+<!-- 3 -->
+<section data-n="3 Garage" hidden><div class="w"><div class="f">
+<div class="p col" style="width:36%"><div class="h"><ar>شاحناتك</ar><en>Your trucks</en></div>
+<button class="b sel">DAF 1600 F218 <span class="tag"><ar>نشطة</ar><en>Active</en></span></button>
+<button class="b x"><ar>خانة مغلقة</ar><en>Locked slot</en> <span class="m"><ar>شاحنات لاحقاً</ar><en>later trucks</en></span></button>
+<button class="b x"><ar>خانة مغلقة</ar><en>Locked slot</en></button></div>
+<div class="p sp col"><div class="h">DAF 1600 F218</div><svg class="tk" style="color:#d9c9a6;opacity:.85;max-height:40%"><use href="#tk"/></svg>
+<div class="row m"><span><ar>المحرك</ar><en>Engine</en></span><span>— (<ar>من الورشة</ar><en>from workshop</en>)</span></div>
+<div class="row m"><span><ar>ناقل الحركة</ar><en>Gearbox</en></span><span>—</span></div>
+<div class="row m"><span><ar>المحور</ar><en>Axle</en></span><span>—</span></div>
+<div class="row m"><span><ar>حمولة الصندوق</ar><en>Body capacity</en></span><span>— m³</span></div>
+<div style="margin-top:auto"><button class="b a"><ar>اجعلها الشاحنة النشطة</ar><en>Set as active truck</en></button><button class="b x"><ar>بيع (قريباً)</ar><en>Sell (later)</en></button></div></div>
+</div></div>
+<p class="s">Unity: TruckGarageUI + TruckGarageSpawnService. Only the DAF exists for now; locked slots are visual only. Spec values come from TruckFleetSpecifications; never type numbers by hand in the UI.</p></section>
+
+<!-- 4 -->
+<section data-n="4 Workshop" hidden><div class="w"><div class="f">
+<div class="p col" style="width:20%"><div class="h"><ar>الورشة</ar><en>Workshop</en></div>
+<button class="b sel"><ar>المحرك</ar><en>Engine</en></button><button class="b"><ar>ناقل الحركة</ar><en>Gearbox</en></button><button class="b"><ar>المحور</ar><en>Axle</en></button><button class="b"><ar>نسبة الدفع النهائي</ar><en>Final drive</en></button>
+<button class="b x" style="margin-top:auto"><ar>إغلاق</ar><en>Close</en></button></div>
+<div class="sp col" style="gap:.8em">
+<div class="p" style="position:relative;padding:1em 1.4em"><svg class="tk" style="color:#d9c9a6;opacity:.55"><use href="#tk"/></svg>
+<span class="pin" style="left:17%;top:55%">1</span><span class="pin" style="left:35%;top:72%">2</span><span class="pin" style="left:79%;top:78%">3</span><span class="pin" style="left:66%;top:60%">4</span></div>
+<div class="p sp"><div class="h"><ar>المحرك</ar><en>Engine</en></div>
+<button class="b sel"><b>DF615</b> <span class="tag"><ar>مركّب</ar><en>Installed</en></span><div class="m"><ar>سحب طبيعي</ar><en>Naturally aspirated</en></div></button>
+<button class="b"><b>DTD615</b><div class="m"><ar>بشاحن توربيني</ar><en>Turbocharged</en></div></button></div></div>
+<div class="p col" style="width:31%"><div class="h"><ar>المقارنة</ar><en>Compare</en></div>
+<div class="m"><ar>القدرة المقنّنة</ar><en>Rated power</en> ▲</div><div class="bar"><i style="width:55%"></i></div>
+<div class="m"><ar>أقصى عزم</ar><en>Peak torque</en> ▲</div><div class="bar"><i style="width:60%"></i></div>
+<div class="m"><ar>دورات أقصى عزم</ar><en>Peak-torque RPM</en> ●</div><div class="bar"><i style="width:45%"></i></div>
+<div class="m"><ar>حدّ الدوران</ar><en>Redline</en> ●</div><div class="bar"><i style="width:70%"></i></div>
+<div class="m" style="font-size:.7em">TruckWorkshopPreview</div>
+<div style="margin-top:auto"><button class="b a"><ar>تطبيق الخيار</ar><en>Apply option</en></button><button class="b"><ar>استعادة الافتراضي</ar><en>Restore default</en></button></div></div>
+</div></div>
+<p class="s">Unity: TruckWorkshopPartListUI (left + list) and TruckWorkshopComparisonPanel (right). Pins map to the 9 DAF options: 1 engine DF615/DTD615, 2 gearbox AK5-35/2 or S5-35/2, 3 axle 1635 TS/SS, 4 final drive 5.14/5.72/6.33. Bars are placeholders; real values and deltas come from the preview model. Opening/closing calls BeginWorkshopSession/EndWorkshopSession.</p></section>
+
+<!-- 5 -->
+<section data-n="5 Contracts" hidden><div class="w"><div class="f">
+<div class="p col sp"><div class="h"><ar>العقود المتاحة</ar><en>Available contracts</en></div>
+<button class="b sel"><div class="row"><b><ar>رمل</ar><en>Sand</en> — 6 m³</b><span class="tag">TEST_ONLY</span></div><div class="m"><ar>محطة التحميل ← موقع التسليم</ar><en>Loading station → Delivery site</en></div></button>
+<button class="b"><div class="row"><b><ar>ركام مجروش</ar><en>Crushed aggregate</en> — 12 m³</b><span class="tag">TEST_ONLY</span></div></button>
+<button class="b"><div class="row"><b><ar>خرسانة</ar><en>Concrete</en> — 18 m³</b><span class="tag">TEST_ONLY</span></div></button></div>
+<div class="p col" style="width:44%"><div class="h"><ar>تفاصيل العقد</ar><en>Contract details</en></div>
+<div class="row m"><span><ar>المادة</ar><en>Material</en></span><span><ar>رمل</ar><en>Sand</en></span></div>
+<div class="row m"><span><ar>الكمية المطلوبة</ar><en>Required</en></span><span>6 m³</span></div>
+<div class="row m"><span><ar>المكافأة</ar><en>Reward</en></span><span>— SDG</span></div>
+<div class="m" style="margin:.5em 0"><ar>أي شاحنة قلاب من جراجك تصلح. يمكنك تبديل الشاحنة أثناء العقد، والتقدم محفوظ للشركة.</ar><en>Any dump truck from your garage works. You can swap trucks mid-contract; progress belongs to the company.</en></div>
+<div style="margin-top:auto"><button class="b a"><ar>قبول العقد</ar><en>Accept contract</en></button><button class="b d"><ar>إلغاء العقد النشط</ar><en>Cancel active contract</en></button></div></div>
+</div></div>
+<p class="s">Unity: CompanyContractBoardUI. One active contract at a time; one material and one destination per contract. TEST_ONLY rows are placeholder test data in one file the owner will replace; do not invent real prices or places. Cancel must always work, including when the saved contract is missing from the catalogue.</p></section>
+
+<!-- 6 -->
+<section data-n="6 Loading" hidden><div class="w"><div class="f">
+<div class="p col" style="width:46%"><div class="h"><ar>محطة التحميل</ar><en>Loading station</en></div>
+<div class="m"><ar>المادة</ar><en>Material</en></div>
+<div style="display:flex;gap:.4em;flex-wrap:wrap;margin:.3em 0 .6em"><span class="c on"><ar>رمل</ar><en>Sand</en></span><span class="c"><ar>ركام</ar><en>Aggregate</en></span><span class="c"><ar>خرسانة</ar><en>Concrete</en></span><span class="c"><ar>طين/ملاط</ar><en>Mud mortar</en></span></div>
+<div class="row m"><span><ar>المخزون المتاح</ar><en>Stock</en></span><span>— m³</span></div>
+<div class="m"><ar>الكمية</ar><en>Amount</en></div><div class="bar"><i style="width:70%"></i></div>
+<div style="margin-top:auto"><button class="b a"><ar>تحميل</ar><en>Load</en></button><button class="b"><ar>إغلاق</ar><en>Close</en></button></div></div>
+<div class="p sp col"><div class="h"><ar>حمولة الشاحنة</ar><en>Truck load</en></div><svg class="tk" style="color:#d9c9a6;opacity:.8"><use href="#tk"/></svg>
+<div class="row m"><span><ar>حجم الصندوق</ar><en>Body volume</en></span><span>— / — m³</span></div><div class="bar o"><i style="width:70%"></i></div>
+<div class="row m"><span><ar>كتلة الحمولة</ar><en>Payload mass</en></span><span>— / — kg</span></div><div class="bar"><i style="width:92%"></i></div>
+<span class="tag"><ar>الحد الأول: الكتلة</ar><en>Limit reached first: mass</en></span></div>
+</div></div>
+<p class="s">Unity: MaterialLoadingStationUI. Show both limits; highlight whichever binds first (mass or volume). Requires MaterialLoadingStation.InitializeStockpile at scene start. Stock and prices are never typed in the UI.</p></section>
+
+<!-- 7 -->
+<section data-n="7 Delivery" hidden><div class="w"><div class="f" style="justify-content:center;align-items:center">
+<div class="p col" style="width:52%;text-align:center"><div class="h" style="font-size:1.8em"><ar>تم التسليم</ar><en>Delivered</en></div>
+<div class="row m"><span><ar>الكمية المسلّمة</ar><en>Delivered</en></span><span>6 / 6 m³</span></div><div class="bar o"><i style="width:100%"></i></div>
+<div class="row"><span><ar>المكافأة</ar><en>Reward</en></span><b style="color:var(--am)">+ — SDG</b></div>
+<div class="row m"><span><ar>الرصيد الجديد</ar><en>New balance</en></span><span>— SDG</span></div>
+<button class="b a"><ar>عقد جديد</ar><en>Next contract</en></button><button class="b"><ar>العودة إلى المركز</ar><en>Back to hub</en></button></div>
+</div></div>
+<p class="s">Unity: shown on ContractCompleted. Values read from CompanySaveSystem after the atomic completion commit. If the commit fails show an error panel with Retry; never show the reward before the commit succeeds.</p></section>
+
+<!-- 8 -->
+<section data-n="8 Driving HUD" hidden><div class="w"><div class="f" dir="ltr" style="padding:0;background:linear-gradient(#5a6872,#c9a46f 52%,#8d7050 52%,#4a3b2c)">
+<div class="abs p" style="left:1.2em;top:1.2em;width:13em"><div class="m">⛽ Fuel</div><div class="bar"><i style="width:60%"></i></div><div class="m">Air</div><div class="bar o"><i style="width:90%"></i></div><div class="m">Temp</div><div class="bar o"><i style="width:45%"></i></div></div>
+<div class="abs p" style="left:50%;top:1.2em;transform:translateX(-50%);width:16em;text-align:center"><div class="row m"><span><ar>رمل</ar><en>Sand</en></span><span dir="ltr">0 / 6 m³</span></div><div class="bar"><i style="width:0"></i></div></div>
+<div class="abs p" style="right:1.2em;top:1.2em;width:7em;height:7em;border-radius:50%;text-align:center;padding-top:2.2em" aria-label="minimap">N ▲</div>
+<div class="abs p" style="left:15.5em;top:1.2em;border-radius:50%;width:2.6em;height:2.6em;text-align:center;line-height:1.7em">II</div>
+<div class="abs" style="left:1.6em;bottom:1.4em;width:11em;height:11em;border:.7em solid #2b2620;border-radius:50%;box-shadow:0 0 0 1px var(--ln);background:radial-gradient(circle,#2b2620 0 16%,transparent 17%),linear-gradient(#2b2620,#2b2620) center/100% 10% no-repeat,linear-gradient(#2b2620,#2b2620) 50% 100%/10% 50% no-repeat"></div>
+<div class="abs p" style="left:14em;bottom:1.4em;width:5.5em;text-align:center;padding:.3em">Handbrake</div>
+<div class="arc" style="left:calc(50% - 5em);bottom:2.4em"></div>
+<div class="abs" style="left:calc(50% - 5em);bottom:5.6em;width:10em;text-align:center;font-size:2em;font-weight:800;line-height:1">0<div class="m" style="font-size:.4em;font-weight:400">km/h</div></div>
+<div class="abs" style="left:calc(50% - 8em);bottom:.5em;width:16em;text-align:center"><span class="c">R</span> <span class="c on">N</span> <span class="c">1</span> <span class="c">2</span> <span class="c">3</span> <span class="c">4</span> <span class="c">5</span></div>
+<div class="pd" style="right:3.6em;width:4em;height:6em">Clutch</div><div class="pd" style="right:8.4em;width:6em;height:5em">Brake</div>
+<div class="pd" style="right:15.6em;width:4.5em;height:8em;background:rgba(240,168,46,.25);border-color:var(--am)">Throttle</div>
+<div class="pd" style="right:.6em;width:2.4em;height:11em">▲<br>Dump<br>▼</div>
+</div></div>
+<p class="s">Unity: landscape, kept LTR in both languages (do not mirror driving controls in RTL). Touch targets ≥ 48dp. Elements bind to TruckTelemetryHUD, TruckPedalInput, TruckSteeringWheelTouchInput, TruckHandbrakeTouchInput and the minimap. Positions are a proposal: reconcile with the existing Docs/MOBILE_DRIVING_HUD_LAYOUT.md and keep the HudLayoutEditor working.</p></section>
+
+<!-- 9 -->
+<section data-n="9 Settings" hidden><div class="w"><div class="f">
+<div class="p col sp"><div class="h"><ar>الإعدادات</ar><en>Settings</en></div>
+<div class="m"><ar>اللغة</ar><en>Language</en></div><div style="display:flex;gap:.5em"><button class="b a"><ar>العربية</ar><en>Arabic</en></button><button class="b">English</button></div>
+<div class="m"><ar>جودة الرسوم</ar><en>Graphics quality</en></div><div style="display:flex;gap:.5em"><button class="b">Low</button><button class="b a">Medium</button><button class="b">High</button></div>
+<div class="m"><ar>الصوت</ar><en>Sound</en></div><div class="bar"><i style="width:70%"></i></div></div>
+<div class="p col" style="width:40%"><div class="h"><ar>أزرار القيادة</ar><en>Driving controls</en></div>
+<button class="b"><ar>تعديل مواضع الأزرار</ar><en>Edit button layout</en></button><button class="b"><ar>استعادة التخطيط الافتراضي</ar><en>Reset layout</en></button>
+<button class="b x" style="margin-top:auto"><ar>رجوع</ar><en>Back</en></button></div>
+</div></div>
+<p class="s">Unity: PlayerLanguageSelectionUI, MobileGraphicsSettings (preset names per its enum; first-launch default Medium in current code), HudLayoutEditorUI. Language and default direction are still open questions in Docs/OWNER_DECISIONS.md; Arabic glyph shaping is not solved yet.</p></section>
+
+<script>
+const S=[...document.querySelectorAll('section')],N=document.querySelector('nav');
+function show(i){S.forEach((s,k)=>s.hidden=k!=i);[...N.children].forEach((b,k)=>b.classList.toggle('on',k==i))}
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.n;b.onclick=()=>show(i);N.append(b)});
+const L=document.createElement('button');L.textContent='AR / EN';L.onclick=()=>{const h=document.documentElement,a=h.lang=='ar';h.lang=a?'en':'ar';h.dir=a?'ltr':'rtl'};N.append(L);show(0);
+</script>
+</body>
+</html>
