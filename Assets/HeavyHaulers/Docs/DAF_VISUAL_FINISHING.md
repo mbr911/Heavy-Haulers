@@ -18,11 +18,12 @@ The current DAF OBJ part pack does not expose separately identifiable glazing ge
 
 After importing or updating the DAF part pack:
 
-1. Run **Heavy Haulers > Vehicle Tools > Build DAF 1600 F218 Production Truck**.
-2. Inspect the cab paint, dump-body paint, rubber and metal under the generated directional light.
-3. Confirm the generated `*_Normal.png` textures are imported as **Normal Map** and are assigned to the material bump-map slot.
-4. Check the Console for the explicit cab-glass warning. Its absence means the builder found a separately named glazing renderer; it does not replace a visual inspection.
-5. Compare the truck against the approved reference from matching camera angles before changing paint colour or model proportions.
+1. Run **Heavy Haulers > Vehicle Tools > Inspect DAF Visual Assets** and review UV, normal, material-slot and glass findings in the Console.
+2. Run **Heavy Haulers > Vehicle Tools > Build DAF 1600 F218 Production Truck**.
+3. Inspect the cab paint, dump-body paint, rubber and metal under the generated directional light.
+4. Confirm the generated `*_Normal.png` textures are imported as **Normal Map** and are assigned to the material bump-map slot.
+5. Check the Console for the explicit cab-glass warning. Its absence means the builder found a separately named glazing renderer; it does not replace a visual inspection.
+6. Compare the truck against the approved reference from matching camera angles before changing paint colour or model proportions.
 
 ## Scope and performance
 
