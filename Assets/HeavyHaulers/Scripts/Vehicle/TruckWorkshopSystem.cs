@@ -258,6 +258,14 @@ namespace HeavyHaulers.Vehicle
             if (vehicle == null) vehicle = GetComponent<TruckVehicleController>();
             if (catalogue == null) catalogue = new List<TruckWorkshopPart>();
             if (installedPartIds == null) installedPartIds = new List<string>();
+            if (vehicle != null && vehicle.Profile != null &&
+                string.Equals(vehicle.Profile.truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase))
+            {
+                TruckWorkshopPart[] dafFactoryParts = CreateDafFactoryConfigurationCatalogue();
+                foreach (TruckWorkshopPart dafPart in dafFactoryParts)
+                    if (!TryGetPart(dafPart.partId, out _))
+                        catalogue.Add(dafPart);
+            }
             if (useStarterPrototypeCatalogue)
             {
                 TruckWorkshopPart[] starterParts = CreateStarterPrototypeCatalogue();
@@ -1875,6 +1883,15 @@ namespace HeavyHaulers.Vehicle
                 isTradeoff = isTradeoff,
                 interpretation = interpretation
             };
+        }
+
+        public static TruckWorkshopPart[] CreateDafFactoryConfigurationCatalogue()
+        {
+            List<TruckWorkshopPart> dafParts = new List<TruckWorkshopPart>();
+            foreach (TruckWorkshopPart part in CreateStarterPrototypeCatalogue())
+                if (part != null && part.partId.StartsWith("daf-", StringComparison.Ordinal))
+                    dafParts.Add(part);
+            return dafParts.ToArray();
         }
 
         public static TruckWorkshopPart[] CreateStarterPrototypeCatalogue()
