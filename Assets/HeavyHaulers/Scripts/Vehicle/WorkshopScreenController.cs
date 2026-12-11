@@ -18,6 +18,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Transform partRowsRoot;
         [SerializeField] private Button partButtonPrefab;
         [SerializeField] private Text statusText;
+        [SerializeField] private Text[] localizedTexts;
+        [SerializeField] private string[] localizationKeys;
 
         private UnityAction[] categoryHandlers;
 
@@ -33,7 +35,8 @@ namespace HeavyHaulers.Vehicle
 
         private void OnEnable()
         {
-            PlayerTextLocalization.LanguageChanged += RefreshStatus;
+            PlayerTextLocalization.LanguageChanged += RefreshLocalizedText;
+            RefreshLocalizedText();
             if (closeButton != null)
                 closeButton.onClick.AddListener(CloseScreen);
             categoryHandlers = new UnityAction[categoryButtons.Length];
@@ -51,7 +54,7 @@ namespace HeavyHaulers.Vehicle
 
         private void OnDisable()
         {
-            PlayerTextLocalization.LanguageChanged -= RefreshStatus;
+            PlayerTextLocalization.LanguageChanged -= RefreshLocalizedText;
             if (closeButton != null)
                 closeButton.onClick.RemoveListener(CloseScreen);
             for (int i = 0; i < categoryButtons.Length; i++)
@@ -108,6 +111,18 @@ namespace HeavyHaulers.Vehicle
                         ? new Color(0.82f, 0.55f, 0.12f, 1f)
                         : new Color(0.17f, 0.16f, 0.14f, 1f);
             }
+        }
+
+        private void RefreshLocalizedText()
+        {
+            if (localizedTexts != null && localizationKeys != null)
+            {
+                int count = Mathf.Min(localizedTexts.Length, localizationKeys.Length);
+                for (int i = 0; i < count; i++)
+                    if (localizedTexts[i] != null)
+                        PlayerTextLocalization.Set(localizedTexts[i], localizationKeys[i]);
+            }
+            RefreshStatus();
         }
 
         private void RefreshStatus()
