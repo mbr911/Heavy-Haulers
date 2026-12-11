@@ -488,3 +488,8 @@ Key,Arabic,English
 "This is a saved TS/SS assembly selector only. Axle hardware visuals and differential internals are not yet modelled.","هذا مجرد اختيار محفوظ لتجميعة TS/SS. لم تتم بعد نمذجة المكونات المرئية للمحور أو الأجزاء الداخلية للتفاضل.","This is a saved TS/SS assembly selector only. Axle hardware visuals and differential internals are not yet modelled."
 "Configuration saved. {0}","تم حفظ الإعداد. {0}","Configuration saved. {0}"
 "Configuration removed. {0}","تمت إزالة الإعداد. {0}","Configuration removed. {0}"
+"Truck payload: {0} / {1} kg | Body: {2} / {3} m3 | {4}","حمولة الشاحنة: {0} / {1} كجم | الصندوق: {2} / {3} م³ | {4}","Truck payload: {0} / {1} kg | Body: {2} / {3} m3 | {4}"
+"Mass limit first","حد الكتلة هو أول حد للتحميل","Mass limit first"
+"Body volume limit first","حد حجم الصندوق هو أول حد للتحميل","Body volume limit first"
+"Stockpile limit first","مخزون المحطة هو أول حد للتحميل","Stockpile limit first"
+"Mass and body volume limits are equal","حد الكتلة وحجم الصندوق متساويان","Mass and body volume limits are equal"
