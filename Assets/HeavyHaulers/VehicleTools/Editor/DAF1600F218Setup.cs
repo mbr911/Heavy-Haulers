@@ -4,7 +4,6 @@ using HeavyHaulers.CameraSystem;
 using HeavyHaulers.Vehicle;
 using HeavyHaulers.World;
 using UnityEditor;
-using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -1127,17 +1126,30 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         Button handbrake = CreateButton(ui, "ParkingBrake", "PARK BRAKE",
             new Vector2(0f, 0f), new Vector2(515f, 300f), new Vector2(160f, 64f), font);
-        TruckHandbrakeTouchInput handbrakeInput = truck.AddComponent<TruckHandbrakeTouchInput>();
-        SerializedObject handbrakeData = new SerializedObject(handbrakeInput);
-        handbrakeData.FindProperty("vehicle").objectReferenceValue = vehicle;
-        handbrakeData.FindProperty("handbrakeButton").objectReferenceValue = handbrake;
-        handbrakeData.FindProperty("statusText").objectReferenceValue = handbrake.GetComponentInChildren<Text>();
-        handbrakeData.ApplyModifiedPropertiesWithoutUndo();
+        Text handbrakeAvailability = CreateText(ui, "ParkingBrakeAvailability", string.Empty, font, 14,
+            TextAnchor.MiddleLeft, new Vector2(515f, 270f), new Vector2(260f, 24f), new Vector2(0f, 0f));
+        Text handbrakeState = CreateText(ui, "ParkingBrakeState", string.Empty, font, 14,
+            TextAnchor.MiddleLeft, new Vector2(515f, 244f), new Vector2(260f, 24f), new Vector2(0f, 0f));
 
         Button raise = CreateButton(ui, "RaiseDumpBody", "RAISE BODY",
             new Vector2(1f, 1f), new Vector2(-135f, -115f), new Vector2(190f, 64f), font);
         Button lower = CreateButton(ui, "LowerDumpBody", "LOWER BODY",
             new Vector2(1f, 1f), new Vector2(-135f, -192f), new Vector2(190f, 64f), font);
+        Text dumpBodyAvailability = CreateText(ui, "DumpBodyAvailability", string.Empty, font, 14,
+            TextAnchor.MiddleRight, new Vector2(-135f, -222f), new Vector2(320f, 26f), new Vector2(1f, 1f));
+
+        TruckDumpBodyController dump = truck.GetComponent<TruckDumpBodyController>();
+        ContextAwareVehicleHUD contextualHud = truck.AddComponent<ContextAwareVehicleHUD>();
+        SerializedObject contextualData = new SerializedObject(contextualHud);
+        contextualData.FindProperty("vehicle").objectReferenceValue = vehicle;
+        contextualData.FindProperty("dumpBody").objectReferenceValue = dump;
+        contextualData.FindProperty("raiseDumpBodyButton").objectReferenceValue = raise;
+        contextualData.FindProperty("lowerDumpBodyButton").objectReferenceValue = lower;
+        contextualData.FindProperty("parkingBrakeButton").objectReferenceValue = handbrake;
+        contextualData.FindProperty("dumpBodyAvailabilityText").objectReferenceValue = dumpBodyAvailability;
+        contextualData.FindProperty("parkingBrakeAvailabilityText").objectReferenceValue = handbrakeAvailability;
+        contextualData.FindProperty("parkingBrakeStateText").objectReferenceValue = handbrakeState;
+        contextualData.ApplyModifiedPropertiesWithoutUndo();
 
         Text gearFeedback = CreateText(ui, "GearFeedback", "GEAR 1", font, 17,
             TextAnchor.MiddleCenter, new Vector2(0f, 0f), new Vector2(180f, 30f), new Vector2(0.5f, 0f));
@@ -1170,9 +1182,6 @@ public sealed class DAF1600F218Setup : EditorWindow
         pedalData.FindProperty("vehicle").objectReferenceValue = vehicle;
         pedalData.ApplyModifiedPropertiesWithoutUndo();
 
-        TruckDumpBodyController dump = truck.GetComponent<TruckDumpBodyController>();
-        UnityEventTools.AddBoolPersistentListener(raise.onClick, dump.SetRaiseCommand, true);
-        UnityEventTools.AddBoolPersistentListener(lower.onClick, dump.SetRaiseCommand, false);
     }
 
     private static GameObject CreateHudPanel(Transform parent, string name,
