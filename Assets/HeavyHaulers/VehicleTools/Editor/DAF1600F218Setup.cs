@@ -183,15 +183,32 @@ public sealed class DAF1600F218Setup : EditorWindow
             HashSet<int> wheelPartIds = new HashSet<int> { 2, 3, 7, 8, 9, 20 };
             const int dumpBodyPartId = 22;
 
+            int cabGlassSurfaceCount = 0;
             for (int i = 0; i < ExpectedPartCount; i++)
             {
                 if (wheelPartIds.Contains(i) || i == dumpBodyPartId)
                     continue;
 
                 GameObject part = InstantiatePart(parts[i].asset, modelVisuals, "model_part" + i);
-                ApplyPartMaterial(part, i, materials);
+                int appliedGlassSurfaces = ApplyPartMaterial(part, i, materials);
+                if (i == 19)
+                    cabGlassSurfaceCount += appliedGlassSurfaces;
                 if (i == 18 && hideSpareWheelRenderer)
                     SetRenderersEnabled(part, false);
+            }
+
+            if (cabGlassSurfaceCount == 0)
+            {
+                Debug.LogWarning(
+                    "[DAF materials] No separately identifiable window/glass renderer was found in cab part 19. " +
+                    "The glass material has been generated, but the source cab must expose separate window meshes " +
+                    "or material slots named glass/window/windshield before transparent glazing can be assigned.",
+                    root);
+            }
+            else
+            {
+                Debug.Log("[DAF materials] Applied transparent glazing to " + cabGlassSurfaceCount +
+                          " cab renderer(s).", root);
             }
 
             WheelCollider[] wheelColliders = new WheelCollider[wheelSetups.Length];
@@ -440,21 +457,63 @@ public sealed class DAF1600F218Setup : EditorWindow
         return instance;
     }
 
-    private static void ApplyPartMaterial(GameObject part, int partId, Dictionary<string, Material> materials)
+    private static int ApplyPartMaterial(GameObject part, int partId, Dictionary<string, Material> materials)
     {
         if (partId < 0 || partId >= PartMaterialKeys.Length)
             throw new ArgumentOutOfRangeException(nameof(partId));
 
         string materialKey = PartMaterialKeys[partId];
         if (string.IsNullOrEmpty(materialKey))
-            return;
+            return 0;
 
-        Material selected;
-        if (!materials.TryGetValue(materialKey, out selected))
+        if (!materials.TryGetValue(materialKey, out Material selected))
             throw new InvalidOperationException("No DAF material is configured for part " + partId + ": " + materialKey);
 
+        Material glass = materials["Glass"];
+        int glassSurfaceCount = 0;
         foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>(true))
-            renderer.sharedMaterial = selected;
+        {
+            Material[] slots = renderer.sharedMaterials;
+            bool rendererIsGlass = IsGlassName(renderer.name) || IsGlassName(renderer.gameObject.name);
+            bool slotIsGlass = false;
+
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (partId == 19 && (rendererIsGlass || IsGlassName(slots[i] != null ? slots[i].name : string.Empty)))
+                {
+                    slots[i] = glass;
+                    slotIsGlass = true;
+                }
+                else
+                {
+                    slots[i] = selected;
+                }
+            }
+
+            if (slots.Length > 0)
+                renderer.sharedMaterials = slots;
+            else
+                renderer.sharedMaterial = rendererIsGlass && partId == 19 ? glass : selected;
+
+            if (partId == 19 && (rendererIsGlass || slotIsGlass))
+                glassSurfaceCount++;
+        }
+
+        return glassSurfaceCount;
+    }
+
+    private static bool IsGlassName(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return false;
+
+        string normalized = value.ToLowerInvariant();
+        return normalized.Contains("glass") ||
+               normalized.Contains("window") ||
+               normalized.Contains("windshield") ||
+               normalized.Contains("windscreen") ||
+               normalized.Contains("wind_screen") ||
+               normalized.Contains("quarterlight");
     }
 
     private static void SetRenderersEnabled(GameObject part, bool enabled)
@@ -469,13 +528,98 @@ public sealed class DAF1600F218Setup : EditorWindow
         // Surface response is authored as PBR material data; unverified factory paint codes are not claimed.
         return new Dictionary<string, Material>
         {
-            { "CreamCab", CreateMaterial("DAF_Cream_Cab", new Color(220f / 255f, 216f / 255f, 206f / 255f, 1f), 0.02f, 0.68f) },
-            { "CreamDump", CreateMaterial("DAF_Cream_DumpBody", new Color(209f / 255f, 205f / 255f, 194f / 255f, 1f), 0.01f, 0.38f) },
+            { "CreamCab", CreateMaterial("DAF_Cream_Cab", new Color(220f / 255f, 216f / 255f, 206f / 255f, 1f), 0.02f, 0.72f) },
+            { "CreamDump", CreateMaterial("DAF_Cream_DumpBody", new Color(209f / 255f, 205f / 255f, 194f / 255f, 1f), 0.01f, 0.42f) },
             { "Charcoal", CreateMaterial("DAF_Charcoal_Dark", new Color(0.075f, 0.082f, 0.084f, 1f), 0.12f, 0.34f) },
             { "Black", CreateMaterial("DAF_Black_Trim", new Color(0.018f, 0.021f, 0.024f, 1f), 0.08f, 0.28f) },
             { "Rubber", CreateMaterial("DAF_Rubber", new Color(0.026f, 0.029f, 0.031f, 1f), 0.00f, 0.14f) },
-            { "MetalGrey", CreateMaterial("DAF_Metal_Grey", new Color(0.40f, 0.42f, 0.43f, 1f), 0.72f, 0.62f) }
+            { "MetalGrey", CreateMaterial("DAF_Metal_Grey", new Color(0.40f, 0.42f, 0.43f, 1f), 0.72f, 0.62f) },
+            { "Glass", CreateGlassMaterial() }
         };
+    }
+
+    private static Material CreateGlassMaterial()
+    {
+        Shader shader = FindAvailableDafShader();
+        if (shader == null)
+            throw new Exception("No compatible Unity shader was found for DAF window glass.");
+
+        string path = VehicleRoot + "/Materials/DAF_Window_Glass.mat";
+        EnsureFolder(VehicleRoot + "/Materials");
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null || material.shader != shader)
+        {
+            if (material != null)
+                AssetDatabase.DeleteAsset(path);
+            material = new Material(shader) { name = "DAF_Window_Glass" };
+            AssetDatabase.CreateAsset(material, path);
+        }
+
+        Color tint = new Color(0.48f, 0.57f, 0.61f, 0.24f);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", tint);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.96f);
+        if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", 0.96f);
+        if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+        if (material.HasProperty("_Blend")) material.SetFloat("_Blend", 0f);
+        if (material.HasProperty("_AlphaClip")) material.SetFloat("_AlphaClip", 0f);
+        if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+        if (material.HasProperty("_Cull")) material.SetFloat("_Cull", 0f);
+        if (material.HasProperty("_Mode")) material.SetFloat("_Mode", 3f);
+        if (material.HasProperty("_SrcBlend")) material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        if (material.HasProperty("_DstBlend")) material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        material.SetOverrideTag("RenderType", "Transparent");
+        material.renderQueue = (int)RenderQueue.Transparent;
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.DisableKeyword("_ALPHATEST_ON");
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    private static Texture2D EnsureSurfaceTexture(string textureName, float variation, float frequency)
+    {
+        string textureFolder = VehicleRoot + "/Materials/SurfaceTextures";
+        EnsureFolder(textureFolder);
+        string path = textureFolder + "/" + textureName + ".png";
+        Texture2D existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (existing != null)
+            return existing;
+
+        const int size = 256;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGB24, true, false);
+        texture.name = textureName;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float u = x / (float)size;
+                float v = y / (float)size;
+                float broad = Mathf.PerlinNoise(u * frequency, v * frequency);
+                float fine = Mathf.PerlinNoise(u * frequency * 4.7f + 17.3f, v * frequency * 4.7f + 9.1f);
+                float grain = (broad * 0.72f + fine * 0.28f - 0.5f) * 2f;
+                float value = Mathf.Clamp01(1f + grain * variation);
+                texture.SetPixel(x, y, new Color(value, value, value, 1f));
+            }
+        }
+
+        texture.Apply(true, false);
+        System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+        DestroyImmediate(texture);
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer != null)
+        {
+            importer.sRGBTexture = true;
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.mipmapEnabled = true;
+            importer.textureCompression = TextureImporterCompression.Compressed;
+            importer.SaveAndReimport();
+        }
+
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
     private static void EnsureCalculatedNormals()
@@ -1168,6 +1312,18 @@ public sealed class DAF1600F218Setup : EditorWindow
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
         if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", smoothness);
+
+        float variation = name.Contains("Rubber") ? 0.075f :
+                          name.Contains("Metal") ? 0.028f :
+                          name.Contains("Charcoal") || name.Contains("Black") ? 0.022f : 0.014f;
+        float frequency = name.Contains("Rubber") ? 22f :
+                          name.Contains("Metal") ? 15f : 11f;
+        Texture2D surfaceTexture = EnsureSurfaceTexture(name + "_Surface", variation, frequency);
+        if (surfaceTexture != null)
+        {
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", surfaceTexture);
+            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", surfaceTexture);
+        }
 
         EditorUtility.SetDirty(material);
         return material;
