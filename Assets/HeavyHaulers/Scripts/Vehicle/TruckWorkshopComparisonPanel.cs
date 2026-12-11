@@ -1,3 +1,4 @@
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -94,7 +95,11 @@ namespace HeavyHaulers.Vehicle
                         ? "Configuration selection is saved; no unlisted physical effects are assumed."
                         : preview.ConfigurationEffectSummary)
                     : "Vehicle physics modifiers are applied by the workshop system.";
-                PlayerTextLocalization.Set(partDetails, "workshop.details", preview.Description, prototypeLabel, preview.FitmentNote, priceLabel, effectLabel);
+                string metricSummary = BuildDafMetricSummary(preview);
+                string description = string.IsNullOrWhiteSpace(metricSummary)
+                    ? preview.Description
+                    : preview.Description + "\n\n" + metricSummary;
+                PlayerTextLocalization.Set(partDetails, "workshop.details", description, prototypeLabel, preview.FitmentNote, priceLabel, effectLabel);
             }
 
             if (rowsRoot != null)
@@ -114,6 +119,31 @@ namespace HeavyHaulers.Vehicle
 
             if (statusText != null)
                 PlayerTextLocalization.Set(statusText, "Green = improvement   Red = downside   Grey = balanced trade-off or unchanged");
+        }
+
+        private static string BuildDafMetricSummary(TruckWorkshopPreview preview)
+        {
+            if (preview == null || preview.Metrics == null) return string.Empty;
+            StringBuilder summary = new StringBuilder("BEFORE / AFTER");
+            foreach (TruckWorkshopMetricDelta metric in preview.Metrics)
+            {
+                if (metric == null) continue;
+                bool relevant = metric.metricId == "power" || metric.metricId == "torque" ||
+                    metric.metricId.StartsWith("daf_", System.StringComparison.Ordinal);
+                if (!relevant) continue;
+                summary.AppendLine();
+                summary.Append(metric.label);
+                summary.Append(": ");
+                summary.Append(metric.before.ToString("0.##"));
+                summary.Append(" -> ");
+                summary.Append(metric.after.ToString("0.##"));
+                if (!string.IsNullOrWhiteSpace(metric.unit))
+                {
+                    summary.Append(' ');
+                    summary.Append(metric.unit);
+                }
+            }
+            return summary.Length <= "BEFORE / AFTER".Length ? string.Empty : summary.ToString();
         }
 
         private void ConfirmPendingChange()
