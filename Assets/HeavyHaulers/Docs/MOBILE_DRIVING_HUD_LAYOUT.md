@@ -10,7 +10,7 @@ Reference reviewed:
 
 ## Current generated layout
 
-- Steering: large circular wheel graphic in the lower-left. The transparent horizontal touch slider overlays the wheel hit area; the wheel graphic rotates with the input value and recentres using the existing vehicle-speed/payload steering-return behaviour.
+- Steering: large circular wheel graphic in the lower-left. The wheel accepts rotational finger movement around its centre; a hidden Slider stores the steering value while the wheel graphic rotates with the finger and recentres using the existing vehicle-speed/payload steering-return behaviour.
 - Parking brake: functional toggle beside the upper-right edge of the steering wheel. It reads the actual vehicle handbrake state.
 - Pedals: accelerator and service brake are grouped at the lower-right. Clutch is in the same group and is automatically hidden while automatic transmission is active.
 - Transmission: up/down, reverse, neutral and automatic/manual controls are grouped between the steering wheel and pedals.
@@ -19,7 +19,7 @@ Reference reviewed:
 
 ## Interaction and safety
 
-- The steering slider uses the existing TruckTouchDrivingInput and TruckSliderReleaseHandler path; no changes are made to steering physics or return calibration.
+- The radial wheel input writes to the existing vehicle steering command. Its return behaviour preserves the existing speed, payload and lateral-motion calibration; steering physics are unchanged.
 - Pedals remain independently bound through TruckPedalInput; the existing clutch bite settings are unchanged.
 - The parking-brake control toggles TruckVehicleController.SetHandbrake and displays the current state.
 - Gearbox mode switching retains its existing stopped-vehicle restriction.
