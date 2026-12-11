@@ -519,7 +519,7 @@ namespace HeavyHaulers.Vehicle
         {
             TruckWorkshopPart part = CreateDafFactoryOption(id, name, "gearbox-assembly",
                 TruckPartCategory.Gearbox,
-                "Factory-listed DAF F1600 five-speed gearbox. The sourced ratio set is applied to the transmission. Fifth direct is represented by 1.00; the optional overdrive fifth remains unavailable until its exact ratio is confirmed for this chassis.",
+                "DAF F1600 five-speed gearbox family. Published forward and reverse ratios are applied numerically. The 1.00 fifth is the documented direct set; a separate overdrive fifth is not enabled without its exact ratio and matching F218 build identification.",
                 note);
             part.configuredGearboxModel = model;
             part.configuredForwardGearCount = 5;
@@ -1929,12 +1929,6 @@ namespace HeavyHaulers.Vehicle
                 Part("heavy-duty-radiator", "Heavy-duty radiator", "radiator", TruckPartCategory.Cooling,
                     "Adds engine heat-rejection capacity for sustained heavy pulls.", 1f, 1f, 28f,
                     engineCooling: 1.3f, requiresCondition: true),
-                Part("gearbox-wide-ratio", "Shorter final-drive ratio", "gearbox", TruckPartCategory.Gearbox,
-                    "A shorter overall final-drive ratio trades road speed for tractive effort; individual gear spacing is unchanged.", 1f, 1f, 85f,
-                    finalDrive: 1.10f),
-                Part("gearbox-road-ratio", "Taller final-drive ratio", "gearbox", TruckPartCategory.Gearbox,
-                    "A taller final-drive ratio trades launch and hill-climb force for lower cruise RPM; individual gear spacing is unchanged.", 1f, 1f, 70f,
-                    finalDrive: 0.90f),
                 CreateUralGearboxOption(
                     "ural-gearbox-zf-9s1310to",
                     "ZF 9S1310TO - 9-speed manual gearbox",
@@ -1954,9 +1948,9 @@ namespace HeavyHaulers.Vehicle
                     134.1f, 451.10f, 1500f, 2800f, true,
                     "DAF F1600 factory instruction book, May 1971: 136 DIN PS (about 134.1 mechanical hp), 46 mkg (about 451.1 Nm) at 1,500 rpm. Turbocharged. Matching 350 mm clutch is specified by the manual; exact F218 engine serial/build match remains unconfirmed."),
                 CreateDafGearboxOption("daf-gearbox-ak5-35-2", "DAF AK5-35/2 - 5-speed manual",
-                    "AK5-35/2", "Factory-listed in the May 1971 F1600 manual. Sourced ratio set: 7.65 / 4.03 / 2.26 / 1.42 / 1.00; reverse 6.86. Fifth overdrive variant is not modelled."),
+                    "AK5-35/2", "DAF F1600 instruction data lists AK 5-35/2. Published ratios: 7.65 / 4.03 / 2.26 / 1.42 / 1.00; reverse 6.86. The manual also mentions a fifth direct-or-overdrive variant; only the sourced 1.00 direct set is applied. Exact F218 gearbox identification remains unconfirmed."),
                 CreateDafGearboxOption("daf-gearbox-s5-35-2", "DAF S5-35/2 - 5-speed manual",
-                    "S5-35/2", "Factory-listed F1600 gearbox family option. Exact F218 gearbox code is not confirmed; published family ratio set is used as a provisional configuration."),
+                    "S5-35/2", "DAF F1600 technical data lists S5-35/2 as an alternative. The published family ratios are 7.65 / 4.03 / 2.26 / 1.42 / 1.00; reverse 6.86. The S5 version is synchronized; exact F218 gearbox identification remains unconfirmed."),
                 CreateDafAxleOption("daf-axle-1635-ts", "DAF 1635 TS rear axle", "1635 TS"),
                 CreateDafAxleOption("daf-axle-1635-ss", "DAF 1635 SS rear axle", "1635 SS"),
                 CreateDafFinalDriveOption("daf-final-drive-5-14", "DAF rear axle ratio 5.14:1", 5.14f),
