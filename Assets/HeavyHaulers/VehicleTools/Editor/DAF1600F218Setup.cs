@@ -819,7 +819,8 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         Image background = sliderObject.GetComponent<Image>();
         background.color = new Color(0.05f, 0.07f, 0.09f, 0.82f);
-        background.raycastTarget = false;
+        // The slider root must receive pointer events when the user presses the track.
+        background.raycastTarget = true;
 
         Slider slider = sliderObject.GetComponent<Slider>();
         slider.direction = direction;
