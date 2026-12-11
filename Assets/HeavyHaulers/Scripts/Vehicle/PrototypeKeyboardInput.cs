@@ -9,6 +9,7 @@ namespace HeavyHaulers.Vehicle
         private TruckVehicleController truck;
         private int selectedGear = 1;
         private bool keyboardPedalsWereActive;
+        private bool keyboardSteeringWasActive;
 
         private void Awake()
         {
@@ -33,7 +34,10 @@ namespace HeavyHaulers.Vehicle
                 truck.SetControls(throttle, brake);
             keyboardPedalsWereActive = keyboardPedalsActive;
 
-            truck.SetSteering(steering);
+            bool keyboardSteeringActive = steering != 0f;
+            if (keyboardSteeringActive || keyboardSteeringWasActive)
+                truck.SetSteering(steering);
+            keyboardSteeringWasActive = keyboardSteeringActive;
             truck.SetHandbrake(keyboard.sKey.isPressed);
 
             bool gearRequested = false;
