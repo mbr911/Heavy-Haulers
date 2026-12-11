@@ -691,34 +691,27 @@ public sealed class DAF1600F218Setup : EditorWindow
         if (font == null)
             throw new Exception("Unity's built-in UI font could not be loaded.");
 
-        GameObject telemetryPanel = new GameObject("TelemetryPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        telemetryPanel.transform.SetParent(ui, false);
-        RectTransform panelRect = telemetryPanel.GetComponent<RectTransform>();
-        panelRect.anchorMin = new Vector2(0f, 1f);
-        panelRect.anchorMax = new Vector2(0f, 1f);
-        panelRect.pivot = new Vector2(0f, 1f);
-        panelRect.anchoredPosition = new Vector2(32f, -28f);
-        panelRect.sizeDelta = new Vector2(610f, 210f);
-        telemetryPanel.GetComponent<Image>().color = new Color(0.035f, 0.05f, 0.065f, 0.78f);
-
-        Text speed = CreateText(telemetryPanel.transform, "Speed", "0.0 km/h", font, 34, TextAnchor.MiddleLeft,
-            new Vector2(18f, -12f), new Vector2(250f, 48f), new Vector2(0f, 1f));
-        Text rpm = CreateText(telemetryPanel.transform, "RPM", "650 rpm", font, 22, TextAnchor.MiddleLeft,
-            new Vector2(18f, -64f), new Vector2(250f, 38f), new Vector2(0f, 1f));
-        Text gear = CreateText(telemetryPanel.transform, "Gear", "1 | AUTO", font, 22, TextAnchor.MiddleLeft,
-            new Vector2(18f, -106f), new Vector2(250f, 38f), new Vector2(0f, 1f));
-        Text fuel = CreateText(telemetryPanel.transform, "Fuel", "Fuel: 102 L", font, 20, TextAnchor.MiddleLeft,
-            new Vector2(300f, -12f), new Vector2(280f, 38f), new Vector2(0f, 1f));
-        Text payload = CreateText(telemetryPanel.transform, "Payload", "Payload: 0 kg", font, 18, TextAnchor.MiddleLeft,
-            new Vector2(300f, -52f), new Vector2(280f, 38f), new Vector2(0f, 1f));
-        Text engineTemp = CreateText(telemetryPanel.transform, "EngineTemp", "Engine: 85 C", font, 18, TextAnchor.MiddleLeft,
-            new Vector2(300f, -92f), new Vector2(280f, 34f), new Vector2(0f, 1f));
-        Text clutchTemp = CreateText(telemetryPanel.transform, "ClutchTemp", "Clutch: 45 C", font, 18, TextAnchor.MiddleLeft,
-            new Vector2(300f, -128f), new Vector2(280f, 34f), new Vector2(0f, 1f));
-        Text air = CreateText(telemetryPanel.transform, "Air", "Air: not monitored", font, 16, TextAnchor.MiddleLeft,
-            new Vector2(18f, -152f), new Vector2(260f, 32f), new Vector2(0f, 1f));
-        Text warnings = CreateText(telemetryPanel.transform, "Warnings", "", font, 16, TextAnchor.MiddleLeft,
-            new Vector2(18f, -180f), new Vector2(570f, 28f), new Vector2(0f, 1f));
+        // Compact telemetry stays in the upper-left and never competes with the driving controls.
+        GameObject telemetryPanel = CreateHudPanel(ui, "TelemetryPanel",
+            new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(520f, 154f));
+        Text speed = CreateText(telemetryPanel.transform, "Speed", "0 km/h", font, 38,
+            TextAnchor.MiddleLeft, new Vector2(18f, -8f), new Vector2(220f, 54f), new Vector2(0f, 1f));
+        Text rpm = CreateText(telemetryPanel.transform, "RPM", "650 rpm", font, 20,
+            TextAnchor.MiddleLeft, new Vector2(18f, -65f), new Vector2(210f, 32f), new Vector2(0f, 1f));
+        Text gear = CreateText(telemetryPanel.transform, "Gear", "1 | AUTO", font, 20,
+            TextAnchor.MiddleLeft, new Vector2(18f, -105f), new Vector2(210f, 30f), new Vector2(0f, 1f));
+        Text fuel = CreateText(telemetryPanel.transform, "Fuel", "Fuel: 102 L", font, 18,
+            TextAnchor.MiddleLeft, new Vector2(270f, -12f), new Vector2(230f, 30f), new Vector2(0f, 1f));
+        Text payload = CreateText(telemetryPanel.transform, "Payload", "Load: 0 kg", font, 17,
+            TextAnchor.MiddleLeft, new Vector2(270f, -48f), new Vector2(230f, 28f), new Vector2(0f, 1f));
+        Text engineTemp = CreateText(telemetryPanel.transform, "EngineTemp", "Engine: 85 C", font, 17,
+            TextAnchor.MiddleLeft, new Vector2(270f, -82f), new Vector2(230f, 28f), new Vector2(0f, 1f));
+        Text clutchTemp = CreateText(telemetryPanel.transform, "ClutchTemp", "Clutch: 45 C", font, 16,
+            TextAnchor.MiddleLeft, new Vector2(270f, -116f), new Vector2(230f, 26f), new Vector2(0f, 1f));
+        Text air = CreateText(telemetryPanel.transform, "Air", "Air: --", font, 15,
+            TextAnchor.MiddleLeft, new Vector2(18f, -132f), new Vector2(210f, 24f), new Vector2(0f, 1f));
+        Text warnings = CreateText(telemetryPanel.transform, "Warnings", "", font, 15,
+            TextAnchor.MiddleLeft, new Vector2(270f, -138f), new Vector2(230f, 24f), new Vector2(0f, 1f));
 
         TruckTelemetryHUD telemetry = canvas.gameObject.AddComponent<TruckTelemetryHUD>();
         SerializedObject telemetryData = new SerializedObject(telemetry);
@@ -734,36 +727,61 @@ public sealed class DAF1600F218Setup : EditorWindow
         telemetryData.FindProperty("warningsText").objectReferenceValue = warnings;
         telemetryData.ApplyModifiedPropertiesWithoutUndo();
 
-        Slider steering = CreateSlider(ui, "Steering", new Vector2(0.5f, 0f),
-            new Vector2(0f, 62f), new Vector2(520f, 78f), Slider.Direction.LeftToRight, font, "STEER");
+        // Truckers of Europe-style driving layout: wheel on the left, pedals on the right.
+        Slider steering = CreateSlider(ui, "SteeringWheelInput",
+            new Vector2(0f, 0f), new Vector2(205f, 54f), new Vector2(330f, 330f),
+            Slider.Direction.LeftToRight, font, "");
         steering.minValue = -1f;
         steering.maxValue = 1f;
         steering.SetValueWithoutNotify(0f);
-        Slider throttle = CreateSlider(ui, "Throttle", new Vector2(1f, 0f),
-            new Vector2(-270f, 215f), new Vector2(105f, 330f), Slider.Direction.BottomToTop, font, "THROTTLE");
-        Slider brake = CreateSlider(ui, "ServiceBrake", new Vector2(1f, 0f),
-            new Vector2(-135f, 215f), new Vector2(105f, 330f), Slider.Direction.BottomToTop, font, "BRAKE");
-        Slider clutch = CreateSlider(ui, "Clutch", new Vector2(1f, 0f),
-            new Vector2(-405f, 215f), new Vector2(90f, 300f), Slider.Direction.BottomToTop, font, "CLUTCH");
+        Image steeringTrack = steering.GetComponent<Image>();
+        if (steeringTrack != null) steeringTrack.color = new Color(0f, 0f, 0f, 0.015f);
+        Image steeringFill = steering.fillRect == null ? null : steering.fillRect.GetComponent<Image>();
+        if (steeringFill != null) steeringFill.color = new Color(0f, 0f, 0f, 0.015f);
+        Image steeringHandle = steering.handleRect == null ? null : steering.handleRect.GetComponent<Image>();
+        if (steeringHandle != null) steeringHandle.color = new Color(1f, 1f, 1f, 0.015f);
 
-        Button gearUp = CreateButton(ui, "GearUp", "GEAR +", new Vector2(0f, 0f), new Vector2(100f, 150f),
-            new Vector2(150f, 72f), font);
-        Button gearDown = CreateButton(ui, "GearDown", "GEAR -", new Vector2(0f, 0f), new Vector2(265f, 150f),
-            new Vector2(150f, 72f), font);
-        Button reverse = CreateButton(ui, "Reverse", "REVERSE", new Vector2(0f, 0f), new Vector2(100f, 65f),
-            new Vector2(150f, 72f), font);
-        Button neutral = CreateButton(ui, "Neutral", "NEUTRAL", new Vector2(0f, 0f), new Vector2(265f, 65f),
-            new Vector2(150f, 72f), font);
-        Button mode = CreateButton(ui, "TransmissionMode", "AUTO / MANUAL", new Vector2(0f, 0f),
-            new Vector2(440f, 65f), new Vector2(190f, 72f), font);
-        Button raise = CreateButton(ui, "RaiseDumpBody", "RAISE BODY", new Vector2(1f, 1f),
-            new Vector2(-155f, -95f), new Vector2(190f, 70f), font);
-        Button lower = CreateButton(ui, "LowerDumpBody", "LOWER BODY", new Vector2(1f, 1f),
-            new Vector2(-155f, -180f), new Vector2(190f, 70f), font);
-        Text gearFeedback = CreateText(ui, "GearFeedback", "GEAR 1", font, 18, TextAnchor.MiddleCenter,
-            new Vector2(350f, 245f), new Vector2(220f, 42f), new Vector2(0f, 0f));
-        Text modeFeedback = CreateText(ui, "ModeFeedback", "AUTO", font, 18, TextAnchor.MiddleCenter,
-            new Vector2(350f, 205f), new Vector2(220f, 36f), new Vector2(0f, 0f));
+        RectTransform wheelVisual = CreateSteeringWheelGraphic(steering.transform);
+        TruckSteeringWheelVisual wheelAnimator = steering.gameObject.AddComponent<TruckSteeringWheelVisual>();
+        wheelAnimator.Configure(steering, wheelVisual);
+
+        // Pedals are grouped together on the lower-right. Clutch appears only in manual mode.
+        Slider clutch = CreateSlider(ui, "Clutch", new Vector2(1f, 0f),
+            new Vector2(-365f, 58f), new Vector2(92f, 270f),
+            Slider.Direction.BottomToTop, font, "CLUTCH");
+        Slider brake = CreateSlider(ui, "ServiceBrake", new Vector2(1f, 0f),
+            new Vector2(-230f, 58f), new Vector2(104f, 300f),
+            Slider.Direction.BottomToTop, font, "BRAKE");
+        Slider throttle = CreateSlider(ui, "Throttle", new Vector2(1f, 0f),
+            new Vector2(-95f, 58f), new Vector2(104f, 300f),
+            Slider.Direction.BottomToTop, font, "GAS");
+
+        // Gear selection sits between the wheel and pedals, above the lower screen edge.
+        GameObject gearPanel = CreateHudPanel(ui, "TransmissionPanel",
+            new Vector2(0.5f, 0f), new Vector2(430f, 42f), new Vector2(520f, 180f));
+        Button gearUp = CreateButton(gearPanel.transform, "GearUp", "GEAR +",
+            new Vector2(0f, 1f), new Vector2(14f, -12f), new Vector2(145f, 66f), font);
+        Button gearDown = CreateButton(gearPanel.transform, "GearDown", "GEAR -",
+            new Vector2(0f, 1f), new Vector2(170f, -12f), new Vector2(145f, 66f), font);
+        Button reverse = CreateButton(gearPanel.transform, "Reverse", "REVERSE",
+            new Vector2(0f, 1f), new Vector2(14f, -94f), new Vector2(145f, 66f), font);
+        Button neutral = CreateButton(gearPanel.transform, "Neutral", "NEUTRAL",
+            new Vector2(0f, 1f), new Vector2(170f, -94f), new Vector2(145f, 66f), font);
+        Button mode = CreateButton(gearPanel.transform, "TransmissionMode", "AUTO / MANUAL",
+            new Vector2(1f, 1f), new Vector2(-12f, -52f), new Vector2(185f, 66f), font);
+
+        Button raise = CreateButton(ui, "RaiseDumpBody", "RAISE BODY",
+            new Vector2(1f, 1f), new Vector2(-135f, -115f), new Vector2(190f, 64f), font);
+        Button lower = CreateButton(ui, "LowerDumpBody", "LOWER BODY",
+            new Vector2(1f, 1f), new Vector2(-135f, -192f), new Vector2(190f, 64f), font);
+
+        Text gearFeedback = CreateText(ui, "GearFeedback", "GEAR 1", font, 17,
+            TextAnchor.MiddleCenter, new Vector2(0f, 0f), new Vector2(180f, 30f), new Vector2(0.5f, 0f));
+        Text modeFeedback = CreateText(ui, "ModeFeedback", "AUTO", font, 17,
+            TextAnchor.MiddleCenter, new Vector2(0f, 0f), new Vector2(180f, 28f), new Vector2(0.5f, 0f));
+        RectTransform gearFeedbackRect = gearFeedback.rectTransform;
+        gearFeedbackRect.anchoredPosition = new Vector2(830f, 12f);
+        modeFeedback.rectTransform.anchoredPosition = new Vector2(830f, 42f);
 
         TruckTouchDrivingInput touch = truck.AddComponent<TruckTouchDrivingInput>();
         SerializedObject touchData = new SerializedObject(touch);
@@ -791,6 +809,86 @@ public sealed class DAF1600F218Setup : EditorWindow
         TruckDumpBodyController dump = truck.GetComponent<TruckDumpBodyController>();
         UnityEventTools.AddBoolPersistentListener(raise.onClick, dump.SetRaiseCommand, true);
         UnityEventTools.AddBoolPersistentListener(lower.onClick, dump.SetRaiseCommand, false);
+    }
+
+    private static GameObject CreateHudPanel(Transform parent, string name,
+        Vector2 anchor, Vector2 position, Vector2 size)
+    {
+        GameObject panel = new GameObject(name,
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        panel.transform.SetParent(parent, false);
+        RectTransform rect = panel.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.pivot = new Vector2(anchor.x, anchor.y);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        Image image = panel.GetComponent<Image>();
+        image.color = new Color(0.025f, 0.04f, 0.055f, 0.78f);
+        image.raycastTarget = false;
+        return panel;
+    }
+
+    private static RectTransform CreateSteeringWheelGraphic(Transform parent)
+    {
+        GameObject root = new GameObject("SteeringWheelGraphic", typeof(RectTransform));
+        root.transform.SetParent(parent, false);
+        RectTransform rootRect = root.GetComponent<RectTransform>();
+        rootRect.anchorMin = new Vector2(0.5f, 0.5f);
+        rootRect.anchorMax = new Vector2(0.5f, 0.5f);
+        rootRect.pivot = new Vector2(0.5f, 0.5f);
+        rootRect.anchoredPosition = Vector2.zero;
+        rootRect.sizeDelta = new Vector2(286f, 286f);
+
+        Sprite knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+        CreateWheelDisc(root.transform, "WheelOuter", new Vector2(286f, 286f),
+            new Color(0.025f, 0.03f, 0.035f, 0.96f), knob);
+        CreateWheelDisc(root.transform, "WheelInner", new Vector2(244f, 244f),
+            new Color(0.16f, 0.18f, 0.19f, 1f), knob);
+        CreateWheelSpoke(root.transform, "TopSpoke", new Vector2(20f, 100f),
+            new Vector2(0f, 58f), 0f);
+        CreateWheelSpoke(root.transform, "LeftSpoke", new Vector2(20f, 94f),
+            new Vector2(-48f, -40f), 132f);
+        CreateWheelSpoke(root.transform, "RightSpoke", new Vector2(20f, 94f),
+            new Vector2(48f, -40f), -132f);
+        CreateWheelDisc(root.transform, "WheelHub", new Vector2(82f, 82f),
+            new Color(0.045f, 0.055f, 0.06f, 1f), knob);
+        return rootRect;
+    }
+
+    private static void CreateWheelDisc(Transform parent, string name, Vector2 size, Color color, Sprite sprite)
+    {
+        GameObject imageObject = new GameObject(name,
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        imageObject.transform.SetParent(parent, false);
+        RectTransform rect = imageObject.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = size;
+        Image image = imageObject.GetComponent<Image>();
+        image.sprite = sprite;
+        image.color = color;
+        image.raycastTarget = false;
+    }
+
+    private static void CreateWheelSpoke(Transform parent, string name, Vector2 size,
+        Vector2 position, float rotation)
+    {
+        GameObject imageObject = new GameObject(name,
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        imageObject.transform.SetParent(parent, false);
+        RectTransform rect = imageObject.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        rect.localRotation = Quaternion.Euler(0f, 0f, rotation);
+        Image image = imageObject.GetComponent<Image>();
+        image.color = new Color(0.045f, 0.055f, 0.06f, 1f);
+        image.raycastTarget = false;
     }
 
     private static void ConfigurePedal(SerializedProperty binding, TruckPedalKind kind, Slider slider)
