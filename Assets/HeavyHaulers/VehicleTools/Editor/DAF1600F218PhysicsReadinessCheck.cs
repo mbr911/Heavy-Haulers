@@ -66,6 +66,77 @@ public static class DAF1600F218PhysicsReadinessCheck
                     }
                 }
 
+                if (allWheels != null && allWheels.arraySize == 4)
+                {
+                    WheelCollider frontLeft =
+                        allWheels.GetArrayElementAtIndex(0).objectReferenceValue as WheelCollider;
+                    WheelCollider frontRight =
+                        allWheels.GetArrayElementAtIndex(1).objectReferenceValue as WheelCollider;
+                    WheelCollider rearLeft =
+                        allWheels.GetArrayElementAtIndex(2).objectReferenceValue as WheelCollider;
+                    WheelCollider rearRight =
+                        allWheels.GetArrayElementAtIndex(3).objectReferenceValue as WheelCollider;
+                    Transform modelVisuals = contents.transform.Find("ModelVisuals");
+
+                    if (frontLeft != null && frontRight != null && rearLeft != null && rearRight != null)
+                    {
+                        Vector3 frontAxle = (frontLeft.transform.position + frontRight.transform.position) * 0.5f;
+                        Vector3 rearAxle = (rearLeft.transform.position + rearRight.transform.position) * 0.5f;
+                        Vector3 expectedForward =
+                            Vector3.ProjectOnPlane(frontAxle - rearAxle, Vector3.up).normalized;
+
+                        if (modelVisuals == null)
+                        {
+                            issues.Add("ModelVisuals is missing; the DAF body orientation cannot be validated.");
+                        }
+                        else if (Vector3.Dot(modelVisuals.forward, expectedForward) < 0.999f)
+                        {
+                            issues.Add(
+                                "ModelVisuals forward does not match the front-to-rear axle direction. " +
+                                "Rebuild the DAF truck prefab to apply the current orientation conversion.");
+                        }
+
+                        Transform cab = modelVisuals == null ? null : modelVisuals.Find("model_part19");
+                        if (cab == null)
+                        {
+                            issues.Add("The DAF cab mesh (model_part19) is missing from ModelVisuals.");
+                        }
+                        else
+                        {
+                            Renderer[] cabRenderers = cab.GetComponentsInChildren<Renderer>(true);
+                            bool hasCabBounds = false;
+                            Bounds cabBounds = new Bounds();
+                            foreach (Renderer renderer in cabRenderers)
+                            {
+                                if (!hasCabBounds)
+                                {
+                                    cabBounds = renderer.bounds;
+                                    hasCabBounds = true;
+                                }
+                                else
+                                {
+                                    cabBounds.Encapsulate(renderer.bounds);
+                                }
+                            }
+
+                            if (!hasCabBounds)
+                            {
+                                issues.Add("The DAF cab mesh has no Renderer bounds for orientation validation.");
+                            }
+                            else
+                            {
+                                Vector3 cabDirection =
+                                    Vector3.ProjectOnPlane(cabBounds.center - frontAxle, Vector3.up);
+                                if (cabDirection.sqrMagnitude < 0.0001f ||
+                                    Vector3.Dot(cabDirection.normalized, expectedForward) < 0.5f)
+                                    issues.Add(
+                                        "The DAF cab geometry is not ahead of the configured front axle. " +
+                                        "Check the model part assignments and rebuild the prefab.");
+                            }
+                        }
+                    }
+                }
+
                 if (axleGroups != null)
                 {
                     for (int i = 0; i < axleGroups.arraySize; i++)
