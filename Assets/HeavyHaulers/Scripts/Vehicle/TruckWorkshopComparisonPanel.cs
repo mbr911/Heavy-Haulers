@@ -58,6 +58,16 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public void ClearPreview()
+        {
+            pendingPartId = null;
+            if (partTitle != null)
+                PlayerTextLocalization.Set(partTitle, "workshop.screen.select_part");
+            if (partDetails != null)
+                PlayerTextLocalization.Set(partDetails, "workshop.screen.select_part_hint");
+            SetButtons(false, false);
+        }
+
         public bool ShowRemovalPreview(string partId)
         {
             if (workshop == null) return ShowError("Workshop system is not assigned.");
