@@ -744,7 +744,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         telemetryData.ApplyModifiedPropertiesWithoutUndo();
 
         // Truckers of Europe-style driving layout: wheel on the left, pedals on the right.
-        TruckSteeringWheelTouchInput wheelTouch = CreateSteeringWheelControl(
+        CreateSteeringWheelControl(
             ui, vehicle, new Vector2(205f, 54f), new Vector2(330f, 330f));
 
         // Pedals are grouped together on the lower-right. Clutch appears only in manual mode.
@@ -778,6 +778,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         SerializedObject handbrakeData = new SerializedObject(handbrakeInput);
         handbrakeData.FindProperty("vehicle").objectReferenceValue = vehicle;
         handbrakeData.FindProperty("handbrakeButton").objectReferenceValue = handbrake;
+        handbrakeData.FindProperty("statusText").objectReferenceValue = handbrake.GetComponentInChildren<Text>();
         handbrakeData.ApplyModifiedPropertiesWithoutUndo();
 
         Button raise = CreateButton(ui, "RaiseDumpBody", "RAISE BODY",
