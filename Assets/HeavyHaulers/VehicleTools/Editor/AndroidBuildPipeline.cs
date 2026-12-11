@@ -77,7 +77,24 @@ namespace HeavyHaulers.Editor
             if (!File.Exists(OutputPath) || new FileInfo(OutputPath).Length <= 0)
                 throw new FileNotFoundException("Unity reported a successful build but the APK file is missing or empty.", OutputPath);
 
-            Debug.Log("[HeavyHaulers CI] APK created: " + Path.GetFullPath(OutputPath));
+            Debug.Log("[Heavy Haulers] Android development APK created: " + Path.GetFullPath(OutputPath));
+            if (!Application.isBatchMode)
+                EditorUtility.DisplayDialog("Heavy Haulers APK ready",
+                    "Development APK created successfully:\n" + Path.GetFullPath(OutputPath), "OK");
+        }
+
+        private static void ValidateDafSourceParts()
+        {
+            const string partsFolder = "Assets/HeavyHaulers/Vehicles/DAF1600F218/Models/LOD0_Parts";
+            for (int i = 0; i < 24; i++)
+            {
+                string partPath = partsFolder + "/model_part" + i + ".obj";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(partPath) == null)
+                    throw new FileNotFoundException(
+                        "The first Android APK requires all 24 imported DAF OBJ parts. Missing or not yet imported: " + partPath,
+                        partPath);
+            }
+        }
         }
     }
 }
