@@ -182,7 +182,7 @@ namespace HeavyHaulers.Vehicle
                 {
                     TruckSliderReleaseHandler releaseHandler = binding.slider.GetComponent<TruckSliderReleaseHandler>();
                     if (releaseHandler == null || !releaseHandler.IsPointerHeld)
-                        binding.slider.SetValueWithoutNotify(value);
+                        binding.slider.SetValueWithoutNotify(binding.smoothedValue);
                 }
             }
         }
