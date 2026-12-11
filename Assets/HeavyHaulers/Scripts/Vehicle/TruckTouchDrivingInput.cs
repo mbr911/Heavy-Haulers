@@ -37,6 +37,8 @@ namespace HeavyHaulers.Vehicle
                 steeringSlider.minValue = -1f;
                 steeringSlider.maxValue = 1f;
                 steeringSlider.wholeNumbers = false;
+                steeringSlider.SetValueWithoutNotify(0f);
+                steeringSlider.interactable = true;
                 steeringSlider.onValueChanged.AddListener(ApplySteering);
             }
 
