@@ -53,10 +53,99 @@
         "loadedBrakeDistance100To0M": null,
         "gradeabilityPercent": null
       },
-      "confidence": "engine family and approximate variant power retained from project reference; exact gearbox, axle, torque curve and chassis variant require source verification The May 1971 F1600 DF/DTD factory instruction book lists AK S-35/2 with fifth direct or overdrive, 310 mm DF / 350 mm DTD clutch diameters and three brake architectures; exact F218 chassis/engine/gearbox variant remains unresolved.",
+      "confidence": "DAF F1600 family options are now exposed in the workshop for prototype testing. This does not establish the selected F218 serial build or prove every engine/gearbox/axle combination is interchangeable. Exact mounting interfaces, axle code and full engine torque curve remain unverified.",
       "sources": [
         "https://www.oudedaftechniek.nl/wp-content/uploads/2021/05/Daf-F-1600-DF-DTD-Instructieboekje.pdf"
-      ]
+      ],
+      "factoryConfigurationOptions": {
+        "engines": [
+          {
+            "id": "daf-engine-df615",
+            "model": "DF615",
+            "displacementL": 6.17,
+            "cylinders": 6,
+            "aspiration": "naturally aspirated",
+            "ratedPowerDIN_PS": 126,
+            "ratedPowerMechanicalHp": 124.3,
+            "peakTorqueNm": 382.46,
+            "peakTorqueRpm": 1400,
+            "redlineRpm": 2600,
+            "clutchDiameterMm": 310,
+            "source": "DAF F1600 DF/DTD factory instruction book, May 1971",
+            "fitmentStatus": "F1600-family option; exact F218 engine serial unconfirmed"
+          },
+          {
+            "id": "daf-engine-dtd615",
+            "model": "DTD615",
+            "displacementL": 6.17,
+            "cylinders": 6,
+            "aspiration": "turbocharged",
+            "ratedPowerDIN_PS": 136,
+            "ratedPowerMechanicalHp": 134.1,
+            "peakTorqueNm": 451.1,
+            "peakTorqueRpm": 1500,
+            "redlineRpm": 2800,
+            "clutchDiameterMm": 350,
+            "source": "DAF F1600 DF/DTD factory instruction book, May 1971",
+            "fitmentStatus": "F1600-family option; exact F218 engine serial and turbo plumbing unconfirmed"
+          }
+        ],
+        "gearboxes": [
+          {
+            "id": "daf-gearbox-ak5-35-2",
+            "model": "AK5-35/2",
+            "forwardGears": 5,
+            "forwardRatios": [
+              7.65,
+              4.03,
+              2.26,
+              1.42,
+              1
+            ],
+            "reverseRatio": 6.86,
+            "source": "DAF F1600 DF/DTD factory instruction book, May 1971",
+            "fitmentStatus": "family-level selector; exact F218 gearbox code unconfirmed"
+          },
+          {
+            "id": "daf-gearbox-s5-35-2",
+            "model": "S5-35/2",
+            "forwardGears": 5,
+            "forwardRatios": [
+              7.65,
+              4.03,
+              2.26,
+              1.42,
+              1
+            ],
+            "reverseRatio": 6.86,
+            "source": "DAF F1600 DF/DTD factory instruction book, May 1971",
+            "fitmentStatus": "family-level selector; exact F218 gearbox code unconfirmed"
+          }
+        ],
+        "rearAxles": [
+          {
+            "id": "daf-axle-1635-ts",
+            "model": "1635 TS",
+            "runtimeEffect": "saved selector only; no differential internals or axle visuals changed",
+            "source": "DAF F1600 parts reference",
+            "fitmentStatus": "exact F218 axle serial unconfirmed"
+          },
+          {
+            "id": "daf-axle-1635-ss",
+            "model": "1635 SS",
+            "runtimeEffect": "saved selector only; no differential internals or axle visuals changed",
+            "source": "DAF F1600 parts reference",
+            "fitmentStatus": "exact F218 axle serial unconfirmed"
+          }
+        ],
+        "finalDriveRatios": [
+          5.14,
+          5.72,
+          6.33
+        ],
+        "finalDriveSource": "DAF F1600 DF/DTD factory instruction book, May 1971",
+        "torqueCurveStatus": "full measured curve unavailable; runtime uses provisional single-peak curve shape"
+      }
     },
     {
       "id": "toyota-da116-1976",
