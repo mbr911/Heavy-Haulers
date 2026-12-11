@@ -960,6 +960,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         panelRect.offsetMin = Vector2.zero;
         panelRect.offsetMax = Vector2.zero;
         panel.GetComponent<Image>().raycastTarget = true;
+        panel.SetActive(false);
 
         Text heading = CreateText(panel.transform, "WorkshopHeading", "DAF 1600 F218 - FACTORY POWERTRAIN OPTIONS",
             font, 24, TextAnchor.MiddleLeft, new Vector2(22f, -12f), new Vector2(690f, 48f), new Vector2(0f, 1f));
@@ -988,8 +989,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         Button partButtonPrefab = CreateButton(panel.transform, "DafWorkshopPartButtonTemplate", "PART",
             new Vector2(1f, 0f), new Vector2(-1200f, -1200f), new Vector2(2f, 2f), font);
         LayoutElement partButtonLayout = partButtonPrefab.gameObject.AddComponent<LayoutElement>();
-        partButtonLayout.minHeight = 58f;
-        partButtonLayout.preferredHeight = 58f;
+        partButtonLayout.minHeight = 54f;
+        partButtonLayout.preferredHeight = 54f;
         partButtonLayout.flexibleWidth = 1f;
         partButtonPrefab.GetComponent<Image>().color = new Color(0.12f, 0.18f, 0.23f, 0.96f);
 
@@ -1033,7 +1034,10 @@ public sealed class DAF1600F218Setup : EditorWindow
         comparisonData.FindProperty("removeButton").objectReferenceValue = removeButton;
         comparisonData.ApplyModifiedPropertiesWithoutUndo();
 
-        panel.SetActive(false);
+        SerializedObject updatedPartListData = new SerializedObject(partList);
+        updatedPartListData.FindProperty("comparisonPanel").objectReferenceValue = comparison;
+        updatedPartListData.ApplyModifiedPropertiesWithoutUndo();
+
         openButton.onClick.AddListener(() =>
         {
             workshop.BeginWorkshopSession(true);
