@@ -34,6 +34,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button resetLayoutButton;
 
         [SerializeField] private Text feedbackLabel;
+        [SerializeField] private CompanyCareerScreenRouter screenRouter;
 
         private void Awake()
         {
@@ -73,6 +74,12 @@ namespace HeavyHaulers.Vehicle
             UnbindEvents();
             if (hudLayoutEditor != null)
                 hudLayoutEditor.SetEditMode(false);
+        }
+
+        public void ReturnToPreviousScreen()
+        {
+            if (screenRouter != null)
+                screenRouter.ReturnToPreviousPanel();
         }
 
         public void SelectArabic()
