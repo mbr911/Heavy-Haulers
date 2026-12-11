@@ -123,7 +123,12 @@ namespace HeavyHaulers.Vehicle
                     binding.rawValue = 0f;
                     binding.smoothedValue = 0f;
                     if (binding.slider != null)
+                    {
+                        TruckSliderReleaseHandler releaseHandler = binding.slider.GetComponent<TruckSliderReleaseHandler>();
+                        if (releaseHandler != null)
+                            releaseHandler.ResetPointers();
                         binding.slider.SetValueWithoutNotify(0f);
+                    }
                     if (binding.button != null)
                         binding.button.Release();
                 }
