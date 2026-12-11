@@ -95,8 +95,10 @@ namespace HeavyHaulers.Vehicle
             string reason = string.Empty;
             bool canRaise = relevant && dumpBody.IsLowered &&
                 dumpBody.CanBeginRaise(out reason);
-            bool showRaise = relevant && dumpBody.IsLowered;
-            bool showLower = relevant && !dumpBody.IsLowered;
+            // Keep dump-body controls hidden until the truck is stationary at the configured threshold.
+            bool stopped = vehicle.SpeedKph <= Mathf.Max(0f, stationarySpeedKph);
+            bool showRaise = relevant && stopped && dumpBody.IsLowered;
+            bool showLower = relevant && stopped && !dumpBody.IsLowered;
             string lowerReason = string.Empty;
             bool canLower = showLower && dumpBody.CanBeginLower(out lowerReason);
 
