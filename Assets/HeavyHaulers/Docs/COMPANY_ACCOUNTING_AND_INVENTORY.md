@@ -71,3 +71,11 @@ The repository currently has no authored Unity scenes or prefabs, so no producti
 - Prototype default: 3,600 gameplay seconds per business day. This is configurable in the component and must be balanced after the final game clock is designed.
 - The partial day timer is not yet saved between app processes. No offline payroll or procurement is simulated. The game clock's visual time-of-day and lighting remain separate future integration work.
 - Editor tests cover elapsed-time accumulation, multiple-day catch-up calculations and invalid time values. They are source tests until executed in Unity.
+
+## Business-save durability
+
+- Company business records are written to a temporary file and flushed before replacing the primary save.
+- A validated primary save is copied to a temporary backup and validated before it becomes the recovery backup.
+- The previous primary is retained during replacement until the new file has been read back and validated. If promotion or verification fails, the previous primary is restored.
+- An invalid primary is never promoted over the last known-good backup.
+- Focused Edit Mode tests cover backup rotation, rejection of invalid data without overwriting the primary, and preservation of a known-good backup when the primary is corrupt. These tests remain pending execution in Unity.
