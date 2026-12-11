@@ -141,6 +141,7 @@ namespace HeavyHaulers.Vehicle
 
         private void CreateNewCareer()
         {
+            // The save system archives the old career before committing a replacement.
             if (!companySave.CreateNewCareerPreservingExisting(
                 startingFunds, starterTruckId, out string archivePath, out string error))
             {
