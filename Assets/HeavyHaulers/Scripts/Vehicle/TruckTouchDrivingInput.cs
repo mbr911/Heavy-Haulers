@@ -111,7 +111,11 @@ namespace HeavyHaulers.Vehicle
         private void ResetTouchInputs()
         {
             if (steeringSlider != null)
+            {
+                if (steeringReleaseHandler != null)
+                    steeringReleaseHandler.ResetPointers();
                 steeringSlider.SetValueWithoutNotify(0f);
+            }
             if (vehicle != null)
                 vehicle.SetSteering(0f);
         }
