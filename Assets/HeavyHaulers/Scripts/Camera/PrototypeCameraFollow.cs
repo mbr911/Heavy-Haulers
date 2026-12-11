@@ -24,7 +24,7 @@ namespace HeavyHaulers.CameraSystem
         [SerializeField, Min(0.01f)] private float pinchZoomScale = 0.025f;
         [SerializeField, Min(0.1f)] private float minimumDistance = 3.5f;
         [SerializeField, Min(0.1f)] private float maximumDistance = 22f;
-        [SerializeField, Min(0f)] private float idleReturnDelay = 4f;
+        [SerializeField, Min(0f)] private float movementReturnDelay = 2f;
         [SerializeField, Min(0.1f)] private float returnToDefaultSharpness = 3.5f;
 
         [Header("Follow")]
@@ -48,7 +48,7 @@ namespace HeavyHaulers.CameraSystem
         private float defaultPitch = 22f;
         private float defaultYaw;
         private Vector3 lastMousePosition;
-        private float lastCameraInteractionTime;
+        private float continuousMovementTime;
         private TruckVehicleController targetVehicle;
         private float reverseViewBlend;
         [SerializeField, Min(0.1f)] private float reverseViewTransitionSpeed = 3.5f;
@@ -109,7 +109,7 @@ namespace HeavyHaulers.CameraSystem
             pitch = defaultPitch;
             yaw = defaultYaw;
             distance = Mathf.Clamp(defaultDistance, minimumDistance, maximumDistance);
-            lastCameraInteractionTime = Time.unscaledTime;
+
             activeFingerId = -1;
             mouseDragging = false;
         }
@@ -119,7 +119,7 @@ namespace HeavyHaulers.CameraSystem
             defaultDistance = distance;
             defaultPitch = pitch;
             defaultYaw = yaw;
-            lastCameraInteractionTime = Time.unscaledTime;
+
             targetVehicle = target == null ? null : target.GetComponent<TruckVehicleController>();
             if (targetVehicle == null && target != null)
                 targetVehicle = target.GetComponentInParent<TruckVehicleController>();
@@ -183,7 +183,7 @@ namespace HeavyHaulers.CameraSystem
                         distance = Mathf.Clamp(distance - spread * pinchZoomScale,
                             minimumDistance, maximumDistance);
                         if (Mathf.Abs(spread) > 0.05f)
-                            RegisterCameraInteraction();
+
                         previousPinchDistance = currentDistance;
                     }
                 }
@@ -242,7 +242,7 @@ namespace HeavyHaulers.CameraSystem
             if (Mathf.Abs(scroll) > 0.001f && !IsScreenPositionOverUi())
             {
                 distance = Mathf.Clamp(distance - scroll * 0.8f, minimumDistance, maximumDistance);
-                RegisterCameraInteraction();
+
             }
         }
 
@@ -254,12 +254,7 @@ namespace HeavyHaulers.CameraSystem
             yaw += delta.x * orbitDegreesPerPixel;
             pitch = Mathf.Clamp(pitch - delta.y * orbitDegreesPerPixel,
                 MinimumPitch, MaximumPitch);
-            RegisterCameraInteraction();
-        }
 
-        private void RegisterCameraInteraction()
-        {
-            lastCameraInteractionTime = Time.unscaledTime;
         }
 
         private void UpdateReverseView()
@@ -275,7 +270,14 @@ namespace HeavyHaulers.CameraSystem
 
         private void UpdateAutomaticReturn()
         {
-            if (Time.unscaledTime - lastCameraInteractionTime < idleReturnDelay)
+            if (targetVehicle == null || targetVehicle.SpeedKph <= 0.5f)
+            {
+                continuousMovementTime = 0f;
+                return;
+            }
+
+            continuousMovementTime += Time.unscaledDeltaTime;
+            if (continuousMovementTime < movementReturnDelay)
                 return;
 
             float blend = 1f - Mathf.Exp(-returnToDefaultSharpness * Time.unscaledDeltaTime);
