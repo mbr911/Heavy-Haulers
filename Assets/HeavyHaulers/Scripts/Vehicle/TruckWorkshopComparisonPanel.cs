@@ -79,8 +79,8 @@ namespace HeavyHaulers.Vehicle
                 if (pendingRemoval)
                     PlayerTextLocalization.Set(partTitle, "workshop.title.remove", preview.PartName);
                 else if (preview.ReplacesInstalledPart)
-                    PlayerTextLocalization.Set(partTitle, "workshop.title.replacing",
-                        "workshop.title.install", preview.PartName, preview.ReplacedPartName);
+                    PlayerTextLocalization.Set(partTitle, "workshop.title.replace",
+                        preview.PartName, preview.ReplacedPartName);
                 else
                     PlayerTextLocalization.Set(partTitle, "workshop.title.install", preview.PartName);
             }
