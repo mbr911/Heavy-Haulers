@@ -129,6 +129,8 @@ namespace HeavyHaulers.Vehicle.Tests
             Assert.That(dtd.configuredEnginePeakTorqueNm, Is.EqualTo(451.10f).Within(0.1f));
             Assert.That(df.configuredEngineTurbocharged, Is.False);
             Assert.That(dtd.configuredEngineTurbocharged, Is.True);
+            Assert.That(df.configuredEngineClutchDiameterMm, Is.EqualTo(310f));
+            Assert.That(dtd.configuredEngineClutchDiameterMm, Is.EqualTo(350f));
 
             Assert.That(ak.slotId, Is.EqualTo("gearbox-assembly"));
             Assert.That(s5.slotId, Is.EqualTo(ak.slotId));
