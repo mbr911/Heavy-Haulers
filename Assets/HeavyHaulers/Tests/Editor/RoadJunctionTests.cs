@@ -2,6 +2,7 @@ using System;
 using HeavyHaulers.World;
 using NUnit.Framework;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace HeavyHaulers.Tests
 {
