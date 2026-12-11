@@ -231,6 +231,7 @@ namespace HeavyHaulers.Vehicle
         private bool pendingStateRestore;
         private bool persistenceBlocked;
         private WorkshopBuildSave pendingSave;
+        [SerializeField] private CompanySaveSystem careerSaveSystem;
 
         public IReadOnlyList<TruckWorkshopPart> Catalogue => catalogue;
         public IReadOnlyList<string> InstalledPartIds => installedPartIds;
@@ -1154,8 +1155,9 @@ namespace HeavyHaulers.Vehicle
 
             string json = null;
             bool loadedFromLegacyPlayerPrefs = false;
+            string careerJson = null;
             if (careerSaveSystem != null && careerSaveSystem.IsInitialized &&
-                careerSaveSystem.TryGetOwnedTruckVehicleStateJson(truckInstanceId, out string careerJson) &&
+                careerSaveSystem.TryGetOwnedTruckVehicleStateJson(truckInstanceId, out careerJson) &&
                 !string.IsNullOrWhiteSpace(careerJson))
             {
                 json = careerJson;
