@@ -19,6 +19,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text statusText;
         [Header("Delivery receipt")]
         [SerializeField] private GameObject deliveryReceiptPanel;
+        [SerializeField] private Text deliveryTitleText;
         [SerializeField] private Text deliveryVolumeText;
         [SerializeField] private Text deliveryRewardText;
         [SerializeField] private Text deliveryBalanceText;
@@ -45,6 +46,8 @@ namespace HeavyHaulers.Vehicle
                 returnToHubButton.onClick.AddListener(RequestReturnToHub);
             if (deliveryReceiptPanel != null)
                 deliveryReceiptPanel.SetActive(false);
+            PlayerTextLocalization.Set(nextContractButton == null ? null : nextContractButton.GetComponentInChildren<Text>(), "Next contract");
+            PlayerTextLocalization.Set(returnToHubButton == null ? null : returnToHubButton.GetComponentInChildren<Text>(), "Back to hub");
 
             Refresh();
         }
@@ -180,6 +183,7 @@ namespace HeavyHaulers.Vehicle
             if (deliveryReceiptPanel != null)
                 deliveryReceiptPanel.SetActive(true);
 
+            PlayerTextLocalization.Set(deliveryTitleText, "Contract completed.");
             PlayerTextLocalization.Set(deliveryVolumeText, "Delivered: {0} / {1} m3",
                 deliveredVolume.ToString("0.00"),
                 definition.RequiredVolumeCubicMetres.ToString("0.00"));
