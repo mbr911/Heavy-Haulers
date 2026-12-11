@@ -114,11 +114,8 @@ namespace HeavyHaulers.Vehicle
                         ? "Configuration selection is saved; no unlisted physical effects are assumed."
                         : preview.ConfigurationEffectSummary)
                     : "Vehicle physics modifiers are applied by the workshop system.";
-                string metricSummary = BuildDafMetricSummary(preview);
-                string description = string.IsNullOrWhiteSpace(metricSummary)
-                    ? preview.Description
-                    : preview.Description + "\n\n" + metricSummary;
-                PlayerTextLocalization.Set(partDetails, "workshop.details", description, prototypeLabel, preview.FitmentNote, priceLabel, effectLabel);
+                PlayerTextLocalization.Set(partDetails, "workshop.details",
+                    preview.Description, prototypeLabel, preview.FitmentNote, priceLabel, effectLabel);
             }
 
             if (rowsRoot != null)
@@ -131,6 +128,15 @@ namespace HeavyHaulers.Vehicle
             {
                 foreach (TruckWorkshopMetricDelta metric in preview.Metrics)
                 {
+                    if (metric == null)
+                        continue;
+                    if (preview.IsConfigurationOnly && preview.PartId != null &&
+                        preview.PartId.StartsWith("daf-", System.StringComparison.Ordinal) &&
+                        metric.metricId != "power" && metric.metricId != "torque" &&
+                        (metric.metricId == null ||
+                         !metric.metricId.StartsWith("daf_", System.StringComparison.Ordinal)))
+                        continue;
+
                     TruckWorkshopMetricRowUI row = Instantiate(metricRowPrefab, rowsRoot);
                     row.Bind(metric);
                 }
