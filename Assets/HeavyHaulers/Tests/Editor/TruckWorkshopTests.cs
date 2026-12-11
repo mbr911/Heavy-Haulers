@@ -43,6 +43,10 @@ namespace HeavyHaulers.Vehicle.Tests
         public void WorkshopCatalogueUsesUniquePartIdsAndValidSlots()
         {
             TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
+            TruckWorkshopPart[] dafFactoryParts = TruckWorkshopSystem.CreateDafFactoryConfigurationCatalogue();
+            Assert.That(dafFactoryParts.Length, Is.EqualTo(9));
+            foreach (TruckWorkshopPart dafPart in dafFactoryParts)
+                Assert.That(dafPart.partId.StartsWith("daf-"), Is.True);
             var ids = new HashSet<string>();
             Assert.That(parts.Length, Is.GreaterThanOrEqualTo(15));
 
