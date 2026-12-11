@@ -1394,7 +1394,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         // Subtle procedural normal detail gives paint, rubber and metal a more dimensional response.
         if (!name.Contains("Glass"))
         {
-            Texture2D normalTexture = EnsureNormalTexture(name + "_Normal", frequency,
+            Texture2D normalTexture = EnsureNormalTexture(name + "_Normal_v2", frequency,
                 name.Contains("Rubber") ? 5f : name.Contains("Metal") ? 2f : 0.8f);
             if (normalTexture != null && material.HasProperty("_BumpMap"))
             {
