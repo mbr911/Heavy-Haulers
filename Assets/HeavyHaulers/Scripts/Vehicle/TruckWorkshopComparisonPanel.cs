@@ -22,6 +22,7 @@ namespace HeavyHaulers.Vehicle
         private string pendingPartId;
         private bool pendingRemoval;
         private bool pendingConfigurationOnly;
+        private string pendingConfigurationEffectSummary;
 
         private void Awake()
         {
@@ -44,6 +45,7 @@ namespace HeavyHaulers.Vehicle
             pendingPartId = partId;
             pendingRemoval = false;
             pendingConfigurationOnly = preview.IsConfigurationOnly;
+            pendingConfigurationEffectSummary = preview.ConfigurationEffectSummary;
             Render(preview);
             SetButtons(true, false);
             return true;
@@ -83,7 +85,9 @@ namespace HeavyHaulers.Vehicle
                             ? "Price on request (supplier quote required)"
                             : $"Verified market price: {preview.PurchasePriceFundUnits:N0} SDG";
                 string effectLabel = preview.IsConfigurationOnly
-                    ? "Configuration saved only; tyre visuals, WheelCollider radius, CTIS pressure profile and vehicle physics are not changed yet."
+                    ? (string.IsNullOrWhiteSpace(preview.ConfigurationEffectSummary)
+                        ? "Configuration selection is saved; no unlisted physical effects are assumed."
+                        : preview.ConfigurationEffectSummary)
                     : "Vehicle physics modifiers are applied by the workshop system.";
                 PlayerTextLocalization.Set(partDetails, "workshop.details", preview.Description, prototypeLabel, preview.FitmentNote, priceLabel, effectLabel);
             }
@@ -118,7 +122,9 @@ namespace HeavyHaulers.Vehicle
             if (statusText != null)
                 PlayerTextLocalization.Set(statusText, success
                     ? (pendingConfigurationOnly
-                        ? (pendingRemoval ? "Configuration removed. Tyre visuals, CTIS pressure profile and physics remain unchanged." : "Tyre configuration saved. Tyre visuals, CTIS pressure profile and physics remain unchanged.")
+                        ? (pendingRemoval
+                            ? "Configuration removed. " + (pendingConfigurationEffectSummary ?? string.Empty)
+                            : "Configuration saved. " + (pendingConfigurationEffectSummary ?? string.Empty))
                         : (pendingRemoval ? "Part removed. Truck physics updated." : "Part installed. Truck physics updated."))
                     : error);
 
