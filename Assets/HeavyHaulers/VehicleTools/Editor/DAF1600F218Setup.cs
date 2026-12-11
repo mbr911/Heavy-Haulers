@@ -624,6 +624,70 @@ public sealed class DAF1600F218Setup : EditorWindow
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
+    private static Texture2D EnsureNormalTexture(string textureName, float frequency, float strength)
+    {
+        string textureFolder = VehicleRoot + "/Materials/SurfaceTextures";
+        EnsureFolder(textureFolder);
+        string path = textureFolder + "/" + textureName + ".png";
+        Texture2D existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (existing != null)
+            return existing;
+
+        const int size = 256;
+        float[,] heights = new float[size, size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float u = x / (float)size;
+                float v = y / (float)size;
+                float broad = Mathf.PerlinNoise(u * frequency, v * frequency);
+                float fine = Mathf.PerlinNoise(u * frequency * 3.2f + 23.7f,
+                    v * frequency * 3.2f + 11.9f);
+                heights[x, y] = broad * 0.72f + fine * 0.28f;
+            }
+        }
+
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGB24, true, true);
+        texture.name = textureName;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                int left = (x + size - 1) % size;
+                int right = (x + 1) % size;
+                int down = (y + size - 1) % size;
+                int up = (y + 1) % size;
+                float dx = (heights[right, y] - heights[left, y]) * strength;
+                float dy = (heights[x, up] - heights[x, down]) * strength;
+                Vector3 normal = new Vector3(-dx, -dy, 1f).normalized;
+                texture.SetPixel(x, y, new Color(
+                    normal.x * 0.5f + 0.5f,
+                    normal.y * 0.5f + 0.5f,
+                    normal.z * 0.5f + 0.5f, 1f));
+            }
+        }
+
+        texture.Apply(true, false);
+        System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+        DestroyImmediate(texture);
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer != null)
+        {
+            importer.textureType = TextureImporterType.NormalMap;
+            importer.sRGBTexture = false;
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.mipmapEnabled = true;
+            importer.textureCompression = TextureImporterCompression.Compressed;
+            importer.SaveAndReimport();
+        }
+
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
     private static void EnsureCalculatedNormals()
     {
         for (int i = 0; i < ExpectedPartCount; i++)
@@ -1325,6 +1389,21 @@ public sealed class DAF1600F218Setup : EditorWindow
         {
             if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", surfaceTexture);
             if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", surfaceTexture);
+        }
+
+        // Subtle procedural normal detail gives paint, rubber and metal a more dimensional response.
+        if (!name.Contains("Glass"))
+        {
+            Texture2D normalTexture = EnsureNormalTexture(name + "_Normal", frequency,
+                name.Contains("Rubber") ? 0.22f : name.Contains("Metal") ? 0.10f : 0.045f);
+            if (normalTexture != null && material.HasProperty("_BumpMap"))
+            {
+                material.SetTexture("_BumpMap", normalTexture);
+                if (material.HasProperty("_BumpScale"))
+                    material.SetFloat("_BumpScale", name.Contains("Rubber") ? 0.32f :
+                        name.Contains("Metal") ? 0.18f : 0.08f);
+                material.EnableKeyword("_NORMALMAP");
+            }
         }
 
         EditorUtility.SetDirty(material);
