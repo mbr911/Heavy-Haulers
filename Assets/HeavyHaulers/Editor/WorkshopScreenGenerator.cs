@@ -120,7 +120,6 @@ namespace HeavyHaulers.Editor
             scroll.content = content;
 
             RectTransform comparison = CreatePanel("Comparison", body, 690f);
-            comparison.gameObject.AddComponent<LayoutElement>().preferredWidth = 690f;
             VerticalLayoutGroup comparisonLayout = comparison.gameObject.AddComponent<VerticalLayoutGroup>();
             ConfigureVertical(comparisonLayout, 10);
             Text comparisonTitle = CreateText(comparison, "ComparisonTitle", "workshop.screen.comparison", 28,
@@ -131,12 +130,9 @@ namespace HeavyHaulers.Editor
                 17, TextAnchor.UpperRight, TextColor, 150f);
             RectTransform metricViewport = CreateRect("MetricViewport", comparison,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            metricViewport.gameObject.AddComponent<RectMask2D>();
             metricViewport.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             VerticalLayoutGroup metricLayout = metricViewport.gameObject.AddComponent<VerticalLayoutGroup>();
             ConfigureVertical(metricLayout, 8);
-            ContentSizeFitter metricFitter = metricViewport.gameObject.AddComponent<ContentSizeFitter>();
-            metricFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             Text status = CreateText(comparison, "Status", "workshop.screen.not_in_workshop",
                 16, TextAnchor.MiddleRight, Muted, 62f);
             RectTransform actions = CreateRect("Actions", comparison,
