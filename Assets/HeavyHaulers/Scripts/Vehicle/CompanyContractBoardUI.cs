@@ -17,6 +17,16 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button cancelContractButton;
         [SerializeField] private Text activeContractText;
         [SerializeField] private Text statusText;
+        [Header("Delivery receipt")]
+        [SerializeField] private GameObject deliveryReceiptPanel;
+        [SerializeField] private Text deliveryVolumeText;
+        [SerializeField] private Text deliveryRewardText;
+        [SerializeField] private Text deliveryBalanceText;
+        [SerializeField] private Button nextContractButton;
+        [SerializeField] private Button returnToHubButton;
+
+        public event Action NextContractRequested;
+        public event Action ReturnToHubRequested;
 
         private void OnEnable()
         {
@@ -24,10 +34,17 @@ namespace HeavyHaulers.Vehicle
             {
                 contractBoard.ContractAccepted += HandleContractChanged;
                 contractBoard.ContractCompleted += HandleContractCompleted;
+                contractBoard.DeliveryReceiptCommitted += HandleDeliveryReceiptCommitted;
             }
 
             if (cancelContractButton != null)
                 cancelContractButton.onClick.AddListener(CancelActiveContract);
+            if (nextContractButton != null)
+                nextContractButton.onClick.AddListener(RequestNextContract);
+            if (returnToHubButton != null)
+                returnToHubButton.onClick.AddListener(RequestReturnToHub);
+            if (deliveryReceiptPanel != null)
+                deliveryReceiptPanel.SetActive(false);
 
             Refresh();
         }
@@ -38,10 +55,15 @@ namespace HeavyHaulers.Vehicle
             {
                 contractBoard.ContractAccepted -= HandleContractChanged;
                 contractBoard.ContractCompleted -= HandleContractCompleted;
+                contractBoard.DeliveryReceiptCommitted -= HandleDeliveryReceiptCommitted;
             }
 
             if (cancelContractButton != null)
                 cancelContractButton.onClick.RemoveListener(CancelActiveContract);
+            if (nextContractButton != null)
+                nextContractButton.onClick.RemoveListener(RequestNextContract);
+            if (returnToHubButton != null)
+                returnToHubButton.onClick.RemoveListener(RequestReturnToHub);
         }
 
         public void Refresh()
@@ -147,6 +169,38 @@ namespace HeavyHaulers.Vehicle
             SetText(statusText, definition == null ? "Contract completed." :
                 "Completed: " + definition.DisplayName);
             Refresh();
+        }
+
+        private void HandleDeliveryReceiptCommitted(
+            DeliveryContractDefinition definition, float deliveredVolume, long balanceAfterCommit)
+        {
+            if (definition == null)
+                return;
+
+            if (deliveryReceiptPanel != null)
+                deliveryReceiptPanel.SetActive(true);
+
+            PlayerTextLocalization.Set(deliveryVolumeText, "Delivered: {0} / {1} m3",
+                deliveredVolume.ToString("0.00"),
+                definition.RequiredVolumeCubicMetres.ToString("0.00"));
+            PlayerTextLocalization.Set(deliveryRewardText, "Reward: +{0}",
+                definition.RewardFunds.ToString("N0"));
+            PlayerTextLocalization.Set(deliveryBalanceText, "New balance: {0}",
+                balanceAfterCommit.ToString("N0"));
+        }
+
+        private void RequestNextContract()
+        {
+            if (deliveryReceiptPanel != null)
+                deliveryReceiptPanel.SetActive(false);
+            NextContractRequested?.Invoke();
+        }
+
+        private void RequestReturnToHub()
+        {
+            if (deliveryReceiptPanel != null)
+                deliveryReceiptPanel.SetActive(false);
+            ReturnToHubRequested?.Invoke();
         }
 
         private void ClearContractRows()
