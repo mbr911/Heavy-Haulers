@@ -888,7 +888,7 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             // Commit pending physical delivery against the old career before changing the truck's save owner.
-            CompanyContractBoard[] contractBoards = FindObjectsOfType<CompanyContractBoard>(true);
+            CompanyContractBoard[] contractBoards = FindObjectsByType<CompanyContractBoard>(FindObjectsInactive.Include);
             foreach (CompanyContractBoard contractBoard in contractBoards)
             {
                 if (contractBoard != null &&
@@ -998,7 +998,7 @@ namespace HeavyHaulers.Vehicle
         private bool TryFlushPendingDeliveryBeforePersistence(out string error)
         {
             error = string.Empty;
-            CompanyContractBoard[] contractBoards = FindObjectsOfType<CompanyContractBoard>(true);
+            CompanyContractBoard[] contractBoards = FindObjectsByType<CompanyContractBoard>(FindObjectsInactive.Include);
             foreach (CompanyContractBoard contractBoard in contractBoards)
             {
                 if (contractBoard != null &&
