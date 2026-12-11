@@ -21,7 +21,6 @@ namespace HeavyHaulers.CameraSystem
         [SerializeField, Range(5f, 80f)] private float pitch = 22f;
         [SerializeField] private float yaw;
         [SerializeField, Min(0.01f)] private float orbitDegreesPerPixel = 0.22f;
-        [SerializeField, Min(0.01f)] private float zoomUnitsPerPixel = 0.035f;
         [SerializeField, Min(0.01f)] private float pinchZoomScale = 0.025f;
         [SerializeField, Min(0.1f)] private float minimumDistance = 3.5f;
         [SerializeField, Min(0.1f)] private float maximumDistance = 22f;
@@ -41,6 +40,7 @@ namespace HeavyHaulers.CameraSystem
         private readonly RaycastHit[] collisionHits = new RaycastHit[MaximumCollisionHits];
         private int activeFingerId = -1;
         private float previousPinchDistance;
+        private bool pinchGestureAllowed;
         private bool mouseDragging;
         private float defaultDistance = 9.5f;
         private float defaultPitch = 22f;
@@ -95,7 +95,6 @@ namespace HeavyHaulers.CameraSystem
 
         public void ResetOrbit()
         {
-            yaw = 0f;
             pitch = defaultPitch;
             yaw = defaultYaw;
             distance = Mathf.Clamp(defaultDistance > 0f ? defaultDistance : 9.5f,
@@ -109,7 +108,6 @@ namespace HeavyHaulers.CameraSystem
             defaultDistance = distance;
             defaultPitch = pitch;
             defaultYaw = yaw;
-
         }
 
         private void Update()
@@ -150,7 +148,10 @@ namespace HeavyHaulers.CameraSystem
                 Touch first = Input.GetTouch(0);
                 Touch second = Input.GetTouch(1);
                 bool overUi = IsTouchOverUi(first.fingerId) || IsTouchOverUi(second.fingerId);
-                if (!overUi)
+                if (first.phase == TouchPhase.Began || second.phase == TouchPhase.Began)
+                    pinchGestureAllowed = !overUi;
+
+                if (pinchGestureAllowed && !overUi)
                 {
                     float currentDistance = Vector2.Distance(first.position, second.position);
                     if (first.phase == TouchPhase.Began || second.phase == TouchPhase.Began ||
@@ -176,6 +177,7 @@ namespace HeavyHaulers.CameraSystem
             }
 
             previousPinchDistance = 0f;
+            pinchGestureAllowed = false;
             if (Input.touchCount == 0)
             {
                 activeFingerId = -1;
