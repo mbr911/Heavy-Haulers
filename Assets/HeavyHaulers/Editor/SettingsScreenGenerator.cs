@@ -1,0 +1,327 @@
+#if UNITY_EDITOR
+using HeavyHaulers.Vehicle;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace HeavyHaulers.Editor
+{
+    /// <summary>
+    /// Generates the approved Settings screen and connects it to the existing runtime systems.
+    /// </summary>
+    public static class SettingsScreenGenerator
+    {
+        private const string OutputFolder = "Assets/HeavyHaulers/Generated/UI/Settings";
+        private const string PrefabPath = OutputFolder + "/SettingsScreen.prefab";
+        private static readonly Color Background = new Color(0.09f, 0.10f, 0.12f, 0.98f);
+        private static readonly Color Panel = new Color(0.16f, 0.17f, 0.19f, 0.98f);
+        private static readonly Color Accent = new Color(0.92f, 0.65f, 0.20f, 1f);
+        private static readonly Color TextColor = new Color(0.95f, 0.95f, 0.93f, 1f);
+
+        [MenuItem("Heavy Haulers/UI/Generate Screen 9 - Settings")]
+        public static void Generate()
+        {
+            EnsureFolder("Assets/HeavyHaulers/Generated");
+            EnsureFolder("Assets/HeavyHaulers/Generated/UI");
+            EnsureFolder(OutputFolder);
+
+            CompanyCareerScreenRouter router = Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
+            MobileGraphicsSettings graphics = Object.FindAnyObjectByType<MobileGraphicsSettings>();
+
+            GameObject root = new GameObject("SettingsScreen", typeof(RectTransform),
+                typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 120;
+            CanvasScaler scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            RectTransform backdrop = Rect("Backdrop", root.transform, Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero);
+            Image backdropImage = backdrop.gameObject.AddComponent<Image>();
+            backdropImage.color = Background;
+
+            RectTransform panel = Rect("SettingsPanel", backdrop, new Vector2(0.08f, 0.06f),
+                new Vector2(0.92f, 0.94f), Vector2.zero, Vector2.zero);
+            panel.gameObject.AddComponent<Image>().color = Panel;
+
+            Text title = Label(panel, "SettingsTitle", "Settings / الإعدادات", 42,
+                new Vector2(0.08f, 0.88f), new Vector2(0.92f, 0.98f), TextAnchor.MiddleCenter);
+            title.fontStyle = FontStyle.Bold;
+
+            Text languageTitle = Label(panel, "LanguageTitle", "Language / اللغة", 26,
+                new Vector2(0.08f, 0.74f), new Vector2(0.92f, 0.84f), TextAnchor.MiddleCenter);
+            Button arabic = MakeButton(panel, "Arabic", "العربية", new Vector2(0.25f, 0.64f),
+                new Vector2(0.47f, 0.73f), Accent);
+            Button english = MakeButton(panel, "English", "English", new Vector2(0.53f, 0.64f),
+                new Vector2(0.75f, 0.73f), Accent);
+
+            Label(panel, "GraphicsTitle", "Graphics quality / جودة الرسوم", 26,
+                new Vector2(0.08f, 0.50f), new Vector2(0.92f, 0.60f), TextAnchor.MiddleCenter);
+            Button low = MakeButton(panel, "Low", "Low / منخفضة", new Vector2(0.18f, 0.40f),
+                new Vector2(0.38f, 0.49f), Color.gray);
+            Button medium = MakeButton(panel, "Medium", "Medium / متوسطة", new Vector2(0.40f, 0.40f),
+                new Vector2(0.60f, 0.49f), Accent);
+            Button high = MakeButton(panel, "High", "High / عالية", new Vector2(0.62f, 0.40f),
+                new Vector2(0.82f, 0.49f), Color.gray);
+
+            Label(panel, "SoundTitle", "Master volume / مستوى الصوت", 24,
+                new Vector2(0.08f, 0.29f), new Vector2(0.42f, 0.38f), TextAnchor.MiddleCenter);
+            Slider volume = MakeSlider(panel, "MasterVolume", new Vector2(0.45f, 0.31f),
+                new Vector2(0.82f, 0.36f));
+
+            Label(panel, "ControlsTitle", "Driving controls / أزرار القيادة", 24,
+                new Vector2(0.08f, 0.19f), new Vector2(0.45f, 0.27f), TextAnchor.MiddleCenter);
+            Button editLayout = MakeButton(panel, "EditLayout", "Edit button layout / تعديل الأزرار",
+                new Vector2(0.48f, 0.18f), new Vector2(0.72f, 0.28f), Accent);
+            Button resetLayout = MakeButton(panel, "ResetLayout", "Reset layout / استعادة الافتراضي",
+                new Vector2(0.74f, 0.18f), new Vector2(0.92f, 0.28f), Color.gray);
+
+            Text feedback = Label(panel, "Feedback", string.Empty, 18,
+                new Vector2(0.12f, 0.10f), new Vector2(0.88f, 0.16f), TextAnchor.MiddleCenter);
+            Button back = MakeButton(panel, "Back", "Back / رجوع", new Vector2(0.38f, 0.015f),
+                new Vector2(0.62f, 0.09f), Accent);
+
+            SettingsScreenUI settings = root.AddComponent<SettingsScreenUI>();
+            if (graphics == null)
+                graphics = root.AddComponent<MobileGraphicsSettings>();
+
+            SerializedObject settingsData = new SerializedObject(settings);
+            Set(settingsData, "arabicButton", arabic);
+            Set(settingsData, "englishButton", english);
+            Set(settingsData, "graphicsSettings", graphics);
+            Set(settingsData, "lowGraphicsButton", low);
+            Set(settingsData, "mediumGraphicsButton", medium);
+            Set(settingsData, "highGraphicsButton", high);
+            Set(settingsData, "masterVolumeSlider", volume);
+            Set(settingsData, "editLayoutButton", editLayout);
+            Set(settingsData, "resetLayoutButton", resetLayout);
+            Set(settingsData, "feedbackLabel", feedback);
+            Set(settingsData, "screenRouter", router);
+
+            HudLayoutCustomizer customizer = Object.FindAnyObjectByType<HudLayoutCustomizer>();
+            if (customizer != null)
+            {
+                BuildHudEditor(root.transform, settingsData, settings);
+            }
+            else
+            {
+                editLayout.interactable = false;
+                resetLayout.interactable = false;
+            }
+            settingsData.ApplyModifiedPropertiesWithoutUndo();
+
+            if (router != null)
+                WireRouter(router, root, back);
+
+            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            Object.DestroyImmediate(root);
+
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Settings Screen");
+            instance.SetActive(false);
+
+            if (router != null)
+            {
+                SerializedObject routerData = new SerializedObject(router);
+                SerializedProperty panelProperty = routerData.FindProperty("settingsPanel");
+                if (panelProperty != null)
+                    panelProperty.objectReferenceValue = instance;
+                SerializedProperty managed = routerData.FindProperty("managedPanels");
+                if (managed != null && managed.isArray)
+                {
+                    int count = managed.arraySize;
+                    managed.InsertArrayElementAtIndex(count);
+                    managed.GetArrayElementAtIndex(count).objectReferenceValue = instance;
+                }
+                routerData.ApplyModifiedProperties();
+                EditorUtility.SetDirty(router);
+            }
+
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
+            {
+                GameObject eventSystem = new GameObject("EventSystem",
+                    typeof(EventSystem), typeof(StandaloneInputModule));
+                Undo.RegisterCreatedObjectUndo(eventSystem, "Create UI Event System");
+            }
+
+            Selection.activeGameObject = instance;
+            Debug.Log("[Heavy Haulers] Settings screen generated at " + PrefabPath);
+        }
+
+        private static void BuildHudEditor(Transform parent, SerializedObject settingsData,
+            SettingsScreenUI settings)
+        {
+            HudLayoutCustomizer customizer = Object.FindAnyObjectByType<HudLayoutCustomizer>();
+            if (customizer == null) return;
+
+            RectTransform editor = Rect("HudLayoutEditorPanel", parent, new Vector2(0.12f, 0.10f),
+                new Vector2(0.88f, 0.90f), Vector2.zero, Vector2.zero);
+            editor.gameObject.AddComponent<Image>().color = Panel;
+            editor.gameObject.SetActive(false);
+
+            Label(editor, "EditorTitle", "Customize driving controls / تعديل أزرار القيادة",
+                28, new Vector2(0.05f, 0.82f), new Vector2(0.95f, 0.96f), TextAnchor.MiddleCenter);
+            Dropdown selector = editor.gameObject.AddComponent<Dropdown>();
+            Place(selector.GetComponent<RectTransform>(), new Vector2(0.25f, 0.70f),
+                new Vector2(0.75f, 0.80f));
+            Slider width = MakeSlider(editor, "ControlWidth", new Vector2(0.18f, 0.58f),
+                new Vector2(0.82f, 0.64f));
+            Slider height = MakeSlider(editor, "ControlHeight", new Vector2(0.18f, 0.48f),
+                new Vector2(0.82f, 0.54f));
+            Slider opacity = MakeSlider(editor, "ControlOpacity", new Vector2(0.18f, 0.38f),
+                new Vector2(0.82f, 0.44f));
+            width.minValue = height.minValue = 48f;
+            width.maxValue = height.maxValue = 320f;
+            opacity.minValue = 0f;
+            opacity.maxValue = 1f;
+
+            Button left = MakeButton(editor, "MoveLeft", "←", new Vector2(0.24f, 0.23f),
+                new Vector2(0.34f, 0.33f), Color.gray);
+            Button right = MakeButton(editor, "MoveRight", "→", new Vector2(0.44f, 0.23f),
+                new Vector2(0.54f, 0.33f), Color.gray);
+            Button up = MakeButton(editor, "MoveUp", "↑", new Vector2(0.34f, 0.34f),
+                new Vector2(0.44f, 0.44f), Color.gray);
+            Button down = MakeButton(editor, "MoveDown", "↓", new Vector2(0.34f, 0.12f),
+                new Vector2(0.44f, 0.22f), Color.gray);
+            Button save = MakeButton(editor, "SaveLayout", "Save / حفظ", new Vector2(0.58f, 0.23f),
+                new Vector2(0.74f, 0.33f), Accent);
+            Button reset = MakeButton(editor, "ResetEditorLayout", "Reset / افتراضي",
+                new Vector2(0.76f, 0.23f), new Vector2(0.92f, 0.33f), Color.gray);
+            Button finish = MakeButton(editor, "FinishLayout", "Finish / إنهاء",
+                new Vector2(0.58f, 0.10f), new Vector2(0.82f, 0.20f), Accent);
+            Text feedback = Label(editor, "EditorFeedback", string.Empty, 17,
+                new Vector2(0.08f, 0.02f), new Vector2(0.92f, 0.09f), TextAnchor.MiddleCenter);
+
+            HudLayoutEditorUI editorUI = editor.gameObject.AddComponent<HudLayoutEditorUI>();
+            SerializedObject editorData = new SerializedObject(editorUI);
+            Set(editorData, "layoutCustomizer", customizer);
+            Set(editorData, "controlSelector", selector);
+            Set(editorData, "widthSlider", width);
+            Set(editorData, "heightSlider", height);
+            Set(editorData, "opacitySlider", opacity);
+            Set(editorData, "moveLeftButton", left);
+            Set(editorData, "moveRightButton", right);
+            Set(editorData, "moveUpButton", up);
+            Set(editorData, "moveDownButton", down);
+            Set(editorData, "saveButton", save);
+            Set(editorData, "resetButton", reset);
+            Set(editorData, "editModeLabel", feedback);
+            Set(editorData, "feedbackLabel", feedback);
+            editorData.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject settingsObject = new SerializedObject(settings);
+            Set(settingsObject, "hudLayoutEditor", editorUI);
+            Set(settingsObject, "hudLayoutEditorPanel", editor.gameObject);
+            Set(settingsObject, "closeLayoutButton", finish);
+            settingsObject.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void WireRouter(CompanyCareerScreenRouter router, GameObject panel, Button back)
+        {
+            SerializedObject data = new SerializedObject(router);
+            Set(data, "settingsPanel", panel);
+            Set(data, "settingsBackButton", back);
+            data.ApplyModifiedProperties();
+        }
+
+        private static void Set(SerializedObject data, string propertyName, Object value)
+        {
+            SerializedProperty property = data.FindProperty(propertyName);
+            if (property != null)
+                property.objectReferenceValue = value;
+        }
+
+        private static RectTransform Rect(string name, Transform parent, Vector2 anchorMin,
+            Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+            return rect;
+        }
+
+        private static void Place(RectTransform rect, Vector2 min, Vector2 max)
+        {
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static Text Label(Transform parent, string name, string value, int size,
+            Vector2 min, Vector2 max, TextAnchor alignment)
+        {
+            RectTransform rect = Rect(name, parent, min, max, Vector2.zero, Vector2.zero);
+            Text text = rect.gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.text = value;
+            text.fontSize = size;
+            text.alignment = alignment;
+            text.color = TextColor;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            return text;
+        }
+
+        private static Button MakeButton(Transform parent, string name, string value,
+            Vector2 min, Vector2 max, Color color)
+        {
+            RectTransform rect = Rect(name, parent, min, max, Vector2.zero, Vector2.zero);
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            Text label = Label(rect, "Label", value, 20, Vector2.zero, Vector2.one,
+                TextAnchor.MiddleCenter);
+            label.color = Color.white;
+            return button;
+        }
+
+        private static Slider MakeSlider(Transform parent, string name, Vector2 min, Vector2 max)
+        {
+            RectTransform root = Rect(name, parent, min, max, Vector2.zero, Vector2.zero);
+            Image background = root.gameObject.AddComponent<Image>();
+            background.color = new Color(0.28f, 0.29f, 0.31f, 1f);
+            Slider slider = root.gameObject.AddComponent<Slider>();
+            RectTransform fillArea = Rect("FillArea", root, new Vector2(0f, 0.15f),
+                new Vector2(1f, 0.85f), new Vector2(8f, 0f), new Vector2(-8f, 0f));
+            RectTransform fill = Rect("Fill", fillArea, Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero);
+            Image fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.color = Accent;
+            RectTransform handleArea = Rect("HandleArea", root, Vector2.zero, Vector2.one,
+                new Vector2(8f, 0f), new Vector2(-8f, 0f));
+            RectTransform handle = Rect("Handle", handleArea, new Vector2(0f, 0.1f),
+                new Vector2(0f, 0.9f), new Vector2(-10f, 0f), new Vector2(10f, 0f));
+            Image handleImage = handle.gameObject.AddComponent<Image>();
+            handleImage.color = TextColor;
+            slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = handleImage;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 1f;
+            return slider;
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            int split = path.LastIndexOf('/');
+            string parent = path.Substring(0, split);
+            if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, path.Substring(split + 1));
+        }
+    }
+}
+#endif
