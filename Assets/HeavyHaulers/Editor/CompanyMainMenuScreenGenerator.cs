@@ -111,6 +111,37 @@ namespace HeavyHaulers.Editor
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Main Menu");
 
+            CompanySaveSystem[] saveSystems = Object.FindObjectsByType<CompanySaveSystem>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (saveSystems.Length > 1)
+            {
+                EditorUtility.DisplayDialog("Heavy Haulers Main Menu",
+                    "More than one CompanySaveSystem exists in this scene. Keep one authoritative career save system, then generate the menu again.",
+                    "OK");
+                Selection.activeGameObject = instance;
+                return;
+            }
+
+            CompanySaveSystem careerSave;
+            if (saveSystems.Length == 0)
+            {
+                GameObject saveRoot = new GameObject("Company Career Save");
+                Undo.RegisterCreatedObjectUndo(saveRoot, "Create Company Career Save");
+                careerSave = saveRoot.AddComponent<CompanySaveSystem>();
+            }
+            else
+            {
+                careerSave = saveSystems[0];
+            }
+
+            CompanyMainMenuController menuController = instance.GetComponent<CompanyMainMenuController>();
+            if (menuController != null)
+            {
+                SerializedObject menuData = new SerializedObject(menuController);
+                Set(menuData, "companySave", careerSave);
+                menuData.ApplyModifiedProperties();
+            }
+
             CompanyCareerScreenRouter router = Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
             if (router != null)
             {
