@@ -9,7 +9,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -823,6 +822,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         background.raycastTarget = true;
 
         Slider slider = sliderObject.GetComponent<Slider>();
+        // Defer Slider.OnEnable until its fill and handle references are fully assigned.
+        slider.enabled = false;
         slider.direction = direction;
         slider.minValue = 0f;
         slider.maxValue = 1f;
@@ -882,6 +883,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         labelText.raycastTarget = false;
         // Keep the white knob visually above the centered label text.
         handleAreaObject.transform.SetAsLastSibling();
+        slider.enabled = true;
+        slider.SetValueWithoutNotify(0f);
         return slider;
     }
 
@@ -950,10 +953,11 @@ public sealed class DAF1600F218Setup : EditorWindow
 
     private static void CreateEventSystem()
     {
+        // The project is configured for the legacy Input Manager, so use its matching UI module.
         GameObject eventSystemObject = new GameObject(
-            "EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-        InputSystemUIInputModule inputModule = eventSystemObject.GetComponent<InputSystemUIInputModule>();
-        inputModule.AssignDefaultActions();
+            "EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+        EventSystem eventSystem = eventSystemObject.GetComponent<EventSystem>();
+        eventSystem.sendNavigationEvents = true;
     }
 
     private static void AddSceneToBuildSettings(string path)
