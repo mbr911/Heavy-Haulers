@@ -1097,6 +1097,11 @@ namespace HeavyHaulers.Vehicle
 
         private bool SaveInstalledPartIds()
         {
+            // Test-drive instances without an assigned ownership ID are session-only.
+            // Skip persistence at the save boundary so every caller is safe.
+            if (string.IsNullOrWhiteSpace(GetSaveKey()))
+                return true;
+
             if (!TryFlushPendingDeliveryBeforePersistence(out string deliveryError))
             {
                 Debug.LogError($"[Workshop] {name}: automatic vehicle save was blocked to protect pending delivery progress. {deliveryError}", this);
