@@ -709,7 +709,7 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         // Compact telemetry stays in the upper-left and never competes with the driving controls.
         GameObject telemetryPanel = CreateHudPanel(ui, "TelemetryPanel",
-            new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(520f, 154f));
+            new Vector2(0f, 1f), new Vector2(80f, -50f), new Vector2(520f, 154f));
         Text speed = CreateText(telemetryPanel.transform, "Speed", "0 km/h", font, 38,
             TextAnchor.MiddleLeft, new Vector2(18f, -8f), new Vector2(220f, 54f), new Vector2(0f, 1f));
         Text rpm = CreateText(telemetryPanel.transform, "RPM", "650 rpm", font, 20,
@@ -745,17 +745,17 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         // Truckers of Europe-style driving layout: wheel on the left, pedals on the right.
         CreateSteeringWheelControl(
-            ui, vehicle, new Vector2(205f, 54f), new Vector2(330f, 330f));
+            ui, vehicle, new Vector2(245f, 58f), new Vector2(330f, 330f));
 
         // Pedals are grouped together on the lower-right. Clutch appears only in manual mode.
         Slider clutch = CreateSlider(ui, "Clutch", new Vector2(1f, 0f),
-            new Vector2(-365f, 58f), new Vector2(92f, 270f),
+            new Vector2(-415f, 58f), new Vector2(92f, 270f),
             Slider.Direction.BottomToTop, font, "CLUTCH");
         Slider brake = CreateSlider(ui, "ServiceBrake", new Vector2(1f, 0f),
-            new Vector2(-230f, 58f), new Vector2(104f, 300f),
+            new Vector2(-280f, 58f), new Vector2(104f, 300f),
             Slider.Direction.BottomToTop, font, "BRAKE");
         Slider throttle = CreateSlider(ui, "Throttle", new Vector2(1f, 0f),
-            new Vector2(-95f, 58f), new Vector2(104f, 300f),
+            new Vector2(-145f, 58f), new Vector2(104f, 300f),
             Slider.Direction.BottomToTop, font, "GAS");
 
         // Gear selection sits between the wheel and pedals, above the lower screen edge.
@@ -773,7 +773,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             new Vector2(1f, 1f), new Vector2(-12f, -52f), new Vector2(185f, 66f), font);
 
         Button handbrake = CreateButton(ui, "ParkingBrake", "PARK BRAKE",
-            new Vector2(0f, 0f), new Vector2(435f, 300f), new Vector2(160f, 64f), font);
+            new Vector2(0f, 0f), new Vector2(515f, 300f), new Vector2(160f, 64f), font);
         TruckHandbrakeTouchInput handbrakeInput = truck.AddComponent<TruckHandbrakeTouchInput>();
         SerializedObject handbrakeData = new SerializedObject(handbrakeInput);
         handbrakeData.FindProperty("vehicle").objectReferenceValue = vehicle;
