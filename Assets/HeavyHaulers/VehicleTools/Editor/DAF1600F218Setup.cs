@@ -87,9 +87,13 @@ public sealed class DAF1600F218Setup : EditorWindow
         hideSpareWheelRenderer = EditorGUILayout.Toggle("Hide part 18 spare-wheel renderer", hideSpareWheelRenderer);
 
         bool valid = IsFinite(targetWidthMetres) && targetWidthMetres >= 1f && targetWidthMetres <= 4f;
+        string buildButtonLabel =
+            AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null
+                ? "Build DAF truck prefab"
+                : "Rebuild DAF truck prefab + orientation";
         using (new EditorGUI.DisabledScope(!valid))
         {
-            if (GUILayout.Button("Build DAF truck prefab" , GUILayout.Height(34f)))
+            if (GUILayout.Button(buildButtonLabel, GUILayout.Height(34f)))
                 Build();
         }
 
