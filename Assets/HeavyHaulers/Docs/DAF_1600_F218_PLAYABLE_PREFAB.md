@@ -124,3 +124,16 @@ This is a proposal, not an implemented texture or UV workflow.
 ### Visual verification boundary
 
 The code changes are authoring instructions only. The prefab must be rebuilt/opened in Unity and visually checked against the five-view reference before the colors, part assignments, calculated normals, renderer visibility, or geometry are approved. No Unity Editor visual check is claimed by this repository edit.
+
+
+### Prefab-only geometry adjustments
+
+The setup tool applies reversible transform changes to instantiated prefab children; it does not modify any OBJ geometry or source filenames:
+
+- Visible wheel meshes in parts 2, 3, 7, 8 and 20 receive a 1.06 visual scale multiplier around their wheel-visual roots.
+- Dump-body part 22 receives a 0.93 scale along source X (approximately 7% shorter). The child transform is translated to keep the source mesh's maximum-X/rear edge fixed.
+- The dump hinge remains located from the rear-side source bound and its lateral rotation axis is derived in truck-local coordinates when configuring the dump controller.
+
+**Physics conflict / intentionally not changed:** the earlier request asked for WheelCollider radius to follow the 6% visual wheel enlargement, but the later explicit scope says “no physics”. Therefore this revision leaves all WheelCollider radii and other physics values unchanged. The visual tyre/collider radius mismatch must be reviewed in Unity. If the user wants the collider radii changed to match, that requires explicit approval to amend the no-physics restriction.
+
+The wheel and dump-body transform multipliers are visual authoring estimates based on the supplied reference, not factory dimensions. Confirm their appearance and hinge alignment in Unity before acceptance.
