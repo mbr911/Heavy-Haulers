@@ -1,27 +1,32 @@
-# Heavy Haulers — UI Wireframes (Approval Required)
+# Heavy Haulers — Mobile Game UI Prototype
 
-Status: **visual proposal only**. No gameplay code, scene wiring, localization implementation, or Arabic shaping changes are included in this phase.
+Status: **new visual direction — SnowRunner-inspired, adapted for touch screens.** This is a browser preview only; it is not yet Unity UI and its buttons do not operate the game systems.
 
-## Screens
-1. Main menu: Continue, New Career, Garage & Workshop, Contracts, Settings (language and quality), Exit.
-2. Company hub: Workshop, Contracts, Garage, Start Driving.
-3. Workshop: category list, part preview, before/after comparison, Apply, Restore Default.
-4. Contract board: material, quantity, destination, reward, Accept, Cancel.
-5. Delivery result: delivered cargo summary, contract result, reward credited, Continue to hub.
-6. Driving HUD: landscape layout; touch targets are at least 48 dp, with steering and pedals separated from gear/dump controls.
+## Preview
+Open [snowrunner-mobile-ui.html](./UI_Wireframes/snowrunner-mobile-ui.html) on GitHub, download the raw file, then open it in a mobile browser.
 
-## Localization
-The project already contains `PlayerTextLocalization`. The eventual Unity UI must use that existing layer for Arabic and English. These HTML previews provide an Arabic/English switch solely to review copy and direction. No Arabic shaping/font solution is proposed here; correct Arabic rendering must be verified in Unity before any shaping change is considered.
+## Reference direction
+The rejected business-dashboard style has been removed. The new concept follows the visual language and interaction structure of off-road simulation games:
+- Immersive, scene-led main menu and garage with the truck as the visual focus.
+- Garage actions for truck customization, parts, mission board, and leaving the garage.
+- Region map with location pins, route highlight, and a mission/task ledger.
+- Workshop organized around compatible truck parts, with a visual vehicle preview.
+- Driving HUD layered over the world: objective, minimap, speed, fuel/damage placeholders, transmission, and touch controls.
+- Delivery result screen and settings entry point.
 
-## Approval gate
-**Do not start Phase 3 gameplay code until the owner approves these wireframes.** Changes requested by the owner should be applied to the previews first.
+## Mobile adaptation
+- Large touch targets and separated steering / throttle / brake zones.
+- Contextual driving controls are kept compact and limited to the current DAF concept; no unsupported AWD, differential-lock, or winch controls are invented.
+- Map and mission ledger stack vertically on portrait screens.
+- Garage and workshop panels reflow for narrow screens.
+- Driving HUD keeps the world visible and places the main controls near the lower corners.
 
-## Owner decisions required
-- Default language on first launch: Arabic or English?
-- Interface direction: RTL for Arabic and LTR for English, or one fixed direction?
-- Real contract reward values: provide the approved amounts and currency when ready. Until then, contract figures remain unspecified; no market prices or real locations are invented.
+## Project constraints
+- One playable truck only: DAF 1600 F218.
+- No changes to vehicle identity, physics, or unverified numerical specifications.
+- Contract quantities and rewards remain unfilled until owner-provided figures are available.
+- The prototype is a visual interaction mockup. It does not prove Unity rendering, gameplay wiring, persistence, or device performance.
+- Existing localization and career systems must be integrated when the Unity implementation is approved.
 
-## Unity verification record
-- Arabic shaping/rendering: **not yet verified in Unity**.
-- English rendering: **not yet verified in Unity**.
-- These are browser previews only, not evidence of Unity rendering.
+## Approval
+This direction replaces the previously rejected generic dashboard wireframes. The Unity implementation still requires visual approval and then integration/testing in Unity.
