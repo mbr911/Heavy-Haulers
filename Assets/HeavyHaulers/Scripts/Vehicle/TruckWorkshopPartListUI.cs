@@ -14,6 +14,24 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Transform contentRoot;
         [SerializeField] private Button partButtonPrefab;
 
+        private string categorySlotFilter;
+
+        public void Configure(TruckWorkshopSystem system, TruckWorkshopComparisonPanel panel,
+            Transform root, Button buttonPrefab)
+        {
+            workshop = system;
+            comparisonPanel = panel;
+            contentRoot = root;
+            partButtonPrefab = buttonPrefab;
+            Refresh();
+        }
+
+        public void SetCategorySlotFilter(string slotId)
+        {
+            categorySlotFilter = slotId;
+            Refresh();
+        }
+
         private void OnEnable()
         {
             Refresh();
@@ -30,6 +48,9 @@ namespace HeavyHaulers.Vehicle
             foreach (TruckWorkshopPart part in workshop.Catalogue)
             {
                 if (part == null || string.IsNullOrWhiteSpace(part.partId)) continue;
+                if (!string.IsNullOrWhiteSpace(categorySlotFilter) &&
+                    !string.Equals(part.slotId, categorySlotFilter, System.StringComparison.OrdinalIgnoreCase))
+                    continue;
                 string partId = part.partId;
                 bool installed = IsInstalled(partId);
                 bool selectedConfiguration = part.configurationOnly &&
@@ -55,7 +76,8 @@ namespace HeavyHaulers.Vehicle
                         : preview.IsValid
                             ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
                             : "Price / fitment unavailable";
-                    PlayerTextLocalization.Set(label, $"{part.displayName} | {part.category} | {price} | {state}{availability}");
+                    PlayerTextLocalization.Set(label, "workshop.part.row",
+                        part.displayName, part.category.ToString(), price, state + availability);
                 }
 
                 bool removeInstalledPart = installed;
