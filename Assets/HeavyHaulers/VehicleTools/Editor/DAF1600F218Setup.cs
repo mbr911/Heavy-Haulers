@@ -286,6 +286,9 @@ public sealed class DAF1600F218Setup : EditorWindow
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
+            // Validate the saved prefab, including its visual heading, rather than only the temporary build object.
+            DAF1600F218PhysicsReadinessCheck.Validate();
+
             bool productionValid = controller.ValidateProductionSetup(out string validationReport);
             Debug.Log(validationReport, savedPrefab);
 
