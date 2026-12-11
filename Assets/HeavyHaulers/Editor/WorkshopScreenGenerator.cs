@@ -147,7 +147,7 @@ namespace HeavyHaulers.Editor
             actionLayout.childForceExpandWidth = true;
             actionLayout.childForceExpandHeight = true;
             Button applyButton = CreateButton(actions, "ApplyButton", "workshop.screen.apply", 19);
-            Button removeButton = CreateButton(actions, "RemoveButton", "workshop.screen.remove", 19);
+            Button restoreButton = CreateButton(actions, "RestoreDefaultButton", "workshop.screen.restore_default", 19);
 
             RectTransform templates = CreateRect("Templates", root.transform,
                 Vector2.zero, Vector2.zero, new Vector2(-5000f, -5000f), new Vector2(-4600f, -4600f));
@@ -167,11 +167,11 @@ namespace HeavyHaulers.Editor
             SetObject(comparisonPanel, "partDetails", partDetails);
             SetObject(comparisonPanel, "statusText", status);
             SetObject(comparisonPanel, "installButton", applyButton);
-            SetObject(comparisonPanel, "removeButton", removeButton);
 
             SetObject(controller, "partList", partList);
             SetObject(controller, "comparisonPanel", comparisonPanel);
             SetObject(controller, "closeButton", closeButton);
+            SetObject(controller, "restoreDefaultButton", restoreButton);
             SetObject(controller, "partRowsRoot", content);
             SetObject(controller, "partButtonPrefab", partButtonPrefab);
             SetObject(controller, "statusText", status);
@@ -183,7 +183,7 @@ namespace HeavyHaulers.Editor
                 categoryButtons[2].GetComponentInChildren<Text>(), categoryButtons[3].GetComponentInChildren<Text>(),
                 preview.GetComponentInChildren<Text>(), previewNote, factoryReference, partsListTitle,
                 comparisonTitle, partTitle, partDetails, applyButton.GetComponentInChildren<Text>(),
-                removeButton.GetComponentInChildren<Text>()
+                restoreButton.GetComponentInChildren<Text>()
             });
             SetArray(controller, "localizationKeys", new[]
             {
@@ -192,7 +192,7 @@ namespace HeavyHaulers.Editor
                 "workshop.screen.truck_name", "workshop.screen.preview_note",
                 "workshop.screen.factory_reference", "workshop.screen.options",
                 "workshop.screen.comparison", "workshop.screen.select_part",
-                "workshop.screen.select_part_hint", "workshop.screen.apply", "workshop.screen.remove"
+                "workshop.screen.select_part_hint", "workshop.screen.apply", "workshop.screen.restore_default"
             });
 
             SetObject(partList, "contentRoot", content);
