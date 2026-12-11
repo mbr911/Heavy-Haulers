@@ -838,9 +838,9 @@ namespace HeavyHaulers.Vehicle
         public void ApplyInstalledBuild()
         {
             if (vehicle == null) return;
-            ApplySelectedGearboxConfiguration();
             TruckWorkshopModifiers modifiers = BuildModifiers(null, null);
             vehicle.ApplyWorkshopModifiers(modifiers);
+            ApplySelectedGearboxConfiguration();
             ApplySelectedDafEngineConfiguration();
             ApplySelectedDafFinalDriveConfiguration();
             ApplySelectedDumpBodyConfiguration();
