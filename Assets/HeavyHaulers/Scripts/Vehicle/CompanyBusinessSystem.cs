@@ -729,26 +729,155 @@ namespace HeavyHaulers.Vehicle
         }
         private bool Save(out string error)
         {
-            error = string.Empty;
-            if (!ValidateBusinessData(data, out error)) return false;
-            string temp = SavePath + ".tmp", backup = SavePath + ".bak";
-            try {
-                string directory = Path.GetDirectoryName(SavePath);
-                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-                File.WriteAllText(temp, JsonUtility.ToJson(data, true));
-                if (File.Exists(SavePath)) { File.Copy(SavePath, backup, true); File.Delete(SavePath); }
-                File.Move(temp, SavePath);
-            } catch (Exception ex) {
-                error = "Could not save company business records: " + ex.Message;
-                if (!File.Exists(SavePath) && File.Exists(backup)) { try { File.Copy(backup, SavePath, true); } catch (Exception) { } }
-                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { }
+            if (!TrySaveBusinessFile(SavePath, data, out error))
                 return false;
-            }
 
             // UI listeners must never turn a durable save into a reported transaction failure.
             try { DataChanged?.Invoke(); }
             catch (Exception listenerError) { Debug.LogException(listenerError, this); }
             return true;
+        }
+
+        public static bool TrySaveBusinessFile(string path, CompanyBusinessSaveData value, out string error)
+        {
+            error = string.Empty;
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                error = "Business save path is empty.";
+                return false;
+            }
+
+            if (!ValidateBusinessData(value, out error))
+                return false;
+
+            string temporaryPath = path + ".tmp";
+            string backupPath = path + ".bak";
+            string backupTemporaryPath = backupPath + ".tmp";
+            string displacedPath = path + ".previous";
+
+            try
+            {
+                string directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(directory))
+                    Directory.CreateDirectory(directory);
+
+                WriteDurableJson(temporaryPath, value);
+
+                // Preserve only a previously valid primary save as the recovery backup.
+                if (File.Exists(path) && IsValidBusinessSaveFile(path))
+                {
+                    File.Copy(path, backupTemporaryPath, true);
+                    FlushFile(backupTemporaryPath);
+                    if (!IsValidBusinessSaveFile(backupTemporaryPath))
+                        throw new IOException("Existing business save could not be validated for backup.");
+
+                    if (File.Exists(backupPath))
+                        File.Delete(backupPath);
+                    File.Move(backupTemporaryPath, backupPath);
+                }
+
+                if (File.Exists(displacedPath))
+                    File.Delete(displacedPath);
+                if (File.Exists(path))
+                    File.Move(path, displacedPath);
+
+                try
+                {
+                    File.Move(temporaryPath, path);
+                }
+                catch
+                {
+                    if (!File.Exists(path) && File.Exists(displacedPath))
+                        File.Move(displacedPath, path);
+                    throw;
+                }
+
+                if (!IsValidBusinessSaveFile(path))
+                    throw new IOException("Written business save failed verification.");
+
+                if (File.Exists(displacedPath))
+                    File.Delete(displacedPath);
+
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = "Could not save company business records: " + exception.Message;
+                try
+                {
+                    if (File.Exists(displacedPath))
+                    {
+                        if (File.Exists(path))
+                            File.Delete(path);
+                        File.Move(displacedPath, path);
+                    }
+                    else if (File.Exists(path) && !IsValidBusinessSaveFile(path) &&
+                             File.Exists(backupPath) && IsValidBusinessSaveFile(backupPath))
+                    {
+                        File.Delete(path);
+                        File.Copy(backupPath, path, true);
+                    }
+                    else if (!File.Exists(path) && File.Exists(backupPath) &&
+                             IsValidBusinessSaveFile(backupPath))
+                    {
+                        File.Copy(backupPath, path, true);
+                    }
+                }
+                catch (Exception recoveryException)
+                {
+                    error += " Backup recovery also failed: " + recoveryException.Message;
+                }
+
+                return false;
+            }
+            finally
+            {
+                TryDeleteFile(temporaryPath);
+                TryDeleteFile(backupTemporaryPath);
+            }
+        }
+
+        private static void WriteDurableJson(string path, CompanyBusinessSaveData value)
+        {
+            byte[] bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(value, true));
+            using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                stream.Write(bytes, 0, bytes.Length);
+                stream.Flush(true);
+            }
+        }
+
+        private static void FlushFile(string path)
+        {
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                stream.Flush(true);
+        }
+
+        private static bool IsValidBusinessSaveFile(string path)
+        {
+            try
+            {
+                CompanyBusinessSaveData candidate =
+                    JsonUtility.FromJson<CompanyBusinessSaveData>(File.ReadAllText(path));
+                return ValidateBusinessData(candidate, out _);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static void TryDeleteFile(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch (Exception)
+            {
+                // A stale temporary file is ignored by the loader.
+            }
         }
         private bool TryLoad(out CompanyBusinessSaveData loaded, out string error)
         {
