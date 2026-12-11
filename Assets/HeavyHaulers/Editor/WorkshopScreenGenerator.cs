@@ -211,6 +211,17 @@ namespace HeavyHaulers.Editor
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Workshop Screen");
+
+            TruckWorkshopZone zone = Object.FindFirstObjectByType<TruckWorkshopZone>();
+            if (zone != null)
+            {
+                Undo.RecordObject(zone, "Assign Heavy Haulers Workshop Screen");
+                SerializedObject zoneData = new SerializedObject(zone);
+                zoneData.FindProperty("workshopScreen").objectReferenceValue = instance;
+                zoneData.ApplyModifiedProperties();
+                instance.SetActive(false);
+            }
+
             if (Object.FindFirstObjectByType<EventSystem>() == null)
             {
                 GameObject eventSystem = new GameObject("EventSystem",
