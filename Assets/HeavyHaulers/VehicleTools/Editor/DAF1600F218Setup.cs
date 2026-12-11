@@ -848,7 +848,11 @@ public sealed class DAF1600F218Setup : EditorWindow
         handleRect.anchorMax = Vector2.one;
         handleRect.sizeDelta = new Vector2(34f, 34f);
         Image handleImage = handleObject.GetComponent<Image>();
-        handleImage.color = new Color(1f, 0.78f, 0.35f, 1f);
+        handleImage.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+        handleImage.type = Image.Type.Simple;
+        handleImage.color = Color.white;
+        handleImage.raycastTarget = true;
+        handleObject.transform.SetAsLastSibling();
         slider.handleRect = handleRect;
         slider.targetGraphic = handleImage;
 
