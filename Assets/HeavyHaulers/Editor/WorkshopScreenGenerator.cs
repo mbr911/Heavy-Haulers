@@ -3,6 +3,7 @@ using HeavyHaulers.Vehicle;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace HeavyHaulers.Editor
 {
@@ -202,8 +203,18 @@ namespace HeavyHaulers.Editor
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Selection.activeObject = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            Debug.Log("[Heavy Haulers] Screen 4 workshop prefab generated at " + PrefabPath);
+
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Workshop Screen");
+            if (Object.FindFirstObjectByType<EventSystem>() == null)
+            {
+                GameObject eventSystem = new GameObject("EventSystem",
+                    typeof(EventSystem), typeof(StandaloneInputModule));
+                Undo.RegisterCreatedObjectUndo(eventSystem, "Create UI Event System");
+            }
+            Selection.activeGameObject = instance;
+            Debug.Log("[Heavy Haulers] Screen 4 workshop prefab generated and added to the open scene at " + PrefabPath);
         }
 
         private static TruckWorkshopMetricRowUI CreateMetricRow(Transform parent)
