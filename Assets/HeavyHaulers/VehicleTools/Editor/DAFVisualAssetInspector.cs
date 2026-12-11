@@ -81,9 +81,11 @@ public static class DAFVisualAssetInspector
         if (namedGlassRenderers == 0)
             report.AppendLine("ACTION: glazing geometry/material slots are not separately named; supply a cab mesh with isolated window surfaces before assigning transparent glass.");
 
-        Debug.Log(report.ToString());
+        string reportText = report.ToString();
+        Debug.Log(reportText);
+        DAFVisualAssetReportWindow.Open(reportText);
         EditorUtility.DisplayDialog("DAF visual asset inspection",
-            "Inspection finished. See the Unity Console for per-part UV, normal, material-slot and glass details.",
+            "Inspection finished. The full report is also open in the DAF Asset Report window.",
             "OK");
     }
 
@@ -97,5 +99,34 @@ public static class DAFVisualAssetInspector
                normalized.Contains("windscreen") ||
                normalized.Contains("wind_screen") ||
                normalized.Contains("quarterlight");
+    }
+}
+
+
+public sealed class DAFVisualAssetReportWindow : EditorWindow
+{
+    private static string reportText = string.Empty;
+    private Vector2 scrollPosition;
+
+    public static void Open(string text)
+    {
+        reportText = text ?? string.Empty;
+        DAFVisualAssetReportWindow window = GetWindow<DAFVisualAssetReportWindow>("DAF Asset Report");
+        window.minSize = new Vector2(560f, 360f);
+        window.Show();
+    }
+
+    private void OnGUI()
+    {
+        EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
+        GUILayout.Label("DAF visual asset inspection", EditorStyles.boldLabel);
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button("Copy report", EditorStyles.toolbarButton))
+            EditorGUIUtility.systemCopyBuffer = reportText;
+        EditorGUILayout.EndHorizontal();
+
+        scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
+        EditorGUILayout.TextArea(reportText, GUILayout.ExpandHeight(true));
+        EditorGUILayout.EndScrollView();
     }
 }
