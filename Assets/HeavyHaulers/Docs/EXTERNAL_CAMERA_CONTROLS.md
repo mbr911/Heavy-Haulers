@@ -7,7 +7,7 @@ The external third-person camera is a permanent gameplay camera feature, not an 
 - Drag one finger across an unoccupied area of the screen to orbit around the active truck.
 - Drag vertically to raise or lower the viewing angle.
 - Pinch two fingers together or apart to zoom out or in.
-- Use the **RESET CAMERA** HUD button to restore the default rear chase view and distance.
+- After camera input stops, the view automatically eases back to its default rear chase position after a configurable idle delay (4 seconds by default).
 - In the Unity Editor, left-drag in an unoccupied area to orbit and use the mouse wheel to zoom.
 
 Touch gestures that begin over a HUD control are ignored. This prevents camera movement from stealing steering, pedals, gearbox, dump-body or other UI input.
@@ -22,8 +22,8 @@ Touch gestures that begin over a HUD control are ignored. This prevents camera m
 
 ## Scene integration
 
-The DAF mobile test-drive scene builder adds `PrototypeCameraFollow` to its external chase camera and wires the reset button. In a production gameplay scene, add the same component to the external camera, assign its truck target (or configure its `TruckGarageSpawnService`), and add a reset button that calls `ResetOrbit()`.
+The DAF mobile test-drive scene builder adds `PrototypeCameraFollow` to its external chase camera. In a production gameplay scene, add the same component to the external camera and assign its truck target (or configure its `TruckGarageSpawnService`). Adjust `idleReturnDelay` in the component to change the automatic return delay.
 
 ## Verification
 
-The code and generated scene setup are committed, but Unity Play Mode and Android touch behaviour have not been run from this environment. Verify one-finger orbit, vertical pitch limits, pinch zoom, reset, UI gesture exclusion, obstacle avoidance, and camera retargeting after changing the active truck in Unity.
+The code and generated scene setup are committed, but Unity Play Mode and Android touch behaviour have not been run from this environment. Verify one-finger orbit, vertical pitch limits, pinch zoom, automatic return, UI gesture exclusion, obstacle avoidance, and camera retargeting after changing the active truck in Unity.
