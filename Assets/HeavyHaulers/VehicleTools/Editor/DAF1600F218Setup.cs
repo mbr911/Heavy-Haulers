@@ -796,8 +796,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         Text modeFeedback = CreateText(ui, "ModeFeedback", "AUTO", font, 17,
             TextAnchor.MiddleCenter, new Vector2(0f, 0f), new Vector2(180f, 28f), new Vector2(0.5f, 0f));
         RectTransform gearFeedbackRect = gearFeedback.rectTransform;
-        gearFeedbackRect.anchoredPosition = new Vector2(830f, 12f);
-        modeFeedback.rectTransform.anchoredPosition = new Vector2(830f, 42f);
+        gearFeedbackRect.anchoredPosition = new Vector2(560f, 12f);
+        modeFeedback.rectTransform.anchoredPosition = new Vector2(560f, 42f);
 
         TruckTouchDrivingInput touch = truck.AddComponent<TruckTouchDrivingInput>();
         SerializedObject touchData = new SerializedObject(touch);
