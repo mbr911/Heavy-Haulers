@@ -85,6 +85,13 @@ namespace HeavyHaulers.Vehicle
                 : 105f;
         }
 
+        public void ConfigureFactoryEngineTurbocharged(bool turbocharged)
+        {
+            turbochargedEngine = turbocharged;
+            if (!turbocharged)
+                intakeAirTemperatureC = Mathf.Min(intakeAirTemperatureC, ambientTemperatureC + 5f);
+        }
+
         public void ApplyWorkshopUpgrades(
             float coolingMultiplier,
             float chargeAirMultiplier,
