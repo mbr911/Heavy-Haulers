@@ -15,6 +15,10 @@ namespace HeavyHaulers.Vehicle
 
         [Header("Steering")]
         [SerializeField] private Slider steeringSlider;
+        [SerializeField, Min(0.1f)] private float steeringReturnAtRest = 0.35f;
+        [SerializeField, Min(0.1f)] private float steeringReturnAtSpeed = 3.5f;
+        [SerializeField, Min(0f)] private float loadedSteeringReturnReduction = 0.25f;
+        private TruckSliderReleaseHandler steeringReleaseHandler;
 
         [Header("Transmission")]
         [SerializeField] private Button gearUpButton;
@@ -41,6 +45,10 @@ namespace HeavyHaulers.Vehicle
                 steeringSlider.SetValueWithoutNotify(0f);
                 steeringSlider.interactable = true;
                 steeringSlider.onValueChanged.AddListener(ApplySteering);
+                steeringReleaseHandler = steeringSlider.GetComponent<TruckSliderReleaseHandler>();
+                if (steeringReleaseHandler == null)
+                    steeringReleaseHandler = steeringSlider.gameObject.AddComponent<TruckSliderReleaseHandler>();
+                steeringReleaseHandler.Configure(BeginSteeringReturn);
             }
 
             if (gearUpButton != null) gearUpButton.onClick.AddListener(HandleShiftUp);
@@ -124,6 +132,8 @@ namespace HeavyHaulers.Vehicle
             if (vehicle == null)
                 return;
 
+            UpdateSteeringReturn(Time.unscaledDeltaTime);
+
             if (gearStatusText != null)
                 gearStatusText.text = FormatGear(vehicle.CurrentGear);
             if (transmissionModeText != null)
@@ -136,6 +146,28 @@ namespace HeavyHaulers.Vehicle
         {
             if (vehicle != null)
                 vehicle.SetSteering(value);
+        }
+
+        private void BeginSteeringReturn()
+        {
+            // Steering return is updated continuously from vehicle speed and payload.
+        }
+
+        private void UpdateSteeringReturn(float deltaTime)
+        {
+            if (vehicle == null || steeringSlider == null || steeringReleaseHandler == null ||
+                steeringReleaseHandler.IsPointerHeld || deltaTime <= 0f)
+                return;
+
+            float speedFactor = Mathf.Clamp01(vehicle.SpeedKph / 45f);
+            float payloadCapacity = vehicle.Profile == null ? 0f : Mathf.Max(1f, vehicle.Profile.maxPayloadMassKg);
+            float loadFactor = Mathf.Clamp01(vehicle.PayloadMassKg / payloadCapacity);
+            float speedReturn = Mathf.Lerp(steeringReturnAtRest, steeringReturnAtSpeed, speedFactor);
+            float loadMultiplier = 1f - Mathf.Clamp01(loadedSteeringReturnReduction) * loadFactor;
+            float next = Mathf.MoveTowards(steeringSlider.value, 0f, speedReturn * loadMultiplier * deltaTime);
+
+            steeringSlider.SetValueWithoutNotify(next);
+            vehicle.SetSteering(next);
         }
 
         public void Configure(TruckVehicleController target)
