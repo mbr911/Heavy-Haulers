@@ -113,10 +113,11 @@ namespace HeavyHaulers.Vehicle
             else if (maximumLoadableVolume <= 0.0001f)
                 reason = "No load available: stockpile empty or truck at capacity.";
 
-            SetText(materialStatusText,
-                material.MaterialType + " | Stock: " +
-                loadingStation.AvailableVolumeCubicMetres.ToString("0.00") + " m3" +
-                (string.IsNullOrEmpty(reason) ? string.Empty : "\n" + reason));
+            PlayerTextLocalization.Set(materialStatusText,
+                "{0} | Stock: {1} m3\\n{2}",
+                material.MaterialType.ToString(),
+                loadingStation.AvailableVolumeCubicMetres.ToString("0.00"),
+                reason);
             float truckLimitByMass = maximumByMass;
             float truckLimitByVolume = remainingBodyVolume;
             float truckOnlyLimit = Mathf.Min(truckLimitByMass, truckLimitByVolume);
@@ -155,8 +156,8 @@ namespace HeavyHaulers.Vehicle
                 activeTruck, dumpBody, requestedVolumeSlider.value,
                 out float loadedVolume, out string error))
             {
-                SetText(feedbackText, "Loaded " + loadedVolume.ToString("0.00") + " m3 of " +
-                    loadingStation.Material.MaterialType + ".");
+                PlayerTextLocalization.Set(feedbackText, "Loaded {0} m3 of {1}.",
+                    loadedVolume.ToString("0.00"), loadingStation.Material.MaterialType.ToString());
             }
             else
             {
@@ -181,7 +182,8 @@ namespace HeavyHaulers.Vehicle
 
         private void UpdateRequestedLabel(float volume)
         {
-            SetText(requestedVolumeText, "Requested: " + Mathf.Max(0f, volume).ToString("0.00") + " m3");
+            PlayerTextLocalization.Set(requestedVolumeText, "Requested: {0} m3",
+                Mathf.Max(0f, volume).ToString("0.00"));
             if (loadButton != null)
                 loadButton.interactable = interactionReady && volume > 0.0001f &&
                     volume <= maximumLoadableVolume + 0.0001f;
