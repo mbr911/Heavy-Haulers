@@ -65,7 +65,7 @@ namespace HeavyHaulers.Editor
             RectTransform categories = CreatePanel("Categories", body, 250f);
             VerticalLayoutGroup categoryLayout = categories.gameObject.AddComponent<VerticalLayoutGroup>();
             ConfigureVertical(categoryLayout, 12);
-            CreateText(categories, "CategoriesTitle", "workshop.screen.categories", 24,
+            Text categoriesTitle = CreateText(categories, "CategoriesTitle", "workshop.screen.categories", 24,
                 TextAnchor.MiddleRight, TextColor, 62f);
             Button[] categoryButtons = new Button[4];
             string[] categoryKeys =
@@ -93,7 +93,7 @@ namespace HeavyHaulers.Editor
                 TextAnchor.MiddleCenter, TextColor, 58f);
             Text previewNote = CreateText(preview, "TruckPreviewNote", "workshop.screen.preview_note",
                 19, TextAnchor.MiddleCenter, Muted, 42f);
-            CreateText(preview, "FactoryReference", "workshop.screen.factory_reference", 16,
+            Text factoryReference = CreateText(preview, "FactoryReference", "workshop.screen.factory_reference", 16,
                 TextAnchor.MiddleCenter, Muted, 34f);
 
             RectTransform listPanel = CreatePanel("PartsListPanel", centre, -1f);
@@ -101,7 +101,7 @@ namespace HeavyHaulers.Editor
             listElement.flexibleHeight = 1f;
             VerticalLayoutGroup listLayout = listPanel.gameObject.AddComponent<VerticalLayoutGroup>();
             ConfigureVertical(listLayout, 10);
-            CreateText(listPanel, "PartsListTitle", "workshop.screen.options", 24,
+            Text partsListTitle = CreateText(listPanel, "PartsListTitle", "workshop.screen.options", 24,
                 TextAnchor.MiddleRight, TextColor, 54f);
             RectTransform viewport = CreateRect("PartsViewport", listPanel,
                 Vector2.zero, Vector2.one, new Vector2(8f, 8f), new Vector2(-8f, -64f));
@@ -123,7 +123,7 @@ namespace HeavyHaulers.Editor
             comparison.gameObject.AddComponent<LayoutElement>().preferredWidth = 690f;
             VerticalLayoutGroup comparisonLayout = comparison.gameObject.AddComponent<VerticalLayoutGroup>();
             ConfigureVertical(comparisonLayout, 10);
-            CreateText(comparison, "ComparisonTitle", "workshop.screen.comparison", 28,
+            Text comparisonTitle = CreateText(comparison, "ComparisonTitle", "workshop.screen.comparison", 28,
                 TextAnchor.MiddleRight, TextColor, 58f);
             Text partTitle = CreateText(comparison, "PartTitle", "workshop.screen.select_part",
                 23, TextAnchor.MiddleRight, Amber, 56f);
@@ -180,17 +180,20 @@ namespace HeavyHaulers.Editor
             SetArray(controller, "categoryButtons", categoryButtons);
             SetArray(controller, "localizedTexts", new[]
             {
-                title, closeButton.GetComponentInChildren<Text>(), categoryButtons[0].GetComponentInChildren<Text>(),
-                categoryButtons[1].GetComponentInChildren<Text>(), categoryButtons[2].GetComponentInChildren<Text>(),
-                categoryButtons[3].GetComponentInChildren<Text>(), preview.GetComponentInChildren<Text>(),
-                previewNote, partTitle, partDetails, applyButton.GetComponentInChildren<Text>(),
+                title, closeButton.GetComponentInChildren<Text>(), categoriesTitle,
+                categoryButtons[0].GetComponentInChildren<Text>(), categoryButtons[1].GetComponentInChildren<Text>(),
+                categoryButtons[2].GetComponentInChildren<Text>(), categoryButtons[3].GetComponentInChildren<Text>(),
+                preview.GetComponentInChildren<Text>(), previewNote, factoryReference, partsListTitle,
+                comparisonTitle, partTitle, partDetails, applyButton.GetComponentInChildren<Text>(),
                 removeButton.GetComponentInChildren<Text>()
             });
             SetArray(controller, "localizationKeys", new[]
             {
-                "workshop.screen.title", "workshop.screen.close", categoryKeys[0], categoryKeys[1],
-                categoryKeys[2], categoryKeys[3], "workshop.screen.truck_name",
-                "workshop.screen.preview_note", "workshop.screen.select_part",
+                "workshop.screen.title", "workshop.screen.close", "workshop.screen.categories",
+                categoryKeys[0], categoryKeys[1], categoryKeys[2], categoryKeys[3],
+                "workshop.screen.truck_name", "workshop.screen.preview_note",
+                "workshop.screen.factory_reference", "workshop.screen.options",
+                "workshop.screen.comparison", "workshop.screen.select_part",
                 "workshop.screen.select_part_hint", "workshop.screen.apply", "workshop.screen.remove"
             });
 
@@ -249,6 +252,7 @@ namespace HeavyHaulers.Editor
             RectTransform rect = CreateRect(name, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Image image = AddImage(rect, new Color(0.22f, 0.20f, 0.17f, 1f));
             image.raycastTarget = true;
+            rect.gameObject.AddComponent<LayoutElement>();
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             ColorBlock colors = button.colors;
