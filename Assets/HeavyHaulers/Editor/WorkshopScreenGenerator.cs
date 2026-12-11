@@ -78,7 +78,7 @@ namespace HeavyHaulers.Editor
             for (int i = 0; i < categoryButtons.Length; i++)
             {
                 categoryButtons[i] = CreateButton(categories, "Category_" + i, categoryKeys[i], 22);
-                categoryButtons[i].gameObject.AddComponent<LayoutElement>().preferredHeight = 76f;
+                categoryButtons[i].GetComponent<LayoutElement>().preferredHeight = 76f;
             }
 
             RectTransform centre = CreatePanel("PartSelection", body, 790f);
@@ -106,6 +106,7 @@ namespace HeavyHaulers.Editor
             RectTransform viewport = CreateRect("PartsViewport", listPanel,
                 Vector2.zero, Vector2.one, new Vector2(8f, 8f), new Vector2(-8f, -64f));
             viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             ScrollRect scroll = listPanel.gameObject.AddComponent<ScrollRect>();
             scroll.viewport = viewport;
             scroll.horizontal = false;
