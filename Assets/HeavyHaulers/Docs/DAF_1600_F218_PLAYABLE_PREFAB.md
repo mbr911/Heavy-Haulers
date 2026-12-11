@@ -137,3 +137,10 @@ The setup tool applies reversible transform changes to instantiated prefab child
 **Physics conflict / intentionally not changed:** the earlier request asked for WheelCollider radius to follow the 6% visual wheel enlargement, but the later explicit scope says “no physics”. Therefore this revision leaves all WheelCollider radii and other physics values unchanged. The visual tyre/collider radius mismatch must be reviewed in Unity. If the user wants the collider radii changed to match, that requires explicit approval to amend the no-physics restriction.
 
 The wheel and dump-body transform multipliers are visual authoring estimates based on the supplied reference, not factory dimensions. Confirm their appearance and hinge alignment in Unity before acceptance.
+
+
+### OBJ axis-conversion verification — open question
+
+**Does Unity mirror the X axis when importing these OBJ files, and how should this be verified inside Unity?**
+
+This is intentionally left unanswered until the actual imported parts are inspected in Unity. Do not assume that Unity mirrors or preserves the source X axis. Proposed verification: import a known asymmetric test mesh with clearly labeled positive/negative X directions (or inspect an asymmetric OBJ part with its source orientation documented), compare its orientation in the Unity Scene view against the source viewer, and inspect the imported mesh transform and bounds. Record the observed result before changing any axis conversion or wheel/hinge placement.
