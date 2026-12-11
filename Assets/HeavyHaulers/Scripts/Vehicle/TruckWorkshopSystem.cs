@@ -208,6 +208,7 @@ namespace HeavyHaulers.Vehicle
         public long PurchasePriceFundUnits { get; internal set; }
         public bool IsPrototypePart { get; internal set; }
         public bool IsConfigurationOnly { get; internal set; }
+        public string ConfigurationEffectSummary { get; internal set; }
         public bool PriceRequiresQuote { get; internal set; }
         public bool ReplacesInstalledPart { get; internal set; }
         public string ReplacedPartName { get; internal set; }
@@ -632,6 +633,7 @@ namespace HeavyHaulers.Vehicle
             preview.FitmentNote = BuildFitmentNote(part);
             preview.IsPrototypePart = part.prototypeGameplayPart;
             preview.IsConfigurationOnly = part.configurationOnly;
+            preview.ConfigurationEffectSummary = BuildConfigurationEffectSummary(part);
             preview.PriceRequiresQuote = part.priceRequiresQuote && !part.configurationOnly;
             if (!part.configurationOnly)
             {
@@ -1450,6 +1452,22 @@ namespace HeavyHaulers.Vehicle
                 if (record != null && string.Equals(record.truckId, truckId, StringComparison.OrdinalIgnoreCase))
                     return record;
             return null;
+        }
+
+        private string BuildConfigurationEffectSummary(TruckWorkshopPart part)
+        {
+            if (part == null || !part.configurationOnly) return string.Empty;
+            if (part.configuredEnginePowerHp > 0f)
+                return "Engine power, peak torque, peak-torque RPM, redline and turbo thermal mode are applied. The full torque curve remains provisional; matched clutch diameter is reference metadata, not a separately verified clutch installation.";
+            if (part.configuredForwardGearCount > 0)
+                return "The selected forward gear count and sourced forward/reverse ratios are applied to the transmission. The optional overdrive fifth is not included.";
+            if (part.configuredFinalDriveRatio > 0f)
+                return "The selected numeric final-drive ratio is applied to the powertrain and changes wheel torque multiplication and road speed at a given engine RPM.";
+            if (!string.IsNullOrWhiteSpace(part.configuredRearAxleModel))
+                return "The TS/SS axle selector is saved only. Axle hardware visuals, load rating and internal differential behavior are not changed.";
+            if (part.category == TruckPartCategory.Tyres)
+                return "Tyre selection is saved only; tyre visuals, WheelCollider radius and tyre-specific grip/rolling-resistance physics are unchanged.";
+            return "The factory configuration selection is saved. Only the configuration fields explicitly listed in this part are applied; unmodelled hardware remains unchanged.";
         }
 
         private string BuildFitmentNote(TruckWorkshopPart part)
