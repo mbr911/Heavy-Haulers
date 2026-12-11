@@ -1,25 +1,213 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace HeavyHaulers.CameraSystem
 {
+    /// <summary>
+    /// Third-person chase camera with touch/mouse orbit and pinch/scroll zoom.
+    /// Gestures that begin over gameplay UI are ignored so driving controls remain usable.
+    /// </summary>
+    [DisallowMultipleComponent]
     public sealed class PrototypeCameraFollow : MonoBehaviour
     {
+        [Header("Target")]
         [SerializeField] private Transform target;
-        [SerializeField, Min(0.1f)] private float distance = 8f;
-        [SerializeField, Min(0.1f)] private float height = 4f;
-        [SerializeField, Min(0.1f)] private float followSharpness = 5f;
+        [SerializeField, Min(0.1f)] private float distance = 9.5f;
+        [SerializeField, Min(0.1f)] private float targetHeight = 1.4f;
 
-        public void SetTarget(Transform followTarget) => target = followTarget;
+        [Header("Orbit")]
+        [SerializeField, Range(5f, 80f)] private float pitch = 22f;
+        [SerializeField] private float yaw;
+        [SerializeField, Min(0.01f)] private float orbitDegreesPerPixel = 0.22f;
+        [SerializeField, Min(0.01f)] private float zoomUnitsPerPixel = 0.035f;
+        [SerializeField, Min(0.01f)] private float pinchZoomScale = 0.025f;
+        [SerializeField, Min(0.1f)] private float minimumDistance = 3.5f;
+        [SerializeField, Min(0.1f)] private float maximumDistance = 22f;
+
+        [Header("Follow")]
+        [SerializeField, Min(0.1f)] private float followSharpness = 7f;
+        [SerializeField, Min(0.1f)] private float rotationSharpness = 10f;
+
+        [Header("Collision")]
+        [SerializeField, Min(0.01f)] private float collisionRadius = 0.22f;
+        [SerializeField, Min(0f)] private float collisionPadding = 0.12f;
+        [SerializeField] private LayerMask collisionMask = ~0;
+
+        private const float MinimumPitch = 5f;
+        private const float MaximumPitch = 78f;
+        private const int MaximumCollisionHits = 24;
+        private readonly RaycastHit[] collisionHits = new RaycastHit[MaximumCollisionHits];
+        private int activeFingerId = -1;
+        private float previousPinchDistance;
+        private bool mouseDragging;
+        private Vector3 defaultLocalOffset;
+        private float defaultDistance;
+        private float defaultPitch;
+        private float defaultYaw;
+
+        public void SetTarget(Transform followTarget)
+        {
+            target = followTarget;
+            ResetOrbit();
+        }
+
+        public void ResetOrbit()
+        {
+            yaw = 0f;
+            pitch = 22f;
+            distance = Mathf.Clamp(defaultDistance > 0f ? defaultDistance : 9.5f,
+                minimumDistance, maximumDistance);
+            activeFingerId = -1;
+            mouseDragging = false;
+        }
+
+        private void Awake()
+        {
+            defaultDistance = distance;
+            defaultPitch = pitch;
+            defaultYaw = yaw;
+            defaultLocalOffset = new Vector3(0f, targetHeight, -distance);
+        }
+
+        private void Update()
+        {
+            if (target == null)
+                return;
+
+            HandleTouchInput();
+            HandleMouseInput();
+        }
 
         private void LateUpdate()
         {
             if (target == null)
                 return;
 
-            Vector3 desiredPosition = target.position - target.forward * distance + Vector3.up * height;
-            float blend = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);
-            transform.position = Vector3.Lerp(transform.position, desiredPosition, blend);
-            transform.LookAt(target.position + Vector3.up * 0.6f);
+            Vector3 pivot = target.position + Vector3.up * targetHeight;
+            Vector3 flatForward = Vector3.ProjectOnPlane(target.forward, Vector3.up);
+            if (flatForward.sqrMagnitude < 0.0001f)
+                flatForward = Vector3.forward;
+
+            Quaternion heading = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
+            Vector3 direction = heading * (Quaternion.Euler(pitch, yaw, 0f) * Vector3.back);
+            float safeDistance = ResolveCollisionDistance(pivot, direction, distance);
+            Vector3 desiredPosition = pivot + direction * safeDistance;
+            float positionBlend = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);
+            float rotationBlend = 1f - Mathf.Exp(-rotationSharpness * Time.deltaTime);
+
+            transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
+            Quaternion desiredRotation = Quaternion.LookRotation(pivot - transform.position, Vector3.up);
+            transform.rotation = Quaternion.Slerp(transform.rotation, desiredRotation, rotationBlend);
+        }
+
+        private void HandleTouchInput()
+        {
+            if (Input.touchCount >= 2)
+            {
+                Touch first = Input.GetTouch(0);
+                Touch second = Input.GetTouch(1);
+                bool overUi = IsTouchOverUi(first.fingerId) || IsTouchOverUi(second.fingerId);
+                if (!overUi)
+                {
+                    float currentDistance = Vector2.Distance(first.position, second.position);
+                    if (first.phase == TouchPhase.Began || second.phase == TouchPhase.Began ||
+                        previousPinchDistance <= 0f)
+                    {
+                        previousPinchDistance = currentDistance;
+                    }
+                    else
+                    {
+                        float spread = currentDistance - previousPinchDistance;
+                        distance = Mathf.Clamp(distance - spread * pinchZoomScale,
+                            minimumDistance, maximumDistance);
+                        previousPinchDistance = currentDistance;
+                    }
+                }
+                else
+                {
+                    previousPinchDistance = 0f;
+                }
+
+                activeFingerId = -1;
+                return;
+            }
+
+            previousPinchDistance = 0f;
+            if (Input.touchCount == 0)
+            {
+                activeFingerId = -1;
+                return;
+            }
+
+            Touch touch = Input.GetTouch(0);
+            if (touch.phase == TouchPhase.Began)
+            {
+                activeFingerId = IsTouchOverUi(touch.fingerId) ? -1 : touch.fingerId;
+                return;
+            }
+
+            if (touch.fingerId != activeFingerId)
+                return;
+
+            if (touch.phase == TouchPhase.Moved)
+                ApplyOrbitDelta(touch.deltaPosition);
+            else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                activeFingerId = -1;
+        }
+
+        private void HandleMouseInput()
+        {
+            if (Input.GetMouseButtonDown(0))
+                mouseDragging = !IsScreenPositionOverUi(Input.mousePosition);
+
+            if (mouseDragging && Input.GetMouseButton(0))
+                ApplyOrbitDelta(new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 18f);
+
+            if (Input.GetMouseButtonUp(0))
+                mouseDragging = false;
+
+            float scroll = Input.mouseScrollDelta.y;
+            if (Mathf.Abs(scroll) > 0.001f && !IsScreenPositionOverUi(Input.mousePosition))
+                distance = Mathf.Clamp(distance - scroll * 0.8f, minimumDistance, maximumDistance);
+        }
+
+        private void ApplyOrbitDelta(Vector2 delta)
+        {
+            yaw += delta.x * orbitDegreesPerPixel;
+            pitch = Mathf.Clamp(pitch - delta.y * orbitDegreesPerPixel,
+                MinimumPitch, MaximumPitch);
+        }
+
+        private float ResolveCollisionDistance(Vector3 pivot, Vector3 direction, float requestedDistance)
+        {
+            int hitCount = Physics.SphereCastNonAlloc(
+                pivot, collisionRadius, direction, collisionHits, requestedDistance,
+                collisionMask, QueryTriggerInteraction.Ignore);
+
+            float nearest = requestedDistance;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Transform hitTransform = collisionHits[i].transform;
+                if (hitTransform == null || hitTransform == target || hitTransform.IsChildOf(target))
+                    continue;
+
+                nearest = Mathf.Min(nearest, Mathf.Max(0.2f, collisionHits[i].distance - collisionPadding));
+            }
+
+            return nearest;
+        }
+
+        private static bool IsTouchOverUi(int fingerId)
+        {
+            return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(fingerId);
+        }
+
+        private static bool IsScreenPositionOverUi(Vector2 position)
+        {
+            if (EventSystem.current == null)
+                return false;
+
+            return EventSystem.current.IsPointerOverGameObject();
         }
     }
 }
