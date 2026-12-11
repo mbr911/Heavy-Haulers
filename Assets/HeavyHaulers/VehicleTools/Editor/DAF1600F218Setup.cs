@@ -465,16 +465,16 @@ public sealed class DAF1600F218Setup : EditorWindow
 
     private static Dictionary<string, Material> CreateDafMaterials()
     {
-        // Cream samples are taken from the supplied reference RGB values.
-        // Other colors are conservative visual authoring estimates, not sampled factory colors.
+        // The supplied reference RGB values define the cream paint family.
+        // Surface response is authored as PBR material data; unverified factory paint codes are not claimed.
         return new Dictionary<string, Material>
         {
-            { "CreamCab", CreateMaterial("DAF_Cream_Cab", new Color(220f / 255f, 216f / 255f, 206f / 255f, 1f), 0.00f, 0.18f) },
-            { "CreamDump", CreateMaterial("DAF_Cream_DumpBody", new Color(209f / 255f, 205f / 255f, 194f / 255f, 1f), 0.00f, 0.18f) },
-            { "Charcoal", CreateMaterial("DAF_Charcoal_Dark", new Color(0.105f, 0.112f, 0.108f, 1f), 0.02f, 0.16f) },
-            { "Black", CreateMaterial("DAF_Black_Trim", new Color(0.025f, 0.028f, 0.03f, 1f), 0.00f, 0.12f) },
-            { "Rubber", CreateMaterial("DAF_Rubber", new Color(0.035f, 0.038f, 0.04f, 1f), 0.00f, 0.08f) },
-            { "MetalGrey", CreateMaterial("DAF_Metal_Grey", new Color(0.36f, 0.37f, 0.38f, 1f), 0.24f, 0.20f) }
+            { "CreamCab", CreateMaterial("DAF_Cream_Cab", new Color(220f / 255f, 216f / 255f, 206f / 255f, 1f), 0.02f, 0.68f) },
+            { "CreamDump", CreateMaterial("DAF_Cream_DumpBody", new Color(209f / 255f, 205f / 255f, 194f / 255f, 1f), 0.01f, 0.38f) },
+            { "Charcoal", CreateMaterial("DAF_Charcoal_Dark", new Color(0.075f, 0.082f, 0.084f, 1f), 0.12f, 0.34f) },
+            { "Black", CreateMaterial("DAF_Black_Trim", new Color(0.018f, 0.021f, 0.024f, 1f), 0.08f, 0.28f) },
+            { "Rubber", CreateMaterial("DAF_Rubber", new Color(0.026f, 0.029f, 0.031f, 1f), 0.00f, 0.14f) },
+            { "MetalGrey", CreateMaterial("DAF_Metal_Grey", new Color(0.40f, 0.42f, 0.43f, 1f), 0.72f, 0.62f) }
         };
     }
 
@@ -626,16 +626,32 @@ public sealed class DAF1600F218Setup : EditorWindow
         EditorSceneManager.SetActiveScene(scene);
         try
         {
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.48f, 0.54f, 0.62f, 1f);
+            RenderSettings.ambientEquatorColor = new Color(0.34f, 0.35f, 0.34f, 1f);
+            RenderSettings.ambientGroundColor = new Color(0.16f, 0.15f, 0.13f, 1f);
+            RenderSettings.ambientIntensity = 0.9f;
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.62f, 0.65f, 0.66f, 1f);
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = 90f;
+            RenderSettings.fogEndDistance = 260f;
+
             GameObject sun = new GameObject("Sun");
             Light light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.15f;
-            sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+            light.intensity = 1.25f;
+            light.color = new Color(1f, 0.94f, 0.82f, 1f);
+            light.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(42f, -32f, 0f);
 
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "DAF Test Ground";
             ground.transform.position = new Vector3(0f, -0.05f, 0f);
             ground.transform.localScale = new Vector3(14f, 1f, 14f);
+            Renderer groundRenderer = ground.GetComponent<Renderer>();
+            groundRenderer.sharedMaterial = CreateMaterial("DAF_TestGround_DarkEarth",
+                new Color(0.28f, 0.25f, 0.20f, 1f), 0.02f, 0.16f);
             ground.AddComponent<SurfaceGripSurface>();
 
             GameObject truck = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
@@ -652,11 +668,11 @@ public sealed class DAF1600F218Setup : EditorWindow
             GameObject cameraObject = new GameObject("Chase Camera");
             Camera camera = cameraObject.AddComponent<Camera>();
             camera.tag = "MainCamera";
-            camera.fieldOfView = 62f;
+            camera.fieldOfView = 58f;
             PrototypeCameraFollow follow = cameraObject.AddComponent<PrototypeCameraFollow>();
             follow.SetTarget(truck.transform);
             cameraObject.transform.position =
-                truck.transform.position - truck.transform.forward * 8.5f + Vector3.up * 4.5f;
+                truck.transform.position - truck.transform.forward * 9.5f + Vector3.up * 4.8f;
 
             CreateEventSystem();
             Canvas canvas = CreateCanvas();
