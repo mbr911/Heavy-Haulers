@@ -61,7 +61,7 @@ namespace HeavyHaulers.Vehicle
             localPoint -= touchArea.rect.center;
             float angle = Mathf.Atan2(localPoint.y, localPoint.x) * Mathf.Rad2Deg;
             accumulatedWheelAngle = Mathf.Clamp(
-                accumulatedWheelAngle + Mathf.DeltaAngle(previousFingerAngle, angle),
+                accumulatedWheelAngle - Mathf.DeltaAngle(previousFingerAngle, angle),
                 -maximumWheelRotationDegrees, maximumWheelRotationDegrees);
             previousFingerAngle = angle;
             ApplySteering();
