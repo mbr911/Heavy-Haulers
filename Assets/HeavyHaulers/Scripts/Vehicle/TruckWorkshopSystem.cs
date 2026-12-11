@@ -500,6 +500,16 @@ namespace HeavyHaulers.Vehicle
             return part;
         }
 
+        private static TruckWorkshopPart CreateDafAxleOption(string id, string name, string model)
+        {
+            TruckWorkshopPart part = CreateDafFactoryOption(id, name, "rear-axle-assembly",
+                TruckPartCategory.Differential,
+                "Factory-referenced DAF 1635 rear axle selector. Saved as an assembly choice only; axle visuals, load rating and internal differential behavior are not changed.",
+                "F1600 parts reference lists 1635 TS and SS variants. Exact F218 axle serial and interface remain unconfirmed.");
+            part.configuredRearAxleModel = model;
+            return part;
+        }
+
         private static TruckWorkshopPart CreateDafFinalDriveOption(string id, string name, float ratio)
         {
             TruckWorkshopPart part = CreateDafFactoryOption(id, name, "final-drive-ratio",
@@ -647,6 +657,8 @@ namespace HeavyHaulers.Vehicle
                     fuelSystem == null ? 0f : fuelSystem.FactoryTankCapacityLitres,
                     fuelSystem == null ? 0.832f : fuelSystem.FuelDensityKgPerLitre)
                 : Array.Empty<TruckWorkshopMetricDelta>();
+            if (includeMetrics && string.Equals(vehicle.Profile.truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase))
+                preview.Metrics = AddDafConfigurationMetrics(preview.Metrics, part);
             preview.IsValid = true;
             preview.Error = string.Empty;
             return preview;
@@ -1730,6 +1742,83 @@ namespace HeavyHaulers.Vehicle
             };
         }
 
+        private TruckWorkshopMetricDelta[] AddDafConfigurationMetrics(
+            TruckWorkshopMetricDelta[] source, TruckWorkshopPart candidate)
+        {
+            List<TruckWorkshopMetricDelta> metrics = new List<TruckWorkshopMetricDelta>(source ?? Array.Empty<TruckWorkshopMetricDelta>());
+            if (candidate == null) return metrics.ToArray();
+
+            if (candidate.category == TruckPartCategory.Engine && candidate.configuredEnginePowerHp > 0f)
+            {
+                string currentId = FindInstalledInSlot("engine-assembly");
+                if (string.IsNullOrWhiteSpace(currentId)) currentId = "daf-engine-df615";
+                if (TryGetPart(currentId, out TruckWorkshopPart current))
+                {
+                    SetMetric(metrics, "power", current.configuredEnginePowerHp, candidate.configuredEnginePowerHp);
+                    SetMetric(metrics, "torque", current.configuredEnginePeakTorqueNm, candidate.configuredEnginePeakTorqueNm);
+                    metrics.Add(Metric("daf_peak_torque_rpm", "Peak torque RPM", "rpm",
+                        current.configuredEnginePeakTorqueRpm, candidate.configuredEnginePeakTorqueRpm, false,
+                        "Factory-published peak-torque engine speed; no complete torque curve is claimed."));
+                    metrics.Add(Metric("daf_redline_rpm", "Engine maximum RPM", "rpm",
+                        current.configuredEngineRedlineRpm, candidate.configuredEngineRedlineRpm, true,
+                        "Factory maximum unloaded engine speed used as the prototype rev limit."));
+                    metrics.Add(Metric("daf_displacement", "Engine displacement", "L",
+                        current.configuredEngineDisplacementLitres, candidate.configuredEngineDisplacementLitres, false,
+                        "Both documented F1600 engine options are 6.17 litres."));
+                }
+            }
+            else if (candidate.category == TruckPartCategory.Gearbox && candidate.configuredForwardGearCount > 0)
+            {
+                string currentId = FindInstalledInSlot("gearbox-assembly");
+                if (string.IsNullOrWhiteSpace(currentId)) currentId = "daf-gearbox-ak5-35-2";
+                if (TryGetPart(currentId, out TruckWorkshopPart current))
+                {
+                    metrics.Add(Metric("daf_forward_gears", "Forward gear count", "gears",
+                        current.configuredForwardGearCount, candidate.configuredForwardGearCount, true,
+                        "The selected five-speed factory gearbox configuration replaces the previous gearbox option."));
+                    for (int i = 0; i < candidate.configuredForwardGearRatios.Length; i++)
+                    {
+                        float beforeRatio = current.configuredForwardGearRatios != null &&
+                            current.configuredForwardGearRatios.Length > i
+                            ? current.configuredForwardGearRatios[i] : 0f;
+                        metrics.Add(Metric("daf_gear_ratio_" + (i + 1), "Gear " + (i + 1) + " ratio", ":1",
+                            beforeRatio, candidate.configuredForwardGearRatios[i], false,
+                            "Sourced F1600 family ratio; exact F218 gearbox code remains unconfirmed."));
+                    }
+                }
+            }
+            else if (candidate.slotId == "final-drive-ratio" && candidate.configuredFinalDriveRatio > 0f)
+            {
+                string currentId = FindInstalledInSlot("final-drive-ratio");
+                if (string.IsNullOrWhiteSpace(currentId)) currentId = "daf-final-drive-5-14";
+                if (TryGetPart(currentId, out TruckWorkshopPart current))
+                    metrics.Add(Metric("daf_final_drive_ratio", "Rear axle final-drive ratio", ":1",
+                        current.configuredFinalDriveRatio, candidate.configuredFinalDriveRatio, false,
+                        "A higher numeric ratio increases wheel torque multiplication and engine RPM at a given road speed."));
+            }
+            else if (candidate.slotId == "rear-axle-assembly")
+            {
+                metrics.Add(Metric("daf_axle_configuration", "Rear axle configuration", "selector",
+                    0f, 1f, false,
+                    "This is a saved TS/SS assembly selector only. Axle hardware visuals and differential internals are not yet modelled."));
+            }
+
+            return metrics.ToArray();
+        }
+
+        private static void SetMetric(List<TruckWorkshopMetricDelta> metrics, string id, float before, float after)
+        {
+            foreach (TruckWorkshopMetricDelta metric in metrics)
+            {
+                if (metric == null || !string.Equals(metric.metricId, id, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                metric.before = before;
+                metric.after = after;
+                metric.delta = after - before;
+                return;
+            }
+        }
+
         private static TruckWorkshopMetricDelta Metric(
             string id, string label, string unit, float before, float after,
             bool higherIsBetter, string interpretation, bool isTradeoff = false)
@@ -1796,14 +1885,8 @@ namespace HeavyHaulers.Vehicle
                     "AK5-35/2", "Factory-listed in the May 1971 F1600 manual. Sourced ratio set: 7.65 / 4.03 / 2.26 / 1.42 / 1.00; reverse 6.86. Fifth overdrive variant is not modelled."),
                 CreateDafGearboxOption("daf-gearbox-s5-35-2", "DAF S5-35/2 - 5-speed manual",
                     "S5-35/2", "Factory-listed F1600 gearbox family option. Exact F218 gearbox code is not confirmed; published family ratio set is used as a provisional configuration."),
-                CreateDafFactoryOption("daf-axle-1635-ts", "DAF 1635 TS rear axle",
-                    "rear-axle-assembly", TruckPartCategory.Differential,
-                    "Factory-referenced DAF 1635 TS rear axle selector. Saved as an assembly choice only; axle visuals, load rating and internal differential behavior are not changed.",
-                    "F1600 parts reference lists 1635 TS and SS variants. Exact F218 axle serial and interface remain unconfirmed."),
-                CreateDafFactoryOption("daf-axle-1635-ss", "DAF 1635 SS rear axle",
-                    "rear-axle-assembly", TruckPartCategory.Differential,
-                    "Factory-referenced DAF 1635 SS rear axle selector. Saved as an assembly choice only; axle visuals, load rating and internal differential behavior are not changed.",
-                    "F1600 parts reference lists 1635 TS and SS variants. Exact F218 axle serial and interface remain unconfirmed."),
+                CreateDafAxleOption("daf-axle-1635-ts", "DAF 1635 TS rear axle", "1635 TS"),
+                CreateDafAxleOption("daf-axle-1635-ss", "DAF 1635 SS rear axle", "1635 SS"),
                 CreateDafFinalDriveOption("daf-final-drive-5-14", "DAF rear axle ratio 5.14:1", 5.14f),
                 CreateDafFinalDriveOption("daf-final-drive-5-72", "DAF rear axle ratio 5.72:1", 5.72f),
                 CreateDafFinalDriveOption("daf-final-drive-6-33", "DAF rear axle ratio 6.33:1", 6.33f),
