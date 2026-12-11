@@ -76,10 +76,13 @@ namespace HeavyHaulers.Vehicle
         {
             if (partTitle != null)
             {
-                string action = pendingRemoval ? "Remove: " : preview.ReplacesInstalledPart ? "Replace with: " : "Install: ";
-                PlayerTextLocalization.Set(partTitle, action + preview.PartName);
-                if (!pendingRemoval && preview.ReplacesInstalledPart)
-                    PlayerTextLocalization.Set(partTitle, "workshop.title.replacing", action + preview.PartName, preview.ReplacedPartName);
+                if (pendingRemoval)
+                    PlayerTextLocalization.Set(partTitle, "workshop.title.remove", preview.PartName);
+                else if (preview.ReplacesInstalledPart)
+                    PlayerTextLocalization.Set(partTitle, "workshop.title.replacing",
+                        "workshop.title.install", preview.PartName, preview.ReplacedPartName);
+                else
+                    PlayerTextLocalization.Set(partTitle, "workshop.title.install", preview.PartName);
             }
 
             if (partDetails != null)
