@@ -89,13 +89,16 @@ namespace HeavyHaulers.Editor
             ConfigureVertical(centreLayout, 12);
 
             RectTransform preview = CreatePanel("TruckPreview", centre, -1f);
-            preview.gameObject.AddComponent<LayoutElement>().preferredHeight = 280f;
+            preview.gameObject.AddComponent<LayoutElement>().preferredHeight = 350f;
+            VerticalLayoutGroup previewLayout = preview.gameObject.AddComponent<VerticalLayoutGroup>();
+            ConfigureVertical(previewLayout, 6);
             CreateText(preview, "TruckName", "workshop.screen.truck_name", 30,
                 TextAnchor.MiddleCenter, TextColor, 58f);
             Text previewNote = CreateText(preview, "TruckPreviewNote", "workshop.screen.preview_note",
                 19, TextAnchor.MiddleCenter, Muted, 42f);
             Text factoryReference = CreateText(preview, "FactoryReference", "workshop.screen.factory_reference", 16,
                 TextAnchor.MiddleCenter, Muted, 34f);
+            CreateTruckSketch(preview);
 
             RectTransform listPanel = CreatePanel("PartsListPanel", centre, -1f);
             LayoutElement listElement = listPanel.gameObject.AddComponent<LayoutElement>();
@@ -215,6 +218,62 @@ namespace HeavyHaulers.Editor
             }
             Selection.activeGameObject = instance;
             Debug.Log("[Heavy Haulers] Screen 4 workshop prefab generated and added to the open scene at " + PrefabPath);
+        }
+
+        private static void CreateTruckSketch(Transform parent)
+        {
+            RectTransform sketch = CreateRect("DAF1600F218Sketch", parent,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            sketch.gameObject.AddComponent<LayoutElement>().preferredHeight = 130f;
+
+            Color truckColor = new Color(0.78f, 0.70f, 0.55f, 1f);
+            Color dark = new Color(0.10f, 0.10f, 0.09f, 1f);
+            CreateShape(sketch, "Chassis", new Vector2(0.53f, 0.36f), new Vector2(660f, 10f), dark);
+            CreateShape(sketch, "DumpBody", new Vector2(0.65f, 0.61f), new Vector2(420f, 46f), truckColor);
+            CreateShape(sketch, "Cab", new Vector2(0.24f, 0.59f), new Vector2(150f, 66f), truckColor);
+            CreateShape(sketch, "CabRoof", new Vector2(0.22f, 0.84f), new Vector2(88f, 20f), truckColor);
+            CreateShape(sketch, "FrontBumper", new Vector2(0.13f, 0.34f), new Vector2(42f, 12f), dark);
+            CreateOverlayText(sketch, "FrontWheel", "●", new Vector2(0.20f, 0.16f), new Vector2(54f, 54f), 54, dark);
+            CreateOverlayText(sketch, "RearWheelA", "●", new Vector2(0.64f, 0.16f), new Vector2(54f, 54f), 54, dark);
+            CreateOverlayText(sketch, "RearWheelB", "●", new Vector2(0.78f, 0.16f), new Vector2(54f, 54f), 54, dark);
+            CreatePin(sketch, "EnginePin", "1", new Vector2(0.24f, 0.76f));
+            CreatePin(sketch, "GearboxPin", "2", new Vector2(0.42f, 0.43f));
+            CreatePin(sketch, "AxlePin", "3", new Vector2(0.68f, 0.43f));
+            CreatePin(sketch, "FinalDrivePin", "4", new Vector2(0.82f, 0.72f));
+        }
+
+        private static void CreateShape(Transform parent, string name, Vector2 anchor,
+            Vector2 size, Color color)
+        {
+            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            rect.sizeDelta = size;
+            Image image = AddImage(rect, color);
+            image.raycastTarget = false;
+        }
+
+        private static void CreateOverlayText(Transform parent, string name, string value,
+            Vector2 anchor, Vector2 size, int fontSize, Color color)
+        {
+            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            rect.sizeDelta = size;
+            Text text = rect.gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = fontSize;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = color;
+            text.text = value;
+            text.raycastTarget = false;
+        }
+
+        private static void CreatePin(Transform parent, string name, string number, Vector2 anchor)
+        {
+            RectTransform pin = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            pin.sizeDelta = new Vector2(38f, 38f);
+            Image image = AddImage(pin, Amber);
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+            CreateOverlayText(pin, "Number", number, new Vector2(0.5f, 0.5f),
+                new Vector2(38f, 38f), 18, new Color(0.15f, 0.12f, 0.08f, 1f));
         }
 
         private static TruckWorkshopMetricRowUI CreateMetricRow(Transform parent)
