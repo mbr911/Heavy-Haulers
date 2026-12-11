@@ -25,16 +25,30 @@
         "family": "DAF 615",
         "variants": [
           "DF615 naturally aspirated",
-          "DT615 turbocharged"
+          "DTD615 turbocharged"
         ],
         "displacementL": 6.17,
         "cylinderCount": 6,
         "power": {
-          "DF615_hp_approx": 116,
-          "DT615_hp_approx": 151
+          "DF615_DIN_PS": 126,
+          "DF615_mechanicalHp_approx": 124.3,
+          "DTD615_DIN_PS": 136,
+          "DTD615_mechanicalHp_approx": 134.1
         },
         "torqueNm": null,
-        "torqueCurve": null
+        "torqueCurve": null,
+        "torqueByVariant": {
+          "DF615": {
+            "torqueNm": 382.46,
+            "peakRpm": 1400,
+            "sourceUnit": "39 mkg"
+          },
+          "DTD615": {
+            "torqueNm": 451.1,
+            "peakRpm": 1500,
+            "sourceUnit": "46 mkg"
+          }
+        }
       },
       "transmission": {
         "model": null,
