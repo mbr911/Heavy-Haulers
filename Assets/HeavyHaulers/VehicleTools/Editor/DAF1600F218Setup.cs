@@ -887,6 +887,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             CreateEventSystem();
             Canvas canvas = CreateCanvas();
             BuildDrivingHud(canvas, truck, vehicle);
+            BuildDafWorkshopTestUI(canvas, truck);
 
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.allowedAutorotateToPortrait = false;
@@ -935,6 +936,115 @@ public sealed class DAF1600F218Setup : EditorWindow
             if (scene.IsValid() && scene.isLoaded && SceneManager.sceneCount > 1)
                 EditorSceneManager.CloseScene(scene, true);
         }
+    }
+
+    private static void BuildDafWorkshopTestUI(Canvas canvas, GameObject truck)
+    {
+        TruckWorkshopSystem workshop = truck.GetComponent<TruckWorkshopSystem>();
+        if (workshop == null)
+            throw new InvalidOperationException("DAF test truck is missing TruckWorkshopSystem.");
+
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        if (font == null) font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        if (font == null) throw new InvalidOperationException("Unity's built-in UI font could not be loaded.");
+
+        Button openButton = CreateButton(canvas.transform, "OpenDafWorkshop", "WORKSHOP",
+            new Vector2(1f, 1f), new Vector2(-118f, -18f), new Vector2(210f, 64f), font);
+
+        GameObject panel = CreateHudPanel(canvas.transform, "DafWorkshopTestPanel",
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        RectTransform panelRect = panel.GetComponent<RectTransform>();
+        panelRect.anchorMin = new Vector2(0.025f, 0.04f);
+        panelRect.anchorMax = new Vector2(0.975f, 0.96f);
+        panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.offsetMin = Vector2.zero;
+        panelRect.offsetMax = Vector2.zero;
+        panel.GetComponent<Image>().raycastTarget = true;
+
+        Text heading = CreateText(panel.transform, "WorkshopHeading", "DAF 1600 F218 - FACTORY POWERTRAIN OPTIONS",
+            font, 24, TextAnchor.MiddleLeft, new Vector2(22f, -12f), new Vector2(690f, 48f), new Vector2(0f, 1f));
+        Button closeButton = CreateButton(panel.transform, "CloseDafWorkshop", "CLOSE",
+            new Vector2(1f, 1f), new Vector2(-18f, -12f), new Vector2(130f, 52f), font);
+
+        GameObject listPanel = CreateHudPanel(panel.transform, "DafWorkshopPartsPanel",
+            new Vector2(0f, 0.5f), new Vector2(18f, -8f), new Vector2(390f, 590f));
+        listPanel.GetComponent<Image>().raycastTarget = true;
+        GameObject contentObject = new GameObject("PartsContent", typeof(RectTransform),
+            typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        contentObject.transform.SetParent(listPanel.transform, false);
+        RectTransform contentRect = contentObject.GetComponent<RectTransform>();
+        contentRect.anchorMin = Vector2.zero;
+        contentRect.anchorMax = Vector2.one;
+        contentRect.offsetMin = new Vector2(10f, 10f);
+        contentRect.offsetMax = new Vector2(-10f, -10f);
+        VerticalLayoutGroup layout = contentObject.GetComponent<VerticalLayoutGroup>();
+        layout.spacing = 7f;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+        contentObject.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        Button partButtonPrefab = CreateButton(panel.transform, "DafWorkshopPartButtonTemplate", "PART",
+            new Vector2(1f, 0f), new Vector2(-1200f, -1200f), new Vector2(2f, 2f), font);
+        LayoutElement partButtonLayout = partButtonPrefab.gameObject.AddComponent<LayoutElement>();
+        partButtonLayout.minHeight = 58f;
+        partButtonLayout.preferredHeight = 58f;
+        partButtonLayout.flexibleWidth = 1f;
+        partButtonPrefab.GetComponent<Image>().color = new Color(0.12f, 0.18f, 0.23f, 0.96f);
+
+        GameObject detailPanel = CreateHudPanel(panel.transform, "DafWorkshopDetailPanel",
+            new Vector2(1f, 0.5f), new Vector2(-18f, -8f), new Vector2(560f, 590f));
+        detailPanel.GetComponent<Image>().raycastTarget = true;
+        Text partTitle = CreateText(detailPanel.transform, "PartTitle", "Select a factory option",
+            font, 22, TextAnchor.MiddleLeft, new Vector2(14f, -12f), new Vector2(520f, 44f), new Vector2(0f, 1f));
+        Text partDetails = CreateText(detailPanel.transform, "PartDetails",
+            "Stop the truck, open the workshop, choose an engine, gearbox, axle or final-drive option, then inspect its before/after values.",
+            font, 16, TextAnchor.UpperLeft, new Vector2(14f, -68f), new Vector2(520f, 390f), new Vector2(0f, 1f));
+        partDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
+        partDetails.verticalOverflow = VerticalWrapMode.Overflow;
+        partDetails.alignment = TextAnchor.UpperLeft;
+        Text statusText = CreateText(detailPanel.transform, "WorkshopStatus",
+            "Options are factory-family configurations; exact F218 serial fitment is not yet confirmed.",
+            font, 14, TextAnchor.MiddleLeft, new Vector2(14f, 92f), new Vector2(520f, 58f), new Vector2(0f, 0f));
+        statusText.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+        Button installButton = CreateButton(detailPanel.transform, "InstallDafOption", "APPLY OPTION",
+            new Vector2(0f, 0f), new Vector2(14f, 16f), new Vector2(220f, 58f), font);
+        Button removeButton = CreateButton(detailPanel.transform, "RemoveDafOption", "RESTORE DEFAULT",
+            new Vector2(1f, 0f), new Vector2(-14f, 16f), new Vector2(220f, 58f), font);
+        removeButton.interactable = false;
+
+        TruckWorkshopPartListUI partList = panel.AddComponent<TruckWorkshopPartListUI>();
+        SerializedObject partListData = new SerializedObject(partList);
+        partListData.FindProperty("workshop").objectReferenceValue = workshop;
+        partListData.FindProperty("contentRoot").objectReferenceValue = contentObject.transform;
+        partListData.FindProperty("partButtonPrefab").objectReferenceValue = partButtonPrefab;
+        partListData.ApplyModifiedPropertiesWithoutUndo();
+
+        TruckWorkshopComparisonPanel comparison = panel.AddComponent<TruckWorkshopComparisonPanel>();
+        SerializedObject comparisonData = new SerializedObject(comparison);
+        comparisonData.FindProperty("workshop").objectReferenceValue = workshop;
+        comparisonData.FindProperty("partList").objectReferenceValue = partList;
+        comparisonData.FindProperty("partTitle").objectReferenceValue = partTitle;
+        comparisonData.FindProperty("partDetails").objectReferenceValue = partDetails;
+        comparisonData.FindProperty("statusText").objectReferenceValue = statusText;
+        comparisonData.FindProperty("installButton").objectReferenceValue = installButton;
+        comparisonData.FindProperty("removeButton").objectReferenceValue = removeButton;
+        comparisonData.ApplyModifiedPropertiesWithoutUndo();
+
+        panel.SetActive(false);
+        openButton.onClick.AddListener(() =>
+        {
+            workshop.BeginWorkshopSession(true);
+            panel.SetActive(true);
+            partList.Refresh();
+        });
+        closeButton.onClick.AddListener(() =>
+        {
+            workshop.EndWorkshopSession();
+            panel.SetActive(false);
+        });
     }
 
     private static void BuildDrivingHud(Canvas canvas, GameObject truck, TruckVehicleController vehicle)
