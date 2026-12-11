@@ -10,8 +10,8 @@ namespace HeavyHaulers.Tests
         public void RateSudanCsvProducesSeparateBuyAndSellRateLanes()
         {
             string localDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(2)).ToString("yyyy-MM-dd");
-            string csv = "date,currency code,buy,sell\\n" +
-                         localDate + ",USD,11000.0,12000.0\\n";
+            string csv = "date,currency code,buy,sell\n" +
+                         localDate + ",USD,11000.0,12000.0\n";
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
@@ -28,7 +28,7 @@ namespace HeavyHaulers.Tests
         [Test]
         public void RateSudanCsvRejectsStaleOrMalformedObservations()
         {
-            const string staleCsv = "date,currency code,buy,sell\\n2020-01-01,USD,100,110\\n";
+            const string staleCsv = "date,currency code,buy,sell\n2020-01-01,USD,100,110\n";
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
@@ -36,7 +36,7 @@ namespace HeavyHaulers.Tests
                 now, out _, out string staleError), Is.False);
             Assert.That(staleError, Does.Contain("72-hour"));
 
-            const string malformedCsv = "date,currency code,buy,sell\\n2026-12-10,USD,not-a-number,12000\\n";
+            const string malformedCsv = "date,currency code,buy,sell\n2026-12-10,USD,not-a-number,12000\n";
             Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
                 malformedCsv, "parallel-market", "https://www.ratesudan.com/data/parallel.csv",
                 now, out _, out _), Is.False);
@@ -46,8 +46,8 @@ namespace HeavyHaulers.Tests
         public void RateSudanCsvHandlesQuotedThousandsSeparators()
         {
             string localDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(2)).ToString("yyyy-MM-dd");
-            string csv = "date,currency code,buy,sell\\n" +
-                         localDate + ",USD,\\"11,000.5\\",\\"12,000.5\\"\\n";
+            string csv = "date,currency code,buy,sell\n" +
+                         localDate + ",USD,\"11,000.5\",\"12,000.5\"\n";
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
