@@ -29,6 +29,9 @@ namespace HeavyHaulers.Vehicle
         private PayloadMaterialType pendingDeliveryMaterial;
         private bool hasPendingDeliveryMaterial;
         private bool flushingPendingDeliveryProgress;
+        private bool completionRetryRequired;
+        private TruckVehicleController failedCompletionTruck;
+        private string failedCompletionSiteId;
 
         public DeliveryContractDefinition ActiveContract
         {
@@ -68,6 +71,7 @@ namespace HeavyHaulers.Vehicle
         public event Action<DeliveryContractDefinition> ContractAccepted;
         public event Action<DeliveryContractDefinition> ContractCompleted;
         public event Action<DeliveryContractDefinition, float, long> DeliveryReceiptCommitted;
+        public event Action<string> DeliveryCompletionFailed;
 
         private void OnEnable()
         {
@@ -267,6 +271,9 @@ namespace HeavyHaulers.Vehicle
                 return false;
 
             activeContract = null;
+            completionRetryRequired = false;
+            failedCompletionTruck = null;
+            failedCompletionSiteId = null;
             ClearPendingDeliveryProgress();
             UnregisterAllDeliverySessions();
             return true;
@@ -361,6 +368,11 @@ namespace HeavyHaulers.Vehicle
         public bool TryCompleteDelivery(TruckVehicleController truck, string deliverySiteId, out string error)
         {
             error = string.Empty;
+            if (completionRetryRequired)
+            {
+                error = "Delivery completion is waiting for a manual retry.";
+                return false;
+            }
             if (!TryRestoreActiveContract(out error))
                 return false;
 
@@ -411,7 +423,13 @@ namespace HeavyHaulers.Vehicle
             DeliveryContractDefinition completed = activeContract;
             float deliveredVolume = companySave.ActiveContractDeliveredVolumeCubicMetres;
             if (!workshop.TryCommitContractCompletion(completed.RewardFunds, out error))
+            {
+                completionRetryRequired = true;
+                failedCompletionTruck = truck;
+                failedCompletionSiteId = deliverySiteId;
+                DeliveryCompletionFailed?.Invoke(error);
                 return false;
+            }
 
             long balanceAfterCommit = companySave.CompanyFunds;
             activeContract = null;
@@ -420,6 +438,31 @@ namespace HeavyHaulers.Vehicle
             ContractCompleted?.Invoke(completed);
             DeliveryReceiptCommitted?.Invoke(completed, deliveredVolume, balanceAfterCommit);
             return true;
+        }
+
+        public bool RetryLastDeliveryCompletion(out string error)
+        {
+            if (!completionRetryRequired || failedCompletionTruck == null ||
+                string.IsNullOrWhiteSpace(failedCompletionSiteId))
+            {
+                error = "There is no failed delivery completion to retry.";
+                return false;
+            }
+
+            TruckVehicleController truck = failedCompletionTruck;
+            string siteId = failedCompletionSiteId;
+            completionRetryRequired = false;
+            if (TryCompleteDelivery(truck, siteId, out error))
+                return true;
+
+            if (!completionRetryRequired)
+            {
+                completionRetryRequired = true;
+                failedCompletionTruck = truck;
+                failedCompletionSiteId = siteId;
+                DeliveryCompletionFailed?.Invoke(error);
+            }
+            return false;
         }
 
         private void RecordMaterialDischarged(
