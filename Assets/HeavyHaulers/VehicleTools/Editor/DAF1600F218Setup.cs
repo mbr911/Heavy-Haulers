@@ -122,7 +122,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             if (sourceBounds.size.z <= 0.001f || sourceBounds.size.y <= 0.001f)
                 throw new Exception("The imported DAF parts do not contain usable model bounds.");
 
-            Quaternion sourceToUnity = Quaternion.Euler(0f, -90f, 0f);
+            Quaternion sourceToUnity = Quaternion.Euler(0f, 90f, 0f);
             float scale = targetWidthMetres / sourceBounds.size.z;
             Vector3 ToTruckSpace(Vector3 sourcePoint) =>
                 sourceToUnity * (sourcePoint - sourceBounds.center) * scale;
