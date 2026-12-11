@@ -159,13 +159,14 @@ namespace HeavyHaulers.Vehicle
         private void UpdateSteeringReturn(float deltaTime)
         {
             if (vehicle == null || steeringSlider == null || steeringReleaseHandler == null ||
-                steeringReleaseHandler.IsPointerHeld || deltaTime <= 0f)
+                steeringReleaseHandler.IsPointerHeld || deltaTime <= 0f || !vehicle.SteeringAxleGrounded)
                 return;
 
             float speedFactor = Mathf.Clamp01(vehicle.SpeedKph / 45f);
             float payloadCapacity = vehicle.Profile == null ? 0f : Mathf.Max(1f, vehicle.Profile.maxPayloadMassKg);
             float loadFactor = Mathf.Clamp01(vehicle.PayloadMassKg / payloadCapacity);
-            float speedReturn = steeringReturnAtSpeed * speedFactor;
+            float lateralMotionFactor = 1f / (1f + vehicle.LateralSpeedKph / 12f);
+            float speedReturn = steeringReturnAtSpeed * speedFactor * lateralMotionFactor;
             float loadMultiplier = 1f - Mathf.Clamp01(loadedSteeringReturnReduction) * loadFactor;
             float next = Mathf.MoveTowards(steeringSlider.value, 0f, speedReturn * loadMultiplier * deltaTime);
 
