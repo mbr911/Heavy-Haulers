@@ -153,6 +153,8 @@ namespace HeavyHaulers.Vehicle
                     if (binding.slider != null)
                     {
                         binding.slider.interactable = clutchAvailable;
+                        if (!clutchAvailable)
+                            binding.slider.SetValueWithoutNotify(0f);
                         if (binding.slider.gameObject.activeSelf != clutchAvailable)
                             binding.slider.gameObject.SetActive(clutchAvailable);
                     }
