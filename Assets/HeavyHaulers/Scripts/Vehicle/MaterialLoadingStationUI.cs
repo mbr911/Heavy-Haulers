@@ -19,6 +19,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text requestedVolumeText;
         [SerializeField] private Text feedbackText;
 
+        private static readonly Color LimitingCapacityColor = new Color(0.94f, 0.66f, 0.18f, 1f);
+        private static readonly Color MutedCapacityColor = new Color(0.68f, 0.63f, 0.55f, 1f);
+
         private float maximumLoadableVolume;
         private bool interactionReady;
 
@@ -114,10 +117,29 @@ namespace HeavyHaulers.Vehicle
                 material.MaterialType + " | Stock: " +
                 loadingStation.AvailableVolumeCubicMetres.ToString("0.00") + " m3" +
                 (string.IsNullOrEmpty(reason) ? string.Empty : "\n" + reason));
-            SetText(truckCapacityText,
-                "Truck payload: " + currentMass.ToString("N0") + " / " +
-                profile.maxPayloadMassKg.ToString("N0") + " kg | Body: " +
-                currentVolume.ToString("0.00") + " / " + bodyCapacity.ToString("0.00") + " m3");
+            float truckLimitByMass = Mathf.Min(remainingPayloadMass / Mathf.Max(0.0001f, density), maximumByMass);
+            float truckLimitByVolume = remainingBodyVolume;
+            float truckOnlyLimit = Mathf.Min(truckLimitByMass, truckLimitByVolume);
+            string limitingConstraint;
+            if (loadingStation.AvailableVolumeCubicMetres <= truckOnlyLimit + 0.0001f)
+                limitingConstraint = "Stockpile limit first";
+            else if (Mathf.Abs(truckLimitByMass - truckLimitByVolume) <= 0.0001f)
+                limitingConstraint = "Mass and body volume limits are equal";
+            else
+                limitingConstraint = truckLimitByMass < truckLimitByVolume
+                    ? "Mass limit first"
+                    : "Body volume limit first";
+
+            PlayerTextLocalization.Set(truckCapacityText,
+                "Truck payload: {0} / {1} kg | Body: {2} / {3} m3 | {4}",
+                currentMass.ToString("N0"),
+                profile.maxPayloadMassKg.ToString("N0"),
+                currentVolume.ToString("0.00"),
+                bodyCapacity.ToString("0.00"),
+                limitingConstraint);
+            truckCapacityText.color = limitingConstraint == "Stockpile limit first"
+                ? MutedCapacityColor
+                : LimitingCapacityColor;
 
             SetSliderMaximum(maximumLoadableVolume);
         }
