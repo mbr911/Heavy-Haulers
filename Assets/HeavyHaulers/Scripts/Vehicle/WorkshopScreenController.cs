@@ -89,12 +89,11 @@ namespace HeavyHaulers.Vehicle
                     break;
                 }
             }
-            if (workshop == null && systems.Length > 0)
-                workshop = systems[0];
-
+            // Do not bind to a truck outside a physical workshop session.
+            // The workshop trigger opens the session before activating this screen.
             if (workshop == null)
             {
-                PlayerTextLocalization.Set(statusText, "workshop.screen.no_vehicle");
+                PlayerTextLocalization.Set(statusText, "workshop.screen.not_in_workshop");
                 return;
             }
 
