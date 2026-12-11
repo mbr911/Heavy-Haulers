@@ -717,6 +717,7 @@ namespace HeavyHaulers.Vehicle
             preview.PurchaseCost = part.purchaseCost;
             preview.IsPrototypePart = part.prototypeGameplayPart;
             preview.IsConfigurationOnly = part.configurationOnly;
+            preview.ConfigurationEffectSummary = BuildConfigurationRemovalSummary(part);
             preview.PriceRequiresQuote = part.priceRequiresQuote;
             preview.Before = before;
             preview.After = after;
@@ -1477,6 +1478,20 @@ namespace HeavyHaulers.Vehicle
                 if (record != null && string.Equals(record.truckId, truckId, StringComparison.OrdinalIgnoreCase))
                     return record;
             return null;
+        }
+
+        private string BuildConfigurationRemovalSummary(TruckWorkshopPart part)
+        {
+            if (part == null || !part.configurationOnly) return string.Empty;
+            if (part.configuredEnginePowerHp > 0f)
+                return "Removing this engine selection restores the default DF615 factory-family configuration (124.3 hp, 382.5 Nm); the full torque curve remains provisional.";
+            if (part.configuredForwardGearCount > 0)
+                return "Removing this gearbox selection restores the default AK5-35/2 five-speed configuration.";
+            if (part.configuredFinalDriveRatio > 0f)
+                return "Removing this ratio selection restores the default 5.14:1 final-drive setting.";
+            if (!string.IsNullOrWhiteSpace(part.configuredRearAxleModel))
+                return "Removing this selector clears the TS/SS axle choice. No axle hardware or differential behavior changes.";
+            return BuildConfigurationEffectSummary(part);
         }
 
         private string BuildConfigurationEffectSummary(TruckWorkshopPart part)
