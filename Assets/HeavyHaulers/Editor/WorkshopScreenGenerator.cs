@@ -188,7 +188,7 @@ namespace HeavyHaulers.Editor
                 comparisonTitle, partTitle, partDetails, applyButton.GetComponentInChildren<Text>(),
                 restoreButton.GetComponentInChildren<Text>()
             });
-            SetArray(controller, "localizationKeys", new[]
+            SetStringArray(controller, "localizationKeys", new[]
             {
                 "workshop.screen.title", "workshop.screen.close", "workshop.screen.categories",
                 categoryKeys[0], categoryKeys[1], categoryKeys[2], categoryKeys[3],
@@ -409,6 +409,16 @@ namespace HeavyHaulers.Editor
             property.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++)
                 property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetStringArray(Object target, string propertyName, string[] values)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).stringValue = values[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
