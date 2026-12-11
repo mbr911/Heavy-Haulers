@@ -744,30 +744,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         telemetryData.ApplyModifiedPropertiesWithoutUndo();
 
         // Truckers of Europe-style driving layout: wheel on the left, pedals on the right.
-        Slider steering = CreateSlider(ui, "SteeringWheelInput",
-            new Vector2(0f, 0f), new Vector2(205f, 54f), new Vector2(330f, 330f),
-            Slider.Direction.LeftToRight, font, "");
-        steering.minValue = -1f;
-        steering.maxValue = 1f;
-        steering.SetValueWithoutNotify(0f);
-        // The radial touch component owns pointer input; keep Slider only as a shared value container.
-        steering.enabled = false;
-        Image steeringTrack = steering.GetComponent<Image>();
-        if (steeringTrack != null) steeringTrack.color = new Color(0f, 0f, 0f, 0.015f);
-        Image steeringFill = steering.fillRect == null ? null : steering.fillRect.GetComponent<Image>();
-        if (steeringFill != null) steeringFill.color = new Color(0f, 0f, 0f, 0.015f);
-        Image steeringHandle = steering.handleRect == null ? null : steering.handleRect.GetComponent<Image>();
-        if (steeringHandle != null)
-        {
-            steeringHandle.color = new Color(1f, 1f, 1f, 0.015f);
-            steeringHandle.raycastTarget = false;
-        }
-
-        RectTransform wheelVisual = CreateSteeringWheelGraphic(steering.transform);
-        TruckSteeringWheelVisual wheelAnimator = steering.gameObject.AddComponent<TruckSteeringWheelVisual>();
-        wheelAnimator.Configure(steering, wheelVisual);
-        TruckSteeringWheelTouchInput wheelTouch = steering.gameObject.AddComponent<TruckSteeringWheelTouchInput>();
-        wheelTouch.Configure(vehicle, steering, steering.GetComponent<RectTransform>());
+        TruckSteeringWheelTouchInput wheelTouch = CreateSteeringWheelControl(
+            ui, vehicle, new Vector2(205f, 54f), new Vector2(330f, 330f));
 
         // Pedals are grouped together on the lower-right. Clutch appears only in manual mode.
         Slider clutch = CreateSlider(ui, "Clutch", new Vector2(1f, 0f),
@@ -859,6 +837,29 @@ public sealed class DAF1600F218Setup : EditorWindow
         image.color = new Color(0.025f, 0.04f, 0.055f, 0.78f);
         image.raycastTarget = false;
         return panel;
+    }
+
+    private static TruckSteeringWheelTouchInput CreateSteeringWheelControl(
+        Transform parent, TruckVehicleController vehicle, Vector2 position, Vector2 size)
+    {
+        GameObject wheelObject = new GameObject("SteeringWheelTouchArea",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        wheelObject.transform.SetParent(parent, false);
+        RectTransform touchArea = wheelObject.GetComponent<RectTransform>();
+        touchArea.anchorMin = Vector2.zero;
+        touchArea.anchorMax = Vector2.zero;
+        touchArea.pivot = new Vector2(0.5f, 0f);
+        touchArea.anchoredPosition = position;
+        touchArea.sizeDelta = size;
+
+        Image hitArea = wheelObject.GetComponent<Image>();
+        hitArea.color = new Color(0f, 0f, 0f, 0.015f);
+        hitArea.raycastTarget = true;
+
+        RectTransform wheelVisual = CreateSteeringWheelGraphic(wheelObject.transform);
+        TruckSteeringWheelTouchInput touch = wheelObject.AddComponent<TruckSteeringWheelTouchInput>();
+        touch.Configure(vehicle, touchArea, wheelVisual);
+        return touch;
     }
 
     private static RectTransform CreateSteeringWheelGraphic(Transform parent)
