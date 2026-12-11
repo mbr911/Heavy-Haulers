@@ -67,6 +67,7 @@ namespace HeavyHaulers.Vehicle
 
         public event Action<DeliveryContractDefinition> ContractAccepted;
         public event Action<DeliveryContractDefinition> ContractCompleted;
+        public event Action<DeliveryContractDefinition, float, long> DeliveryReceiptCommitted;
 
         private void OnEnable()
         {
@@ -408,13 +409,16 @@ namespace HeavyHaulers.Vehicle
             }
 
             DeliveryContractDefinition completed = activeContract;
+            float deliveredVolume = companySave.ActiveContractDeliveredVolumeCubicMetres;
             if (!workshop.TryCommitContractCompletion(completed.RewardFunds, out error))
                 return false;
 
+            long balanceAfterCommit = companySave.CompanyFunds;
             activeContract = null;
             ClearPendingDeliveryProgress();
             UnregisterAllDeliverySessions();
             ContractCompleted?.Invoke(completed);
+            DeliveryReceiptCommitted?.Invoke(completed, deliveredVolume, balanceAfterCommit);
             return true;
         }
 
