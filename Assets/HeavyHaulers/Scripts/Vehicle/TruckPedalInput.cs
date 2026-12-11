@@ -139,19 +139,31 @@ namespace HeavyHaulers.Vehicle
             foreach (TruckPedalBinding binding in pedals)
             {
                 if (binding == null) continue;
-                if (binding.pedal == TruckPedalKind.Clutch && vehicle.IsAutomaticTransmission)
+                if (binding.pedal == TruckPedalKind.Clutch)
                 {
-                    binding.rawValue = 0f;
-                    binding.smoothedValue = 0f;
-                    if (binding.slider != null) binding.slider.interactable = false;
-                    if (binding.button != null) binding.button.gameObject.SetActive(false);
-                    vehicle.SetClutch(0f);
-                    continue;
+                    bool clutchAvailable = !vehicle.IsAutomaticTransmission;
+                    if (!clutchAvailable)
+                    {
+                        binding.rawValue = 0f;
+                        binding.smoothedValue = 0f;
+                        vehicle.SetClutch(0f);
+                    }
+
+                    // Keep the HUD contextual: show the clutch only in manual mode.
+                    if (binding.slider != null)
+                    {
+                        binding.slider.interactable = clutchAvailable;
+                        if (binding.slider.gameObject.activeSelf != clutchAvailable)
+                            binding.slider.gameObject.SetActive(clutchAvailable);
+                    }
+
+                    if (binding.button != null && binding.mode == TruckPedalInputMode.PressButton &&
+                        binding.button.gameObject.activeSelf != clutchAvailable)
+                        binding.button.gameObject.SetActive(clutchAvailable);
+
+                    if (!clutchAvailable)
+                        continue;
                 }
-                if (binding.pedal == TruckPedalKind.Clutch && binding.slider != null)
-                    binding.slider.interactable = true;
-                if (binding.pedal == TruckPedalKind.Clutch && binding.button != null && binding.mode == TruckPedalInputMode.PressButton)
-                    binding.button.gameObject.SetActive(true);
                 float target = Mathf.Clamp01(binding.rawValue * Mathf.Max(0.1f, binding.sensitivity));
                 float rate = target > binding.smoothedValue ? binding.riseRate : binding.releaseRate;
                 binding.smoothedValue = Mathf.MoveTowards(binding.smoothedValue, target, Mathf.Max(0.01f, rate) * dt);
