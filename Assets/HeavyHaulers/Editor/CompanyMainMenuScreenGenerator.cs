@@ -143,13 +143,39 @@ namespace HeavyHaulers.Editor
             }
 
             CompanyCareerScreenRouter router = Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
-            if (router != null)
+            bool createdRouter = false;
+            if (router == null)
             {
-                SerializedObject routerData = new SerializedObject(router);
-                Set(routerData, "mainMenu", instance.GetComponent<CompanyMainMenuController>());
-                Set(routerData, "mainMenuPanel", instance);
-                routerData.ApplyModifiedProperties();
+                GameObject routerRoot = new GameObject("Company Career Screen Router");
+                routerRoot.SetActive(false);
+                Undo.RegisterCreatedObjectUndo(routerRoot, "Create Company Career Screen Router");
+                router = routerRoot.AddComponent<CompanyCareerScreenRouter>();
+                createdRouter = true;
             }
+
+            SerializedObject routerData = new SerializedObject(router);
+            Set(routerData, "mainMenu", menuController);
+            Set(routerData, "mainMenuPanel", instance);
+            SerializedProperty initialPanel = routerData.FindProperty("initialPanel");
+            if (initialPanel != null && initialPanel.objectReferenceValue == null)
+                initialPanel.objectReferenceValue = instance;
+            SerializedProperty managedPanels = routerData.FindProperty("managedPanels");
+            if (managedPanels != null)
+            {
+                bool alreadyManaged = false;
+                for (int i = 0; i < managedPanels.arraySize; i++)
+                    if (managedPanels.GetArrayElementAtIndex(i).objectReferenceValue == instance)
+                        alreadyManaged = true;
+                if (!alreadyManaged)
+                {
+                    int index = managedPanels.arraySize;
+                    managedPanels.InsertArrayElementAtIndex(index);
+                    managedPanels.GetArrayElementAtIndex(index).objectReferenceValue = instance;
+                }
+            }
+            routerData.ApplyModifiedProperties();
+            if (createdRouter)
+                router.gameObject.SetActive(true);
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
