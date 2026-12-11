@@ -294,12 +294,17 @@ namespace HeavyHaulers.Vehicle
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) SaveInstalledPartIds();
+            // Test-drive trucks without an owned-vehicle ID are intentionally session-only.
+            // Do not attempt fallback persistence with an empty key when the app is backgrounded.
+            if (paused && !string.IsNullOrWhiteSpace(GetSaveKey()))
+                SaveInstalledPartIds();
         }
 
         private void OnApplicationQuit()
         {
-            SaveInstalledPartIds();
+            // Persistent saves are enabled only after the garage assigns a stable ownership ID.
+            if (!string.IsNullOrWhiteSpace(GetSaveKey()))
+                SaveInstalledPartIds();
         }
 
         public void BeginWorkshopSession(bool vehicleIsInsideWorkshop)
