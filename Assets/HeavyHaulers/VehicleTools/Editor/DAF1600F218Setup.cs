@@ -24,6 +24,16 @@ public sealed class DAF1600F218Setup : EditorWindow
 
     private float targetWidthMetres = 2.3f;
     private bool createTestScene = true;
+    private bool hideSpareWheelRenderer = true;
+
+    // One editable part-to-material table. A null entry preserves the imported material.
+    private static readonly string[] PartMaterialKeys =
+    {
+        "Black", "Black", "Rubber", "Rubber", "MetalGrey", "MetalGrey",
+        "Black", "Rubber", "Rubber", "MetalGrey", "Charcoal", "Charcoal",
+        "MetalGrey", "Charcoal", "MetalGrey", "Charcoal", "Charcoal", "Charcoal",
+        null, "CreamCab", "Rubber", "Black", "CreamDump", "Black"
+    };
 
     private sealed class PartData
     {
@@ -71,6 +81,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             "2.3 m is a provisional visual scale target, not a verified DAF factory dimension. Change it only if the imported model looks incorrectly scaled.",
             MessageType.Warning);
         createTestScene = EditorGUILayout.Toggle("Create mobile test-drive scene", createTestScene);
+        hideSpareWheelRenderer = EditorGUILayout.Toggle("Hide part 18 spare-wheel renderer", hideSpareWheelRenderer);
 
         bool valid = IsFinite(targetWidthMetres) && targetWidthMetres >= 1f && targetWidthMetres <= 4f;
         using (new EditorGUI.DisabledScope(!valid))
@@ -113,10 +124,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             Vector3 ToTruckSpace(Vector3 sourcePoint) =>
                 sourceToUnity * (sourcePoint - sourceBounds.center) * scale;
 
-            Material paint = CreateMaterial("DAF_Paint_White", new Color(0.84f, 0.87f, 0.89f, 1f));
-            Material chassisMaterial = CreateMaterial("DAF_Chassis_Dark", new Color(0.16f, 0.18f, 0.20f, 1f));
-            Material rubber = CreateMaterial("DAF_Tyre_Rubber", new Color(0.035f, 0.04f, 0.045f, 1f));
-            Material trim = CreateMaterial("DAF_Trim_Grey", new Color(0.34f, 0.37f, 0.39f, 1f));
+            Dictionary<string, Material> materials = CreateDafMaterials();
 
             Rigidbody body = root.AddComponent<Rigidbody>();
             body.mass = 3500f;
@@ -142,7 +150,9 @@ public sealed class DAF1600F218Setup : EditorWindow
                     continue;
 
                 GameObject part = InstantiatePart(parts[i].asset, modelVisuals, "model_part" + i);
-                ApplyPartMaterial(part, i, paint, chassisMaterial, rubber, trim);
+                ApplyPartMaterial(part, i, materials);
+                if (i == 18 && hideSpareWheelRenderer)
+                    SetRenderersEnabled(part, false);
             }
 
             WheelSetup[] wheelSetups = BuildWheelSetups(parts);
@@ -178,7 +188,7 @@ public sealed class DAF1600F218Setup : EditorWindow
                     part.transform.localPosition = -(sourceToUnity * setup.sourceCenter) * scale;
                     part.transform.localRotation = sourceToUnity;
                     part.transform.localScale = Vector3.one * scale;
-                    ApplyPartMaterial(part, partId, paint, chassisMaterial, rubber, trim);
+                    ApplyPartMaterial(part, partId, materials);
                 }
 
                 wheelVisuals[i] = visualRoot;
@@ -197,7 +207,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             dumpBody.transform.localPosition = -(sourceToUnity * dumpHingeSource) * scale;
             dumpBody.transform.localRotation = sourceToUnity;
             dumpBody.transform.localScale = Vector3.one * scale;
-            ApplyPartMaterial(dumpBody, dumpBodyPartId, paint, chassisMaterial, rubber, trim);
+            ApplyPartMaterial(dumpBody, dumpBodyPartId, materials);
 
             TruckFuelSystem fuel = root.AddComponent<TruckFuelSystem>();
             SetSerializedFloat(fuel, "tankCapacityLitres", 120f);
@@ -259,6 +269,7 @@ public sealed class DAF1600F218Setup : EditorWindow
 
     private PartData[] LoadParts()
     {
+        EnsureCalculatedNormals();
         PartData[] result = new PartData[ExpectedPartCount];
         for (int i = 0; i < ExpectedPartCount; i++)
         {
@@ -376,19 +387,59 @@ public sealed class DAF1600F218Setup : EditorWindow
         return instance;
     }
 
-    private static void ApplyPartMaterial(
-        GameObject part, int partId, Material paint, Material chassis, Material rubber, Material trim)
+    private static void ApplyPartMaterial(GameObject part, int partId, Dictionary<string, Material> materials)
     {
-        Material selected = (partId == 19 || partId == 22)
-            ? paint
-            : (partId == 2 || partId == 3 || partId == 7 || partId == 8 || partId == 20)
-                ? rubber
-                : (partId == 9 || partId == 14 || partId == 21 || partId == 23)
-                    ? chassis
-                    : trim;
+        if (partId < 0 || partId >= PartMaterialKeys.Length)
+            throw new ArgumentOutOfRangeException(nameof(partId));
+
+        string materialKey = PartMaterialKeys[partId];
+        if (string.IsNullOrEmpty(materialKey))
+            return;
+
+        Material selected;
+        if (!materials.TryGetValue(materialKey, out selected))
+            throw new InvalidOperationException("No DAF material is configured for part " + partId + ": " + materialKey);
 
         foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>(true))
             renderer.sharedMaterial = selected;
+    }
+
+    private static void SetRenderersEnabled(GameObject part, bool enabled)
+    {
+        foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>(true))
+            renderer.enabled = enabled;
+    }
+
+    private static Dictionary<string, Material> CreateDafMaterials()
+    {
+        // Cream samples are taken from the supplied reference RGB values.
+        // Other colors are conservative visual authoring estimates, not sampled factory colors.
+        return new Dictionary<string, Material>
+        {
+            { "CreamCab", CreateMaterial("DAF_Cream_Cab", new Color(220f / 255f, 216f / 255f, 206f / 255f, 1f), 0.00f, 0.18f) },
+            { "CreamDump", CreateMaterial("DAF_Cream_DumpBody", new Color(209f / 255f, 205f / 255f, 194f / 255f, 1f), 0.00f, 0.18f) },
+            { "Charcoal", CreateMaterial("DAF_Charcoal_Dark", new Color(0.105f, 0.112f, 0.108f, 1f), 0.02f, 0.16f) },
+            { "Black", CreateMaterial("DAF_Black_Trim", new Color(0.025f, 0.028f, 0.03f, 1f), 0.00f, 0.12f) },
+            { "Rubber", CreateMaterial("DAF_Rubber", new Color(0.035f, 0.038f, 0.04f, 1f), 0.00f, 0.08f) },
+            { "MetalGrey", CreateMaterial("DAF_Metal_Grey", new Color(0.36f, 0.37f, 0.38f, 1f), 0.24f, 0.20f) }
+        };
+    }
+
+    private static void EnsureCalculatedNormals()
+    {
+        for (int i = 0; i < ExpectedPartCount; i++)
+        {
+            string path = PartsFolder + "/model_part" + i + ".obj";
+            ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (importer == null)
+                throw new InvalidOperationException("Expected OBJ ModelImporter was not found: " + path);
+
+            if (importer.importNormals != ModelImporterNormals.Calculate)
+            {
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.SaveAndReimport();
+            }
+        }
     }
 
     private static void ConfigureVehicleController(
@@ -827,19 +878,26 @@ public sealed class DAF1600F218Setup : EditorWindow
         EditorBuildSettings.scenes = scenes.ToArray();
     }
 
-    private static Material CreateMaterial(string name, Color color)
+    private static Material CreateMaterial(string name, Color color, float metallic, float smoothness)
     {
         string folder = VehicleRoot + "/Materials";
         EnsureFolder(folder);
         string path = folder + "/" + name + ".mat";
+
+        Shader shader = FindAvailableDafShader();
+        if (shader == null)
+            throw new Exception("No compatible Unity material shader was found.");
+
         Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material != null && material.shader != shader)
+        {
+            // Recreate stale materials when the active render-pipeline shader changes.
+            AssetDatabase.DeleteAsset(path);
+            material = null;
+        }
+
         if (material == null)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
-            if (shader == null) shader = Shader.Find("Diffuse");
-            if (shader == null) throw new Exception("No compatible Unity material shader was found.");
-
             material = new Material(shader);
             material.name = name;
             AssetDatabase.CreateAsset(material, path);
@@ -847,8 +905,29 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
         if (material.HasProperty("_Color")) material.SetColor("_Color", color);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+        if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", smoothness);
+
         EditorUtility.SetDirty(material);
         return material;
+    }
+
+    private static Shader FindAvailableDafShader()
+    {
+        bool scriptablePipelineActive = GraphicsSettings.currentRenderPipeline != null;
+        string[] candidates = scriptablePipelineActive
+            ? new[] { "Universal Render Pipeline/Lit", "Standard", "Diffuse" }
+            : new[] { "Standard", "Universal Render Pipeline/Lit", "Diffuse" };
+
+        foreach (string candidate in candidates)
+        {
+            Shader shader = Shader.Find(candidate);
+            if (shader != null)
+                return shader;
+        }
+
+        return null;
     }
 
     private static void SetSerializedFloat(Component component, string propertyName, float value)
