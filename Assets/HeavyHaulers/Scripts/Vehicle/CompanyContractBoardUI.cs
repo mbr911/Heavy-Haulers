@@ -27,6 +27,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button returnToHubButton;
 
         public event Action NextContractRequested;
+        public event Action DeliveryReceiptShown;
         public event Action ReturnToHubRequested;
 
         private void OnEnable()
@@ -191,6 +192,7 @@ namespace HeavyHaulers.Vehicle
                 definition.RewardFunds.ToString("N0"));
             PlayerTextLocalization.Set(deliveryBalanceText, "New balance: {0}",
                 balanceAfterCommit.ToString("N0"));
+            DeliveryReceiptShown?.Invoke();
         }
 
         private void RequestNextContract()

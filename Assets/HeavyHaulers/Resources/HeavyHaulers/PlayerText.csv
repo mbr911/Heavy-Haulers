@@ -582,3 +582,5 @@ Key,Arabic,English
 "Delivered amount: {0} / {1} m3","الكمية المسلّمة: {0} / {1} م³","Delivered amount: {0} / {1} m3"
 "Delivered amount","الكمية المسلّمة","Delivered"
 "Limit reached first: body volume","الحد الأول الذي تم بلوغه: حجم الصندوق","Limit reached first: body volume"
+"Driving scene is not in Build Settings.","مشهد القيادة غير مضاف إلى إعدادات البناء.","Driving scene is not in Build Settings."
+"Requested screen is not configured.","الشاشة المطلوبة ما متجهزة.","Requested screen is not configured."
