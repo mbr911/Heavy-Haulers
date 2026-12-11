@@ -212,6 +212,10 @@ namespace HeavyHaulers.Editor
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Workshop Screen");
 
+            // The workshop UI must never cover gameplay when the scene starts.
+            // Only the physical workshop trigger is allowed to open it.
+            instance.SetActive(false);
+
             TruckWorkshopZone zone = Object.FindAnyObjectByType<TruckWorkshopZone>();
             if (zone != null)
             {
@@ -219,7 +223,12 @@ namespace HeavyHaulers.Editor
                 SerializedObject zoneData = new SerializedObject(zone);
                 zoneData.FindProperty("workshopScreen").objectReferenceValue = instance;
                 zoneData.ApplyModifiedProperties();
-                instance.SetActive(false);
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "[Heavy Haulers] Screen 4 was generated inactive because this scene has no TruckWorkshopZone. " +
+                    "Add/assign a physical workshop trigger before testing installation.", instance);
             }
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
