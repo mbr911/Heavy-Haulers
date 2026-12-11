@@ -8,6 +8,7 @@ namespace HeavyHaulers.Vehicle
     {
         private TruckVehicleController truck;
         private int selectedGear = 1;
+        private bool keyboardPedalsWereActive;
 
         private void Awake()
         {
@@ -24,7 +25,14 @@ namespace HeavyHaulers.Vehicle
             float brake = keyboard.spaceKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f;
             float steering = (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1f : 0f) -
                              (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1f : 0f);
-            truck.SetControls(throttle, brake);
+
+            // Only write pedal controls while keyboard pedals are in use.
+            // Otherwise this component would overwrite touch-slider input with zero every frame.
+            bool keyboardPedalsActive = throttle > 0f || brake > 0f;
+            if (keyboardPedalsActive || keyboardPedalsWereActive)
+                truck.SetControls(throttle, brake);
+            keyboardPedalsWereActive = keyboardPedalsActive;
+
             truck.SetSteering(steering);
             truck.SetHandbrake(keyboard.sKey.isPressed);
 
