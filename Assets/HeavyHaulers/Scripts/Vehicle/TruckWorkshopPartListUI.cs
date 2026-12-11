@@ -77,7 +77,7 @@ namespace HeavyHaulers.Vehicle
                             ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
                             : "Price / fitment unavailable";
                     PlayerTextLocalization.Set(label, "workshop.part.row",
-                        part.displayName, part.category.ToString(), price, state + availability);
+                        part.displayName, part.category.ToString(), price, state, availability);
                 }
 
                 bool removeInstalledPart = installed;
