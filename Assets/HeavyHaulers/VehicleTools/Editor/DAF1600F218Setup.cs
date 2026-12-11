@@ -823,7 +823,6 @@ public sealed class DAF1600F218Setup : EditorWindow
         slider.minValue = 0f;
         slider.maxValue = 1f;
         slider.value = 0f;
-        slider.targetGraphic = background;
 
         GameObject fillObject = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         fillObject.transform.SetParent(sliderObject.transform, false);
@@ -841,6 +840,17 @@ public sealed class DAF1600F218Setup : EditorWindow
             : Image.FillMethod.Horizontal;
         fillImage.fillOrigin = 0;
         slider.fillRect = fillRect;
+
+        GameObject handleObject = new GameObject("Handle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        handleObject.transform.SetParent(sliderObject.transform, false);
+        RectTransform handleRect = handleObject.GetComponent<RectTransform>();
+        handleRect.anchorMin = new Vector2(0.5f, 0.5f);
+        handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        handleRect.sizeDelta = new Vector2(34f, 34f);
+        Image handleImage = handleObject.GetComponent<Image>();
+        handleImage.color = new Color(1f, 0.78f, 0.35f, 1f);
+        slider.handleRect = handleRect;
+        slider.targetGraphic = handleImage;
 
         Text labelText = CreateText(sliderObject.transform, "Label", label, font, 16,
             TextAnchor.MiddleCenter, Vector2.zero, size, new Vector2(0.5f, 0.5f));
