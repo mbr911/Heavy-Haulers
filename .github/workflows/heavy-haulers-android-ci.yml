@@ -18,6 +18,13 @@ jobs:
     name: Edit Mode tests and DAF Android APK
     runs-on: ubuntu-latest
     steps:
+      - name: Reclaim hosted-runner disk space for Unity editor image
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell
+          sudo docker system prune --all --force || true
+          df -h /
+
       - name: Checkout
         uses: actions/checkout@v4
 
