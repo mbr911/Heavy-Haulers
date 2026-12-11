@@ -44,6 +44,7 @@ namespace HeavyHaulers.Vehicle
                 if (binding == null) continue;
                 if (binding.slider != null)
                 {
+                    EnsureSliderHandle(binding.slider);
                     binding.slider.direction = Slider.Direction.BottomToTop;
                     binding.slider.minValue = 0f;
                     binding.slider.maxValue = 1f;
@@ -53,6 +54,40 @@ namespace HeavyHaulers.Vehicle
                     binding.button.Configure(this, binding);
                 ApplyMode(binding);
             }
+        }
+
+        // Unity UI Sliders need a handle RectTransform to calculate pointer drag values.
+        // Some generated prototype sliders only had a fill rect, so they rendered but never changed value.
+        private static void EnsureSliderHandle(Slider slider)
+        {
+            if (slider == null || slider.handleRect != null)
+                return;
+
+            RectTransform sliderRect = slider.GetComponent<RectTransform>();
+            if (sliderRect == null)
+                return;
+
+            GameObject handleObject = new GameObject(
+                "RuntimeHandle",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image));
+            handleObject.transform.SetParent(slider.transform, false);
+
+            RectTransform handleRect = handleObject.GetComponent<RectTransform>();
+            handleRect.anchorMin = new Vector2(0.5f, 0.5f);
+            handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+            handleRect.pivot = new Vector2(0.5f, 0.5f);
+            handleRect.sizeDelta = new Vector2(
+                Mathf.Max(24f, sliderRect.rect.width - 12f),
+                Mathf.Clamp(sliderRect.rect.height * 0.07f, 18f, 30f));
+
+            Image handleImage = handleObject.GetComponent<Image>();
+            handleImage.color = new Color(0.95f, 0.95f, 0.95f, 0.96f);
+            handleImage.raycastTarget = true;
+
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handleImage;
         }
 
         private void OnApplicationPause(bool paused)
