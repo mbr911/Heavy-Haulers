@@ -164,14 +164,19 @@ namespace HeavyHaulers.Vehicle
 
         private void HandleContractChanged(DeliveryContractDefinition definition)
         {
-            PlayerTextLocalization.Set(statusText, definition == null ? string.Empty : "Accepted: " + definition.DisplayName);
+            if (definition == null)
+                SetText(statusText, string.Empty);
+            else
+                SetText(statusText, "Accepted: {0}", definition.DisplayName);
             Refresh();
         }
 
         private void HandleContractCompleted(DeliveryContractDefinition definition)
         {
-            SetText(statusText, definition == null ? "Contract completed." :
-                "Completed: " + definition.DisplayName);
+            if (definition == null)
+                SetText(statusText, "Contract completed.");
+            else
+                SetText(statusText, "Completed: {0}", definition.DisplayName);
             Refresh();
         }
 
