@@ -95,6 +95,5 @@ namespace HeavyHaulers.Editor
                         partPath);
             }
         }
-        }
     }
 }
