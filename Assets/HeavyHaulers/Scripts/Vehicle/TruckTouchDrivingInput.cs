@@ -15,7 +15,6 @@ namespace HeavyHaulers.Vehicle
 
         [Header("Steering")]
         [SerializeField] private Slider steeringSlider;
-        [SerializeField, Min(0.1f)] private float steeringReturnAtRest = 0.35f;
         [SerializeField, Min(0.1f)] private float steeringReturnAtSpeed = 3.5f;
         [SerializeField, Min(0f)] private float loadedSteeringReturnReduction = 0.25f;
         private TruckSliderReleaseHandler steeringReleaseHandler;
@@ -162,7 +161,7 @@ namespace HeavyHaulers.Vehicle
             float speedFactor = Mathf.Clamp01(vehicle.SpeedKph / 45f);
             float payloadCapacity = vehicle.Profile == null ? 0f : Mathf.Max(1f, vehicle.Profile.maxPayloadMassKg);
             float loadFactor = Mathf.Clamp01(vehicle.PayloadMassKg / payloadCapacity);
-            float speedReturn = Mathf.Lerp(steeringReturnAtRest, steeringReturnAtSpeed, speedFactor);
+            float speedReturn = steeringReturnAtSpeed * speedFactor;
             float loadMultiplier = 1f - Mathf.Clamp01(loadedSteeringReturnReduction) * loadFactor;
             float next = Mathf.MoveTowards(steeringSlider.value, 0f, speedReturn * loadMultiplier * deltaTime);
 
