@@ -183,8 +183,8 @@ namespace HeavyHaulers.Vehicle
             if (deliveryReceiptPanel != null)
                 deliveryReceiptPanel.SetActive(true);
 
-            PlayerTextLocalization.Set(deliveryTitleText, "Contract completed.");
-            PlayerTextLocalization.Set(deliveryVolumeText, "Delivered: {0} / {1} m3",
+            PlayerTextLocalization.Set(deliveryTitleText, "Delivered");
+            PlayerTextLocalization.Set(deliveryVolumeText, "Delivered amount: {0} / {1} m3",
                 deliveredVolume.ToString("0.00"),
                 definition.RequiredVolumeCubicMetres.ToString("0.00"));
             PlayerTextLocalization.Set(deliveryRewardText, "Reward: +{0}",

@@ -127,8 +127,8 @@ namespace HeavyHaulers.Vehicle
                 limitingConstraint = "Mass and body volume limits are equal";
             else
                 limitingConstraint = truckLimitByMass < truckLimitByVolume
-                    ? "Mass limit first"
-                    : "Body volume limit first";
+                    ? "Limit reached first: mass"
+                    : "Limit reached first: body volume";
 
             PlayerTextLocalization.Set(truckCapacityText,
                 "Truck payload: {0} / {1} kg | Body: {2} / {3} m3 | {4}",
