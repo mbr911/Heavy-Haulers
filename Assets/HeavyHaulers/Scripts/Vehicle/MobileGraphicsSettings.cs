@@ -38,7 +38,6 @@ namespace HeavyHaulers.Vehicle
         private const int SaveVersion = 1;
 
         [SerializeField] private MobileGraphicsPreset startupPreset = MobileGraphicsPreset.Medium;
-        [SerializeField, Range(30, 120)] private int defaultFrameRate = 60;
         [SerializeField, Min(0f)] private float minimumShadowDistance = 0f;
         [SerializeField, Min(0f)] private float maximumShadowDistance = 120f;
         [SerializeField, Min(0.1f)] private float minimumLodBias = 0.5f;
