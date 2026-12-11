@@ -1395,7 +1395,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         if (!name.Contains("Glass"))
         {
             Texture2D normalTexture = EnsureNormalTexture(name + "_Normal", frequency,
-                name.Contains("Rubber") ? 0.22f : name.Contains("Metal") ? 0.10f : 0.045f);
+                name.Contains("Rubber") ? 5f : name.Contains("Metal") ? 2f : 0.8f);
             if (normalTexture != null && material.HasProperty("_BumpMap"))
             {
                 material.SetTexture("_BumpMap", normalTexture);
