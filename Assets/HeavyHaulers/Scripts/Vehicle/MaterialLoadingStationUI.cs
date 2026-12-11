@@ -117,7 +117,7 @@ namespace HeavyHaulers.Vehicle
                 material.MaterialType + " | Stock: " +
                 loadingStation.AvailableVolumeCubicMetres.ToString("0.00") + " m3" +
                 (string.IsNullOrEmpty(reason) ? string.Empty : "\n" + reason));
-            float truckLimitByMass = Mathf.Min(remainingPayloadMass / Mathf.Max(0.0001f, density), maximumByMass);
+            float truckLimitByMass = maximumByMass;
             float truckLimitByVolume = remainingBodyVolume;
             float truckOnlyLimit = Mathf.Min(truckLimitByMass, truckLimitByVolume);
             string limitingConstraint;
@@ -137,9 +137,10 @@ namespace HeavyHaulers.Vehicle
                 currentVolume.ToString("0.00"),
                 bodyCapacity.ToString("0.00"),
                 limitingConstraint);
-            truckCapacityText.color = limitingConstraint == "Stockpile limit first"
-                ? MutedCapacityColor
-                : LimitingCapacityColor;
+            if (truckCapacityText != null)
+                truckCapacityText.color = limitingConstraint == "Stockpile limit first"
+                    ? MutedCapacityColor
+                    : LimitingCapacityColor;
 
             SetSliderMaximum(maximumLoadableVolume);
         }
