@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
@@ -187,12 +188,12 @@ public sealed class DAF1600F218Setup : EditorWindow
                 foreach (int partId in setup.visualPartIds)
                 {
                     GameObject part = InstantiatePart(parts[partId].asset, visualRoot, "model_part" + partId);
-                    part.transform.localPosition = -(sourceToUnity * setup.sourceCenter) * scale;
-                    part.transform.localRotation = sourceToUnity;
                     float partScale = scale;
                     if (partId == 2 || partId == 3 || partId == 7 || partId == 8 || partId == 20)
                         partScale *= WheelVisualScaleMultiplier;
 
+                    part.transform.localPosition = -(sourceToUnity * setup.sourceCenter) * partScale;
+                    part.transform.localRotation = sourceToUnity;
                     part.transform.localScale = Vector3.one * partScale;
                     ApplyPartMaterial(part, partId, materials);
                 }
@@ -352,7 +353,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             {
                 id = "front-left",
                 sourceCenter = parts[2].bounds.center,
-                sourceRadius = parts[2].bounds.extents.y,
+                sourceRadius = parts[2].bounds.extents.y * WheelVisualScaleMultiplier,
                 visualPartIds = new[] { 2 },
                 steerable = true,
                 driven = false
@@ -361,7 +362,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             {
                 id = "front-right",
                 sourceCenter = parts[3].bounds.center,
-                sourceRadius = parts[3].bounds.extents.y,
+                sourceRadius = parts[3].bounds.extents.y * WheelVisualScaleMultiplier,
                 visualPartIds = new[] { 3 },
                 steerable = true,
                 driven = false
@@ -370,7 +371,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             {
                 id = "rear-left-dual",
                 sourceCenter = parts[20].bounds.center,
-                sourceRadius = parts[20].bounds.extents.y,
+                sourceRadius = parts[20].bounds.extents.y * WheelVisualScaleMultiplier,
                 visualPartIds = new[] { 20 },
                 steerable = false,
                 driven = true
@@ -379,7 +380,7 @@ public sealed class DAF1600F218Setup : EditorWindow
             {
                 id = "rear-right-dual",
                 sourceCenter = rearRightCenter,
-                sourceRadius = (parts[7].bounds.extents.y + parts[8].bounds.extents.y) * 0.5f,
+                sourceRadius = (parts[7].bounds.extents.y + parts[8].bounds.extents.y) * 0.5f * WheelVisualScaleMultiplier,
                 visualPartIds = new[] { 7, 8, 9 },
                 steerable = false,
                 driven = true
@@ -548,8 +549,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         SerializedObject serialized = new SerializedObject(dump);
         serialized.FindProperty("truck").objectReferenceValue = truck;
         serialized.FindProperty("dumpBodyPivot").objectReferenceValue = pivot;
-        Vector3 lateralHingeAxis = Vector3.Cross(Vector3.forward, Vector3.up).normalized;
-        serialized.FindProperty("localRotationAxis").vector3Value = lateralHingeAxis;
+        // Cross(forward, up) evaluates to Vector3.left; keep the explicit axis for clarity.
+        serialized.FindProperty("localRotationAxis").vector3Value = Vector3.left;
         serialized.FindProperty("raiseDegreesPerSecond").floatValue = 8f;
         serialized.FindProperty("lowerDegreesPerSecond").floatValue = 12f;
         serialized.FindProperty("maximumDumpAngleDegrees").floatValue = 48f;
