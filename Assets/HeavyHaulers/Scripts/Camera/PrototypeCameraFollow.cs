@@ -49,7 +49,6 @@ namespace HeavyHaulers.CameraSystem
         private float defaultYaw;
         private Vector3 lastMousePosition;
         private float lastCameraInteractionTime;
-        private float returnBlend;
 
         public void SetTarget(Transform followTarget)
         {
@@ -103,7 +102,6 @@ namespace HeavyHaulers.CameraSystem
             yaw = defaultYaw;
             distance = Mathf.Clamp(defaultDistance, minimumDistance, maximumDistance);
             lastCameraInteractionTime = Time.unscaledTime;
-            returnBlend = 0f;
             activeFingerId = -1;
             mouseDragging = false;
         }
@@ -261,7 +259,6 @@ namespace HeavyHaulers.CameraSystem
             pitch = Mathf.Lerp(pitch, defaultPitch, blend);
             yaw = Mathf.LerpAngle(yaw, defaultYaw, blend);
             distance = Mathf.Lerp(distance, defaultDistance, blend);
-            returnBlend = Mathf.MoveTowards(returnBlend, 1f, Time.unscaledDeltaTime * returnToDefaultSharpness);
         }
 
         private float ResolveCollisionDistance(Vector3 pivot, Vector3 direction, float requestedDistance)
