@@ -23,6 +23,14 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private WheelCollider[] frontSectionWheels = new WheelCollider[0];
         [SerializeField] private WheelCollider[] rearSectionWheels = new WheelCollider[0];
 
+        private bool originalJointMotionsCaptured;
+        private ConfigurableJointMotion originalXMotion;
+        private ConfigurableJointMotion originalYMotion;
+        private ConfigurableJointMotion originalZMotion;
+        private ConfigurableJointMotion originalAngularXMotion;
+        private ConfigurableJointMotion originalAngularYMotion;
+        private ConfigurableJointMotion originalAngularZMotion;
+
         public bool ExperimentEnabled => experimentEnabled;
         public bool IsReady { get; private set; }
         public string ValidationMessage { get; private set; } = "Not validated.";
@@ -39,8 +47,7 @@ namespace HeavyHaulers.Vehicle
 
         private void OnDisable()
         {
-            if (articulationJoint != null)
-                articulationJoint.enabled = false;
+            SetJointConstraintActive(false);
         }
 
         /// <summary>
@@ -67,9 +74,45 @@ namespace HeavyHaulers.Vehicle
             if (articulationJoint == null)
                 return;
 
-            articulationJoint.enabled = experimentEnabled && IsReady;
+            SetJointConstraintActive(experimentEnabled && IsReady);
             if (experimentEnabled && !IsReady)
                 Debug.LogError($"[ArticulatedChassis] {name}: experiment was requested but remains disabled. {ValidationMessage}", this);
+        }
+
+        private void SetJointConstraintActive(bool active)
+        {
+            if (articulationJoint == null)
+                return;
+
+            if (!originalJointMotionsCaptured)
+            {
+                originalXMotion = articulationJoint.xMotion;
+                originalYMotion = articulationJoint.yMotion;
+                originalZMotion = articulationJoint.zMotion;
+                originalAngularXMotion = articulationJoint.angularXMotion;
+                originalAngularYMotion = articulationJoint.angularYMotion;
+                originalAngularZMotion = articulationJoint.angularZMotion;
+                originalJointMotionsCaptured = true;
+            }
+
+            if (active)
+            {
+                articulationJoint.xMotion = originalXMotion;
+                articulationJoint.yMotion = originalYMotion;
+                articulationJoint.zMotion = originalZMotion;
+                articulationJoint.angularXMotion = originalAngularXMotion;
+                articulationJoint.angularYMotion = originalAngularYMotion;
+                articulationJoint.angularZMotion = originalAngularZMotion;
+                return;
+            }
+
+            // A Joint is a Component, not a Behaviour; freeing every axis safely removes its constraints.
+            articulationJoint.xMotion = ConfigurableJointMotion.Free;
+            articulationJoint.yMotion = ConfigurableJointMotion.Free;
+            articulationJoint.zMotion = ConfigurableJointMotion.Free;
+            articulationJoint.angularXMotion = ConfigurableJointMotion.Free;
+            articulationJoint.angularYMotion = ConfigurableJointMotion.Free;
+            articulationJoint.angularZMotion = ConfigurableJointMotion.Free;
         }
 
         private bool TryValidate(out string message)
