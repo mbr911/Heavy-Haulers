@@ -42,9 +42,10 @@ namespace HeavyHaulers.CameraSystem
         private int activeFingerId = -1;
         private float previousPinchDistance;
         private bool mouseDragging;
-        private float defaultDistance;
-        private float defaultPitch;
+        private float defaultDistance = 9.5f;
+        private float defaultPitch = 22f;
         private float defaultYaw;
+        private Vector3 lastMousePosition;
 
         public void SetTarget(Transform followTarget)
         {
@@ -200,16 +201,23 @@ namespace HeavyHaulers.CameraSystem
         private void HandleMouseInput()
         {
             if (Input.GetMouseButtonDown(0))
-                mouseDragging = !IsScreenPositionOverUi(Input.mousePosition);
+            {
+                mouseDragging = !IsScreenPositionOverUi();
+                lastMousePosition = Input.mousePosition;
+            }
 
             if (mouseDragging && Input.GetMouseButton(0))
-                ApplyOrbitDelta(new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 18f);
+            {
+                Vector3 currentMousePosition = Input.mousePosition;
+                ApplyOrbitDelta((Vector2)(currentMousePosition - lastMousePosition));
+                lastMousePosition = currentMousePosition;
+            }
 
             if (Input.GetMouseButtonUp(0))
                 mouseDragging = false;
 
             float scroll = Input.mouseScrollDelta.y;
-            if (Mathf.Abs(scroll) > 0.001f && !IsScreenPositionOverUi(Input.mousePosition))
+            if (Mathf.Abs(scroll) > 0.001f && !IsScreenPositionOverUi())
                 distance = Mathf.Clamp(distance - scroll * 0.8f, minimumDistance, maximumDistance);
         }
 
@@ -244,7 +252,7 @@ namespace HeavyHaulers.CameraSystem
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(fingerId);
         }
 
-        private static bool IsScreenPositionOverUi(Vector2 position)
+        private static bool IsScreenPositionOverUi()
         {
             if (EventSystem.current == null)
                 return false;
