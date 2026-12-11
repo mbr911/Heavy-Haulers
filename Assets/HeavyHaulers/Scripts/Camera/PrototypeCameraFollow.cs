@@ -49,6 +49,10 @@ namespace HeavyHaulers.CameraSystem
         private float defaultYaw;
         private Vector3 lastMousePosition;
         private float lastCameraInteractionTime;
+        private TruckVehicleController targetVehicle;
+        private float reverseViewBlend;
+        [SerializeField, Min(0.1f)] private float reverseViewTransitionSpeed = 3.5f;
+        [SerializeField, Range(120f, 180f)] private float reverseViewYaw = 180f;
 
         public void SetTarget(Transform followTarget)
         {
@@ -56,6 +60,8 @@ namespace HeavyHaulers.CameraSystem
                 return;
 
             target = followTarget;
+            targetVehicle = target == null ? null : target.GetComponent<TruckVehicleController>();
+            reverseViewBlend = 0f;
             SetDefaultViewImmediately();
         }
 
@@ -122,6 +128,7 @@ namespace HeavyHaulers.CameraSystem
             HandleTouchInput();
             HandleMouseInput();
             UpdateAutomaticReturn();
+            UpdateReverseView();
         }
 
         private void LateUpdate()
@@ -135,7 +142,8 @@ namespace HeavyHaulers.CameraSystem
                 flatForward = Vector3.forward;
 
             Quaternion heading = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
-            Vector3 direction = heading * (Quaternion.Euler(pitch, yaw, 0f) * Vector3.back);
+            float effectiveYaw = Mathf.LerpAngle(yaw, reverseViewYaw, reverseViewBlend);
+            Vector3 direction = heading * (Quaternion.Euler(pitch, effectiveYaw, 0f) * Vector3.back);
             float safeDistance = ResolveCollisionDistance(pivot, direction, distance);
             Vector3 desiredPosition = pivot + direction * safeDistance;
             float positionBlend = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);
@@ -247,7 +255,17 @@ namespace HeavyHaulers.CameraSystem
         private void RegisterCameraInteraction()
         {
             lastCameraInteractionTime = Time.unscaledTime;
-            returnBlend = 0f;
+        }
+
+        private void UpdateReverseView()
+        {
+            bool shouldUseFrontView = CameraReverseViewSettings.ReverseViewOnReverse &&
+                                      targetVehicle != null && targetVehicle.CurrentGear == -1;
+            float targetBlend = shouldUseFrontView ? 1f : 0f;
+            reverseViewBlend = Mathf.MoveTowards(
+                reverseViewBlend,
+                targetBlend,
+                reverseViewTransitionSpeed * Time.unscaledDeltaTime);
         }
 
         private void UpdateAutomaticReturn()
