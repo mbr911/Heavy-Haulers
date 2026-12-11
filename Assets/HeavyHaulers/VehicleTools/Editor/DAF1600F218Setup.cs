@@ -880,6 +880,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         Text labelText = CreateText(sliderObject.transform, "Label", label, font, 16,
             TextAnchor.MiddleCenter, Vector2.zero, size, new Vector2(0.5f, 0.5f));
         labelText.raycastTarget = false;
+        // Keep the white knob visually above the centered label text.
+        handleAreaObject.transform.SetAsLastSibling();
         return slider;
     }
 
