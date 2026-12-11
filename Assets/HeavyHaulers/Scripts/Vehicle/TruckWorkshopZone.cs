@@ -10,6 +10,8 @@ namespace HeavyHaulers.Vehicle
     [RequireComponent(typeof(Collider))]
     public sealed class TruckWorkshopZone : MonoBehaviour
     {
+        [SerializeField] private GameObject workshopScreen;
+
         private readonly Dictionary<TruckWorkshopSystem, int> occupants =
             new Dictionary<TruckWorkshopSystem, int>();
 
@@ -27,6 +29,8 @@ namespace HeavyHaulers.Vehicle
             occupants.TryGetValue(workshop, out int count);
             occupants[workshop] = count + 1;
             workshop.BeginWorkshopSession(true);
+            if (workshopScreen != null)
+                workshopScreen.SetActive(true);
         }
 
         private void OnTriggerExit(Collider other)
@@ -38,6 +42,8 @@ namespace HeavyHaulers.Vehicle
             {
                 occupants.Remove(workshop);
                 workshop.EndWorkshopSession();
+                if (occupants.Count == 0 && workshopScreen != null)
+                    workshopScreen.SetActive(false);
             }
             else
             {
@@ -50,6 +56,8 @@ namespace HeavyHaulers.Vehicle
             foreach (TruckWorkshopSystem workshop in occupants.Keys)
                 if (workshop != null) workshop.EndWorkshopSession();
             occupants.Clear();
+            if (workshopScreen != null)
+                workshopScreen.SetActive(false);
         }
     }
 }
