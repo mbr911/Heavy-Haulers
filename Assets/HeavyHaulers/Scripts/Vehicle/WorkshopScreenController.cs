@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -14,7 +15,11 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private TruckWorkshopComparisonPanel comparisonPanel;
         [SerializeField] private Button[] categoryButtons = new Button[4];
         [SerializeField] private Button closeButton;
+        [SerializeField] private Transform partRowsRoot;
+        [SerializeField] private Button partButtonPrefab;
         [SerializeField] private Text statusText;
+
+        private UnityAction[] categoryHandlers;
 
         private static readonly string[] CategorySlots =
         {
@@ -31,11 +36,13 @@ namespace HeavyHaulers.Vehicle
             PlayerTextLocalization.LanguageChanged += RefreshStatus;
             if (closeButton != null)
                 closeButton.onClick.AddListener(CloseScreen);
+            categoryHandlers = new UnityAction[categoryButtons.Length];
             for (int i = 0; i < categoryButtons.Length; i++)
             {
                 int categoryIndex = i;
+                categoryHandlers[i] = () => SelectCategory(categoryIndex);
                 if (categoryButtons[i] != null)
-                    categoryButtons[i].onClick.AddListener(() => SelectCategory(categoryIndex));
+                    categoryButtons[i].onClick.AddListener(categoryHandlers[i]);
             }
             BindWorkshop();
             SelectCategory(0);
@@ -49,9 +56,8 @@ namespace HeavyHaulers.Vehicle
                 closeButton.onClick.RemoveListener(CloseScreen);
             for (int i = 0; i < categoryButtons.Length; i++)
             {
-                int categoryIndex = i;
-                if (categoryButtons[i] != null)
-                    categoryButtons[i].onClick.RemoveListener(() => SelectCategory(categoryIndex));
+                if (categoryButtons[i] != null && categoryHandlers != null && i < categoryHandlers.Length)
+                    categoryButtons[i].onClick.RemoveListener(categoryHandlers[i]);
             }
         }
 
@@ -81,12 +87,7 @@ namespace HeavyHaulers.Vehicle
                 comparisonPanel.Configure(workshop, partList);
             if (partList != null)
                 partList.Configure(workshop, comparisonPanel,
-                    partList.transform, GetPartButtonPrefab());
-        }
-
-        private Button GetPartButtonPrefab()
-        {
-            return partList == null ? null : WorkshopScreenPrefabReferences.PartButton;
+                    partRowsRoot, partButtonPrefab);
         }
 
         private void SelectCategory(int index)
@@ -126,11 +127,4 @@ namespace HeavyHaulers.Vehicle
         }
     }
 
-    /// <summary>
-    /// Holds the generated row template reference without changing the workshop runtime system.
-    /// </summary>
-    public static class WorkshopScreenPrefabReferences
-    {
-        public static Button PartButton { get; set; }
-    }
 }
