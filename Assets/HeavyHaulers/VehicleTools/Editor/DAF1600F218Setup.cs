@@ -789,7 +789,7 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         // Gear selection sits between the wheel and pedals, above the lower screen edge.
         GameObject gearPanel = CreateHudPanel(ui, "TransmissionPanel",
-            new Vector2(0.5f, 0f), new Vector2(430f, 42f), new Vector2(520f, 180f));
+            new Vector2(0.5f, 0f), new Vector2(0f, 42f), new Vector2(520f, 180f));
         Button gearUp = CreateButton(gearPanel.transform, "GearUp", "GEAR +",
             new Vector2(0f, 1f), new Vector2(14f, -12f), new Vector2(145f, 66f), font);
         Button gearDown = CreateButton(gearPanel.transform, "GearDown", "GEAR -",
@@ -820,8 +820,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         Text modeFeedback = CreateText(ui, "ModeFeedback", "AUTO", font, 17,
             TextAnchor.MiddleCenter, new Vector2(0f, 0f), new Vector2(180f, 28f), new Vector2(0.5f, 0f));
         RectTransform gearFeedbackRect = gearFeedback.rectTransform;
-        gearFeedbackRect.anchoredPosition = new Vector2(560f, 12f);
-        modeFeedback.rectTransform.anchoredPosition = new Vector2(560f, 42f);
+        gearFeedbackRect.anchoredPosition = new Vector2(0f, 12f);
+        modeFeedback.rectTransform.anchoredPosition = new Vector2(0f, 42f);
 
         TruckTouchDrivingInput touch = truck.AddComponent<TruckTouchDrivingInput>();
         SerializedObject touchData = new SerializedObject(touch);
