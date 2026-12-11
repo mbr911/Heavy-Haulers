@@ -31,13 +31,17 @@ namespace HeavyHaulers.Editor
             SerializedProperty inputHandler = serializedSettings.FindProperty("activeInputHandler");
             if (inputHandler == null)
                 throw new InvalidOperationException("PlayerSettings.activeInputHandler was not found.");
-            inputHandler.intValue = 1; // Input System Package (New)
+            // The generated test scene uses StandaloneInputModule; Both keeps it working
+            // while allowing the Input System package to remain available to gameplay code.
+            inputHandler.intValue = 2; // Both input systems
             serializedSettings.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
         }
 
+        [MenuItem("Heavy Haulers/Build/Build Android Development APK")]
         public static void BuildDevelopmentApk()
         {
+            ValidateDafSourceParts();
             ConfigureAndroidPlayerSettings();
 
             if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
