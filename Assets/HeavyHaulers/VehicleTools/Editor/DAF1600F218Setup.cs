@@ -122,7 +122,20 @@ public sealed class DAF1600F218Setup : EditorWindow
             if (sourceBounds.size.z <= 0.001f || sourceBounds.size.y <= 0.001f)
                 throw new Exception("The imported DAF parts do not contain usable model bounds.");
 
-            Quaternion sourceToUnity = Quaternion.Euler(0f, 90f, 0f);
+            WheelSetup[] wheelSetups = BuildWheelSetups(parts);
+            Vector3 sourceFrontAxle = (wheelSetups[0].sourceCenter + wheelSetups[1].sourceCenter) * 0.5f;
+            Vector3 sourceRearAxle = (wheelSetups[2].sourceCenter + wheelSetups[3].sourceCenter) * 0.5f;
+            Vector3 sourceForward = sourceFrontAxle - sourceRearAxle;
+            sourceForward = Vector3.ProjectOnPlane(sourceForward, Vector3.up);
+            if (sourceForward.sqrMagnitude < 0.0001f)
+                throw new Exception("Could not determine the DAF forward direction from its front and rear axle geometry.");
+
+            // Derive the conversion from the imported axle positions instead of assuming an OBJ axis sign.
+            Quaternion sourceToUnity = Quaternion.FromToRotation(sourceForward.normalized, Vector3.forward);
+            Vector3 verifiedForward = sourceToUnity * sourceForward.normalized;
+            if (Vector3.Dot(verifiedForward, Vector3.forward) < 0.999f)
+                throw new Exception("The DAF source-to-Unity forward-axis conversion failed validation.");
+
             float scale = targetWidthMetres / sourceBounds.size.z;
             Vector3 ToTruckSpace(Vector3 sourcePoint) =>
                 sourceToUnity * (sourcePoint - sourceBounds.center) * scale;
@@ -143,6 +156,9 @@ public sealed class DAF1600F218Setup : EditorWindow
             modelVisuals.localPosition = -(sourceToUnity * sourceBounds.center) * scale;
             modelVisuals.localRotation = sourceToUnity;
             modelVisuals.localScale = Vector3.one * scale;
+            Debug.Log(
+                "[DAF orientation] Imported front-to-rear axle vector " + sourceForward +
+                " maps to Unity forward " + verifiedForward + ".");
 
             HashSet<int> wheelPartIds = new HashSet<int> { 2, 3, 7, 8, 9, 20 };
             const int dumpBodyPartId = 22;
@@ -158,7 +174,6 @@ public sealed class DAF1600F218Setup : EditorWindow
                     SetRenderersEnabled(part, false);
             }
 
-            WheelSetup[] wheelSetups = BuildWheelSetups(parts);
             WheelCollider[] wheelColliders = new WheelCollider[wheelSetups.Length];
             Transform[] wheelVisuals = new Transform[wheelSetups.Length];
 
