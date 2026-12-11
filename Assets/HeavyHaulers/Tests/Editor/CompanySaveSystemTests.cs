@@ -156,7 +156,7 @@ namespace HeavyHaulers.Tests
 
                 CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
                 SetSaveDirectory(reloaded);
-                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.That(reloaded.Load(out string reloadError), Is.True, loadError);
                 Assert.That(reloaded.OwnedTrucks.Count, Is.EqualTo(1));
                 Assert.That(reloaded.ActiveTruckOwnershipId, Is.EqualTo(firstId));
                 Assert.That(reloaded.CompanyFunds, Is.EqualTo(500));
@@ -244,12 +244,11 @@ namespace HeavyHaulers.Tests
         public void VersionOneCareerSaveMigratesWithoutLosingFundsOrOwnedTrucks()
         {
             Directory.CreateDirectory(directory);
-            string legacyJson = "{\n" +
-                "  \"schemaVersion\": 1,\n" +
-                "  \"companyFunds\": 7654,\n" +
-                "  \"activeTruckOwnershipId\": \"\",\n" +
-                "  \"ownedTrucks\": []\n" +
-                "}";
+            char quote = (char)34;
+            string legacyJson = "{" + quote + "schemaVersion" + quote + ":1,"
+                + quote + "companyFunds" + quote + ":7654,"
+                + quote + "activeTruckOwnershipId" + quote + ":" + quote + quote + ","
+                + quote + "ownedTrucks" + quote + ":[]}";
             File.WriteAllText(savePath, legacyJson);
 
             Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error),
