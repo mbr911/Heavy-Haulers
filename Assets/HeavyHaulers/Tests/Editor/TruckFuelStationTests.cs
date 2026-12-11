@@ -4,6 +4,7 @@ using System.Reflection;
 using HeavyHaulers.Vehicle;
 using NUnit.Framework;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace HeavyHaulers.Tests
 {
