@@ -45,7 +45,7 @@ namespace HeavyHaulers.Vehicle
             public string Arabic;
             public string English;
             public string Prefix;
-            public Regex Pattern;
+            [NonSerialized] public Regex Pattern;
         }
 
         [Serializable]
