@@ -210,7 +210,12 @@ namespace HeavyHaulers.Vehicle
         {
             TruckPedalBinding binding = Find(pedal);
             if (binding == null) return;
+            if (binding.button != null)
+                binding.button.Release();
+
             binding.mode = mode;
+            binding.rawValue = 0f;
+            binding.smoothedValue = 0f;
             ApplyMode(binding);
         }
 
@@ -255,6 +260,7 @@ namespace HeavyHaulers.Vehicle
             if (binding.mode == TruckPedalInputMode.PressButton && binding.slider != null)
                 binding.slider.SetValueWithoutNotify(0f);
             binding.rawValue = 0f;
+            binding.smoothedValue = 0f;
         }
 
         private void ApplyPedal(TruckPedalKind pedal, float value)
