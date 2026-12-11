@@ -750,16 +750,24 @@ public sealed class DAF1600F218Setup : EditorWindow
         steering.minValue = -1f;
         steering.maxValue = 1f;
         steering.SetValueWithoutNotify(0f);
+        // The radial touch component owns pointer input; keep Slider only as a shared value container.
+        steering.enabled = false;
         Image steeringTrack = steering.GetComponent<Image>();
         if (steeringTrack != null) steeringTrack.color = new Color(0f, 0f, 0f, 0.015f);
         Image steeringFill = steering.fillRect == null ? null : steering.fillRect.GetComponent<Image>();
         if (steeringFill != null) steeringFill.color = new Color(0f, 0f, 0f, 0.015f);
         Image steeringHandle = steering.handleRect == null ? null : steering.handleRect.GetComponent<Image>();
-        if (steeringHandle != null) steeringHandle.color = new Color(1f, 1f, 1f, 0.015f);
+        if (steeringHandle != null)
+        {
+            steeringHandle.color = new Color(1f, 1f, 1f, 0.015f);
+            steeringHandle.raycastTarget = false;
+        }
 
         RectTransform wheelVisual = CreateSteeringWheelGraphic(steering.transform);
         TruckSteeringWheelVisual wheelAnimator = steering.gameObject.AddComponent<TruckSteeringWheelVisual>();
         wheelAnimator.Configure(steering, wheelVisual);
+        TruckSteeringWheelTouchInput wheelTouch = steering.gameObject.AddComponent<TruckSteeringWheelTouchInput>();
+        wheelTouch.Configure(vehicle, steering, steering.GetComponent<RectTransform>());
 
         // Pedals are grouped together on the lower-right. Clutch appears only in manual mode.
         Slider clutch = CreateSlider(ui, "Clutch", new Vector2(1f, 0f),
@@ -810,7 +818,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         TruckTouchDrivingInput touch = truck.AddComponent<TruckTouchDrivingInput>();
         SerializedObject touchData = new SerializedObject(touch);
         touchData.FindProperty("vehicle").objectReferenceValue = vehicle;
-        touchData.FindProperty("steeringSlider").objectReferenceValue = steering;
+        touchData.FindProperty("steeringSlider").objectReferenceValue = null;
         touchData.FindProperty("gearUpButton").objectReferenceValue = gearUp;
         touchData.FindProperty("gearDownButton").objectReferenceValue = gearDown;
         touchData.FindProperty("reverseButton").objectReferenceValue = reverse;
