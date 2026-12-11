@@ -24,6 +24,8 @@ namespace HeavyHaulers.CameraSystem
         [SerializeField, Min(0.01f)] private float pinchZoomScale = 0.025f;
         [SerializeField, Min(0.1f)] private float minimumDistance = 3.5f;
         [SerializeField, Min(0.1f)] private float maximumDistance = 22f;
+        [SerializeField, Min(0f)] private float idleReturnDelay = 4f;
+        [SerializeField, Min(0.1f)] private float returnToDefaultSharpness = 3.5f;
 
         [Header("Follow")]
         [SerializeField, Min(0.1f)] private float followSharpness = 7f;
@@ -46,6 +48,8 @@ namespace HeavyHaulers.CameraSystem
         private float defaultPitch = 22f;
         private float defaultYaw;
         private Vector3 lastMousePosition;
+        private float lastCameraInteractionTime;
+        private float returnBlend;
 
         public void SetTarget(Transform followTarget)
         {
@@ -53,7 +57,7 @@ namespace HeavyHaulers.CameraSystem
                 return;
 
             target = followTarget;
-            ResetOrbit();
+            SetDefaultViewImmediately();
         }
 
         public void ConfigureGarageSpawnService(TruckGarageSpawnService service)
@@ -93,12 +97,13 @@ namespace HeavyHaulers.CameraSystem
             SetTarget(vehicle == null ? null : vehicle.transform);
         }
 
-        public void ResetOrbit()
+        private void SetDefaultViewImmediately()
         {
             pitch = defaultPitch;
             yaw = defaultYaw;
-            distance = Mathf.Clamp(defaultDistance > 0f ? defaultDistance : 9.5f,
-                minimumDistance, maximumDistance);
+            distance = Mathf.Clamp(defaultDistance, minimumDistance, maximumDistance);
+            lastCameraInteractionTime = Time.unscaledTime;
+            returnBlend = 0f;
             activeFingerId = -1;
             mouseDragging = false;
         }
@@ -108,6 +113,7 @@ namespace HeavyHaulers.CameraSystem
             defaultDistance = distance;
             defaultPitch = pitch;
             defaultYaw = yaw;
+            lastCameraInteractionTime = Time.unscaledTime;
         }
 
         private void Update()
@@ -117,6 +123,7 @@ namespace HeavyHaulers.CameraSystem
 
             HandleTouchInput();
             HandleMouseInput();
+            UpdateAutomaticReturn();
         }
 
         private void LateUpdate()
@@ -164,6 +171,8 @@ namespace HeavyHaulers.CameraSystem
                         float spread = currentDistance - previousPinchDistance;
                         distance = Mathf.Clamp(distance - spread * pinchZoomScale,
                             minimumDistance, maximumDistance);
+                        if (Mathf.Abs(spread) > 0.05f)
+                            RegisterCameraInteraction();
                         previousPinchDistance = currentDistance;
                     }
                 }
@@ -220,14 +229,39 @@ namespace HeavyHaulers.CameraSystem
 
             float scroll = Input.mouseScrollDelta.y;
             if (Mathf.Abs(scroll) > 0.001f && !IsScreenPositionOverUi())
+            {
                 distance = Mathf.Clamp(distance - scroll * 0.8f, minimumDistance, maximumDistance);
+                RegisterCameraInteraction();
+            }
         }
 
         private void ApplyOrbitDelta(Vector2 delta)
         {
+            if (delta.sqrMagnitude <= 0.0001f)
+                return;
+
             yaw += delta.x * orbitDegreesPerPixel;
             pitch = Mathf.Clamp(pitch - delta.y * orbitDegreesPerPixel,
                 MinimumPitch, MaximumPitch);
+            RegisterCameraInteraction();
+        }
+
+        private void RegisterCameraInteraction()
+        {
+            lastCameraInteractionTime = Time.unscaledTime;
+            returnBlend = 0f;
+        }
+
+        private void UpdateAutomaticReturn()
+        {
+            if (Time.unscaledTime - lastCameraInteractionTime < idleReturnDelay)
+                return;
+
+            float blend = 1f - Mathf.Exp(-returnToDefaultSharpness * Time.unscaledDeltaTime);
+            pitch = Mathf.Lerp(pitch, defaultPitch, blend);
+            yaw = Mathf.LerpAngle(yaw, defaultYaw, blend);
+            distance = Mathf.Lerp(distance, defaultDistance, blend);
+            returnBlend = Mathf.MoveTowards(returnBlend, 1f, Time.unscaledDeltaTime * returnToDefaultSharpness);
         }
 
         private float ResolveCollisionDistance(Vector3 pivot, Vector3 direction, float requestedDistance)
