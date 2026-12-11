@@ -44,7 +44,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (businessSystem == null) businessSystem = CompanyBusinessSystem.Instance;
             BindBusinessEvents();
-            if (careerSave == null) careerSave = FindObjectOfType<CompanySaveSystem>();
+            if (careerSave == null) careerSave = FindAnyObjectByType<CompanySaveSystem>();
             if (refreshButton != null) refreshButton.onClick.AddListener(Refresh);
             if (reconcileBooksButton != null) reconcileBooksButton.onClick.AddListener(ReconcileBooks);
             if (hireEmployeeButton != null) hireEmployeeButton.onClick.AddListener(HireEmployee);
@@ -70,7 +70,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (hasRefreshedReadyState) return;
             if (businessSystem == null) businessSystem = CompanyBusinessSystem.Instance;
-            if (careerSave == null) careerSave = FindObjectOfType<CompanySaveSystem>();
+            if (careerSave == null) careerSave = FindAnyObjectByType<CompanySaveSystem>();
             BindBusinessEvents();
             if (businessSystem != null && businessSystem.IsInitialized && careerSave != null && careerSave.IsInitialized)
                 Refresh();
@@ -112,7 +112,7 @@ namespace HeavyHaulers.Vehicle
         public void Refresh()
         {
             if (businessSystem == null) businessSystem = CompanyBusinessSystem.Instance;
-            if (careerSave == null) careerSave = FindObjectOfType<CompanySaveSystem>();
+            if (careerSave == null) careerSave = FindAnyObjectByType<CompanySaveSystem>();
             if (businessSystem == null || !businessSystem.IsInitialized ||
                 careerSave == null || !careerSave.IsInitialized)
             {
