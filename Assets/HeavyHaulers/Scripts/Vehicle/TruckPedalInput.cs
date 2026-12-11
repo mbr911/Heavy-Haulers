@@ -45,6 +45,10 @@ namespace HeavyHaulers.Vehicle
                 if (binding.slider != null)
                 {
                     EnsureSliderHandle(binding.slider);
+                    TruckSliderReleaseHandler releaseHandler = binding.slider.GetComponent<TruckSliderReleaseHandler>();
+                    if (releaseHandler == null)
+                        releaseHandler = binding.slider.gameObject.AddComponent<TruckSliderReleaseHandler>();
+                    releaseHandler.Configure(() => SetRawValue(binding, 0f));
                     binding.slider.direction = Slider.Direction.BottomToTop;
                     binding.slider.minValue = 0f;
                     binding.slider.maxValue = 1f;
@@ -173,6 +177,13 @@ namespace HeavyHaulers.Vehicle
                 if (binding.pedal == TruckPedalKind.Clutch && !vehicle.IsAutomaticTransmission)
                     value = EvaluateClutchEngagement(binding, value);
                 ApplyPedal(binding.pedal, value);
+
+                if (binding.slider != null)
+                {
+                    TruckSliderReleaseHandler releaseHandler = binding.slider.GetComponent<TruckSliderReleaseHandler>();
+                    if (releaseHandler == null || !releaseHandler.IsPointerHeld)
+                        binding.slider.SetValueWithoutNotify(value);
+                }
             }
         }
 
