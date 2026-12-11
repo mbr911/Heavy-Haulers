@@ -15,6 +15,7 @@ Touch gestures that begin over a HUD control are ignored. This prevents camera m
 ## Camera behaviour
 
 - The camera follows the active truck and keeps its orbit relative to the truck's forward heading.
+- The saved **Front view while reversing** preference can smoothly move the external camera to the truck's front when reverse gear is selected, showing the truck facing the camera. It smoothly restores the previous orbit when a forward/neutral gear is selected. The option is off by default to preserve the existing camera behaviour.
 - Orbit pitch and zoom distance are clamped to safe ranges.
 - A sphere cast shortens the camera distance when world geometry blocks the view.
 - The optional `TruckGarageSpawnService` binding automatically retargets the camera when the active owned truck changes.
@@ -22,7 +23,7 @@ Touch gestures that begin over a HUD control are ignored. This prevents camera m
 
 ## Scene integration
 
-The DAF mobile test-drive scene builder adds `PrototypeCameraFollow` to its external chase camera. In a production gameplay scene, add the same component to the external camera and assign its truck target (or configure its `TruckGarageSpawnService`). Adjust `idleReturnDelay` in the component to change the automatic return delay.
+The DAF mobile test-drive scene builder adds `PrototypeCameraFollow` to its external chase camera. In a production gameplay scene, add the same component to the external camera and assign its truck target (or configure its `TruckGarageSpawnService`). Adjust `idleReturnDelay` in the component to change the automatic return delay. The in-game settings screen can bind its `Front view while reversing` Toggle to `CameraReverseViewSettingsToggle`; the preference is saved with PlayerPrefs and shared by the active gameplay camera.
 
 ## Verification
 
