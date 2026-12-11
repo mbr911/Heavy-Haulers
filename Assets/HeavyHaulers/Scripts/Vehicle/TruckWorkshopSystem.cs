@@ -67,10 +67,19 @@ namespace HeavyHaulers.Vehicle
         public bool requiresTurbochargedEngine;
         public bool requiresFuelSystem;
         public bool addsTurbocharger;
-        [Header("Factory gearbox configuration")]
+        [Header("Factory powertrain configuration")]
         public string configuredGearboxModel;
         public int configuredForwardGearCount;
         public float[] configuredForwardGearRatios = Array.Empty<float>();
+        public float configuredReverseGearRatio;
+        public float configuredEnginePowerHp;
+        public float configuredEnginePeakTorqueNm;
+        public float configuredEnginePeakTorqueRpm;
+        public float configuredEngineRedlineRpm;
+        public float configuredEngineDisplacementLitres;
+        public bool configuredEngineTurbocharged;
+        public string configuredRearAxleModel;
+        public float configuredFinalDriveRatio;
 
         [Header("Physical and performance effects")]
         public float enginePowerMultiplier = 1f;
@@ -381,35 +390,124 @@ namespace HeavyHaulers.Vehicle
 
         public string GetSelectedGearboxOptionId()
         {
-            if (vehicle == null || vehicle.Profile == null ||
-                !string.Equals(vehicle.Profile.truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase))
-                return string.Empty;
+            if (vehicle == null || vehicle.Profile == null) return string.Empty;
+            string truckId = vehicle.Profile.truckId;
             string installed = FindInstalledInSlot("gearbox-assembly");
-            return string.IsNullOrWhiteSpace(installed) ? "ural-gearbox-zf-9s1310to" : installed;
+            if (string.Equals(truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase))
+                return string.IsNullOrWhiteSpace(installed) ? "ural-gearbox-zf-9s1310to" : installed;
+            if (string.Equals(truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase))
+                return string.IsNullOrWhiteSpace(installed) ? "daf-gearbox-ak5-35-2" : installed;
+            return string.Empty;
+        }
+
+        public string GetSelectedDafEngineOptionId()
+        {
+            if (vehicle == null || vehicle.Profile == null ||
+                !string.Equals(vehicle.Profile.truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+            string installed = FindInstalledInSlot("engine-assembly");
+            return string.IsNullOrWhiteSpace(installed) ? "daf-engine-df615" : installed;
         }
 
         private void ApplySelectedGearboxConfiguration()
         {
-            if (vehicle == null || vehicle.Profile == null ||
-                !string.Equals(vehicle.Profile.truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase))
-                return;
-
+            if (vehicle == null || vehicle.Profile == null) return;
+            string truckId = vehicle.Profile.truckId;
             string optionId = GetSelectedGearboxOptionId();
             if (TryGetPart(optionId, out TruckWorkshopPart option) &&
                 option.configurationOnly && option.configuredForwardGearCount > 0)
             {
-                if (!vehicle.TryConfigureTransmission(
-                    option.configuredForwardGearCount, option.configuredForwardGearRatios, out string error))
+                if (!vehicle.TryConfigureTransmission(option.configuredForwardGearCount,
+                    option.configuredForwardGearRatios, out string error, option.configuredReverseGearRatio))
                     Debug.LogError($"[Workshop] {name}: gearbox configuration could not be applied. {error}", this);
                 return;
             }
+            if (TruckFleetSpecifications.TryGet(truckId, out TruckFleetSpecification factory) &&
+                factory.ForwardGears.HasValue &&
+                !vehicle.TryConfigureTransmission(factory.ForwardGears.Value, null, out string restoreError))
+                Debug.LogError($"[Workshop] {name}: factory gearbox configuration could not be restored. {restoreError}", this);
+        }
 
-            if (TruckFleetSpecifications.TryGet(vehicle.Profile.truckId, out TruckFleetSpecification factory) &&
-                factory.ForwardGears.HasValue)
+        private void ApplySelectedDafEngineConfiguration()
+        {
+            if (vehicle == null || vehicle.Profile == null ||
+                !string.Equals(vehicle.Profile.truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase) ||
+                !TryGetPart(GetSelectedDafEngineOptionId(), out TruckWorkshopPart engine) ||
+                !engine.configurationOnly || engine.configuredEnginePowerHp <= 0f ||
+                engine.configuredEnginePeakTorqueNm <= 0f) return;
+
+            if (!vehicle.TryConfigureEngine(engine.configuredEngineDisplacementLitres,
+                engine.configuredEnginePowerHp, engine.configuredEnginePeakTorqueNm,
+                engine.configuredEnginePeakTorqueRpm, engine.configuredEngineRedlineRpm, out string error))
             {
-                if (!vehicle.TryConfigureTransmission(factory.ForwardGears.Value, null, out string error))
-                    Debug.LogError($"[Workshop] {name}: factory gearbox configuration could not be restored. {error}", this);
+                Debug.LogError($"[Workshop] {name}: DAF engine configuration could not be applied. {error}", this);
+                return;
             }
+            TruckPowertrainConditionSystem condition = GetComponent<TruckPowertrainConditionSystem>();
+            if (condition != null) condition.ConfigureFactoryEngineTurbocharged(engine.configuredEngineTurbocharged);
+        }
+
+        private void ApplySelectedDafFinalDriveConfiguration()
+        {
+            if (vehicle == null || vehicle.Profile == null ||
+                !string.Equals(vehicle.Profile.truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase)) return;
+            string optionId = FindInstalledInSlot("final-drive-ratio");
+            if (string.IsNullOrWhiteSpace(optionId)) optionId = "daf-final-drive-5-14";
+            if (TryGetPart(optionId, out TruckWorkshopPart ratio) && ratio.configurationOnly &&
+                ratio.configuredFinalDriveRatio > 0f &&
+                !vehicle.TryConfigureFinalDrive(ratio.configuredFinalDriveRatio, out string error))
+                Debug.LogError($"[Workshop] {name}: DAF final-drive configuration could not be applied. {error}", this);
+        }
+
+        private static TruckWorkshopPart CreateDafFactoryOption(string id, string name, string slot,
+            TruckPartCategory category, string description, string note)
+        {
+            return new TruckWorkshopPart
+            {
+                partId = id, displayName = name, slotId = slot, category = category,
+                description = description, fitmentNote = note,
+                compatibleTruckIds = new[] { "daf-1600-f218" }, purchaseCost = 0f,
+                prototypeGameplayPart = false, configurationOnly = true, priceRequiresQuote = true
+            };
+        }
+
+        private static TruckWorkshopPart CreateDafEngineOption(string id, string name, float powerHp,
+            float torqueNm, float torqueRpm, float redlineRpm, bool turbocharged, string note)
+        {
+            TruckWorkshopPart part = CreateDafFactoryOption(id, name, "engine-assembly",
+                TruckPartCategory.Engine,
+                "Factory-documented DAF F1600 engine option. Selecting it updates rated power, peak torque, peak-torque RPM, displacement and redline. The full factory torque curve is unavailable, so the runtime retains its clearly provisional single-peak curve shape.",
+                note);
+            part.configuredEngineDisplacementLitres = 6.17f;
+            part.configuredEnginePowerHp = powerHp;
+            part.configuredEnginePeakTorqueNm = torqueNm;
+            part.configuredEnginePeakTorqueRpm = torqueRpm;
+            part.configuredEngineRedlineRpm = redlineRpm;
+            part.configuredEngineTurbocharged = turbocharged;
+            return part;
+        }
+
+        private static TruckWorkshopPart CreateDafGearboxOption(string id, string name, string model, string note)
+        {
+            TruckWorkshopPart part = CreateDafFactoryOption(id, name, "gearbox-assembly",
+                TruckPartCategory.Gearbox,
+                "Factory-listed DAF F1600 five-speed gearbox. The sourced ratio set is applied to the transmission. Fifth direct is represented by 1.00; the optional overdrive fifth remains unavailable until its exact ratio is confirmed for this chassis.",
+                note);
+            part.configuredGearboxModel = model;
+            part.configuredForwardGearCount = 5;
+            part.configuredForwardGearRatios = new[] { 7.65f, 4.03f, 2.26f, 1.42f, 1.00f };
+            part.configuredReverseGearRatio = 6.86f;
+            return part;
+        }
+
+        private static TruckWorkshopPart CreateDafFinalDriveOption(string id, string name, float ratio)
+        {
+            TruckWorkshopPart part = CreateDafFactoryOption(id, name, "final-drive-ratio",
+                TruckPartCategory.Differential,
+                "Factory-documented DAF F1600 rear-axle ratio. Selecting it applies the numeric final-drive ratio directly. Exact availability on the selected F218 axle serial remains unconfirmed.",
+                "The May 1971 DAF F1600 factory instruction book lists this ratio as an axle option; the selected F218 axle build has not been identified.");
+            part.configuredFinalDriveRatio = ratio;
+            return part;
         }
 
         private static TruckWorkshopPart CreateUralGearboxOption(
@@ -743,6 +841,8 @@ namespace HeavyHaulers.Vehicle
             ApplySelectedGearboxConfiguration();
             TruckWorkshopModifiers modifiers = BuildModifiers(null, null);
             vehicle.ApplyWorkshopModifiers(modifiers);
+            ApplySelectedDafEngineConfiguration();
+            ApplySelectedDafFinalDriveConfiguration();
             ApplySelectedDumpBodyConfiguration();
             TruckFuelSystem fuel = GetComponent<TruckFuelSystem>();
             if (fuel != null)
@@ -1372,6 +1472,19 @@ namespace HeavyHaulers.Vehicle
             }
 
             string truckId = vehicle.Profile.truckId;
+            if (part.configurationOnly && !part.prototypeGameplayPart &&
+                string.Equals(truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase) &&
+                part.compatibleTruckIds != null)
+            {
+                bool listedForDaf = Array.Exists(part.compatibleTruckIds,
+                    id => string.Equals(id, truckId, StringComparison.OrdinalIgnoreCase));
+                bool knownDafOption = part.partId.StartsWith("daf-engine-", StringComparison.Ordinal) ||
+                    part.partId.StartsWith("daf-gearbox-", StringComparison.Ordinal) ||
+                    part.partId.StartsWith("daf-axle-", StringComparison.Ordinal) ||
+                    part.partId.StartsWith("daf-final-drive-", StringComparison.Ordinal);
+                if (listedForDaf && knownDafOption) return true;
+            }
+
             if (part.configurationOnly && part.category == TruckPartCategory.Gearbox)
             {
                 bool exactUral = string.Equals(truckId, "ural-next-55571-5121-74", StringComparison.OrdinalIgnoreCase);
@@ -1673,6 +1786,27 @@ namespace HeavyHaulers.Vehicle
                     "KP-1105",
                     5,
                     "Separate factory-listed alternative for Ural NEXT 55571-5121-74. Selecting it replaces the 9-speed gearbox configuration and enables five forward gears. Exact individual ratios, reverse ratio, bellhousing/clutch interface and installation hardware still require build-sheet verification."),
+                CreateDafEngineOption("daf-engine-df615", "DAF DF615 - 6.17 L naturally aspirated",
+                    124.3f, 382.46f, 1400f, 2600f, false,
+                    "DAF F1600 factory instruction book, May 1971: 126 DIN PS (about 124.3 mechanical hp), 39 mkg (about 382.5 Nm) at 1,400 rpm. Naturally aspirated. Exact F218 engine serial/build match remains unconfirmed."),
+                CreateDafEngineOption("daf-engine-dtd615", "DAF DTD615 - 6.17 L turbocharged",
+                    134.1f, 451.10f, 1500f, 2800f, true,
+                    "DAF F1600 factory instruction book, May 1971: 136 DIN PS (about 134.1 mechanical hp), 46 mkg (about 451.1 Nm) at 1,500 rpm. Turbocharged. Matching 350 mm clutch is specified by the manual; exact F218 engine serial/build match remains unconfirmed."),
+                CreateDafGearboxOption("daf-gearbox-ak5-35-2", "DAF AK5-35/2 - 5-speed manual",
+                    "AK5-35/2", "Factory-listed in the May 1971 F1600 manual. Sourced ratio set: 7.65 / 4.03 / 2.26 / 1.42 / 1.00; reverse 6.86. Fifth overdrive variant is not modelled."),
+                CreateDafGearboxOption("daf-gearbox-s5-35-2", "DAF S5-35/2 - 5-speed manual",
+                    "S5-35/2", "Factory-listed F1600 gearbox family option. Exact F218 gearbox code is not confirmed; published family ratio set is used as a provisional configuration."),
+                CreateDafFactoryOption("daf-axle-1635-ts", "DAF 1635 TS rear axle",
+                    "rear-axle-assembly", TruckPartCategory.Differential,
+                    "Factory-referenced DAF 1635 TS rear axle selector. Saved as an assembly choice only; axle visuals, load rating and internal differential behavior are not changed.",
+                    "F1600 parts reference lists 1635 TS and SS variants. Exact F218 axle serial and interface remain unconfirmed."),
+                CreateDafFactoryOption("daf-axle-1635-ss", "DAF 1635 SS rear axle",
+                    "rear-axle-assembly", TruckPartCategory.Differential,
+                    "Factory-referenced DAF 1635 SS rear axle selector. Saved as an assembly choice only; axle visuals, load rating and internal differential behavior are not changed.",
+                    "F1600 parts reference lists 1635 TS and SS variants. Exact F218 axle serial and interface remain unconfirmed."),
+                CreateDafFinalDriveOption("daf-final-drive-5-14", "DAF rear axle ratio 5.14:1", 5.14f),
+                CreateDafFinalDriveOption("daf-final-drive-5-72", "DAF rear axle ratio 5.72:1", 5.72f),
+                CreateDafFinalDriveOption("daf-final-drive-6-33", "DAF rear axle ratio 6.33:1", 6.33f),
                 Part("heavy-duty-clutch", "Heavy-duty clutch assembly", "clutch", TruckPartCategory.Clutch,
                     "Raises clutch torque capacity and provides more thermal reserve under slip.", 1f, 1f, 24f,
                     clutchCapacity: 1.3f, requiresCondition: true),
