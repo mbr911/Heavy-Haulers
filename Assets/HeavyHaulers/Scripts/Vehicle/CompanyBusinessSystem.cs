@@ -140,7 +140,7 @@ namespace HeavyHaulers.Vehicle
 
         private void BindDependencies()
         {
-            CompanySaveSystem discoveredSave = FindObjectOfType<CompanySaveSystem>();
+            CompanySaveSystem discoveredSave = FindAnyObjectByType<CompanySaveSystem>();
             if (discoveredSave != null && (discoveredSave != companySave || discoveredSave != subscribedCareerSave))
                 Configure(discoveredSave, MarketPriceFeedClient.Instance);
             else if (marketFeed == null)
