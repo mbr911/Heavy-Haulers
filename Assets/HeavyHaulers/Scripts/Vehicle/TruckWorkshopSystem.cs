@@ -77,6 +77,7 @@ namespace HeavyHaulers.Vehicle
         public float configuredEnginePeakTorqueRpm;
         public float configuredEngineRedlineRpm;
         public float configuredEngineDisplacementLitres;
+        public float configuredEngineClutchDiameterMm;
         public bool configuredEngineTurbocharged;
         public string configuredRearAxleModel;
         public float configuredFinalDriveRatio;
@@ -479,6 +480,7 @@ namespace HeavyHaulers.Vehicle
                 "Factory-documented DAF F1600 engine option. Selecting it updates rated power, peak torque, peak-torque RPM, displacement and redline. The full factory torque curve is unavailable, so the runtime retains its clearly provisional single-peak curve shape.",
                 note);
             part.configuredEngineDisplacementLitres = 6.17f;
+            part.configuredEngineClutchDiameterMm = turbocharged ? 350f : 310f;
             part.configuredEnginePowerHp = powerHp;
             part.configuredEnginePeakTorqueNm = torqueNm;
             part.configuredEnginePeakTorqueRpm = torqueRpm;
@@ -1765,6 +1767,9 @@ namespace HeavyHaulers.Vehicle
                     metrics.Add(Metric("daf_displacement", "Engine displacement", "L",
                         current.configuredEngineDisplacementLitres, candidate.configuredEngineDisplacementLitres, false,
                         "Both documented F1600 engine options are 6.17 litres."));
+                    metrics.Add(Metric("daf_clutch_diameter", "Matched clutch diameter", "mm",
+                        current.configuredEngineClutchDiameterMm, candidate.configuredEngineClutchDiameterMm, false,
+                        "The factory book pairs the DF engine with a 310 mm clutch and DTD with a 350 mm clutch; spline and cover interchange remain unverified."));
                 }
             }
             else if (candidate.category == TruckPartCategory.Gearbox && candidate.configuredForwardGearCount > 0)
