@@ -477,7 +477,7 @@ namespace HeavyHaulers.Tests
 
                 CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
                 SetSaveDirectory(reloaded);
-                Assert.IsTrue(reloaded.Load(out string rereloadError), loadError);
+                Assert.IsTrue(reloaded.Load(out string reloadError), reloadError);
                 Assert.AreEqual(1300L, reloaded.CompanyFunds);
                 Assert.IsTrue(reloaded.TryGetMaterialStockpile("quarry-yard", out MaterialStockpileSaveData stockpile));
                 Assert.AreEqual(6f, stockpile.availableVolumeCubicMetres, 0.0001f);
