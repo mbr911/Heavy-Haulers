@@ -786,6 +786,14 @@ public sealed class DAF1600F218Setup : EditorWindow
         Button mode = CreateButton(gearPanel.transform, "TransmissionMode", "AUTO / MANUAL",
             new Vector2(1f, 1f), new Vector2(-12f, -52f), new Vector2(185f, 66f), font);
 
+        Button handbrake = CreateButton(ui, "ParkingBrake", "PARK BRAKE",
+            new Vector2(0f, 0f), new Vector2(435f, 300f), new Vector2(160f, 64f), font);
+        TruckHandbrakeTouchInput handbrakeInput = truck.AddComponent<TruckHandbrakeTouchInput>();
+        SerializedObject handbrakeData = new SerializedObject(handbrakeInput);
+        handbrakeData.FindProperty("vehicle").objectReferenceValue = vehicle;
+        handbrakeData.FindProperty("handbrakeButton").objectReferenceValue = handbrake;
+        handbrakeData.ApplyModifiedPropertiesWithoutUndo();
+
         Button raise = CreateButton(ui, "RaiseDumpBody", "RAISE BODY",
             new Vector2(1f, 1f), new Vector2(-135f, -115f), new Vector2(190f, 64f), font);
         Button lower = CreateButton(ui, "LowerDumpBody", "LOWER BODY",
