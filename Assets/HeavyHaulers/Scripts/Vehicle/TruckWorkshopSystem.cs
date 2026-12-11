@@ -1707,7 +1707,7 @@ namespace HeavyHaulers.Vehicle
                     "HILO KT666 425/85R21 156",
                     "Aftermarket off-road tyre. 18PR, 4,000 kg maximum single-tyre load, 90 km/h, 1,260 mm overall diameter, 425 mm section width and 550 kPa standard pressure. Static loaded radius is not published and is not changed in physics.",
                     156, 90f, 0f, 1.260f, 0.425f, 550f,
-                    "HILO product technical data gives size 425/85R21, 18PR, load index 156, 4,000 kg, 90 km/h, standard 12.00 rim, 1,260 mm diameter, 425 mm section width and 5.5 bar.");
+                    "HILO product technical data gives size 425/85R21, 18PR, load index 156, 4,000 kg, 90 km/h, standard 12.00 rim, 1,260 mm diameter, 425 mm section width and 5.5 bar."),
                 Part("wheel-spacer-kit", "Heavy-duty wheel spacer kit", "wheel-offset", TruckPartCategory.Wheels,
                     "Widens the wheel track for a broader stance; increases scrub radius and bearing leverage.", 1f, 1f, 12f,
                     trackWidth: 0.12f),

@@ -4,6 +4,11 @@ import re
 import sys
 from pathlib import Path
 
+try:
+    import yaml
+except ImportError:
+    yaml = None
+
 ROOT = Path(".")
 ASSETS = ROOT / "Assets"
 errors = []
@@ -21,11 +26,23 @@ for asset in ASSETS.rglob("*"):
 
 for meta in ASSETS.rglob("*.meta"):
     try:
-        content = meta.read_text(encoding="utf-8")
+        raw_content = meta.read_bytes()
+        if not raw_content.endswith(b"\\n"):
+            errors.append(f"Missing final newline: {meta}")
+        content = raw_content.decode("utf-8")
     except Exception as exc:
         errors.append(f"Cannot read {meta}: {exc}")
         continue
-    match = re.search(r"^guid:\s*([0-9a-fA-F]{32})\s*$", content, re.MULTILINE)
+
+    if yaml is None:
+        errors.append("Cannot validate .meta YAML: install PyYAML (python -m pip install PyYAML)")
+    else:
+        try:
+            yaml.safe_load(content)
+        except yaml.YAMLError as exc:
+            errors.append(f"Invalid YAML in {meta}: {exc}")
+
+    match = re.search(r"^guid:\\s*([0-9a-fA-F]{32})\\s*$", content, re.MULTILINE)
     if not match:
         errors.append(f"Missing or malformed GUID: {meta}")
         continue
