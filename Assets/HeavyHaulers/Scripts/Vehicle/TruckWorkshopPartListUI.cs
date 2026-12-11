@@ -32,20 +32,22 @@ namespace HeavyHaulers.Vehicle
                 if (part == null || string.IsNullOrWhiteSpace(part.partId)) continue;
                 string partId = part.partId;
                 bool installed = IsInstalled(partId);
-                bool selectedGearbox = part.configurationOnly &&
-                    part.category == TruckPartCategory.Gearbox &&
-                    string.Equals(workshop.GetSelectedGearboxOptionId(), partId, System.StringComparison.OrdinalIgnoreCase);
+                bool selectedConfiguration = part.configurationOnly &&
+                    (string.Equals(workshop.GetSelectedGearboxOptionId(), partId, System.StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(workshop.GetSelectedDafEngineOptionId(), partId, System.StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(workshop.GetSelectedDafFinalDriveOptionId(), partId, System.StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(workshop.GetSelectedDafAxleOptionId(), partId, System.StringComparison.OrdinalIgnoreCase));
                 TruckWorkshopPreview preview = installed
                     ? workshop.GetRemovalPreview(partId, false)
                     : workshop.GetInstallPreview(partId, false);
 
                 Button button = Instantiate(partButtonPrefab, contentRoot);
-                button.interactable = preview.IsValid && !selectedGearbox;
+                button.interactable = preview.IsValid && !selectedConfiguration;
                 Text label = button.GetComponentInChildren<Text>();
                 if (label != null)
                 {
-                    string state = selectedGearbox
-                        ? "SELECTED - current gearbox"
+                    string state = selectedConfiguration
+                        ? "SELECTED - current configuration"
                         : installed ? "INSTALLED - inspect removal" : "Available";
                     string availability = preview.IsValid ? string.Empty : " - unavailable";
                     string price = part.configurationOnly
