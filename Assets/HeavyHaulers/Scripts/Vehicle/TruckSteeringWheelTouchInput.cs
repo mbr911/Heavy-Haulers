@@ -1,19 +1,18 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace HeavyHaulers.Vehicle
 {
     /// <summary>
-    /// Converts finger rotation around the on-screen wheel into steering input.
+    /// Converts finger rotation around the on-screen steering wheel into vehicle steering.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TruckSteeringWheelTouchInput : MonoBehaviour,
         IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
         [SerializeField] private TruckVehicleController vehicle;
-        [SerializeField] private Slider steeringValue;
         [SerializeField] private RectTransform touchArea;
+        [SerializeField] private RectTransform wheelVisual;
         [SerializeField, Range(90f, 360f)] private float maximumWheelRotationDegrees = 220f;
         [SerializeField, Min(0.1f)] private float steeringReturnAtSpeed = 3.5f;
         [SerializeField, Range(0f, 1f)] private float loadedSteeringReturnReduction = 0.25f;
@@ -21,20 +20,23 @@ namespace HeavyHaulers.Vehicle
         private int activePointerId = int.MinValue;
         private float previousFingerAngle;
         private float accumulatedWheelAngle;
+        private float steeringValue;
 
-        public void Configure(TruckVehicleController target, Slider value, RectTransform area)
+        public float SteeringValue => steeringValue;
+
+        public void Configure(TruckVehicleController target, RectTransform area, RectTransform visual)
         {
             vehicle = target;
-            steeringValue = value;
             touchArea = area;
-            accumulatedWheelAngle = steeringValue == null ? 0f :
-                Mathf.Clamp(steeringValue.value, -1f, 1f) * maximumWheelRotationDegrees;
+            wheelVisual = visual;
+            steeringValue = 0f;
+            accumulatedWheelAngle = 0f;
+            RefreshWheelVisual();
         }
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (vehicle == null || steeringValue == null || touchArea == null ||
-                activePointerId != int.MinValue)
+            if (vehicle == null || touchArea == null || activePointerId != int.MinValue)
                 return;
 
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
@@ -43,14 +45,12 @@ namespace HeavyHaulers.Vehicle
 
             activePointerId = eventData.pointerId;
             previousFingerAngle = Mathf.Atan2(localPoint.y, localPoint.x) * Mathf.Rad2Deg;
-            accumulatedWheelAngle = Mathf.Clamp(steeringValue.value, -1f, 1f) *
-                maximumWheelRotationDegrees;
+            accumulatedWheelAngle = steeringValue * maximumWheelRotationDegrees;
         }
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (eventData.pointerId != activePointerId || steeringValue == null ||
-                touchArea == null || vehicle == null)
+            if (eventData.pointerId != activePointerId || touchArea == null || vehicle == null)
                 return;
 
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
@@ -73,29 +73,30 @@ namespace HeavyHaulers.Vehicle
 
         private void Update()
         {
-            if (activePointerId != int.MinValue || vehicle == null ||
-                steeringValue == null || !vehicle.SteeringAxleGrounded)
-                return;
-
-            float deltaTime = Time.unscaledDeltaTime;
-            if (deltaTime <= 0f)
-                return;
-
-            float speedFactor = Mathf.Clamp01(vehicle.SpeedKph / 45f);
-            float payloadCapacity = vehicle.Profile == null
-                ? 0f : Mathf.Max(1f, vehicle.Profile.maxPayloadMassKg);
-            float loadFactor = Mathf.Clamp01(vehicle.PayloadMassKg / payloadCapacity);
-            float lateralMotionFactor = 1f / (1f + vehicle.LateralSpeedKph / 12f);
-            float speedReturn = steeringReturnAtSpeed * speedFactor * lateralMotionFactor;
-            float loadMultiplier = 1f - Mathf.Clamp01(loadedSteeringReturnReduction) * loadFactor;
-            float current = steeringValue.value;
-            float next = Mathf.MoveTowards(current, 0f, speedReturn * loadMultiplier * deltaTime);
-            if (!Mathf.Approximately(current, next))
+            if (activePointerId == int.MinValue && vehicle != null && vehicle.SteeringAxleGrounded)
             {
-                steeringValue.SetValueWithoutNotify(next);
-                accumulatedWheelAngle = next * maximumWheelRotationDegrees;
-                vehicle.SetSteering(next);
+                float deltaTime = Time.unscaledDeltaTime;
+                if (deltaTime > 0f)
+                {
+                    float speedFactor = Mathf.Clamp01(vehicle.SpeedKph / 45f);
+                    float payloadCapacity = vehicle.Profile == null
+                        ? 0f : Mathf.Max(1f, vehicle.Profile.maxPayloadMassKg);
+                    float loadFactor = Mathf.Clamp01(vehicle.PayloadMassKg / payloadCapacity);
+                    float lateralMotionFactor = 1f / (1f + vehicle.LateralSpeedKph / 12f);
+                    float speedReturn = steeringReturnAtSpeed * speedFactor * lateralMotionFactor;
+                    float loadMultiplier = 1f - Mathf.Clamp01(loadedSteeringReturnReduction) * loadFactor;
+                    float next = Mathf.MoveTowards(
+                        steeringValue, 0f, speedReturn * loadMultiplier * deltaTime);
+                    if (!Mathf.Approximately(steeringValue, next))
+                    {
+                        steeringValue = next;
+                        accumulatedWheelAngle = next * maximumWheelRotationDegrees;
+                        vehicle.SetSteering(next);
+                    }
+                }
             }
+
+            RefreshWheelVisual();
         }
 
         private void OnApplicationPause(bool paused)
@@ -115,19 +116,27 @@ namespace HeavyHaulers.Vehicle
         private void ResetInput()
         {
             activePointerId = int.MinValue;
+            steeringValue = 0f;
             accumulatedWheelAngle = 0f;
-            if (steeringValue != null)
-                steeringValue.SetValueWithoutNotify(0f);
             if (vehicle != null)
                 vehicle.SetSteering(0f);
+            RefreshWheelVisual();
         }
 
         private void ApplySteering()
         {
-            float value = maximumWheelRotationDegrees <= 0f
+            steeringValue = maximumWheelRotationDegrees <= 0f
                 ? 0f : Mathf.Clamp(accumulatedWheelAngle / maximumWheelRotationDegrees, -1f, 1f);
-            steeringValue.SetValueWithoutNotify(value);
-            vehicle.SetSteering(value);
+            if (vehicle != null)
+                vehicle.SetSteering(steeringValue);
+            RefreshWheelVisual();
+        }
+
+        private void RefreshWheelVisual()
+        {
+            if (wheelVisual != null)
+                wheelVisual.localRotation = Quaternion.Euler(
+                    0f, 0f, -steeringValue * maximumWheelRotationDegrees);
         }
     }
 }
