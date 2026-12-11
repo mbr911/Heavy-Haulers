@@ -22,6 +22,7 @@ namespace HeavyHaulers.Vehicle
         [Header("Availability feedback")]
         [SerializeField] private Text dumpBodyAvailabilityText;
         [SerializeField] private Text parkingBrakeAvailabilityText;
+        [SerializeField] private Text parkingBrakeStateText;
         [SerializeField, Min(0f)] private float stationarySpeedKph = 0.5f;
         [SerializeField, Min(0.02f)] private float refreshIntervalSeconds = 0.1f;
 
@@ -129,6 +130,7 @@ namespace HeavyHaulers.Vehicle
             SetButton(parkingBrakeButton, visible, canToggle);
             SetText(parkingBrakeAvailabilityText,
                 visible && !canToggle ? "Stop before releasing the parking brake." : string.Empty);
+            SetText(parkingBrakeStateText, applied ? "Parking brake applied" : string.Empty);
         }
 
         private void RaiseDumpBody()
