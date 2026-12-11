@@ -188,6 +188,63 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void ConfirmedNewCareerArchivesPreviousPrimaryAndBackup()
+        {
+            GameObject gameObject = new GameObject("CompanySaveArchiveTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(500, string.Empty, out string createError), Is.True, createError);
+                Assert.That(system.TryAdjustFunds(100, out string adjustError), Is.True, adjustError);
+                Assert.That(File.Exists(savePath), Is.True);
+                Assert.That(File.Exists(savePath + ".bak"), Is.True);
+
+                Assert.That(system.CreateNewCareerPreservingExisting(
+                    900, string.Empty, out string archivePath, out string archiveError), Is.True, archiveError);
+
+                Assert.That(archivePath, Is.Not.Empty);
+                Assert.That(File.Exists(archivePath), Is.True);
+                Assert.That(File.Exists(archivePath + ".bak"), Is.True);
+                Assert.That(CompanySaveFile.TryLoad(
+                    archivePath, out CompanyCareerSaveData archived, out string archivedError), Is.True, archivedError);
+                Assert.That(archived.companyFunds, Is.EqualTo(600));
+                Assert.That(system.CompanyFunds, Is.EqualTo(900));
+                Assert.That(File.Exists(savePath), Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
+        public void InvalidStarterTruckDoesNotMoveOrReplaceExistingCareer()
+        {
+            GameObject gameObject = new GameObject("CompanySaveArchiveRollbackTest");
+            try
+            {
+                CompanySaveSystem system = gameObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(500, string.Empty, out string createError), Is.True, createError);
+
+                Assert.That(system.CreateNewCareerPreservingExisting(
+                    900, "unknown-truck", out string archivePath, out string error), Is.False);
+                Assert.That(error, Does.Contain("approved launch fleet"));
+                Assert.That(archivePath, Is.Empty);
+                Assert.That(File.Exists(savePath), Is.True);
+                Assert.That(CompanySaveFile.TryLoad(
+                    savePath, out CompanyCareerSaveData preserved, out string loadError), Is.True, loadError);
+                Assert.That(preserved.companyFunds, Is.EqualTo(500));
+                Assert.That(system.CompanyFunds, Is.EqualTo(500));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [Test]
         public void FinancialAdjustmentsRejectOverspendingAndPersistValidChanges()
         {
             GameObject gameObject = new GameObject("CompanySaveFinanceTest");
