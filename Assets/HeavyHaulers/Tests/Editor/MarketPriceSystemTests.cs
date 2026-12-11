@@ -10,10 +10,9 @@ namespace HeavyHaulers.Tests
         public void RateSudanCsvProducesSeparateBuyAndSellRateLanes()
         {
             string localDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(2)).ToString("yyyy-MM-dd");
-            char quote = (char)34;
-            string csv = "date,currency code,buy,sell\\n"
-                         + localDate + ",USD," + quote + "11,000.5" + quote + ","
-                         + quote + "12,000.5" + quote + "\\n";
+            string csv = "date,currency code,buy,sell\n" +
+                         localDate + ",USD,11000.0,12000.0\n";
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             Assert.That(RateSudanCsvAdapter.TryParseCsvRates(
@@ -47,8 +46,10 @@ namespace HeavyHaulers.Tests
         [Test]
         public void RateSudanCsvHandlesQuotedThousandsSeparators()
         {
-            string localDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(2)).ToString("yyyy-MM-dd");
-            string csv = "date,currency code,buy,sell\n" +
+            char quote = (char)34;
+            string csv = "date,currency code,buy,sell\n"
+                         + localDate + ",USD," + quote + "11,000.5" + quote + ","
+                         + quote + "12,000.5" + quote + "\n";
                          localDate + ",USD,\"11,000.5\",\"12,000.5\"\n";
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
