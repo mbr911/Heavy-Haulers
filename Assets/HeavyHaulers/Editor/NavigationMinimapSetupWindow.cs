@@ -117,7 +117,7 @@ namespace HeavyHaulers.Editor
                     EditorGUILayout.HelpBox(warnings[i], MessageType.Warning);
 
             if (GUILayout.Button("Open Minimap Setup Wizard"))
-                GetWindow<NavigationMinimapSetupWindow>("Minimap Setup");
+                EditorWindow.GetWindow<NavigationMinimapSetupWindow>("Minimap Setup");
         }
     }
 }
