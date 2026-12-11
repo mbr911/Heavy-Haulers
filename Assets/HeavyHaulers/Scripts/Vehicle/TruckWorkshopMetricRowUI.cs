@@ -23,9 +23,13 @@ namespace HeavyHaulers.Vehicle
             if (metricLabel != null)
                 PlayerTextLocalization.Set(metricLabel, metric.label);
             if (beforeAfterLabel != null)
-                PlayerTextLocalization.Set(beforeAfterLabel, $"{metric.before:0.##} → {metric.after:0.##} {metric.unit}");
+                PlayerTextLocalization.Set(beforeAfterLabel, "workshop.metric.before_after",
+                    metric.before.ToString("0.##"), metric.after.ToString("0.##"), metric.unit);
             if (deltaLabel != null)
-                PlayerTextLocalization.Set(deltaLabel, $"{(metric.delta > 0f ? "+" : string.Empty)}{metric.delta:0.##} {metric.unit}");
+            {
+                string delta = (metric.delta > 0f ? "+" : string.Empty) + metric.delta.ToString("0.##");
+                PlayerTextLocalization.Set(deltaLabel, "workshop.metric.delta", delta, metric.unit);
+            }
             if (interpretationText != null)
                 PlayerTextLocalization.Set(interpretationText, metric.interpretation);
 
