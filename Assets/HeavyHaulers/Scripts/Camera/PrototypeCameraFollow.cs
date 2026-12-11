@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using HeavyHaulers.Vehicle;
 
 namespace HeavyHaulers.CameraSystem
 {
@@ -12,6 +13,7 @@ namespace HeavyHaulers.CameraSystem
     {
         [Header("Target")]
         [SerializeField] private Transform target;
+        [SerializeField] private TruckGarageSpawnService garageSpawnService;
         [SerializeField, Min(0.1f)] private float distance = 9.5f;
         [SerializeField, Min(0.1f)] private float targetHeight = 1.4f;
 
@@ -40,21 +42,61 @@ namespace HeavyHaulers.CameraSystem
         private int activeFingerId = -1;
         private float previousPinchDistance;
         private bool mouseDragging;
-        private Vector3 defaultLocalOffset;
         private float defaultDistance;
         private float defaultPitch;
         private float defaultYaw;
 
         public void SetTarget(Transform followTarget)
         {
+            if (target == followTarget)
+                return;
+
             target = followTarget;
             ResetOrbit();
+        }
+
+        public void ConfigureGarageSpawnService(TruckGarageSpawnService service)
+        {
+            if (garageSpawnService == service)
+                return;
+
+            if (garageSpawnService != null)
+                garageSpawnService.ActiveTruckChanged -= HandleActiveTruckChanged;
+
+            garageSpawnService = service;
+            if (isActiveAndEnabled && garageSpawnService != null)
+                garageSpawnService.ActiveTruckChanged += HandleActiveTruckChanged;
+
+            SetTarget(garageSpawnService == null || garageSpawnService.ActiveVehicle == null
+                ? null : garageSpawnService.ActiveVehicle.transform);
+        }
+
+        private void OnEnable()
+        {
+            if (garageSpawnService != null)
+            {
+                garageSpawnService.ActiveTruckChanged += HandleActiveTruckChanged;
+                if (garageSpawnService.ActiveVehicle != null)
+                    SetTarget(garageSpawnService.ActiveVehicle.transform);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (garageSpawnService != null)
+                garageSpawnService.ActiveTruckChanged -= HandleActiveTruckChanged;
+        }
+
+        private void HandleActiveTruckChanged(TruckVehicleController vehicle)
+        {
+            SetTarget(vehicle == null ? null : vehicle.transform);
         }
 
         public void ResetOrbit()
         {
             yaw = 0f;
-            pitch = 22f;
+            pitch = defaultPitch;
+            yaw = defaultYaw;
             distance = Mathf.Clamp(defaultDistance > 0f ? defaultDistance : 9.5f,
                 minimumDistance, maximumDistance);
             activeFingerId = -1;
@@ -66,7 +108,7 @@ namespace HeavyHaulers.CameraSystem
             defaultDistance = distance;
             defaultPitch = pitch;
             defaultYaw = yaw;
-            defaultLocalOffset = new Vector3(0f, targetHeight, -distance);
+
         }
 
         private void Update()
