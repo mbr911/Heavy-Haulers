@@ -590,3 +590,6 @@ Key,Arabic,English
 "Stop the truck before loading.","أوقف الشاحنة قبل التحميل.","Stop the truck before loading."
 "Lower the dump body before loading.","أنزل صندوق القلاب قبل التحميل.","Lower the dump body before loading."
 "No load available: stockpile empty or truck at capacity.","لا توجد حمولة متاحة: المخزون فارغ أو الشاحنة وصلت لحد الحمولة.","No load available: stockpile empty or truck at capacity."
+"delivery.completion.failed","تعذر اعتماد التسليم وحفظ المكافأة: {0}","Could not commit delivery and save the reward: {0}"
+"Retry delivery save","إعادة محاولة حفظ التسليم","Retry delivery save"
+"Retrying delivery completion...","جاري إعادة محاولة اعتماد التسليم...","Retrying delivery completion..."
