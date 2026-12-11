@@ -21,6 +21,8 @@ public sealed class DAF1600F218Setup : EditorWindow
     private const string PrefabPath = PrefabFolder + "/DAF_1600_F218.prefab";
     private const string CatalogPath = VehicleRoot + "/DAFTruckPrefabCatalog.asset";
     private const string TestScenePath = "Assets/HeavyHaulers/Scenes/DAF1600F218_TestDrive.unity";
+    private const float WheelVisualScaleMultiplier = 1.06f;
+    private const float DumpBodyLengthScaleMultiplier = 0.93f;
 
     private float targetWidthMetres = 2.3f;
     private bool createTestScene = true;
@@ -187,7 +189,11 @@ public sealed class DAF1600F218Setup : EditorWindow
                     GameObject part = InstantiatePart(parts[partId].asset, visualRoot, "model_part" + partId);
                     part.transform.localPosition = -(sourceToUnity * setup.sourceCenter) * scale;
                     part.transform.localRotation = sourceToUnity;
-                    part.transform.localScale = Vector3.one * scale;
+                    float partScale = scale;
+                    if (partId == 2 || partId == 3 || partId == 7 || partId == 8 || partId == 20)
+                        partScale *= WheelVisualScaleMultiplier;
+
+                    part.transform.localScale = Vector3.one * partScale;
                     ApplyPartMaterial(part, partId, materials);
                 }
 
@@ -206,7 +212,15 @@ public sealed class DAF1600F218Setup : EditorWindow
             GameObject dumpBody = InstantiatePart(parts[dumpBodyPartId].asset, dumpPivot, "DumpBody_Mesh");
             dumpBody.transform.localPosition = -(sourceToUnity * dumpHingeSource) * scale;
             dumpBody.transform.localRotation = sourceToUnity;
-            dumpBody.transform.localScale = Vector3.one * scale;
+            dumpBody.transform.localScale = new Vector3(
+                scale * DumpBodyLengthScaleMultiplier, scale, scale);
+
+            // Scale along source X while translating the mesh so its rear edge remains fixed.
+            float rearEdgeCompensation = parts[dumpBodyPartId].bounds.max.x *
+                (1f - DumpBodyLengthScaleMultiplier) * scale;
+            dumpBody.transform.localPosition +=
+                sourceToUnity * Vector3.right * rearEdgeCompensation;
+
             ApplyPartMaterial(dumpBody, dumpBodyPartId, materials);
 
             TruckFuelSystem fuel = root.AddComponent<TruckFuelSystem>();
@@ -534,7 +548,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         SerializedObject serialized = new SerializedObject(dump);
         serialized.FindProperty("truck").objectReferenceValue = truck;
         serialized.FindProperty("dumpBodyPivot").objectReferenceValue = pivot;
-        serialized.FindProperty("localRotationAxis").vector3Value = Vector3.left;
+        Vector3 lateralHingeAxis = Vector3.Cross(Vector3.forward, Vector3.up).normalized;
+        serialized.FindProperty("localRotationAxis").vector3Value = lateralHingeAxis;
         serialized.FindProperty("raiseDegreesPerSecond").floatValue = 8f;
         serialized.FindProperty("lowerDegreesPerSecond").floatValue = 12f;
         serialized.FindProperty("maximumDumpAngleDegrees").floatValue = 48f;
