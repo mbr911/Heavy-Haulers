@@ -47,7 +47,7 @@ namespace HeavyHaulers.Vehicle
         {
             error = string.Empty;
             CompanySaveSystem[] saveSystems = FindObjectsByType<CompanySaveSystem>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Include);
             if (companySave == null)
             {
                 if (saveSystems.Length != 1)
@@ -72,7 +72,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             CompanyContractBoard[] boards = FindObjectsByType<CompanyContractBoard>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Include);
             if (boards.Length > 1)
             {
                 error = "Multiple company contract boards were found; the career requires one authoritative board.";
@@ -87,7 +87,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             TruckGarageSpawnService[] garages = FindObjectsByType<TruckGarageSpawnService>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Include);
             if (spawnActiveTruck && garages.Length > 1)
             {
                 error = "Multiple truck garage spawn services were found; the career requires one authoritative fleet service.";
@@ -97,7 +97,7 @@ namespace HeavyHaulers.Vehicle
                 garageSpawnService = garages[0];
 
             MaterialLoadingStation[] sceneStations = FindObjectsByType<MaterialLoadingStation>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Include);
             var resolvedStations = new System.Collections.Generic.List<MaterialLoadingStation>();
             if (materialLoadingStations != null)
             {
@@ -167,7 +167,7 @@ namespace HeavyHaulers.Vehicle
             CompanyCareerRuntimeServices.Configure(companySave, contractBoard);
 
             ContractDeliveryZone[] deliveryZones = FindObjectsByType<ContractDeliveryZone>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Include);
             if (deliveryZones.Length > 0 && contractBoard == null)
             {
                 error = "Physical contract delivery zones exist, but no authoritative CompanyContractBoard is available.";
