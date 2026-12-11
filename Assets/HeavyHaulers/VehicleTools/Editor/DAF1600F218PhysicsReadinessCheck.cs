@@ -89,13 +89,9 @@ public static class DAF1600F218PhysicsReadinessCheck
                         {
                             issues.Add("ModelVisuals is missing; the DAF body orientation cannot be validated.");
                         }
-                        else if (Vector3.Dot(modelVisuals.forward, expectedForward) < 0.999f)
-                        {
-                            issues.Add(
-                                "ModelVisuals forward does not match the front-to-rear axle direction. " +
-                                "Rebuild the DAF truck prefab to apply the current orientation conversion.");
-                        }
-
+                        // ModelVisuals.forward represents the imported mesh's local +Z axis,
+                        // which is not guaranteed to be the vehicle's forward axis in source assets.
+                        // Validate vehicle heading from the cab position relative to the axle instead.
                         Transform cab = modelVisuals == null ? null : modelVisuals.Find("model_part19");
                         if (cab == null)
                         {
