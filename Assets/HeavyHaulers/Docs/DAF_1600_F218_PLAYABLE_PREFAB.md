@@ -69,3 +69,58 @@ The exact F218 build variant is still unidentified. The prefab therefore uses a 
 ## Validation boundary
 
 The Editor utility runs the project's TruckVehicleController.ValidateProductionSetup check when it creates the prefab and writes the report to the Console. This source change has not been executed inside Unity in this environment; no Unity compile, Play Mode run or Android APK build is claimed. The first Unity run is the required integration checkpoint.
+
+
+## Visual reference and reversible prefab authoring
+
+The accepted DAF reference is the supplied five-view image of the 6 m³ dump truck. The reconstructed OBJ files and their names are intentionally preserved. All appearance assignments are made by the editor setup tool while building the prefab.
+
+### Render pipeline decision — open question
+
+**Which render pipeline is this project intended to use: Built-in Render Pipeline or URP?**
+
+This remains an open project decision. No URP package is added and no project render-pipeline setting is changed by this work. The material builder selects an available shader based on the currently active pipeline (URP/Lit when a Scriptable Render Pipeline is active; Standard first for Built-in, with fallbacks). If an existing material stores a different shader, the setup tool deletes and recreates that material asset with the currently selected shader.
+
+### DAF material palette
+
+The editable part assignment is a single 24-entry table in `DAF1600F218Setup.cs`. Part 18 has a null assignment and therefore keeps its imported material.
+
+| Material family | Parts | Color / source |
+|---|---|---|
+| Cream cab | 19 | RGB (220, 216, 206), sampled/estimated from the supplied reference as requested |
+| Cream dump body | 22 | RGB (209, 205, 194), sampled/estimated from the supplied reference as requested |
+| Dark charcoal | 17, 10, 11, 13, 15, 16 | Approximate authoring color (0.105, 0.112, 0.108); not a factory specification |
+| Black | 0, 1, 21, 23, 6 | Approximate authoring color (0.025, 0.028, 0.030); not a factory specification |
+| Rubber | 2, 3, 7, 8, 20 | Approximate authoring color (0.035, 0.038, 0.040); not a factory specification |
+| Grey metal | 4, 5, 9, 12, 14 | Approximate authoring color (0.36, 0.37, 0.38); not a factory specification |
+| Unchanged | 18 | Existing imported material retained; renderer can be hidden independently |
+
+The reference RGB values are converted to linear numeric color inputs by dividing each channel by 255. No additional colors are claimed as pixel-sampled because a separate pixel-sampling pass against the reference image has not been performed. All other palette values are visual authoring estimates, not factory paint codes or material specifications.
+
+Material response values are explicit visual decisions, not factory specifications: cream (metallic 0.00, smoothness 0.18), charcoal (0.02, 0.16), black (0.00, 0.12), rubber (0.00, 0.08), and grey metal (0.24, 0.20). Rubber and metal are deliberately kept low-gloss.
+
+### Spare-wheel visibility
+
+Part 18 remains in the generated prefab and is not deleted. The setup window exposes **Hide part 18 spare-wheel renderer** (enabled by default for the supplied reference); this disables only its Renderer components. The part and its source OBJ remain intact.
+
+### OBJ normal import
+
+The setup tool sets each of the 24 OBJ ModelImporter normal settings to **Calculate** before reading the part bounds and building the prefab. The resulting shading must be inspected visually in Unity before acceptance; calculated normals can change the appearance of hard edges and smoothing.
+
+### UV-dependent appearance work — proposal only
+
+Do not claim glass, grille mesh detail, or a “6 m³” body marking at this stage. The current reconstructed geometry has no UV maps or texture atlas.
+
+After the prefab has been opened and visually confirmed in Unity, the proposed follow-up is:
+1. Inspect the cab and dump-body meshes for existing UV channels and identify material submeshes.
+2. Generate non-overlapping UV islands for the cab exterior and dump-body panels, with seams placed along panel boundaries and hidden edges.
+3. Create separate UV layouts/texture sets for cab and dump body to avoid wasting texel density.
+4. Bake or author base-color, roughness/smoothness and normal maps; add glass as actual geometry/material only after window boundaries are confirmed.
+5. Create grille geometry or a grille texture only after the front reference and mesh topology are checked.
+6. Place the “6 m³” marking as a decal or texture only after UVs and the correct panel placement are confirmed.
+
+This is a proposal, not an implemented texture or UV workflow.
+
+### Visual verification boundary
+
+The code changes are authoring instructions only. The prefab must be rebuilt/opened in Unity and visually checked against the five-view reference before the colors, part assignments, calculated normals, renderer visibility, or geometry are approved. No Unity Editor visual check is claimed by this repository edit.
