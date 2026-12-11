@@ -886,7 +886,7 @@ public sealed class DAF1600F218Setup : EditorWindow
 
             CreateEventSystem();
             Canvas canvas = CreateCanvas();
-            BuildDrivingHud(canvas, truck, vehicle);
+            BuildDrivingHud(canvas, truck, vehicle, follow);
 
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.allowedAutorotateToPortrait = false;
@@ -937,7 +937,7 @@ public sealed class DAF1600F218Setup : EditorWindow
         }
     }
 
-    private static void BuildDrivingHud(Canvas canvas, GameObject truck, TruckVehicleController vehicle)
+    private static void BuildDrivingHud(Canvas canvas, GameObject truck, TruckVehicleController vehicle, PrototypeCameraFollow cameraFollow)
     {
         Transform ui = canvas.transform;
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -1019,6 +1019,10 @@ public sealed class DAF1600F218Setup : EditorWindow
         handbrakeData.FindProperty("handbrakeButton").objectReferenceValue = handbrake;
         handbrakeData.FindProperty("statusText").objectReferenceValue = handbrake.GetComponentInChildren<Text>();
         handbrakeData.ApplyModifiedPropertiesWithoutUndo();
+
+        Button resetCamera = CreateButton(ui, "ResetCamera", "RESET CAMERA",
+            new Vector2(1f, 1f), new Vector2(-360f, -48f), new Vector2(190f, 58f), font);
+        UnityEventTools.AddPersistentListener(resetCamera.onClick, cameraFollow.ResetOrbit);
 
         Button raise = CreateButton(ui, "RaiseDumpBody", "RAISE BODY",
             new Vector2(1f, 1f), new Vector2(-135f, -115f), new Vector2(190f, 64f), font);
