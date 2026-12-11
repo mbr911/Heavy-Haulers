@@ -113,7 +113,8 @@ namespace HeavyHaulers.Editor
             if (roadIssues.Count > 0)
                 throw new InvalidOperationException("Prototype road network is invalid: " + string.Join("; ", roadIssues));
 
-            GeneratePreviewScene(terrainCatalog, regionCatalog);
+            if (!GeneratePreviewScene(terrainCatalog, regionCatalog))
+                return;
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -148,7 +149,7 @@ namespace HeavyHaulers.Editor
                     "The road catalog contains authored junctions or connections. Refusing to overwrite road-network data.");
         }
 
-        private static void GeneratePreviewScene(
+        private static bool GeneratePreviewScene(
             WorldChunkCatalog terrainCatalog, WorldRegionCatalog regionCatalog)
         {
             EnsureFolder("Assets/HeavyHaulers/Scenes");
@@ -159,6 +160,18 @@ namespace HeavyHaulers.Editor
             bool openedForGeneration = !previewScene.IsValid() || !previewScene.isLoaded;
             if (openedForGeneration)
             {
+                // Unity cannot create an additive scene while the active scene is untitled.
+                // Ask the user to save it first so no open scene content can be discarded.
+                if (!File.Exists(PreviewScenePath) &&
+                    previousActiveScene.IsValid() &&
+                    string.IsNullOrEmpty(previousActiveScene.path) &&
+                    !EditorSceneManager.SaveScene(previousActiveScene))
+                {
+                    Debug.LogWarning(
+                        "[Heavy Haulers] Preview generation was cancelled because the current untitled scene was not saved.");
+                    return false;
+                }
+
                 previewScene = File.Exists(PreviewScenePath)
                     ? EditorSceneManager.OpenScene(PreviewScenePath, OpenSceneMode.Additive)
                     : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
@@ -241,6 +254,8 @@ namespace HeavyHaulers.Editor
                 if (openedForGeneration && previewScene.IsValid() && previewScene.isLoaded)
                     EditorSceneManager.CloseScene(previewScene, true);
             }
+
+            return true;
         }
 
         private static void ConfigureRegionCatalog(WorldRegionCatalog catalog)
