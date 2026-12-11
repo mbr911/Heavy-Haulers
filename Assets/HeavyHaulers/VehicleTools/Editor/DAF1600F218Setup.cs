@@ -621,6 +621,10 @@ public sealed class DAF1600F218Setup : EditorWindow
         if (prefab == null)
             throw new Exception("The DAF prefab is unavailable. Build the prefab first.");
 
+        // Preserve any edits in the currently open scene before switching to the generated test scene.
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWants())
+            return;
+
         Scene previousScene = SceneManager.GetActiveScene();
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         EditorSceneManager.SetActiveScene(scene);
@@ -687,7 +691,13 @@ public sealed class DAF1600F218Setup : EditorWindow
             AddSceneToBuildSettings(TestScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("DAF mobile test-drive scene created. Touch controls are active on device; keyboard controls are also available in the Editor.");
+
+            // Open the generated scene as the sole active scene so Play cannot run the old prototype HUD.
+            Scene generatedScene = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);
+            if (!generatedScene.IsValid() || !generatedScene.isLoaded)
+                throw new Exception("The DAF mobile test-drive scene was saved but could not be reopened.");
+
+            Debug.Log("DAF mobile test-drive scene created and opened. Touch controls are active on device; keyboard controls are also available in the Editor.");
         }
         finally
         {
