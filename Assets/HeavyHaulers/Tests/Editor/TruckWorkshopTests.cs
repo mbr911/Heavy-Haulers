@@ -102,6 +102,46 @@ namespace HeavyHaulers.Vehicle.Tests
         }
 
         [Test]
+        public void DafF1600FactoryPowertrainOptionsExposeSourcedValuesAndExclusiveSlots()
+        {
+            TruckWorkshopPart[] parts = TruckWorkshopSystem.CreateStarterPrototypeCatalogue();
+            TruckWorkshopPart Find(string id) => System.Array.Find(parts, part => part.partId == id);
+
+            TruckWorkshopPart df = Find("daf-engine-df615");
+            TruckWorkshopPart dtd = Find("daf-engine-dtd615");
+            TruckWorkshopPart ak = Find("daf-gearbox-ak5-35-2");
+            TruckWorkshopPart s5 = Find("daf-gearbox-s5-35-2");
+            TruckWorkshopPart ts = Find("daf-axle-1635-ts");
+            TruckWorkshopPart ss = Find("daf-axle-1635-ss");
+            TruckWorkshopPart ratio514 = Find("daf-final-drive-5-14");
+            TruckWorkshopPart ratio572 = Find("daf-final-drive-5-72");
+            TruckWorkshopPart ratio633 = Find("daf-final-drive-6-33");
+
+            Assert.That(df, Is.Not.Null);
+            Assert.That(dtd, Is.Not.Null);
+            Assert.That(df.configurationOnly, Is.True);
+            Assert.That(dtd.configurationOnly, Is.True);
+            Assert.That(df.prototypeGameplayPart, Is.False);
+            Assert.That(dtd.prototypeGameplayPart, Is.False);
+            Assert.That(df.configuredEnginePowerHp, Is.EqualTo(124.3f).Within(0.1f));
+            Assert.That(df.configuredEnginePeakTorqueNm, Is.EqualTo(382.46f).Within(0.1f));
+            Assert.That(dtd.configuredEnginePowerHp, Is.EqualTo(134.1f).Within(0.1f));
+            Assert.That(dtd.configuredEnginePeakTorqueNm, Is.EqualTo(451.10f).Within(0.1f));
+            Assert.That(df.configuredEngineTurbocharged, Is.False);
+            Assert.That(dtd.configuredEngineTurbocharged, Is.True);
+
+            Assert.That(ak.slotId, Is.EqualTo("gearbox-assembly"));
+            Assert.That(s5.slotId, Is.EqualTo(ak.slotId));
+            CollectionAssert.AreEqual(new[] { 7.65f, 4.03f, 2.26f, 1.42f, 1.00f }, ak.configuredForwardGearRatios);
+            Assert.That(ak.configuredReverseGearRatio, Is.EqualTo(6.86f));
+            Assert.That(ts.slotId, Is.EqualTo("rear-axle-assembly"));
+            Assert.That(ss.slotId, Is.EqualTo(ts.slotId));
+            Assert.That(ratio514.configuredFinalDriveRatio, Is.EqualTo(5.14f));
+            Assert.That(ratio572.configuredFinalDriveRatio, Is.EqualTo(5.72f));
+            Assert.That(ratio633.configuredFinalDriveRatio, Is.EqualTo(6.33f));
+        }
+
+        [Test]
         public void UralGearboxSelectionChangesForwardGearCountWithoutInventingRatios()
         {
             var profile = new TruckPhysicsProfile
