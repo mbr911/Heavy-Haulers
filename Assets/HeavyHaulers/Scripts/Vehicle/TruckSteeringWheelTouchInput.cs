@@ -44,6 +44,7 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             activePointerId = eventData.pointerId;
+            localPoint -= touchArea.rect.center;
             previousFingerAngle = Mathf.Atan2(localPoint.y, localPoint.x) * Mathf.Rad2Deg;
             accumulatedWheelAngle = steeringValue * maximumWheelRotationDegrees;
         }
@@ -57,6 +58,7 @@ namespace HeavyHaulers.Vehicle
                 touchArea, eventData.position, eventData.pressEventCamera, out Vector2 localPoint))
                 return;
 
+            localPoint -= touchArea.rect.center;
             float angle = Mathf.Atan2(localPoint.y, localPoint.x) * Mathf.Rad2Deg;
             accumulatedWheelAngle = Mathf.Clamp(
                 accumulatedWheelAngle + Mathf.DeltaAngle(previousFingerAngle, angle),
