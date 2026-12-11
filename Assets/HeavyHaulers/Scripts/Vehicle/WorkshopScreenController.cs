@@ -57,6 +57,11 @@ namespace HeavyHaulers.Vehicle
             RefreshRestoreButton();
         }
 
+        private void Update()
+        {
+            RefreshRestoreButton();
+        }
+
         private void OnDisable()
         {
             PlayerTextLocalization.LanguageChanged -= RefreshLocalizedText;
