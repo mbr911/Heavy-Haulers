@@ -244,11 +244,11 @@ namespace HeavyHaulers.Tests
         public void VersionOneCareerSaveMigratesWithoutLosingFundsOrOwnedTrucks()
         {
             Directory.CreateDirectory(directory);
-            string legacyJson = "{\\n" +
-                "  \\"schemaVersion\\": 1,\\n" +
-                "  \\"companyFunds\\": 7654,\\n" +
-                "  \\"activeTruckOwnershipId\\": \\"\\",\\n" +
-                "  \\"ownedTrucks\\": []\\n" +
+            string legacyJson = "{\n" +
+                "  \"schemaVersion\": 1,\n" +
+                "  \"companyFunds\": 7654,\n" +
+                "  \"activeTruckOwnershipId\": \"\",\n" +
+                "  \"ownedTrucks\": []\n" +
                 "}";
             File.WriteAllText(savePath, legacyJson);
 
