@@ -15,6 +15,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private TruckWorkshopComparisonPanel comparisonPanel;
         [SerializeField] private Button[] categoryButtons = new Button[4];
         [SerializeField] private Button closeButton;
+        [SerializeField] private Button restoreDefaultButton;
         [SerializeField] private Transform partRowsRoot;
         [SerializeField] private Button partButtonPrefab;
         [SerializeField] private Text statusText;
@@ -22,6 +23,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private string[] localizationKeys;
 
         private UnityAction[] categoryHandlers;
+        private int selectedCategoryIndex;
 
         private static readonly string[] CategorySlots =
         {
@@ -39,6 +41,8 @@ namespace HeavyHaulers.Vehicle
             RefreshLocalizedText();
             if (closeButton != null)
                 closeButton.onClick.AddListener(CloseScreen);
+            if (restoreDefaultButton != null)
+                restoreDefaultButton.onClick.AddListener(RestoreDefault);
             categoryHandlers = new UnityAction[categoryButtons.Length];
             for (int i = 0; i < categoryButtons.Length; i++)
             {
@@ -50,6 +54,7 @@ namespace HeavyHaulers.Vehicle
             BindWorkshop();
             SelectCategory(0);
             RefreshStatus();
+            RefreshRestoreButton();
         }
 
         private void OnDisable()
@@ -57,6 +62,8 @@ namespace HeavyHaulers.Vehicle
             PlayerTextLocalization.LanguageChanged -= RefreshLocalizedText;
             if (closeButton != null)
                 closeButton.onClick.RemoveListener(CloseScreen);
+            if (restoreDefaultButton != null)
+                restoreDefaultButton.onClick.RemoveListener(RestoreDefault);
             for (int i = 0; i < categoryButtons.Length; i++)
             {
                 if (categoryButtons[i] != null && categoryHandlers != null && i < categoryHandlers.Length)
@@ -98,6 +105,7 @@ namespace HeavyHaulers.Vehicle
             if (index < 0 || index >= CategorySlots.Length)
                 return;
 
+            selectedCategoryIndex = index;
             if (partList != null)
                 partList.SetCategorySlotFilter(CategorySlots[index]);
 
@@ -111,6 +119,72 @@ namespace HeavyHaulers.Vehicle
                         ? new Color(0.82f, 0.55f, 0.12f, 1f)
                         : new Color(0.17f, 0.16f, 0.14f, 1f);
             }
+            RefreshRestoreButton();
+        }
+
+        private void RefreshRestoreButton()
+        {
+            if (restoreDefaultButton == null)
+                return;
+            restoreDefaultButton.interactable = workshop != null &&
+                workshop.WorkshopSessionOpen && HasNonDefaultSelection();
+        }
+
+        private bool HasNonDefaultSelection()
+        {
+            string selectedId = GetSelectedConfigurationId();
+            if (string.IsNullOrWhiteSpace(selectedId) || workshop == null)
+                return false;
+            foreach (string installedId in workshop.InstalledPartIds)
+                if (string.Equals(installedId, selectedId, System.StringComparison.OrdinalIgnoreCase))
+                    return true;
+            return false;
+        }
+
+        private string GetSelectedConfigurationId()
+        {
+            if (workshop == null)
+                return string.Empty;
+            switch (selectedCategoryIndex)
+            {
+                case 0: return workshop.GetSelectedDafEngineOptionId();
+                case 1: return workshop.GetSelectedGearboxOptionId();
+                case 2: return workshop.GetSelectedDafAxleOptionId();
+                case 3: return workshop.GetSelectedDafFinalDriveOptionId();
+                default: return string.Empty;
+            }
+        }
+
+        private void RestoreDefault()
+        {
+            if (workshop == null || !workshop.WorkshopSessionOpen)
+            {
+                PlayerTextLocalization.Set(statusText, "workshop.screen.restore_requires_session");
+                RefreshRestoreButton();
+                return;
+            }
+
+            string selectedId = GetSelectedConfigurationId();
+            if (string.IsNullOrWhiteSpace(selectedId) || !HasNonDefaultSelection())
+            {
+                PlayerTextLocalization.Set(statusText, "workshop.screen.default_already_selected");
+                RefreshRestoreButton();
+                return;
+            }
+
+            if (workshop.TryRemovePart(selectedId, out string error))
+            {
+                if (partList != null)
+                    partList.Refresh();
+                if (comparisonPanel != null)
+                    comparisonPanel.ClearPreview();
+                PlayerTextLocalization.Set(statusText, "workshop.screen.default_restored");
+            }
+            else
+            {
+                PlayerTextLocalization.Set(statusText, error);
+            }
+            RefreshRestoreButton();
         }
 
         private void RefreshLocalizedText()
