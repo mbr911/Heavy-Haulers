@@ -844,8 +844,8 @@ public sealed class DAF1600F218Setup : EditorWindow
         GameObject handleObject = new GameObject("Handle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         handleObject.transform.SetParent(sliderObject.transform, false);
         RectTransform handleRect = handleObject.GetComponent<RectTransform>();
-        handleRect.anchorMin = new Vector2(0.5f, 0.5f);
-        handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        handleRect.anchorMin = Vector2.zero;
+        handleRect.anchorMax = Vector2.one;
         handleRect.sizeDelta = new Vector2(34f, 34f);
         Image handleImage = handleObject.GetComponent<Image>();
         handleImage.color = new Color(1f, 0.78f, 0.35f, 1f);
