@@ -39,6 +39,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float handbrakeTorque = 12000f;
         [SerializeField, Min(0f)] private float engineBrakingTorqueNm = 90f;
         [SerializeField, Min(0f)] private float steeringAngle = 28f;
+        [SerializeField, Min(1f)] private float steeringResponseDegreesPerSecond = 70f;
+        private float currentSteerAngle;
         [SerializeField, Min(0f)] private float shiftDuration = 0.35f;
         [SerializeField, Min(0f)] private float reverseEngageSpeedKph = 1.5f;
         [SerializeField, Range(0f, 0.03f)] private float rollingResistanceCoefficient = 0.008f;
@@ -1418,11 +1420,17 @@ namespace HeavyHaulers.Vehicle
 
         private void ApplySteering()
         {
+            float targetSteerAngle = steering * steeringAngle;
+            currentSteerAngle = Mathf.MoveTowards(
+                currentSteerAngle,
+                targetSteerAngle,
+                Mathf.Max(1f, steeringResponseDegreesPerSecond) * Time.fixedDeltaTime);
+
             if (steerableWheels == null) return;
             foreach (WheelCollider wheel in steerableWheels)
             {
                 if (wheel == null) continue;
-                wheel.steerAngle = steering * steeringAngle;
+                wheel.steerAngle = currentSteerAngle;
             }
         }
 
