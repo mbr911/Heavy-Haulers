@@ -84,6 +84,20 @@ namespace HeavyHaulers.Vehicle
             }
         }
         public float SpeedKph => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
+        public float LateralSpeedKph => body == null ? 0f : Mathf.Abs(transform.InverseTransformDirection(body.linearVelocity).x) * 3.6f;
+        public bool SteeringAxleGrounded
+        {
+            get
+            {
+                if (steerableWheels == null) return false;
+                foreach (WheelCollider wheel in steerableWheels)
+                {
+                    if (wheel != null && wheel.GetGroundHit(out WheelHit hit))
+                        return true;
+                }
+                return false;
+            }
+        }
         public TruckPhysicsProfile Profile => profile;
         public TruckPhysicsProfile FactoryProfile => factoryProfile;
         public float PayloadMassKg => currentPayload == null ? 0f : currentPayload.MassKg;
