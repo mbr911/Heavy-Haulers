@@ -737,6 +737,7 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         Slider steering = CreateSlider(ui, "Steering", new Vector2(0.5f, 0f),
             new Vector2(0f, 62f), new Vector2(520f, 78f), Slider.Direction.LeftToRight, font, "STEER");
+        steering.value = 0.5f;
         Slider throttle = CreateSlider(ui, "Throttle", new Vector2(1f, 0f),
             new Vector2(-270f, 215f), new Vector2(105f, 330f), Slider.Direction.BottomToTop, font, "THROTTLE");
         Slider brake = CreateSlider(ui, "ServiceBrake", new Vector2(1f, 0f),
@@ -818,19 +819,31 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         Image background = sliderObject.GetComponent<Image>();
         background.color = new Color(0.05f, 0.07f, 0.09f, 0.82f);
+        background.raycastTarget = false;
+
         Slider slider = sliderObject.GetComponent<Slider>();
         slider.direction = direction;
         slider.minValue = 0f;
         slider.maxValue = 1f;
         slider.value = 0f;
+        slider.interactable = true;
+
+        // Use Unity's standard Slider hierarchy so the handle has a real travel area.
+        GameObject fillAreaObject = new GameObject("Fill Area", typeof(RectTransform));
+        fillAreaObject.transform.SetParent(sliderObject.transform, false);
+        RectTransform fillArea = fillAreaObject.GetComponent<RectTransform>();
+        fillArea.anchorMin = Vector2.zero;
+        fillArea.anchorMax = Vector2.one;
+        fillArea.offsetMin = new Vector2(10f, 10f);
+        fillArea.offsetMax = new Vector2(-10f, -10f);
 
         GameObject fillObject = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        fillObject.transform.SetParent(sliderObject.transform, false);
+        fillObject.transform.SetParent(fillAreaObject.transform, false);
         RectTransform fillRect = fillObject.GetComponent<RectTransform>();
         fillRect.anchorMin = Vector2.zero;
         fillRect.anchorMax = Vector2.one;
-        fillRect.offsetMin = new Vector2(8f, 8f);
-        fillRect.offsetMax = new Vector2(-8f, -8f);
+        fillRect.offsetMin = Vector2.zero;
+        fillRect.offsetMax = Vector2.zero;
         Image fillImage = fillObject.GetComponent<Image>();
         fillImage.color = new Color(0.92f, 0.58f, 0.12f, 0.9f);
         fillImage.raycastTarget = false;
@@ -841,18 +854,25 @@ public sealed class DAF1600F218Setup : EditorWindow
         fillImage.fillOrigin = 0;
         slider.fillRect = fillRect;
 
+        GameObject handleAreaObject = new GameObject("Handle Slide Area", typeof(RectTransform));
+        handleAreaObject.transform.SetParent(sliderObject.transform, false);
+        RectTransform handleArea = handleAreaObject.GetComponent<RectTransform>();
+        handleArea.anchorMin = Vector2.zero;
+        handleArea.anchorMax = Vector2.one;
+        handleArea.offsetMin = new Vector2(10f, 10f);
+        handleArea.offsetMax = new Vector2(-10f, -10f);
+
         GameObject handleObject = new GameObject("Handle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        handleObject.transform.SetParent(sliderObject.transform, false);
+        handleObject.transform.SetParent(handleAreaObject.transform, false);
         RectTransform handleRect = handleObject.GetComponent<RectTransform>();
-        handleRect.anchorMin = Vector2.zero;
-        handleRect.anchorMax = Vector2.one;
-        handleRect.sizeDelta = new Vector2(34f, 34f);
+        handleRect.anchorMin = new Vector2(0.5f, 0.5f);
+        handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        handleRect.sizeDelta = new Vector2(42f, 42f);
         Image handleImage = handleObject.GetComponent<Image>();
         handleImage.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
         handleImage.type = Image.Type.Simple;
         handleImage.color = Color.white;
         handleImage.raycastTarget = true;
-        handleObject.transform.SetAsLastSibling();
         slider.handleRect = handleRect;
         slider.targetGraphic = handleImage;
 
