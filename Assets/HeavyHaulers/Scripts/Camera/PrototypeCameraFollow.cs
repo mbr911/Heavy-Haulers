@@ -61,6 +61,8 @@ namespace HeavyHaulers.CameraSystem
 
             target = followTarget;
             targetVehicle = target == null ? null : target.GetComponent<TruckVehicleController>();
+            if (targetVehicle == null && target != null)
+                targetVehicle = target.GetComponentInParent<TruckVehicleController>();
             reverseViewBlend = 0f;
             SetDefaultViewImmediately();
         }
@@ -118,6 +120,9 @@ namespace HeavyHaulers.CameraSystem
             defaultPitch = pitch;
             defaultYaw = yaw;
             lastCameraInteractionTime = Time.unscaledTime;
+            targetVehicle = target == null ? null : target.GetComponent<TruckVehicleController>();
+            if (targetVehicle == null && target != null)
+                targetVehicle = target.GetComponentInParent<TruckVehicleController>();
         }
 
         private void Update()
