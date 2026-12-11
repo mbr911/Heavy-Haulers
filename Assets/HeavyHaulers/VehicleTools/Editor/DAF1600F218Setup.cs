@@ -621,11 +621,19 @@ public sealed class DAF1600F218Setup : EditorWindow
         if (prefab == null)
             throw new Exception("The DAF prefab is unavailable. Build the prefab first.");
 
-        // Preserve any edits in the currently open scene before switching to the generated test scene.
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWants())
+        // Ask before replacing any open scene so existing user edits are not discarded.
+        List<Scene> modifiedScenes = new List<Scene>();
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            Scene openScene = SceneManager.GetSceneAt(i);
+            if (openScene.IsValid() && openScene.isLoaded && openScene.isDirty)
+                modifiedScenes.Add(openScene);
+        }
+
+        if (modifiedScenes.Count > 0 &&
+            !EditorSceneManager.SaveModifiedScenesIfUserWants(modifiedScenes.ToArray()))
             return;
 
-        Scene previousScene = SceneManager.GetActiveScene();
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         EditorSceneManager.SetActiveScene(scene);
         try
@@ -687,12 +695,23 @@ public sealed class DAF1600F218Setup : EditorWindow
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
 
             EnsureFolder("Assets/HeavyHaulers/Scenes");
-            EditorSceneManager.SaveScene(scene, TestScenePath);
+
+            // A scene asset cannot be overwritten while another open scene uses the same path.
+            Scene existingTestScene = SceneManager.GetSceneByPath(TestScenePath);
+            if (existingTestScene.IsValid() && existingTestScene.isLoaded && existingTestScene != scene)
+            {
+                if (!EditorSceneManager.CloseScene(existingTestScene, true))
+                    throw new Exception("Could not close the previously open DAF test-drive scene before replacing it.");
+            }
+
+            if (!EditorSceneManager.SaveScene(scene, TestScenePath))
+                throw new Exception("Unity could not save the DAF mobile test-drive scene.");
+
             AddSceneToBuildSettings(TestScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            // Open the generated scene as the sole active scene so Play cannot run the old prototype HUD.
+            // Replace the editor scene setup with the generated scene so Play uses the new HUD.
             Scene generatedScene = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);
             if (!generatedScene.IsValid() || !generatedScene.isLoaded)
                 throw new Exception("The DAF mobile test-drive scene was saved but could not be reopened.");
@@ -701,10 +720,9 @@ public sealed class DAF1600F218Setup : EditorWindow
         }
         finally
         {
-            if (scene.IsValid() && scene.isLoaded)
+            // OpenScene(Single) unloads the temporary additive scene on success.
+            if (scene.IsValid() && scene.isLoaded && SceneManager.sceneCount > 1)
                 EditorSceneManager.CloseScene(scene, true);
-            if (previousScene.IsValid() && previousScene.isLoaded)
-                EditorSceneManager.SetActiveScene(previousScene);
         }
     }
 
