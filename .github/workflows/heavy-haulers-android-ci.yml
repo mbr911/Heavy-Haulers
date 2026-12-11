@@ -10,6 +10,15 @@ on:
       - "ProjectSettings/**"
       - "Tools/**"
       - ".github/workflows/heavy-haulers-android-ci.yml"
+  pull_request:
+    branches:
+      - chatgpt-edits
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - "Tools/**"
+      - ".github/workflows/heavy-haulers-android-ci.yml"
   workflow_dispatch:
 
 permissions:
