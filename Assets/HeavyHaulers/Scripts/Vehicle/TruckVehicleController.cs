@@ -828,7 +828,8 @@ namespace HeavyHaulers.Vehicle
                 clutchInput = 0f;
         }
 
-        public bool TryConfigureTransmission(int forwardGearCount, float[] sourcedForwardRatios, out string error)
+        public bool TryConfigureTransmission(int forwardGearCount, float[] sourcedForwardRatios, out string error,
+            float sourcedReverseRatio = 0f)
         {
             error = string.Empty;
             if (profile == null)
@@ -843,9 +844,69 @@ namespace HeavyHaulers.Vehicle
             }
             if (!profile.TryConfigureForwardGears(forwardGearCount, sourcedForwardRatios, out error))
                 return false;
+            if (sourcedReverseRatio > 0f)
+            {
+                if (!IsFinite(sourcedReverseRatio))
+                {
+                    error = "Sourced reverse ratio must be finite and positive.";
+                    return false;
+                }
+                profile.reverseGearRatio = sourcedReverseRatio;
+            }
 
             currentGear = 0;
             shiftTimer = 0f;
+            return true;
+        }
+
+        public bool TryConfigureEngine(float displacementLitres, float ratedPowerHp,
+            float peakTorqueNm, float peakTorqueRpm, float redlineRpm, out string error)
+        {
+            error = string.Empty;
+            if (profile == null)
+            {
+                error = "Truck powertrain profile is unavailable.";
+                return false;
+            }
+            if (SpeedKph >= 0.1f)
+            {
+                error = "Engine configuration can only change while the truck is fully stopped.";
+                return false;
+            }
+            if (!IsFinite(displacementLitres) || !IsFinite(ratedPowerHp) ||
+                !IsFinite(peakTorqueNm) || !IsFinite(peakTorqueRpm) || !IsFinite(redlineRpm) ||
+                displacementLitres <= 0f || ratedPowerHp <= 0f || peakTorqueNm <= 0f ||
+                peakTorqueRpm <= 0f || redlineRpm <= peakTorqueRpm)
+            {
+                error = "The sourced engine configuration contains invalid ratings.";
+                return false;
+            }
+
+            profile.engineDisplacementLitres = displacementLitres;
+            profile.ratedPowerHp = ratedPowerHp;
+            profile.peakTorqueNm = peakTorqueNm;
+            profile.peakTorqueRpm = peakTorqueRpm;
+            profile.redlineRpm = redlineRpm;
+            profile.engineTorqueCurve = System.Array.Empty<EngineTorquePoint>();
+            engineRpm = Mathf.Clamp(engineRpm, profile.idleRpm, profile.redlineRpm);
+            return true;
+        }
+
+        public bool TryConfigureFinalDrive(float ratio, out string error)
+        {
+            error = string.Empty;
+            if (profile == null || !IsFinite(ratio) || ratio <= 0f)
+            {
+                error = "A valid positive final-drive ratio is required.";
+                return false;
+            }
+            if (SpeedKph >= 0.1f)
+            {
+                error = "Final-drive configuration can only change while the truck is fully stopped.";
+                return false;
+            }
+            profile.finalDriveRatio = ratio;
+            currentGear = 0;
             return true;
         }
 
