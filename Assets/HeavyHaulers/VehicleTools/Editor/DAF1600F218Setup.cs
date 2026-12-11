@@ -736,7 +736,9 @@ public sealed class DAF1600F218Setup : EditorWindow
 
         Slider steering = CreateSlider(ui, "Steering", new Vector2(0.5f, 0f),
             new Vector2(0f, 62f), new Vector2(520f, 78f), Slider.Direction.LeftToRight, font, "STEER");
-        steering.value = 0.5f;
+        steering.minValue = -1f;
+        steering.maxValue = 1f;
+        steering.SetValueWithoutNotify(0f);
         Slider throttle = CreateSlider(ui, "Throttle", new Vector2(1f, 0f),
             new Vector2(-270f, 215f), new Vector2(105f, 330f), Slider.Direction.BottomToTop, font, "THROTTLE");
         Slider brake = CreateSlider(ui, "ServiceBrake", new Vector2(1f, 0f),
