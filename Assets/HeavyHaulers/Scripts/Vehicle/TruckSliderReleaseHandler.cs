@@ -31,12 +31,17 @@ namespace HeavyHaulers.Vehicle
             onReleased?.Invoke();
         }
 
-        private void OnDisable()
+        public void ResetPointers()
         {
             bool wasHeld = activePointers.Count > 0;
             activePointers.Clear();
             if (wasHeld)
                 onReleased?.Invoke();
+        }
+
+        private void OnDisable()
+        {
+            ResetPointers();
         }
     }
 }
