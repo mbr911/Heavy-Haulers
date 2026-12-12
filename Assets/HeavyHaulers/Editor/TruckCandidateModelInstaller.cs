@@ -14,7 +14,7 @@ namespace HeavyHaulers.Editor
     public sealed class TruckCandidateModelInstaller : EditorWindow
     {
         private const string ReleaseBase =
-            "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v3/";
+            "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v4/";
         private const string Root = "Assets/HeavyHaulers/Vehicles/ExternalCandidates";
         private static readonly DownloadItem[] Package =
         {
