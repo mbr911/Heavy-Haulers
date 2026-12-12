@@ -143,6 +143,16 @@ namespace HeavyHaulers.Editor
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Settings Screen");
+
+            HudLayoutCustomizer sceneCustomizer = Object.FindAnyObjectByType<HudLayoutCustomizer>();
+            HudLayoutEditorUI generatedEditor = instance.GetComponentInChildren<HudLayoutEditorUI>(true);
+            if (sceneCustomizer != null && generatedEditor != null)
+            {
+                SerializedObject editorRuntimeData = new SerializedObject(generatedEditor);
+                Set(editorRuntimeData, "layoutCustomizer", sceneCustomizer);
+                editorRuntimeData.ApplyModifiedPropertiesWithoutUndo();
+            }
+
             instance.SetActive(false);
 
             if (router != null)
