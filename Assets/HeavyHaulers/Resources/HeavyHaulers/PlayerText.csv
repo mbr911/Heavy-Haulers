@@ -640,3 +640,5 @@ Key,Arabic,English
 "Stop the truck before operating the dump body.","أوقف الشاحنة قبل تشغيل صندوق القلاب.","Stop the truck before operating the dump body."
 "garage.owned.row","{0} | مملوكة | {1}","{0} | OWNED | {1}"
 "garage.offer.row","{0} | {1} | {2}","{0} | {1} | {2}"
+"Requested: {0} L","المطلوب: {0} لتر","Requested: {0} L"
+"CompanySaveSystem is unavailable.","نظام حفظ المسيرة غير متاح.","CompanySaveSystem is unavailable."
