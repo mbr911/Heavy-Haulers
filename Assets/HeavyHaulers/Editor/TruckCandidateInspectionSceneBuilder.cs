@@ -74,6 +74,9 @@ namespace HeavyHaulers.Editor
         {
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             instance.name = instanceName;
+            LODGroup lodGroup = instance.GetComponent<LODGroup>();
+            if (lodGroup != null)
+                lodGroup.ForceLOD(0);
             Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
             if (renderers.Length == 0)
                 throw new InvalidOperationException("Candidate prefab has no renderers: " + prefab.name);
