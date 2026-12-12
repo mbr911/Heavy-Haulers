@@ -334,6 +334,15 @@ namespace HeavyHaulers.Editor
                     dumpPivot = pivotObject.transform;
                 }
 
+                // All LOD bed meshes must follow the same pivot or the box would snap when LOD changes.
+                for (int lod = 1; lod < modelInstances.Length; lod++)
+                {
+                    Transform lodDumpBody = FindDumpBodyRoot(modelInstances[lod].transform);
+                    if (lodDumpBody == null)
+                        throw new InvalidOperationException("Dump-body root is missing from LOD" + lod + ".");
+                    lodDumpBody.SetParent(dumpPivot, true);
+                }
+
                 List<Transform> hydraulics = FindNamedParts(modelInstance.transform, false);
                 List<Transform> steering = FindNamedParts(modelInstance.transform, true);
                 Dictionary<Transform, WheelCollider> collidersByWheel = new Dictionary<Transform, WheelCollider>();
@@ -510,6 +519,7 @@ namespace HeavyHaulers.Editor
             foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
             {
                 string key = item.name.ToLowerInvariant();
+                key = key.Replace("_lod1", "").Replace("_lod2", "");
                 if (key == "bed" || key == "tipper" || key == "dump_body" ||
                     key == "dumpbody" || key == "cargo_box")
                     return item;
