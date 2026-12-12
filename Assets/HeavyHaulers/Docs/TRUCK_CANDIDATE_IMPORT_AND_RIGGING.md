@@ -23,8 +23,8 @@ The permanent v5 package contains all six FBX variants, the conversion report, a
    - `Tevy/Prefabs/Tevy_Visual.prefab`
    - `Vinish/Prefabs/Vinish_Visual.prefab`
 8. It normalizes the source front direction to Unity +Z using the named front/rear wheel pairs.
-9. It creates one disabled `WheelCollider` anchor per wheel end, parents Tevy's front wheel colliders to its articulated front frame, and maps Vinish's first two axles as steering candidates and rear tandem as drive candidates. It stores wheel, axle, dump-body and actuator references in the candidate descriptors.
-10. The installer creates a three-level LODGroup per candidate (LOD0 58%, LOD1 28%, LOD2 8% screen-relative transition thresholds), reuses LOD0 materials, shares moving bed/frame/tailgate pivots across LODs, adds Tevy articulation and hydraulic controllers, and adds Vinish tailgate plus procedural front-ram controls. Both dump-body controllers use the negative-X lift axis for normalized +Z models.
+9. It creates one disabled `WheelCollider` anchor per wheel end, parents Tevy's front wheel colliders to its articulated front frame, and maps Vinish's first two axles as steering candidates and rear tandem as drive candidates. It adds `WheelVisualSync` bindings from each collider to the matching wheel transform in LOD0, LOD1 and LOD2, and stores wheel, axle, dump-body and actuator references in the candidate descriptors.
+10. The installer creates a three-level LODGroup per candidate (LOD0 58%, LOD1 28%, LOD2 8% screen-relative transition thresholds), reuses LOD0 materials, shares moving bed/frame/tailgate pivots across LODs, adds Tevy articulation and hydraulic controllers, and adds Vinish tailgate plus procedural front-ram controls. Wheel visual rotation offset is initialized to zero because the source wheel meshes are modelled with their axle thickness along local X; confirm the imported result in Unity. Existing dump-body pivot and lift-axis setup is intentionally frozen until the owner's first model test.
 11. Run **Heavy Haulers → Assets → Validate Tevy and Vinish Rig Scaffolds** to generate a structural report after import.
 12. Run **Heavy Haulers → Assets → Generate Candidate Inspection Scene** to create a side-by-side visual inspection scene.
 
@@ -77,8 +77,8 @@ The candidate prefabs produced by the installer contain three render LODs, Tevy 
 
 - Verify scale, forward axis, imported material/texture appearance and bounds.
 - Confirm wheel transform centres/radii and axle grouping from the imported hierarchy.
-- Confirm the generated WheelCollider centres/radii and connect visual wheel sync after suspension calibration.
-- Confirm the Tevy source hinge and calibrate the estimated Vinish rear-bottom dump-body pivot.
+- Confirm the generated WheelCollider centres/radii, then verify the existing three-LOD wheel visual synchronization after suspension calibration and collider enablement.
+- Test the existing Tevy and Vinish dump-body pivot/lift setup without changing it beforehand; only calibrate a model if the owner's Unity test shows a real defect.
 - Confirm the Tevy articulation and hydraulic actuator alignment; calibrate the Vinish procedural front-ram anchors/extension and top-hinged tailgate.
 - Decide whether to use clearly labelled fictional class profiles or choose real-world equivalents before adding engine, gearbox, brake, payload and mass values.
 - Run Unity prefab validation and the owner's requested play/device tests.
