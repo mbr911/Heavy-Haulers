@@ -590,23 +590,27 @@ namespace HeavyHaulers.Editor
         {
             // The first prototype road links the existing cross-town road to the two active job sites.
             Material roadMaterial = MakeMaterial("AtbaraMvpRoad", new Color(0.27f, 0.25f, 0.21f));
+            SurfaceGrip roadGrip = AssetDatabase.LoadAssetAtPath<SurfaceGrip>(RoadGripPath);
             GameObject connector = GameObject.CreatePrimitive(PrimitiveType.Cube);
             connector.name = "Atbara construction access road";
             connector.transform.position = new Vector3(12f, -0.10f, 34f);
             connector.transform.localScale = new Vector3(10f, 0.22f, 112f);
             connector.GetComponent<Renderer>().sharedMaterial = roadMaterial;
+            AssignSurfaceProfile(connector, roadGrip);
 
             GameObject deliverySpur = GameObject.CreatePrimitive(PrimitiveType.Cube);
             deliverySpur.name = "Atbara east delivery access spur";
             deliverySpur.transform.position = new Vector3(27f, -0.10f, 69f);
             deliverySpur.transform.localScale = new Vector3(30f, 0.22f, 10f);
             deliverySpur.GetComponent<Renderer>().sharedMaterial = roadMaterial;
+            AssignSurfaceProfile(deliverySpur, roadGrip);
 
             GameObject workshopSpur = GameObject.CreatePrimitive(PrimitiveType.Cube);
             workshopSpur.name = "Atbara workshop access spur";
             workshopSpur.transform.position = new Vector3(47f, -0.10f, 34f);
             workshopSpur.transform.localScale = new Vector3(70f, 0.22f, 10f);
             workshopSpur.GetComponent<Renderer>().sharedMaterial = roadMaterial;
+            AssignSurfaceProfile(workshopSpur, roadGrip);
         }
 
         private static void ConfigureAxle(SerializedProperty axle, string id, int role,
