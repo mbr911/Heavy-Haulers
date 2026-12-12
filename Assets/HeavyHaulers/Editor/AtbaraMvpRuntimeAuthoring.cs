@@ -23,6 +23,7 @@ namespace HeavyHaulers.Editor
         private const string ContractPath = RootFolder + "/Contracts/AtbaraSandDelivery.asset";
         private const string RoadCatalogPath = RootFolder + "/AtbaraRoadNetwork.asset";
         private const string RoadGripPath = RootFolder + "/Materials/AtbaraRoadGrip.asset";
+        private const string GarageOfferCatalogPath = RootFolder + "/AtbaraGarageOffers.asset";
         private const string TruckId = "daf-1600-f218";
         private const string DeliverySiteId = "atbara-site-east-01";
         private const string SupplierSiteId = "atbara-quarry-west-01";
@@ -38,6 +39,7 @@ namespace HeavyHaulers.Editor
 
             GameObject truckPrefab = CreateStarterTruckPrefab();
             TruckPrefabCatalog catalog = CreateTruckCatalog(truckPrefab);
+            CreateEmptyGarageOfferCatalog();
             PayloadMaterialDefinition sand = CreateSandDefinition();
             DeliveryContractDefinition contract = CreateStarterContract();
 
@@ -350,6 +352,23 @@ namespace HeavyHaulers.Editor
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(catalog);
             return catalog;
+        }
+
+        private static void CreateEmptyGarageOfferCatalog()
+        {
+            TruckGarageOfferCatalog catalog =
+                AssetDatabase.LoadAssetAtPath<TruckGarageOfferCatalog>(GarageOfferCatalogPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<TruckGarageOfferCatalog>();
+                AssetDatabase.CreateAsset(catalog, GarageOfferCatalogPath);
+            }
+
+            SerializedObject data = new SerializedObject(catalog);
+            SerializedProperty offers = data.FindProperty("offers");
+            offers.arraySize = 0;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(catalog);
         }
 
         private static PayloadMaterialDefinition CreateSandDefinition()
