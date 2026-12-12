@@ -1117,6 +1117,24 @@ namespace HeavyHaulers.Vehicle
                 rewardFunds, truckInstanceId, BuildVehicleStateJson(), out error);
         }
 
+        public bool TryCommitContractCompletion(
+            long rewardFunds, string deliverySiteId, PayloadMaterialType materialType,
+            float deliveredVolumeCubicMetres, out string error)
+        {
+            if (!CanPersistVehicleState(out error))
+                return false;
+
+            if (!UsesCareerSave)
+            {
+                error = "Central career save is not configured for this truck.";
+                return false;
+            }
+
+            return careerSaveSystem.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+                rewardFunds, truckInstanceId, BuildVehicleStateJson(), deliverySiteId,
+                materialType, deliveredVolumeCubicMetres, out error);
+        }
+
         public bool SaveVehicleStateNow(out string error)
         {
             if (!TryFlushPendingDeliveryBeforePersistence(out error))
