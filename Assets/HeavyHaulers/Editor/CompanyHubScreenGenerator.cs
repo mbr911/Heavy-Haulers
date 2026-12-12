@@ -127,6 +127,7 @@ namespace HeavyHaulers.Editor
             SerializedObject routerData = new SerializedObject(router);
             Set(routerData, "hubDashboard", instance.GetComponent<CompanyHubDashboardUI>());
             Set(routerData, "hubPanel", instance);
+            Set(routerData, "feedbackText", feedback);
             SerializedProperty panels = routerData.FindProperty("managedPanels");
             if (panels != null)
             {
