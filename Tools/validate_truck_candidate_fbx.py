@@ -1,3 +1,4 @@
+# V6 package: Tevy official LOD1/LOD2 must carry embedded images; do not depend on conversion scratch folders.
 import bpy
 import json
 import sys
