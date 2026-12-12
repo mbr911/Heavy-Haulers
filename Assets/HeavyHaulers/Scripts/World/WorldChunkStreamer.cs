@@ -244,9 +244,14 @@ namespace HeavyHaulers.World
                 }
             }
 
-            foreach (Vector2Int routeCoordinate in routeCorridorChunks)
+            // Snapshot route pins because navigation may replace the corridor while this coroutine yields.
+            var routeSnapshot = new List<Vector2Int>(routeCorridorChunks);
+            for (int i = 0; i < routeSnapshot.Count; i++)
+            {
+                Vector2Int routeCoordinate = routeSnapshot[i];
                 if (!loadCoordinates.Contains(routeCoordinate))
                     loadCoordinates.Add(routeCoordinate);
+            }
 
             loadCoordinates.Sort((a, b) =>
             {
