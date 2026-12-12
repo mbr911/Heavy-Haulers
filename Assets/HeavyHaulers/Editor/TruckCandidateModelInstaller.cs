@@ -272,21 +272,29 @@ namespace HeavyHaulers.Editor
 
         private static void CreateVisualPrefab(int index)
         {
-            GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPaths[index]);
-            if (model == null)
-                throw new InvalidOperationException("FBX root object could not be loaded: " + ModelPaths[index]);
-
             string prefabFolder = Path.GetDirectoryName(PrefabPaths[index]).Replace("\\", "/");
             EnsureFolder(prefabFolder);
-
-            GameObject modelInstance = (GameObject)PrefabUtility.InstantiatePrefab(model);
-            PrefabUtility.UnpackPrefabInstance(modelInstance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             GameObject root = new GameObject(index == 0 ? "Tevy_CandidateRig" : "Vinish_CandidateRig");
+            GameObject[] modelInstances = new GameObject[3];
 
             try
             {
-                modelInstance.name = "Model";
-                modelInstance.transform.SetParent(root.transform, false);
+                for (int lod = 0; lod < modelInstances.Length; lod++)
+                {
+                    GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPaths[index][lod]);
+                    if (modelAsset == null)
+                        throw new InvalidOperationException("FBX root object could not be loaded: " + ModelPaths[index][lod]);
+
+                    modelInstances[lod] = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset);
+                    if (modelInstances[lod] == null)
+                        throw new InvalidOperationException("Could not instantiate model LOD: " + ModelPaths[index][lod]);
+                    PrefabUtility.UnpackPrefabInstance(
+                        modelInstances[lod], PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                    modelInstances[lod].name = "Model_LOD" + lod;
+                    modelInstances[lod].transform.SetParent(root.transform, false);
+                }
+
+                GameObject modelInstance = modelInstances[0];
                 List<Transform> wheels = FindWheelRoots(modelInstance.transform);
                 int expectedWheelCount = index == 0 ? 6 : 8;
                 if (wheels.Count != expectedWheelCount)
@@ -300,8 +308,9 @@ namespace HeavyHaulers.Editor
                     throw new InvalidOperationException("Could not determine the front-to-rear direction from named wheel groups.");
 
                 Vector3 localForward = modelInstance.transform.InverseTransformDirection(sourceForward.normalized);
-                modelInstance.transform.localRotation =
-                    Quaternion.FromToRotation(localForward, Vector3.forward) * modelInstance.transform.localRotation;
+                Quaternion correction = Quaternion.FromToRotation(localForward, Vector3.forward);
+                foreach (GameObject lodModel in modelInstances)
+                    lodModel.transform.localRotation = correction * lodModel.transform.localRotation;
 
                 wheels = FindWheelRoots(modelInstance.transform);
                 Transform dumpBody = FindDumpBodyRoot(modelInstance.transform);
@@ -351,14 +360,32 @@ namespace HeavyHaulers.Editor
                     radiusTotal += radius;
                 }
 
+                ApplyLodMaterials(modelInstances);
+                Renderer[][] lodRenderers = modelInstances
+                    .Select(model => model.GetComponentsInChildren<Renderer>(true))
+                    .ToArray();
+                if (lodRenderers.Any(renderers => renderers.Length == 0))
+                    throw new InvalidOperationException("One or more LOD models have no renderers.");
+
+                LODGroup lodGroup = root.AddComponent<LODGroup>();
+                lodGroup.fadeMode = LODFadeMode.None;
+                lodGroup.animateCrossFading = false;
+                lodGroup.SetLODs(new[]
+                {
+                    new LOD(0.58f, lodRenderers[0]),
+                    new LOD(0.28f, lodRenderers[1]),
+                    new LOD(0.08f, lodRenderers[2])
+                });
+                lodGroup.RecalculateBounds();
+
                 List<AxleGroupData> axleGroups = BuildAxleGroups(wheels, index);
                 TruckCandidateModelMarker marker = root.AddComponent<TruckCandidateModelMarker>();
                 SerializedObject markerSerialized = new SerializedObject(marker);
                 markerSerialized.FindProperty("candidateId").stringValue = CandidateIds[index];
                 markerSerialized.FindProperty("displayName").stringValue = CandidateNames[index];
                 markerSerialized.FindProperty("readinessNote").stringValue =
-                    "Geometry-derived candidate rig. WheelCollider objects are present but disabled. " +
-                    "Axle drive roles, suspension, brakes, engine, gearbox, payload and final dump-body pivot still require matching factory data and Unity calibration.";
+                    "Three-level mobile LOD candidate rig. WheelCollider anchors are present but disabled. " +
+                    "Axle drive roles, suspension, brakes, engine, gearbox, payload and final dump-body pivot require factory data and Unity calibration.";
                 SetTransformArray(markerSerialized.FindProperty("wheelMeshes"), wheels);
                 SetTransformArray(markerSerialized.FindProperty("dumpBodyMeshes"), new List<Transform> { dumpBody });
                 SetTransformArray(markerSerialized.FindProperty("hydraulicMeshes"), hydraulics);
@@ -377,7 +404,7 @@ namespace HeavyHaulers.Editor
                 rigSerialized.FindProperty("estimatedWheelRadiusMetres").floatValue = radiusTotal / Mathf.Max(1, wheels.Count);
                 rigSerialized.FindProperty("estimatedAxleCount").intValue = axleGroups.Count;
                 rigSerialized.FindProperty("calibrationStatus").stringValue =
-                    "WheelCollider anchors are generated from imported wheel bounds and intentionally disabled. " +
+                    "Three LOD render sets are grouped in an LODGroup. WheelCollider anchors are generated from LOD0 bounds and intentionally disabled. " +
                     "Confirm model scale, collider radius, suspension travel, steering and drive axle assignment in Unity before enabling. " +
                     "The Vinish dump-body pivot is a geometry-derived rear-bottom estimate; calibrate it visually. " +
                     "The Tevy model supplies a separate bed transform used as the initial pivot candidate.";
@@ -399,14 +426,45 @@ namespace HeavyHaulers.Editor
                     ? null : savedPrefab.GetComponent<TruckCandidateModelMarker>();
                 TruckCandidateRigDescriptor savedRig = savedPrefab == null
                     ? null : savedPrefab.GetComponent<TruckCandidateRigDescriptor>();
-                if (savedMarker == null || savedRig == null ||
+                LODGroup savedLodGroup = savedPrefab == null ? null : savedPrefab.GetComponent<LODGroup>();
+                if (savedMarker == null || savedRig == null || savedLodGroup == null ||
                     savedMarker.WheelMeshes.Length != expectedWheelCount ||
-                    savedRig.AxleGroups.Length != (index == 0 ? 3 : 4))
-                    throw new InvalidOperationException("The candidate rig prefab did not preserve all expected wheel/axle references.");
+                    savedRig.AxleGroups.Length != (index == 0 ? 3 : 4) ||
+                    savedLodGroup.GetLODs().Length != 3)
+                    throw new InvalidOperationException("The candidate rig prefab did not preserve all expected wheel, axle and LOD references.");
             }
             finally
             {
                 DestroyImmediate(root);
+            }
+        }
+
+        private static void ApplyLodMaterials(GameObject[] modelInstances)
+        {
+            Dictionary<string, Material[]> baseMaterials = new Dictionary<string, Material[]>(StringComparer.Ordinal);
+            foreach (Renderer renderer in modelInstances[0].GetComponentsInChildren<Renderer>(true))
+                baseMaterials[renderer.gameObject.name] = renderer.sharedMaterials;
+
+            for (int lod = 1; lod < modelInstances.Length; lod++)
+            {
+                string suffix = "_LOD" + lod;
+                foreach (Renderer renderer in modelInstances[lod].GetComponentsInChildren<Renderer>(true))
+                {
+                    string sourceName = renderer.gameObject.name;
+                    if (sourceName.EndsWith(suffix, StringComparison.Ordinal))
+                        sourceName = sourceName.Substring(0, sourceName.Length - suffix.Length);
+                    if (!baseMaterials.TryGetValue(sourceName, out Material[] materials))
+                        continue;
+
+                    MeshFilter filter = renderer.GetComponent<MeshFilter>();
+                    int subMeshCount = filter == null || filter.sharedMesh == null
+                        ? materials.Length : filter.sharedMesh.subMeshCount;
+                    if (materials.Length == subMeshCount)
+                        renderer.sharedMaterials = materials;
+                    else
+                        Debug.LogWarning("[Heavy Haulers] LOD material slot mismatch for " + renderer.name +
+                            ": LOD0 has " + materials.Length + " slots; LOD" + lod + " has " + subMeshCount + ".");
+                }
             }
         }
 
