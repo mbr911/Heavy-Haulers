@@ -4,7 +4,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace HeavyHaulers.Editor
 {
@@ -56,7 +55,6 @@ namespace HeavyHaulers.Editor
             CreateConstructionSite(dirt, gravel, sand, metal, yellow, concrete);
             CreateStreetDetails(metal, concrete, yellow);
             CreateLightingAndCamera();
-            CreatePreviewHud(yellow, dark, pale);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -212,72 +210,6 @@ namespace HeavyHaulers.Editor
             cameraObject.transform.position = new Vector3(-5f, 72f, -112f);
             cameraObject.transform.rotation = Quaternion.Euler(27f, 4f, 0f);
             camera.clearFlags = CameraClearFlags.Skybox;
-        }
-
-        private static void CreatePreviewHud(Material accent, Material panel, Material textMaterial)
-        {
-            GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-            GameObject canvasObject = new GameObject("Atbara Preview HUD", typeof(RectTransform), typeof(Canvas),
-                typeof(CanvasScaler), typeof(GraphicRaycaster));
-            Canvas canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 100;
-            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-
-            Image topBar = UiPanel("TopBar", canvasObject.transform, new Vector2(0f, 0.88f),
-                new Vector2(1f, 1f), new Color(0.07f, 0.075f, 0.07f, 0.88f));
-            UiText("GameTitle", "HEAVY HAULERS  /  ATBARA", topBar.transform,
-                new Vector2(0.04f, 0.1f), new Vector2(0.55f, 0.9f), 28, TextAnchor.MiddleLeft,
-                new Color(0.96f, 0.68f, 0.2f));
-
-            Image info = UiPanel("SiteInfo", canvasObject.transform, new Vector2(0.72f, 0.67f),
-                new Vector2(0.97f, 0.85f), new Color(0.06f, 0.07f, 0.07f, 0.82f));
-            UiText("SiteInfoText", "ACTIVE WORK SITE\nSAND  /  GRAVEL\nLOADING AREA", info.transform,
-                new Vector2(0.08f, 0.08f), new Vector2(0.94f, 0.92f), 21, TextAnchor.MiddleLeft,
-                Color.white);
-
-            Image bottom = UiPanel("BottomStatus", canvasObject.transform, new Vector2(0.02f, 0.035f),
-                new Vector2(0.43f, 0.12f), new Color(0.06f, 0.07f, 0.07f, 0.82f));
-            UiText("StatusText", "VISUAL WORLD PREVIEW   |   PROCEDURAL BLOCKOUT", bottom.transform,
-                new Vector2(0.04f, 0.1f), new Vector2(0.96f, 0.9f), 18, TextAnchor.MiddleLeft,
-                Color.white);
-        }
-
-        private static Image UiPanel(string name, Transform parent, Vector2 min, Vector2 max, Color color)
-        {
-            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            RectTransform rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            Image image = go.GetComponent<Image>();
-            image.color = color;
-            return image;
-        }
-
-        private static void UiText(string name, string value, Transform parent, Vector2 min, Vector2 max,
-            int size, TextAnchor alignment, Color color)
-        {
-            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            RectTransform rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            Text text = go.GetComponent<Text>();
-            text.text = value;
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = size;
-            text.alignment = alignment;
-            text.color = color;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
         }
 
         private static GameObject Cube(string name, Vector3 position, Vector3 scale, Material material,
