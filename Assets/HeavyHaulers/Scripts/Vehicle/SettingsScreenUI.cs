@@ -23,6 +23,12 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button mediumGraphicsButton;
         [SerializeField] private Button highGraphicsButton;
         [SerializeField] private Button ultraGraphicsButton;
+        [Header("Frame pacing")]
+        [SerializeField] private Button fps30Button;
+        [SerializeField] private Button fps45Button;
+        [SerializeField] private Button fps60Button;
+        [SerializeField] private Button fps90Button;
+        [SerializeField] private Button fps120Button;
 
         [Header("Sound")]
         [SerializeField] private Slider masterVolumeSlider;
@@ -54,6 +60,7 @@ namespace HeavyHaulers.Vehicle
         {
             BindEvents();
             RefreshGraphicsSelection();
+            RefreshFrameRateSelection();
             RefreshLanguageSelection();
 
             float volume = PlayerPrefs.HasKey(SoundPreferenceKey)
@@ -111,6 +118,38 @@ namespace HeavyHaulers.Vehicle
         public void SelectMediumGraphics() => ApplyGraphicsPreset(MobileGraphicsPreset.Medium);
         public void SelectHighGraphics() => ApplyGraphicsPreset(MobileGraphicsPreset.High);
         public void SelectUltraGraphics() => ApplyGraphicsPreset(MobileGraphicsPreset.Ultra);
+        public void SelectFrameRate30() => ApplyFrameRate(30);
+        public void SelectFrameRate45() => ApplyFrameRate(45);
+        public void SelectFrameRate60() => ApplyFrameRate(60);
+        public void SelectFrameRate90() => ApplyFrameRate(90);
+        public void SelectFrameRate120() => ApplyFrameRate(120);
+
+        private void ApplyFrameRate(int frameRate)
+        {
+            if (graphicsSettings == null)
+                graphicsSettings = FindAnyObjectByType<MobileGraphicsSettings>();
+            if (graphicsSettings == null || !graphicsSettings.SetTargetFrameRate(frameRate))
+            {
+                SetFeedback("settings.feedback.frame_rate_unavailable");
+                return;
+            }
+
+            RefreshFrameRateSelection();
+            SetFeedback("settings.feedback.frame_rate_saved");
+        }
+
+        private void RefreshFrameRateSelection()
+        {
+            if (graphicsSettings == null)
+                return;
+
+            int activeRate = graphicsSettings.TargetFrameRate;
+            SetSelected(fps30Button, activeRate == 30);
+            SetSelected(fps45Button, activeRate == 45);
+            SetSelected(fps60Button, activeRate == 60);
+            SetSelected(fps90Button, activeRate == 90);
+            SetSelected(fps120Button, activeRate == 120);
+        }
 
         public void SetMasterVolume(float value)
         {
@@ -220,6 +259,11 @@ namespace HeavyHaulers.Vehicle
             if (mediumGraphicsButton != null) mediumGraphicsButton.onClick.AddListener(SelectMediumGraphics);
             if (highGraphicsButton != null) highGraphicsButton.onClick.AddListener(SelectHighGraphics);
             if (ultraGraphicsButton != null) ultraGraphicsButton.onClick.AddListener(SelectUltraGraphics);
+            if (fps30Button != null) fps30Button.onClick.AddListener(SelectFrameRate30);
+            if (fps45Button != null) fps45Button.onClick.AddListener(SelectFrameRate45);
+            if (fps60Button != null) fps60Button.onClick.AddListener(SelectFrameRate60);
+            if (fps90Button != null) fps90Button.onClick.AddListener(SelectFrameRate90);
+            if (fps120Button != null) fps120Button.onClick.AddListener(SelectFrameRate120);
             if (masterVolumeSlider != null) masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
             if (editLayoutButton != null) editLayoutButton.onClick.AddListener(OpenHudLayoutEditor);
             if (closeLayoutButton != null) closeLayoutButton.onClick.AddListener(CloseHudLayoutEditor);
@@ -234,6 +278,11 @@ namespace HeavyHaulers.Vehicle
             if (mediumGraphicsButton != null) mediumGraphicsButton.onClick.RemoveListener(SelectMediumGraphics);
             if (highGraphicsButton != null) highGraphicsButton.onClick.RemoveListener(SelectHighGraphics);
             if (ultraGraphicsButton != null) ultraGraphicsButton.onClick.RemoveListener(SelectUltraGraphics);
+            if (fps30Button != null) fps30Button.onClick.RemoveListener(SelectFrameRate30);
+            if (fps45Button != null) fps45Button.onClick.RemoveListener(SelectFrameRate45);
+            if (fps60Button != null) fps60Button.onClick.RemoveListener(SelectFrameRate60);
+            if (fps90Button != null) fps90Button.onClick.RemoveListener(SelectFrameRate90);
+            if (fps120Button != null) fps120Button.onClick.RemoveListener(SelectFrameRate120);
             if (masterVolumeSlider != null) masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
             if (editLayoutButton != null) editLayoutButton.onClick.RemoveListener(OpenHudLayoutEditor);
             if (closeLayoutButton != null) closeLayoutButton.onClick.RemoveListener(CloseHudLayoutEditor);
