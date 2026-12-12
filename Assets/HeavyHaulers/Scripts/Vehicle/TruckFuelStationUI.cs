@@ -114,7 +114,8 @@ namespace HeavyHaulers.Vehicle
 
         private void UpdateRequestedLabel(float litres)
         {
-            SetText(requestedLitresText, "Requested: " + Mathf.Max(0f, litres).ToString("0.0") + " L");
+            PlayerTextLocalization.Set(requestedLitresText, "Requested: {0} L",
+                Mathf.Max(0f, litres).ToString("0.0"));
             if (refuelButton != null)
                 refuelButton.interactable = fuelStation != null && activeTruck != null &&
                     requestedLitresSlider != null && litres > 0.0001f &&
