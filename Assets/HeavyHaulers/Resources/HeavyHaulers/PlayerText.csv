@@ -637,3 +637,4 @@ Key,Arabic,English
 "Saved HUD layout cleared. Default scene positions restored.","تمت استعادة مواضع الأزرار الافتراضية.","Saved HUD layout cleared. Default scene positions restored."
 "settings.feedback.frame_rate_saved","تم حفظ معدل الإطارات.","Frame-rate limit saved."
 "settings.feedback.frame_rate_unavailable","إعداد معدل الإطارات غير متاح حالياً.","Frame-rate control is currently unavailable."
+"Stop the truck before operating the dump body.","أوقف الشاحنة قبل تشغيل صندوق القلاب.","Stop the truck before operating the dump body."
