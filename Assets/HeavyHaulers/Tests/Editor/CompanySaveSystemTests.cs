@@ -589,7 +589,7 @@ namespace HeavyHaulers.Tests
                 };
                 Assert.That(save.TryRecordActiveContractDelivery(PayloadMaterialType.Sand, 12.5f, out string deliveryError), Is.True, deliveryError);
                 Assert.That(save.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
-                    2500L, ownershipId, "{\\"version\\":0,\\"partIds\\":[]}", "atbara-site-01", PayloadMaterialType.Sand, 12.5f,
+                    2500L, ownershipId, "{\"version\":0,\"partIds\":[]}", "atbara-site-01", PayloadMaterialType.Sand, 12.5f,
                     out string completionError), Is.True, completionError);
 
                 Assert.That(save.TryGetWorkSiteMaterialDelivery(
@@ -602,7 +602,7 @@ namespace HeavyHaulers.Tests
                 Assert.That(save.TryAcceptContract("site-sand-002", out string nextAcceptError), Is.True, nextAcceptError);
                 Assert.That(save.TryRecordActiveContractDelivery(PayloadMaterialType.Sand, 7.5f, out string nextDeliveryError), Is.True, nextDeliveryError);
                 Assert.That(save.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
-                    1000L, ownershipId, "{\\"version\\":0,\\"partIds\\":[]}", "atbara-site-01", PayloadMaterialType.Sand, 7.5f,
+                    1000L, ownershipId, "{\"version\":0,\"partIds\":[]}", "atbara-site-01", PayloadMaterialType.Sand, 7.5f,
                     out string nextCompletionError), Is.True, nextCompletionError);
                 Assert.That(save.TryGetWorkSiteMaterialDelivery(
                     "atbara-site-01", PayloadMaterialType.Sand, out ledger), Is.True);
