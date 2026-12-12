@@ -98,8 +98,31 @@ namespace HeavyHaulers.Editor
             SetObject(telemetry, "airPressureText", air);
             SetObject(telemetry, "warningsText", warnings);
 
-            Slider steering = CreateSlider(root.transform, "Steering", new Vector2(0.5f, 0.16f),
-                new Vector2(520f, 58f), Slider.Direction.LeftToRight);
+            RectTransform steeringArea = CreateRect("SteeringWheelTouchArea", root.transform,
+                new Vector2(0.28f, 0.20f), new Vector2(0.28f, 0.20f),
+                new Vector2(-132f, -132f), new Vector2(132f, 132f));
+            Image steeringAreaImage = steeringArea.gameObject.AddComponent<Image>();
+            steeringAreaImage.color = new Color(0.04f, 0.05f, 0.06f, 0.32f);
+            steeringAreaImage.raycastTarget = true;
+
+            RectTransform wheelVisual = CreateRect("WheelVisual", steeringArea,
+                Vector2.zero, Vector2.one, new Vector2(12f, 12f), new Vector2(-12f, -12f));
+            Image wheelImage = wheelVisual.gameObject.AddComponent<Image>();
+            wheelImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            wheelImage.color = new Color(0.13f, 0.15f, 0.16f, 0.92f);
+            wheelImage.raycastTarget = false;
+
+            RectTransform wheelHub = CreateRect("WheelHub", wheelVisual,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(-25f, -25f), new Vector2(25f, 25f));
+            Image wheelHubImage = wheelHub.gameObject.AddComponent<Image>();
+            wheelHubImage.sprite = wheelImage.sprite;
+            wheelHubImage.color = Accent;
+            wheelHubImage.raycastTarget = false;
+
+            TruckSteeringWheelTouchInput steeringWheel = steeringArea.gameObject
+                .AddComponent<TruckSteeringWheelTouchInput>();
+            steeringWheel.Configure(null, steeringArea, wheelVisual);
             Button gearUp = CreateButton(root.transform, "GearUp", "＋", new Vector2(0.83f, 0.28f), new Vector2(92f, 72f));
             Button gearDown = CreateButton(root.transform, "GearDown", "－", new Vector2(0.83f, 0.18f), new Vector2(92f, 72f));
             Button reverse = CreateButton(root.transform, "Reverse", "R", new Vector2(0.91f, 0.28f), new Vector2(76f, 72f));
@@ -110,7 +133,6 @@ namespace HeavyHaulers.Editor
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.91f, 0.08f), new Vector2(80f, 44f));
 
             TruckTouchDrivingInput touch = root.AddComponent<TruckTouchDrivingInput>();
-            SetObject(touch, "steeringSlider", steering);
             SetObject(touch, "gearUpButton", gearUp);
             SetObject(touch, "gearDownButton", gearDown);
             SetObject(touch, "reverseButton", reverse);
@@ -162,6 +184,7 @@ namespace HeavyHaulers.Editor
             SetObject(binder, "navigationMinimapHUD", minimap);
             SetObject(binder, "contextualHUD", contextual);
             SetObject(binder, "touchDrivingInput", touch);
+            SetObject(binder, "steeringWheelTouchInput", steeringWheel);
             SetObject(binder, "pedalInput", pedals);
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
