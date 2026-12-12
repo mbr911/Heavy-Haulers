@@ -102,11 +102,10 @@ namespace HeavyHaulers.Audio
                 previousGear = truck.CurrentGear;
             }
 
-            bool braking = truck.SpeedKph > 1f && truck.EngineRpm > 0f &&
-                truck.IsHandbrakeApplied;
+            bool braking = truck.BrakeInput > 0.12f && truck.SpeedKph > 1f;
             if (truck.IsHandbrakeApplied != previousHandbrake && truck.IsHandbrakeApplied)
                 PlayOneShot(handbrakeClip);
-            if (braking && !wasBraking)
+            if (braking && !wasBraking && truck.HasPneumaticBrakes)
                 PlayOneShot(airBrakeReleaseClip);
             previousHandbrake = truck.IsHandbrakeApplied;
             wasBraking = braking;
