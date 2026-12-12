@@ -116,12 +116,18 @@ namespace HeavyHaulers.Vehicle
 
         public void ShowWorkshop()
         {
-            ShowPanel(workshopPanel);
+            if (workshopPanel != null)
+                ShowPanel(workshopPanel);
+            else
+                SetText(feedbackText, "Park the truck in the marked Atbara workshop bay to open parts and upgrades.");
         }
 
         public void ShowTruckCustomization()
         {
-            ShowPanel(truckCustomizationPanel);
+            if (truckCustomizationPanel != null)
+                ShowPanel(truckCustomizationPanel);
+            else
+                SetText(feedbackText, "Detailed truck customization is deferred. Available part upgrades are in the physical workshop.");
         }
 
         public void ShowContracts()
