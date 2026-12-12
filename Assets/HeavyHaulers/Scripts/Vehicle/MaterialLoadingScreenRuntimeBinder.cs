@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -12,12 +13,16 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private TruckGarageSpawnService garageSpawnService;
         [SerializeField] private MaterialLoadingStationUI loadingUI;
         [SerializeField] private GameObject loadingPanel;
+        [SerializeField] private Button closeButton;
 
         private TruckVehicleController activeTruck;
         private bool wasInsideZone;
+        private bool dismissedForCurrentVisit;
 
         private void OnEnable()
         {
+            if (closeButton != null)
+                closeButton.onClick.AddListener(Dismiss);
             if (garageSpawnService == null)
                 garageSpawnService = FindAnyObjectByType<TruckGarageSpawnService>();
             if (station == null)
@@ -38,6 +43,8 @@ namespace HeavyHaulers.Vehicle
 
         private void OnDisable()
         {
+            if (closeButton != null)
+                closeButton.onClick.RemoveListener(Dismiss);
             if (garageSpawnService != null)
                 garageSpawnService.ActiveTruckChanged -= HandleActiveTruckChanged;
         }
@@ -64,15 +71,24 @@ namespace HeavyHaulers.Vehicle
             if (insideZone != wasInsideZone)
             {
                 wasInsideZone = insideZone;
+                if (insideZone)
+                    dismissedForCurrentVisit = false;
                 if (insideZone && loadingUI != null)
                     loadingUI.Configure(station, activeTruck);
                 if (loadingPanel != null)
-                    loadingPanel.SetActive(insideZone);
+                    loadingPanel.SetActive(insideZone && !dismissedForCurrentVisit);
             }
             else if (insideZone && loadingUI != null)
             {
                 loadingUI.Refresh();
             }
+        }
+
+        public void Dismiss()
+        {
+            dismissedForCurrentVisit = true;
+            if (loadingPanel != null)
+                loadingPanel.SetActive(false);
         }
     }
 }
