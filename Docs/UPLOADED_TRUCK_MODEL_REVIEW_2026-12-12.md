@@ -2,54 +2,81 @@
 
 ## Decision summary
 
-Two uploaded GLB files were inspected directly from `mbr911/heavy-haulers-model-review` using a successful GitHub Actions static parser. Both are structurally valid GLB 2.0 files. Neither contains baked animation; both rely on separately named scene nodes for moving parts.
+The two owner-selected truck assets have now been identified at their original publisher pages. They are generic truck designs, not real manufacturer models. Both are suitable visual candidates for the future fleet, but neither replaces the approved DAF 1600 F218 launch truck.
 
-This review is a source-file/scene-graph assessment. It is not a Unity import, visual-quality, Play Mode, Android performance, or device verification.
+This review combines publisher metadata, GLB scene inspection, Blender conversion and geometry-derived rig preparation. It is not a Unity import, Play Mode, Android performance or device verification.
 
-## Candidate A — Tevy articulated dump truck
+## Candidate A — Articulated Dump Truck by tevy.dev
 
-Source: `dump-truck-v1-lod0.glb`  
-Attribution metadata: Tevy.dev, CC0 1.0  
-Size: 2,753,508 bytes (2.63 MiB)  
-Geometry: 20 meshes, 29 primitives, 25,826 accessor vertices, 24,494 triangles  
-Materials / textures: 11 / 4 embedded KTX2 images  
-Scene graph: 43 nodes; no animation clips  
-Extensions: `EXT_meshopt_compression`, `KHR_materials_emissive_strength`, `KHR_materials_transmission`, `KHR_mesh_quantization`, `KHR_texture_basisu`
+- Source: https://tevy.dev/models/dump-truck
+- Licence: CC0 1.0 Universal.
+- Publisher description: generic six-wheel articulated dump truck.
+- Dimensions: 3.24 × 3.63 × 9.35 m.
+- Publisher LOD triangle counts: LOD0 47,410; LOD1 29,460; LOD2 6,286.
+- Publisher provides three official LOD source files.
+- Uploaded LOD0 GLB size: 2,753,508 bytes (2.63 MiB).
+- Blender LOD0 manifest: 43 scene nodes, 25 mesh objects, 11 materials, 4 embedded KTX2 images and 47,386 mesh polygons.
+- No baked animation clips.
 
-Named mechanical elements include a separate bed, two hoist-cylinder rods and barrels, steering-cylinder rods and barrels, front frame, cab door, and six individually placed wheel nodes. Wheel geometry is reused by left/right pairs.
+**Triangle-count correction:** an early static GLB parser reported 24,494 triangles. That value was inconsistent with the Blender scene manifest and the publisher's own LOD0 count, so it is superseded. Use the publisher's 47,410-triangle LOD0 figure and the Blender manifest's 47,386 polygon count as separate measurements; do not present the earlier 24,494 value as verified.
 
-**Assessment:** Excellent low-poly mechanical source candidate. The named hydraulic and frame parts give us useful starting points for rigging. It is an articulated off-road dump truck, not a conventional road 8x4 tipper. Articulation/pivot behavior must be authored; there are no animation clips. KTX2 and meshopt extensions need a supported conversion/import path before Unity use.
+Named mechanical nodes include front_frame, bed, six wheel roots, two hoist-cylinder barrel/rod pairs and two steering-cylinder barrel/rod pairs. Steering is through the articulated front frame, not conventional steerable front wheel hubs.
 
-**Recommendation:** Keep as the articulated/support-vehicle candidate only if its intended gameplay role is the off-road/support truck. Do not replace the DAF 1600 F218 starter with it.
+**Rig preparation:** the Unity Editor installer normalizes the front direction to +Z, parents the front-wheel collider anchors to the articulated frame, creates a provisional articulation controller, shares the frame and bed pivots across all LODs, and adds hydraulic barrel/rod visual controllers for each pair at every LOD. The supplied bed transform is used as the initial dump-body pivot candidate.
 
-## Candidate B — Vinish 8x4 tipper
+**Assessment:** strong articulated off-road dumper candidate. Its source hierarchy is unusually useful for steering and hydraulic rigging. Articulation angle, axle drive configuration, suspension and drivetrain remain uncalibrated. The six-wheel count alone is not proof of the exact drive layout.
 
-Source: `tipper-truck.glb`  
-Attribution metadata: “Tipper Truck” by vinish.dev, CC BY 4.0  
-Required attribution: credit vinish.dev and retain the CC BY 4.0 notice when distributing/adapting the model.  
-Size: 6,625,848 bytes (6.32 MiB)  
-Geometry: 12 meshes, 128 primitives, 163,330 accessor vertices, 159,490 triangles  
-Materials / textures: 67 / 26 embedded JPEG images  
-Scene graph: 12 nodes; no animation clips  
-Extension: `KHR_materials_clearcoat`
+## Candidate B — Tipper Truck by vinish.dev
 
-Named parts include steering wheel, eight wheel nodes across four axles, bed, and tailgate. The body alone contains 53 primitives and 65,916 triangles.
+- Source: https://vinish.dev/free-3d-models/trucks
+- Model title: Tipper Truck.
+- Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+- Required attribution: “Tipper Truck” by vinish.dev (https://vinish.dev/free-3d-models/trucks), CC BY 4.0.
+- Publisher confirms the design is generic, with no real make or badge.
+- Configuration: 8x4 road tipper.
+- Dimensions: 3.12 × 8.08 × 3.21 m.
+- LOD0: 159,490 triangles; 12 mesh objects; 67 materials; 26 embedded JPEG images.
+- No baked animation clips.
 
-**Assessment:** Best match of the two for a conventional road 8x4 tipper. It has separate bed and tailgate nodes and is within the project's plausible mobile geometry budget, but its 67 materials and 128 primitives are a draw-call/material-management risk. It needs material consolidation, texture review, collider simplification, and authored bed/tailgate/wheel animation. No baked animations are present.
+Named parts include the steering wheel, eight individual wheel nodes, Bed and Tailgate. Publisher instructions say the first two axles steer; the rear tandem is the expected driven pair for the 8x4 layout. The bed tips around its rear pivot and the tailgate swings from its top hinge.
 
-**Recommendation:** Proceed as the road-tipper candidate after conversion and mobile asset optimization. Preserve creator attribution in the project.
+The publisher describes a front hydraulic ram, but the supplied GLB scene has no separate ram object. The Unity Editor installer therefore creates one procedural barrel/rod visual with estimated chassis and bed mounting points. This is an authored visual approximation, not a factory component model.
 
-## Pipeline findings and next implementation
+**Rig preparation:** the installer normalizes forward to +Z, creates four axle groups, maps the first two axle groups as steering candidates and the rear two as drive candidates, creates disabled WheelCollider anchors, shares the bed and tailgate pivots across LODs, adds the dump-body and tailgate controllers, and adds the procedural front ram. The front ram mount points and extension range require visual calibration in Unity.
 
-- Both GLB containers parse successfully.
-- Neither model is ready to drop directly into the current Unity project: `Packages/manifest.json` has no glTF/GLB importer dependency, and project instructions prohibit manually editing the package manifest.
-- A Blender-based GLB-to-FBX conversion workflow has been added to the model-review repository. Its result must be inspected before calling either model Unity-import-ready.
-- Keep source GLBs outside Unity's `Assets` folder until a supported FBX/import package and texture conversion are prepared.
-- After conversion, prepare FBX + external textures, preserve meaningful part names/pivots, create simple collision meshes, author wheel rotation/steering and bed/tailgate/hydraulic movement, then integrate as candidate prefabs.
-- Do not change the one-truck DAF MVP gate or claim generated prefabs/scenes until Unity is run by the owner.
+**Assessment:** suitable generic road 8x4 tipper candidate. The 67-material/128-primitive source remains a draw-call and material-management risk; LODs reduce geometry at distance but do not yet consolidate the material slots.
+
+## Mobile asset pipeline and project integration
+
+- Both original GLBs passed structural inspection and KTX2/Basis texture conversion.
+- Both candidates have LOD0/LOD1/LOD2 FBX variants. Tevy's original publisher LOD1/LOD2 are being used in the current v5 pipeline; Vinish LOD1/LOD2 are generated by Blender Decimate at 50% and 20% ratios.
+- Every package includes conversion-report.json, model-manifest.json and SHA256SUMS.txt. The installer verifies every downloaded/checked-in file before import.
+- The main repository has a sync workflow that places the FBX package under Assets/HeavyHaulers/Vehicles/ExternalCandidates.
+- The Unity Editor installer creates three-level LODGroups, mobile-oriented model import settings, shared LOD0 materials, wheel anchors, axle groups, dump-body pivots, articulated steering, tailgate control and hydraulic visual scaffolds.
+- WheelColliders remain disabled until the owner confirms scale, radius, suspension and pivot placement in Unity.
+- No engine, gearbox, brake architecture, fuel tank, payload capacity or final drive configuration has been invented for either generic design. Those require a game-spec decision because there is no real factory model to look up.
+- The DAF 1600 F218 remains the only approved launch truck. These two models are future/secondary fleet candidates.
+
+## Remaining gates
+
+1. Finish the v5 official-LOD conversion and sync the package into the main repository.
+2. Resolve whether the generic Tevy and Vinish designs should receive fictional game-balanced powertrain profiles or remain blocked until a specific real-world equivalent is selected. Do not label any invented values as factory specifications.
+3. Owner-side Unity import, generated-prefab inspection, rig validator and side-by-side inspection scene.
+4. Owner-side visual and runtime tests for articulated steering, all wheel positions, dump-body lift direction, hydraulic movement, tailgate hinge and LOD transitions.
+5. Only after those checks, create approved physics profiles and add the vehicles to the playable garage/fleet.
 
 ## Evidence
 
-- Static inspection workflow: https://github.com/mbr911/heavy-haulers-model-review/actions/runs/49013685514
-- Conversion workflow: https://github.com/mbr911/heavy-haulers-model-review/actions/runs/49013755933
-- Source repository: https://github.com/mbr911/heavy-haulers-model-review
+- Original model sources:
+  - https://tevy.dev/models/dump-truck
+  - https://vinish.dev/free-3d-models/trucks
+- Successful base conversion and clean package workflow:
+  - https://github.com/mbr911/heavy-haulers-model-review/actions/runs/49015644724
+  - https://github.com/mbr911/heavy-haulers-model-review/actions/runs/49017180212
+- Three-level LOD package v4:
+  - https://github.com/mbr911/heavy-haulers-model-review/actions/runs/49019023755
+  - https://github.com/mbr911/heavy-haulers-model-review/releases/tag/truck-model-candidates-2026-12-12-v4
+- Current official-Tevy-LOD pipeline:
+  - https://github.com/mbr911/heavy-haulers-model-review/actions/runs/49020089737
+- Main project branch: https://github.com/mbr911/Heavy-Haulers/tree/chatgpt-edits
+- Full source attribution: Assets/HeavyHaulers/Docs/THIRD_PARTY_ASSET_CREDITS.md
