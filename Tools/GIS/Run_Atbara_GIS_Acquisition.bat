@@ -1,51 +1,47 @@
 @echo off
 setlocal
-title Heavy Haulers - Atbara GIS preparation
+title Heavy Haulers - Import existing Atbara GIS package
 for %%I in ("%~dp0..\..") do set "PROJECT_ROOT=%%~fI"
-set "CONDA_BAT=%USERPROFILE%\miniforge3\condabin\conda.bat"
-if not exist "%CONDA_BAT%" (
-    echo Miniforge was not found at %CONDA_BAT%
-    echo Install Miniforge using the setup guide, then run this file again.
+set "PYTHON=%USERPROFILE%\miniforge3\python.exe"
+
+if not exist "%PYTHON%" (
+    echo Miniforge Python was not found at:
+    echo %PYTHON%
+    echo Install Miniforge or update the PYTHON path in this file.
     pause
     exit /b 1
 )
-cd /d "%PROJECT_ROOT%"
-if not exist "Tools\GIS\prepare_atbara_region.py" (
+
+if not exist "%PROJECT_ROOT%\Tools\GIS\prepare_atbara_region.py" (
     echo GIS script not found. Run this file from the Heavy-Haulers repository.
     pause
     exit /b 1
 )
-call "%CONDA_BAT%" env list | findstr /I /C:"heavyhaulers-gis" >nul
-if errorlevel 1 (
-    echo Creating GIS environment with Python, GDAL and Osmium Tool.
-    call "%CONDA_BAT%" create -y -n heavyhaulers-gis -c conda-forge python=3.12 osmium-tool gdal
-    if errorlevel 1 goto failed
+
+echo Select your existing AtbaraGIS_Handoff ZIP file.
+echo This importer will NOT download the FABDEM bundle or OSM data.
+echo.
+for /f "usebackq delims=" %%F in (`powershell -NoProfile -STA -Command "Add-Type -AssemblyName System.Windows.Forms; $d=New-Object System.Windows.Forms.OpenFileDialog; $d.Title='Select existing AtbaraGIS_Handoff.zip'; $d.Filter='ZIP archives (*.zip)|*.zip'; $d.Multiselect=$false; if($d.ShowDialog() -eq 'OK'){[Console]::Write($d.FileName)}"`) do set "HANDOFF_ZIP=%%F"
+
+if not defined HANDOFF_ZIP (
+    echo No file selected. Nothing was downloaded or changed.
+    pause
+    exit /b 1
 )
-call "%CONDA_BAT%" activate heavyhaulers-gis
+
+cd /d "%PROJECT_ROOT%"
+"%PYTHON%" "Tools\GIS\prepare_atbara_region.py" --handoff-zip "%HANDOFF_ZIP%"
 if errorlevel 1 goto failed
-where osmium >nul 2>nul
-if errorlevel 1 goto failed
-where ogr2ogr >nul 2>nul
-if errorlevel 1 goto failed
-where gdalbuildvrt >nul 2>nul
-if errorlevel 1 goto failed
-where gdal_translate >nul 2>nul
-if errorlevel 1 goto failed
+
 echo.
-echo Preparing Atbara GIS from the existing Temp\AtbaraGIS\source folder. Keep this window open.
-echo Existing source downloads are reused; missing inputs are downloaded automatically.
-echo.
-python "Tools\GIS\prepare_atbara_region.py"
-if errorlevel 1 goto failed
-echo.
-echo SUCCESS: Atbara GIS source package is ready.
-echo Output: %PROJECT_ROOT%\Temp\AtbaraGIS\processed\AtbaraGIS_Handoff.zip
-echo Keep the ZIP and the full Temp\AtbaraGIS folder on this computer for the next local import step.
-echo No upload is required.
+echo SUCCESS: Existing local GIS package imported.
+echo Prepared files: %PROJECT_ROOT%\Temp\AtbaraGIS\processed
+echo No downloads were performed.
 pause
 exit /b 0
+
 :failed
 echo.
-echo GIS preparation did not finish. Keep Temp\AtbaraGIS and send a screenshot of this window.
+echo GIS import failed. No automatic download fallback was attempted.
 pause
 exit /b 1
