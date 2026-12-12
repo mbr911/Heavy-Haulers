@@ -82,6 +82,38 @@ namespace HeavyHaulers.Editor
                     if (colliders.Any(w => !IsFinite(w.radius) || w.radius < 0.2f || w.radius > 1.5f))
                         issues.Add("One or more WheelCollider radii are invalid or outside the supported candidate range.");
 
+                    WheelVisualSync wheelVisualSync = prefab.GetComponent<WheelVisualSync>();
+                    if (wheelVisualSync == null)
+                    {
+                        issues.Add("WheelVisualSync is missing.");
+                    }
+                    else
+                    {
+                        WheelVisualBinding[] bindings = wheelVisualSync.WheelBindings;
+                        if (bindings == null || bindings.Length != expectedWheels)
+                        {
+                            issues.Add("WheelVisualSync must contain one binding per physical wheel end.");
+                        }
+                        else
+                        {
+                            foreach (WheelVisualBinding binding in bindings)
+                            {
+                                if (binding == null || binding.wheelCollider == null ||
+                                    !colliders.Contains(binding.wheelCollider))
+                                {
+                                    issues.Add("A wheel visual binding has no matching candidate WheelCollider.");
+                                    continue;
+                                }
+                                if (binding.visualRoots == null || binding.visualRoots.Length != 3 ||
+                                    binding.visualRoots.Any(visual => visual == null))
+                                    issues.Add("Each wheel collider must drive a matching wheel visual in all three LOD levels.");
+                            }
+                            if (bindings.Select(binding => binding == null ? null : binding.wheelCollider)
+                                .Where(collider => collider != null).Distinct().Count() != expectedWheels)
+                                issues.Add("Wheel visual bindings do not map uniquely to every wheel collider.");
+                        }
+                    }
+
                     if (rig != null)
                     {
                         if (rig.AxleGroups == null || rig.AxleGroups.Length != expectedAxles)
@@ -206,6 +238,13 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- Prefab: " + path);
                     report.AppendLine("- Wheel meshes: " + (marker == null ? 0 : marker.WheelMeshes.Length));
                     report.AppendLine("- WheelCollider anchors: " + colliders.Length + " (all disabled: " + colliders.All(w => !w.enabled) + ")");
+                    WheelVisualSync reportWheelSync = prefab.GetComponent<WheelVisualSync>();
+                    report.AppendLine("- Wheel visual bindings: " + (reportWheelSync == null || reportWheelSync.WheelBindings == null
+                        ? 0 : reportWheelSync.WheelBindings.Length));
+                    report.AppendLine("- Wheel LOD visuals per binding: " + (reportWheelSync == null ||
+                        reportWheelSync.WheelBindings == null || reportWheelSync.WheelBindings.Length == 0 ||
+                        reportWheelSync.WheelBindings[0] == null || reportWheelSync.WheelBindings[0].visualRoots == null
+                        ? 0 : reportWheelSync.WheelBindings[0].visualRoots.Length));
                     report.AppendLine("- LOD levels: " + (lodGroup == null ? 0 : lodGroup.GetLODs().Length));
                     report.AppendLine("- Axle groups: " + (rig == null || rig.AxleGroups == null ? 0 : rig.AxleGroups.Length));
                     int hydraulicCount = rig == null || rig.HydraulicActuators == null ? 0 : rig.HydraulicActuators.Length;
