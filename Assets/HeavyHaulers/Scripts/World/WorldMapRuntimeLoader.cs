@@ -7,7 +7,9 @@ namespace HeavyHaulers.World
     [DisallowMultipleComponent]
     public sealed class WorldMapRuntimeLoader : MonoBehaviour
     {
+        [SerializeField] private WorldMapCatalog mapCatalog;
         [SerializeField] private WorldMapDefinition map;
+        [SerializeField] private string selectedMapId;
         [SerializeField] private WorldChunkStreamer chunkStreamer;
         [SerializeField] private Transform playerFocus;
         [SerializeField] private Transform chunkParent;
@@ -17,8 +19,34 @@ namespace HeavyHaulers.World
 
         private void Awake()
         {
-            if (!ConfigureMap(map, out string error))
+            WorldMapDefinition startupMap = map;
+            if (startupMap == null && mapCatalog != null)
+                startupMap = string.IsNullOrWhiteSpace(selectedMapId)
+                    ? mapCatalog.FindLaunchMap()
+                    : mapCatalog.FindMap(selectedMapId);
+
+            if (!ConfigureMap(startupMap, out string error))
                 Debug.LogError("[WorldMapRuntimeLoader] " + error, this);
+        }
+
+        public bool ConfigureMap(string mapId, out string error)
+        {
+            if (mapCatalog == null)
+            {
+                error = "A WorldMapCatalog is required to select a map by ID.";
+                return false;
+            }
+            return ConfigureMap(mapCatalog.FindMap(mapId), out error);
+        }
+
+        public bool ConfigureLaunchMap(out string error)
+        {
+            if (mapCatalog == null)
+            {
+                error = "A WorldMapCatalog is required to select the launch map.";
+                return false;
+            }
+            return ConfigureMap(mapCatalog.FindLaunchMap(), out error);
         }
 
         public bool ConfigureMap(WorldMapDefinition definition, out string error)
