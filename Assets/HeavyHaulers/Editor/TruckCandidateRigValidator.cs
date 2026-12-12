@@ -180,8 +180,18 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- Axle groups: " + (rig == null || rig.AxleGroups == null ? 0 : rig.AxleGroups.Length));
                     int hydraulicCount = rig == null || rig.HydraulicActuators == null ? 0 : rig.HydraulicActuators.Length;
                     report.AppendLine("- Hydraulic actuator transforms: " + hydraulicCount);
+                    report.AppendLine("- Source hydraulic visual controllers: " + prefab.GetComponents<TruckHydraulicActuatorVisual>().Length);
+                    report.AppendLine("- Procedural hydraulic actuator controllers: " + prefab.GetComponents<TruckProceduralHydraulicActuator>().Length);
+                    report.AppendLine("- Articulated steering controller: " + (prefab.GetComponent<TruckArticulatedSteeringController>() != null));
+                    report.AppendLine("- Tailgate controller: " + (prefab.GetComponent<TruckTipperTailgateController>() != null));
+                    report.AppendLine("- Dump-body lift axis: " + (prefab.GetComponent<TruckDumpBodyController>() == null
+                        ? "missing" : prefab.GetComponent<TruckDumpBodyController>().LocalRotationAxis.ToString("F3")));
                     if (hydraulicCount == 0)
-                        report.AppendLine("- Note: no separate named hydraulic actuator mesh was supplied; hydraulic geometry remains pending.");
+                        report.AppendLine("- Note: no separate named hydraulic actuator mesh or generated ram anchors were found.");
+                    report.AppendLine("- Steering axle candidates: " + (rig == null || rig.AxleGroups == null
+                        ? 0 : rig.AxleGroups.Count(axle => axle != null && axle.steeringCandidate)));
+                    report.AppendLine("- Drive axle candidates: " + (rig == null || rig.AxleGroups == null
+                        ? 0 : rig.AxleGroups.Count(axle => axle != null && axle.driveCandidate)));
                     report.AppendLine("- Renderer bounds: " + (renderers.Length == 0 ? "unavailable" :
                         bounds.size.x.ToString("F3") + " × " + bounds.size.y.ToString("F3") + " × " + bounds.size.z.ToString("F3") + " Unity units"));
                     foreach (string issue in issues)
