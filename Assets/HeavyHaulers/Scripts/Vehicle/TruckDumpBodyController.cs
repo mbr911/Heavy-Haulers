@@ -73,6 +73,8 @@ namespace HeavyHaulers.Vehicle
 
         private void FixedUpdate()
         {
+            if (truck == null)
+                truck = GetComponent<TruckVehicleController>();
             if (dumpBodyPivot == null || truck == null)
                 return;
 
