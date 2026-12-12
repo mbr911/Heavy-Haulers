@@ -171,8 +171,11 @@ namespace HeavyHaulers.Editor
 
             Cube("Steel loading bay", new Vector3(12f, 4f, 101f), new Vector3(25f, 0.5f, 9f), metal);
             for (int x = -1; x <= 1; x++)
+            {
+                if (x == 0) continue;
                 Cube("Loading bay support", new Vector3(12f + x * 11f, 2f, 101f),
                     new Vector3(0.65f, 4f, 0.65f), metal);
+            }
 
             Cube("Portable site office", new Vector3(57f, 2f, 96f), new Vector3(12f, 4f, 8f), yellow);
             Cube("Office window", new Vector3(57f, 2.4f, 91.9f), new Vector3(3.2f, 1.3f, 0.12f), metal);
