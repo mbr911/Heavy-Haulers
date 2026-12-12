@@ -117,6 +117,11 @@ namespace HeavyHaulers.Editor
                                     {
                                         for (int lodIndex = 0; lodIndex < 3; lodIndex++)
                                         {
+                                            if (wheelLods[lodIndex].renderers == null)
+                                            {
+                                                issues.Add("LOD" + lodIndex + " has no renderer list for wheel visual validation.");
+                                                continue;
+                                            }
                                             Renderer[] wheelRenderers =
                                                 binding.visualRoots[lodIndex].GetComponentsInChildren<Renderer>(true);
                                             if (wheelRenderers.Length == 0 ||
