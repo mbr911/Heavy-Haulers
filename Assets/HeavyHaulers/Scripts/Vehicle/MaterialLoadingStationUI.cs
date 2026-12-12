@@ -19,6 +19,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text truckCapacityText;
         [SerializeField] private Text requestedVolumeText;
         [SerializeField] private Text feedbackText;
+        [SerializeField] private RoadNavigationTracker navigationTracker;
+        [SerializeField] private RoadNetworkCatalog deliveryNavigationCatalog;
+        [SerializeField] private string deliveryRouteId = "atbara-delivery-target";
 
         private static readonly Color LimitingCapacityColor = new Color(0.94f, 0.66f, 0.18f, 1f);
         private static readonly Color MutedCapacityColor = new Color(0.68f, 0.63f, 0.55f, 1f);
@@ -27,6 +30,7 @@ namespace HeavyHaulers.Vehicle
         private bool interactionReady;
         private bool isLoading;
         private Coroutine loadingRoutine;
+        private bool hasSwitchedToDelivery;
 
         private void OnEnable()
         {
@@ -52,13 +56,19 @@ namespace HeavyHaulers.Vehicle
         public void Configure(MaterialLoadingStation station, TruckVehicleController truck)
         {
             loadingStation = station;
+            if (activeTruck != truck)
+                hasSwitchedToDelivery = false;
             activeTruck = truck;
             dumpBody = truck == null ? null : truck.GetComponent<TruckDumpBodyController>();
+            if (navigationTracker == null)
+                navigationTracker = FindAnyObjectByType<RoadNavigationTracker>();
             Refresh();
         }
 
         public void ConfigureTruck(TruckVehicleController truck)
         {
+            if (activeTruck != truck)
+                hasSwitchedToDelivery = false;
             activeTruck = truck;
             dumpBody = truck == null ? null : truck.GetComponent<TruckDumpBodyController>();
             Refresh();
@@ -156,6 +166,8 @@ namespace HeavyHaulers.Vehicle
                 if (requestedVolumeSlider != null) requestedVolumeSlider.interactable = false;
                 if (loadButton != null) loadButton.interactable = false;
             }
+
+            TrySwitchNavigationToDelivery();
         }
 
         public void LoadMaterial()
@@ -227,6 +239,31 @@ namespace HeavyHaulers.Vehicle
                 loadingStation.IsTruckInsideZone(activeTruck) &&
                 activeTruck.SpeedKph <= loadingStation.MaximumLoadingSpeedKph &&
                 dumpBody.IsLowered;
+        }
+
+        private void TrySwitchNavigationToDelivery()
+        {
+            if (hasSwitchedToDelivery || activeTruck == null || deliveryNavigationCatalog == null)
+                return;
+
+            CompanyContractBoard board = FindAnyObjectByType<CompanyContractBoard>();
+            DeliveryContractDefinition contract = board != null ? board.ActiveContract : null;
+            PayloadMassModel payload = activeTruck.CurrentPayload;
+            if (contract == null || payload == null || !payload.hasMaterialType ||
+                payload.materialType != contract.RequiredMaterial ||
+                payload.volumeCubicMetres + 0.0001f < contract.RequiredVolumeCubicMetres)
+                return;
+
+            if (navigationTracker == null)
+                navigationTracker = FindAnyObjectByType<RoadNavigationTracker>();
+            if (navigationTracker == null)
+                return;
+
+            navigationTracker.SetNetworkAndDestination(deliveryNavigationCatalog, deliveryRouteId);
+            NavigationMinimapHUD minimap = FindAnyObjectByType<NavigationMinimapHUD>();
+            if (minimap != null)
+                minimap.Configure(navigationTracker, deliveryNavigationCatalog, activeTruck.transform);
+            hasSwitchedToDelivery = true;
         }
 
         private static float GetLoadingSecondsPerCubicMetre(PayloadMaterialType type)
