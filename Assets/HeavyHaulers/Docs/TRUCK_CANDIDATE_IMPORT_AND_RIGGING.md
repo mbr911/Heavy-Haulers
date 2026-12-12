@@ -27,6 +27,26 @@ The clean conversion artifact contains only the two FBX files and conversion rep
 
 The permanent release is hosted in the public model-review repository. The importer does not require the owner to manually download, rename or copy model files.
 
+Permanent package: [truck-model-candidates-2026-12-12-v1](https://github.com/mbr911/heavy-haulers-model-review/releases/tag/truck-model-candidates-2026-12-12-v1).
+
+## Geometry extracted from the Blender manifest
+
+Coordinates below are from the source GLB scene before FBX axis conversion. The Unity installer uses the named front/rear wheel pairs to rotate each imported visual model so its forward direction is Unity +Z; Unity must still confirm the result.
+
+| Geometry | Tevy | Vinish |
+|---|---:|---:|
+| Wheel ends | 6 | 8 |
+| Axle groups | 3 | 4 |
+| Source wheel diameter estimate | 1.66 m | 1.04 m |
+| Overall mesh bounds | 3.24 × 9.35 × 3.63 m | 3.12 × 8.084 × 3.212 m |
+| Source wheel-root names | FL/FR, ML/MR, RL/RR | Wheel_1 through Wheel_4, left/right |
+
+- Tevy has a separate `bed` transform at the rear hinge candidate, plus separate left/right hoist ram barrel/rod and steering ram barrel/rod transforms.
+- Vinish has a `Bed` mesh root and `Tailgate` child. Its rear-bottom hinge is estimated from the bed renderer bounds; it must be visually calibrated.
+- Wheel radii are estimated from imported renderer bounds and written to disabled WheelCollider anchors. These are source-scale estimates, not confirmed tyre specifications.
+- Vinish is labelled as an 8x4 candidate from the source review, but the exact real truck identity and axle hardware still need confirmation. Tevy's drive layout is not assigned.
+
+
 ## What has been completed without Unity
 
 - GLB validation and source geometry review.
