@@ -1,0 +1,56 @@
+[
+  {
+    "source": "dump-truck-v1-lod0.glb",
+    "fbx": "dump-truck-v1-lod0.fbx",
+    "fbx_bytes": 913164,
+    "objects": 43,
+    "mesh_objects": 25,
+    "materials": 11,
+    "textures_loaded": 4,
+    "ktx2_textures_transcoded_to_png": 4,
+    "lods": [
+      {
+        "name": "LOD1",
+        "fbx": "dump-truck-v1-lod0_LOD1.fbx",
+        "fbx_bytes": 1009196,
+        "triangles": 23706,
+        "decimate_ratio": 0.5
+      },
+      {
+        "name": "LOD2",
+        "fbx": "dump-truck-v1-lod0_LOD2.fbx",
+        "fbx_bytes": 579164,
+        "triangles": 9490,
+        "decimate_ratio": 0.2
+      }
+    ],
+    "status": "converted"
+  },
+  {
+    "source": "tipper-truck.glb",
+    "fbx": "tipper-truck.fbx",
+    "fbx_bytes": 4994268,
+    "objects": 12,
+    "mesh_objects": 12,
+    "materials": 67,
+    "textures_loaded": 26,
+    "ktx2_textures_transcoded_to_png": 0,
+    "lods": [
+      {
+        "name": "LOD1",
+        "fbx": "tipper-truck_LOD1.fbx",
+        "fbx_bytes": 2831068,
+        "triangles": 79636,
+        "decimate_ratio": 0.5
+      },
+      {
+        "name": "LOD2",
+        "fbx": "tipper-truck_LOD2.fbx",
+        "fbx_bytes": 1501948,
+        "triangles": 31849,
+        "decimate_ratio": 0.2
+      }
+    ],
+    "status": "converted"
+  }
+]

@@ -1,0 +1,3662 @@
+{
+  "schema_version": 1,
+  "coordinate_system": "Blender world coordinates in metres before FBX axis conversion",
+  "models": [
+    {
+      "source": "dump-truck-v1-lod0.glb",
+      "fbx": "dump-truck-v1-lod0.fbx",
+      "scene_objects": [
+        {
+          "name": "bed",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "dump_body",
+          "local_location": [
+            0.0,
+            3.9,
+            1.48
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              3.9
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.48
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "bed_mesh",
+          "type": "MESH",
+          "parent": "bed",
+          "role_hint": "dump_body",
+          "local_location": [
+            0.0,
+            -2.72163,
+            0.849887
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            3.331374,
+            3.331374,
+            3.331374
+          ],
+          "world_matrix": [
+            [
+              3.331374,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              3.331374,
+              0.0,
+              1.17837
+            ],
+            [
+              0.0,
+              0.0,
+              3.331374,
+              2.329886
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            3.06002,
+            6.662748,
+            2.059602
+          ],
+          "world_bounds_min": [
+            -1.53001,
+            -2.153004,
+            1.300085
+          ],
+          "world_bounds_max": [
+            1.53001,
+            4.509744,
+            3.359687
+          ],
+          "vertices": 3164,
+          "polygons": 2672,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "body",
+          "type": "MESH",
+          "parent": "dump-truck",
+          "role_hint": "dump_body",
+          "local_location": [
+            0.0,
+            1.305,
+            0.925
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            2.805,
+            2.805,
+            2.805
+          ],
+          "world_matrix": [
+            [
+              2.805,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              2.805,
+              0.0,
+              1.305
+            ],
+            [
+              0.0,
+              0.0,
+              2.805,
+              0.925
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            2.799778,
+            5.61,
+            1.149839
+          ],
+          "world_bounds_min": [
+            -1.399889,
+            -1.5,
+            0.350081
+          ],
+          "world_bounds_max": [
+            1.399889,
+            4.11,
+            1.499919
+          ],
+          "vertices": 1824,
+          "polygons": 1652,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "door_cab",
+          "type": "EMPTY",
+          "parent": "front_frame",
+          "role_hint": "other",
+          "local_location": [
+            0.88,
+            -1.45,
+            1.42
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.88
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -3.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              2.47
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "door_cab_fittings",
+          "type": "MESH",
+          "parent": "door_cab",
+          "role_hint": "other",
+          "local_location": [
+            -0.015,
+            0.44375,
+            0.215
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.535,
+            0.535,
+            0.535
+          ],
+          "world_matrix": [
+            [
+              0.535,
+              0.0,
+              0.0,
+              0.865
+            ],
+            [
+              0.0,
+              0.535,
+              0.0,
+              -2.55625
+            ],
+            [
+              0.0,
+              0.0,
+              0.535,
+              2.685
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.827571,
+            1.07
+          ],
+          "world_bounds_min": [
+            0.865,
+            -2.970036,
+            2.15
+          ],
+          "world_bounds_max": [
+            0.865,
+            -2.142465,
+            3.22
+          ],
+          "vertices": 4,
+          "polygons": 2,
+          "materials": [
+            "glass"
+          ]
+        },
+        {
+          "name": "door_cab_mesh",
+          "type": "MESH",
+          "parent": "door_cab",
+          "role_hint": "other",
+          "local_location": [
+            -0.0165,
+            0.44375,
+            0.01
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.81,
+            0.81,
+            0.81
+          ],
+          "world_matrix": [
+            [
+              0.81,
+              0.0,
+              0.0,
+              0.8635
+            ],
+            [
+              0.0,
+              0.81,
+              0.0,
+              -2.55625
+            ],
+            [
+              0.0,
+              0.0,
+              0.81,
+              2.48
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.056955,
+            0.937481,
+            1.62
+          ],
+          "world_bounds_min": [
+            0.835023,
+            -3.024991,
+            1.67
+          ],
+          "world_bounds_max": [
+            0.891977,
+            -2.08751,
+            3.29
+          ],
+          "vertices": 600,
+          "polygons": 660,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "dump-truck",
+          "type": "EMPTY",
+          "parent": null,
+          "role_hint": "dump_body",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "fittings",
+          "type": "MESH",
+          "parent": "dump-truck",
+          "role_hint": "other",
+          "local_location": [
+            0.0,
+            4.111,
+            1.1
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.7738,
+            0.7738,
+            0.7738
+          ],
+          "world_matrix": [
+            [
+              0.7738,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.7738,
+              0.0,
+              4.111
+            ],
+            [
+              0.0,
+              0.0,
+              0.7738,
+              1.1
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            1.5476,
+            0.010013,
+            0.075002
+          ],
+          "world_bounds_min": [
+            -0.7738,
+            4.105994,
+            1.062499
+          ],
+          "world_bounds_max": [
+            0.7738,
+            4.116006,
+            1.137501
+          ],
+          "vertices": 48,
+          "polygons": 24,
+          "materials": [
+            "red"
+          ]
+        },
+        {
+          "name": "front_frame",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            -1.55,
+            1.05
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.55
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.05
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "front_frame_fittings",
+          "type": "MESH",
+          "parent": "front_frame",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            -1.72,
+            1.2025
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.566,
+            1.566,
+            1.566
+          ],
+          "world_matrix": [
+            [
+              1.566,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.566,
+              0.0,
+              -3.27
+            ],
+            [
+              0.0,
+              0.0,
+              1.566,
+              2.2525
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            2.740106,
+            3.132,
+            2.694991
+          ],
+          "world_bounds_min": [
+            -1.370053,
+            -4.836,
+            0.905005
+          ],
+          "world_bounds_max": [
+            1.370053,
+            -1.704,
+            3.599995
+          ],
+          "vertices": 368,
+          "polygons": 212,
+          "materials": [
+            "lamp",
+            "beacon",
+            "glass",
+            "red",
+            "screen",
+            "mirror"
+          ]
+        },
+        {
+          "name": "front_frame_mesh",
+          "type": "MESH",
+          "parent": "front_frame",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.125,
+            -1.59,
+            0.992635
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.7,
+            1.7,
+            1.7
+          ],
+          "world_matrix": [
+            [
+              1.7,
+              0.0,
+              0.0,
+              0.125
+            ],
+            [
+              0.0,
+              1.7,
+              0.0,
+              -3.14
+            ],
+            [
+              0.0,
+              0.0,
+              1.7,
+              2.042635
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            3.170062,
+            3.400001,
+            3.085391
+          ],
+          "world_bounds_min": [
+            -1.460031,
+            -4.840001,
+            0.49994
+          ],
+          "world_bounds_max": [
+            1.710031,
+            -1.44,
+            3.585331
+          ],
+          "vertices": 7496,
+          "polygons": 6204,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "hoist_ram_L_barrel",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.62,
+            -0.72,
+            1.2
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.62
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.72
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.2
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "hoist_ram_L_barrel_mesh",
+          "type": "MESH",
+          "parent": "hoist_ram_L_barrel",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            0.395652,
+            0.037828
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.48827,
+            0.48827,
+            0.48827
+          ],
+          "world_matrix": [
+            [
+              0.48827,
+              0.0,
+              0.0,
+              0.62
+            ],
+            [
+              0.0,
+              0.48827,
+              0.0,
+              -0.324348
+            ],
+            [
+              0.0,
+              0.0,
+              0.48827,
+              1.237828
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.223996,
+            0.976541,
+            0.328096
+          ],
+          "world_bounds_min": [
+            0.508002,
+            -0.812618,
+            1.07378
+          ],
+          "world_bounds_max": [
+            0.731998,
+            0.163923,
+            1.401876
+          ],
+          "vertices": 376,
+          "polygons": 300,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "hoist_ram_L_rod",
+          "type": "EMPTY",
+          "parent": "bed",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.62,
+            -3.2,
+            -0.12
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.62
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.7
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.36
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "hoist_ram_L_rod_fittings",
+          "type": "MESH",
+          "parent": "hoist_ram_L_rod",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            -0.474087,
+            -0.053418
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.378019,
+            0.378019,
+            0.378019
+          ],
+          "world_matrix": [
+            [
+              0.378019,
+              0.0,
+              0.0,
+              0.62
+            ],
+            [
+              0.0,
+              0.378019,
+              0.0,
+              0.225913
+            ],
+            [
+              0.0,
+              0.0,
+              0.378019,
+              1.306582
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.126718,
+            0.756038,
+            0.212757
+          ],
+          "world_bounds_min": [
+            0.556641,
+            -0.152106,
+            1.200203
+          ],
+          "world_bounds_max": [
+            0.683359,
+            0.603932,
+            1.41296
+          ],
+          "vertices": 56,
+          "polygons": 52,
+          "materials": [
+            "chrome"
+          ]
+        },
+        {
+          "name": "hoist_ram_L_rod_mesh",
+          "type": "MESH",
+          "parent": "hoist_ram_L_rod",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            -0.020825,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.128554,
+            0.128554,
+            0.128554
+          ],
+          "world_matrix": [
+            [
+              0.128554,
+              0.0,
+              0.0,
+              0.62
+            ],
+            [
+              0.0,
+              0.128554,
+              0.0,
+              0.679175
+            ],
+            [
+              0.0,
+              0.0,
+              0.128554,
+              1.36
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.168999,
+            0.257108,
+            0.221014
+          ],
+          "world_bounds_min": [
+            0.5355,
+            0.550621,
+            1.249493
+          ],
+          "world_bounds_max": [
+            0.7045,
+            0.80773,
+            1.470507
+          ],
+          "vertices": 88,
+          "polygons": 64,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "hoist_ram_R_barrel",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "hydraulic",
+          "local_location": [
+            -0.62,
+            -0.72,
+            1.2
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -0.62
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.72
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.2
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "hoist_ram_R_barrel_mesh",
+          "type": "MESH",
+          "parent": "hoist_ram_R_barrel",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            0.395652,
+            0.037828
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.48827,
+            0.48827,
+            0.48827
+          ],
+          "world_matrix": [
+            [
+              0.48827,
+              0.0,
+              0.0,
+              -0.62
+            ],
+            [
+              0.0,
+              0.48827,
+              0.0,
+              -0.324348
+            ],
+            [
+              0.0,
+              0.0,
+              0.48827,
+              1.237828
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.223996,
+            0.976541,
+            0.328096
+          ],
+          "world_bounds_min": [
+            -0.731998,
+            -0.812618,
+            1.07378
+          ],
+          "world_bounds_max": [
+            -0.508002,
+            0.163923,
+            1.401876
+          ],
+          "vertices": 376,
+          "polygons": 300,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "hoist_ram_R_rod",
+          "type": "EMPTY",
+          "parent": "bed",
+          "role_hint": "hydraulic",
+          "local_location": [
+            -0.62,
+            -3.2,
+            -0.12
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -0.62
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.7
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.36
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "hoist_ram_R_rod_fittings",
+          "type": "MESH",
+          "parent": "hoist_ram_R_rod",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            -0.474087,
+            -0.053418
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.378019,
+            0.378019,
+            0.378019
+          ],
+          "world_matrix": [
+            [
+              0.378019,
+              0.0,
+              0.0,
+              -0.62
+            ],
+            [
+              0.0,
+              0.378019,
+              0.0,
+              0.225913
+            ],
+            [
+              0.0,
+              0.0,
+              0.378019,
+              1.306582
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.126718,
+            0.756038,
+            0.212757
+          ],
+          "world_bounds_min": [
+            -0.683359,
+            -0.152106,
+            1.200203
+          ],
+          "world_bounds_max": [
+            -0.556641,
+            0.603932,
+            1.41296
+          ],
+          "vertices": 56,
+          "polygons": 52,
+          "materials": [
+            "chrome"
+          ]
+        },
+        {
+          "name": "hoist_ram_R_rod_mesh",
+          "type": "MESH",
+          "parent": "hoist_ram_R_rod",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            -0.020825,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.128554,
+            0.128554,
+            0.128554
+          ],
+          "world_matrix": [
+            [
+              0.128554,
+              0.0,
+              0.0,
+              -0.62
+            ],
+            [
+              0.0,
+              0.128554,
+              0.0,
+              0.679175
+            ],
+            [
+              0.0,
+              0.0,
+              0.128554,
+              1.36
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.168999,
+            0.257108,
+            0.221014
+          ],
+          "world_bounds_min": [
+            -0.7045,
+            0.550621,
+            1.249493
+          ],
+          "world_bounds_max": [
+            -0.5355,
+            0.80773,
+            1.470507
+          ],
+          "vertices": 88,
+          "polygons": 64,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "steer_ram_L_barrel",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.55,
+            -1.05,
+            1.08
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.55
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.05
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "steer_ram_L_barrel_mesh",
+          "type": "MESH",
+          "parent": "steer_ram_L_barrel",
+          "role_hint": "hydraulic",
+          "local_location": [
+            -0.03875,
+            -0.28709,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.34409,
+            0.34409,
+            0.34409
+          ],
+          "world_matrix": [
+            [
+              0.34409,
+              0.0,
+              0.0,
+              0.51125
+            ],
+            [
+              0.0,
+              0.34409,
+              0.0,
+              -1.33709
+            ],
+            [
+              0.0,
+              0.0,
+              0.34409,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.204415,
+            0.688181,
+            0.134414
+          ],
+          "world_bounds_min": [
+            0.409042,
+            -1.681181,
+            1.012793
+          ],
+          "world_bounds_max": [
+            0.613457,
+            -0.993,
+            1.147207
+          ],
+          "vertices": 376,
+          "polygons": 300,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "steer_ram_L_rod",
+          "type": "EMPTY",
+          "parent": "front_frame",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.48,
+            -0.55,
+            0.03
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.48
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -2.1
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "steer_ram_L_rod_fittings",
+          "type": "MESH",
+          "parent": "steer_ram_L_rod",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.026194,
+            0.392902,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.331638,
+            0.331638,
+            0.331638
+          ],
+          "world_matrix": [
+            [
+              0.331638,
+              0.0,
+              0.0,
+              0.506194
+            ],
+            [
+              0.0,
+              0.331638,
+              0.0,
+              -1.707098
+            ],
+            [
+              0.0,
+              0.0,
+              0.331638,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.121696,
+            0.663276,
+            0.079997
+          ],
+          "world_bounds_min": [
+            0.445345,
+            -2.038736,
+            1.040001
+          ],
+          "world_bounds_max": [
+            0.567042,
+            -1.37546,
+            1.119999
+          ],
+          "vertices": 56,
+          "polygons": 52,
+          "materials": [
+            "chrome"
+          ]
+        },
+        {
+          "name": "steer_ram_L_rod_mesh",
+          "type": "MESH",
+          "parent": "steer_ram_L_rod",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            0.011233,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.079233,
+            0.079233,
+            0.079233
+          ],
+          "world_matrix": [
+            [
+              0.079233,
+              0.0,
+              0.0,
+              0.48
+            ],
+            [
+              0.0,
+              0.079233,
+              0.0,
+              -2.088767
+            ],
+            [
+              0.0,
+              0.0,
+              0.079233,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.132602,
+            0.158466,
+            0.104006
+          ],
+          "world_bounds_min": [
+            0.413699,
+            -2.168,
+            1.027997
+          ],
+          "world_bounds_max": [
+            0.546301,
+            -2.009534,
+            1.132003
+          ],
+          "vertices": 88,
+          "polygons": 64,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "steer_ram_R_barrel",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "hydraulic",
+          "local_location": [
+            -0.55,
+            -1.05,
+            1.08
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -0.55
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.05
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "steer_ram_R_barrel_mesh",
+          "type": "MESH",
+          "parent": "steer_ram_R_barrel",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.002209,
+            -0.28709,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.34409,
+            0.34409,
+            0.34409
+          ],
+          "world_matrix": [
+            [
+              0.34409,
+              0.0,
+              0.0,
+              -0.547791
+            ],
+            [
+              0.0,
+              0.34409,
+              0.0,
+              -1.33709
+            ],
+            [
+              0.0,
+              0.0,
+              0.34409,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.203995,
+            0.688181,
+            0.134414
+          ],
+          "world_bounds_min": [
+            -0.649789,
+            -1.681181,
+            1.012793
+          ],
+          "world_bounds_max": [
+            -0.445794,
+            -0.993,
+            1.147207
+          ],
+          "vertices": 376,
+          "polygons": 300,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "steer_ram_R_rod",
+          "type": "EMPTY",
+          "parent": "front_frame",
+          "role_hint": "hydraulic",
+          "local_location": [
+            -0.48,
+            -0.55,
+            0.03
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -0.48
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -2.1
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "steer_ram_R_rod_fittings",
+          "type": "MESH",
+          "parent": "steer_ram_R_rod",
+          "role_hint": "hydraulic",
+          "local_location": [
+            -0.026194,
+            0.392902,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.331638,
+            0.331638,
+            0.331638
+          ],
+          "world_matrix": [
+            [
+              0.331638,
+              0.0,
+              0.0,
+              -0.506194
+            ],
+            [
+              0.0,
+              0.331638,
+              0.0,
+              -1.707098
+            ],
+            [
+              0.0,
+              0.0,
+              0.331638,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.121696,
+            0.663276,
+            0.079997
+          ],
+          "world_bounds_min": [
+            -0.567042,
+            -2.038736,
+            1.040001
+          ],
+          "world_bounds_max": [
+            -0.445345,
+            -1.37546,
+            1.119999
+          ],
+          "vertices": 56,
+          "polygons": 52,
+          "materials": [
+            "chrome"
+          ]
+        },
+        {
+          "name": "steer_ram_R_rod_mesh",
+          "type": "MESH",
+          "parent": "steer_ram_R_rod",
+          "role_hint": "hydraulic",
+          "local_location": [
+            0.0,
+            0.011233,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.079233,
+            0.079233,
+            0.079233
+          ],
+          "world_matrix": [
+            [
+              0.079233,
+              0.0,
+              0.0,
+              -0.48
+            ],
+            [
+              0.0,
+              0.079233,
+              0.0,
+              -2.088767
+            ],
+            [
+              0.0,
+              0.0,
+              0.079233,
+              1.08
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.132602,
+            0.158466,
+            0.104006
+          ],
+          "world_bounds_min": [
+            -0.546301,
+            -2.168,
+            1.027997
+          ],
+          "world_bounds_max": [
+            -0.413699,
+            -2.009534,
+            1.132003
+          ],
+          "vertices": 88,
+          "polygons": 64,
+          "materials": [
+            "dump-truck_body0"
+          ]
+        },
+        {
+          "name": "wheel_FL",
+          "type": "EMPTY",
+          "parent": "front_frame",
+          "role_hint": "wheel",
+          "local_location": [
+            1.08,
+            -1.75,
+            -0.25
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              1.08
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -3.3
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "wheel_FL_mesh",
+          "type": "MESH",
+          "parent": "wheel_FL",
+          "role_hint": "wheel",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.83,
+            0.83,
+            0.83
+          ],
+          "world_matrix": [
+            [
+              0.83,
+              0.0,
+              0.0,
+              1.08
+            ],
+            [
+              0.0,
+              0.83,
+              0.0,
+              -3.3
+            ],
+            [
+              0.0,
+              0.0,
+              0.83,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.679917,
+            1.66,
+            1.66
+          ],
+          "world_bounds_min": [
+            0.740041,
+            -4.13,
+            -0.03
+          ],
+          "world_bounds_max": [
+            1.419959,
+            -2.47,
+            1.63
+          ],
+          "vertices": 5149,
+          "polygons": 5716,
+          "materials": [
+            "tyre",
+            "rim",
+            "bolt"
+          ]
+        },
+        {
+          "name": "wheel_FR",
+          "type": "EMPTY",
+          "parent": "front_frame",
+          "role_hint": "wheel",
+          "local_location": [
+            -1.08,
+            -1.75,
+            -0.25
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -1.08
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -3.3
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "wheel_FR_mesh",
+          "type": "MESH",
+          "parent": "wheel_FR",
+          "role_hint": "wheel",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.83,
+            0.83,
+            0.83
+          ],
+          "world_matrix": [
+            [
+              0.83,
+              0.0,
+              0.0,
+              -1.08
+            ],
+            [
+              0.0,
+              0.83,
+              0.0,
+              -3.3
+            ],
+            [
+              0.0,
+              0.0,
+              0.83,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.679917,
+            1.66,
+            1.66
+          ],
+          "world_bounds_min": [
+            -1.419959,
+            -4.13,
+            -0.03
+          ],
+          "world_bounds_max": [
+            -0.740041,
+            -2.47,
+            1.63
+          ],
+          "vertices": 5149,
+          "polygons": 5716,
+          "materials": [
+            "tyre",
+            "rim",
+            "bolt"
+          ]
+        },
+        {
+          "name": "wheel_ML",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "wheel",
+          "local_location": [
+            1.08,
+            1.05,
+            0.8
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              1.08
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.05
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "wheel_ML_mesh",
+          "type": "MESH",
+          "parent": "wheel_ML",
+          "role_hint": "wheel",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.83,
+            0.83,
+            0.83
+          ],
+          "world_matrix": [
+            [
+              0.83,
+              0.0,
+              0.0,
+              1.08
+            ],
+            [
+              0.0,
+              0.83,
+              0.0,
+              1.05
+            ],
+            [
+              0.0,
+              0.0,
+              0.83,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.679917,
+            1.66,
+            1.66
+          ],
+          "world_bounds_min": [
+            0.740041,
+            0.22,
+            -0.03
+          ],
+          "world_bounds_max": [
+            1.419959,
+            1.88,
+            1.63
+          ],
+          "vertices": 5149,
+          "polygons": 5716,
+          "materials": [
+            "tyre",
+            "rim",
+            "bolt"
+          ]
+        },
+        {
+          "name": "wheel_MR",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "wheel",
+          "local_location": [
+            -1.08,
+            1.05,
+            0.8
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -1.08
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.05
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "wheel_MR_mesh",
+          "type": "MESH",
+          "parent": "wheel_MR",
+          "role_hint": "wheel",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.83,
+            0.83,
+            0.83
+          ],
+          "world_matrix": [
+            [
+              0.83,
+              0.0,
+              0.0,
+              -1.08
+            ],
+            [
+              0.0,
+              0.83,
+              0.0,
+              1.05
+            ],
+            [
+              0.0,
+              0.0,
+              0.83,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.679917,
+            1.66,
+            1.66
+          ],
+          "world_bounds_min": [
+            -1.419959,
+            0.22,
+            -0.03
+          ],
+          "world_bounds_max": [
+            -0.740041,
+            1.88,
+            1.63
+          ],
+          "vertices": 5149,
+          "polygons": 5716,
+          "materials": [
+            "tyre",
+            "rim",
+            "bolt"
+          ]
+        },
+        {
+          "name": "wheel_RL",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "wheel",
+          "local_location": [
+            1.08,
+            2.75,
+            0.8
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              1.08
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              2.75
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "wheel_RL_mesh",
+          "type": "MESH",
+          "parent": "wheel_RL",
+          "role_hint": "wheel",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.83,
+            0.83,
+            0.83
+          ],
+          "world_matrix": [
+            [
+              0.83,
+              0.0,
+              0.0,
+              1.08
+            ],
+            [
+              0.0,
+              0.83,
+              0.0,
+              2.75
+            ],
+            [
+              0.0,
+              0.0,
+              0.83,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.679917,
+            1.66,
+            1.66
+          ],
+          "world_bounds_min": [
+            0.740041,
+            1.92,
+            -0.03
+          ],
+          "world_bounds_max": [
+            1.419959,
+            3.58,
+            1.63
+          ],
+          "vertices": 5149,
+          "polygons": 5716,
+          "materials": [
+            "tyre",
+            "rim",
+            "bolt"
+          ]
+        },
+        {
+          "name": "wheel_RR",
+          "type": "EMPTY",
+          "parent": "dump-truck",
+          "role_hint": "wheel",
+          "local_location": [
+            -1.08,
+            2.75,
+            0.8
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -1.08
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              2.75
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "world_bounds_min": null,
+          "world_bounds_max": null,
+          "vertices": 0,
+          "polygons": 0,
+          "materials": []
+        },
+        {
+          "name": "wheel_RR_mesh",
+          "type": "MESH",
+          "parent": "wheel_RR",
+          "role_hint": "wheel",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            0.83,
+            0.83,
+            0.83
+          ],
+          "world_matrix": [
+            [
+              0.83,
+              0.0,
+              0.0,
+              -1.08
+            ],
+            [
+              0.0,
+              0.83,
+              0.0,
+              2.75
+            ],
+            [
+              0.0,
+              0.0,
+              0.83,
+              0.8
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.679917,
+            1.66,
+            1.66
+          ],
+          "world_bounds_min": [
+            -1.419959,
+            1.92,
+            -0.03
+          ],
+          "world_bounds_max": [
+            -0.740041,
+            3.58,
+            1.63
+          ],
+          "vertices": 5149,
+          "polygons": 5716,
+          "materials": [
+            "tyre",
+            "rim",
+            "bolt"
+          ]
+        }
+      ],
+      "mesh_object_count": 25,
+      "material_count": 11,
+      "loaded_image_count": 4
+    },
+    {
+      "source": "tipper-truck.glb",
+      "fbx": "tipper-truck.fbx",
+      "scene_objects": [
+        {
+          "name": "Bed",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "dump_body",
+          "local_location": [
+            0.0,
+            3.83,
+            1.1
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              3.83
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              1.1
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            2.608,
+            6.05,
+            1.758937
+          ],
+          "world_bounds_min": [
+            -1.304,
+            -2.08,
+            1.031063
+          ],
+          "world_bounds_max": [
+            1.304,
+            3.97,
+            2.79
+          ],
+          "vertices": 7762,
+          "polygons": 4012,
+          "materials": [
+            "Plastic",
+            "Steel",
+            "Reflector_Amber",
+            "Conspicuity",
+            "Bed_Grey",
+            "Bed_Steel"
+          ]
+        },
+        {
+          "name": "Body",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "dump_body",
+          "local_location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            3.12,
+            8.038157,
+            3.072
+          ],
+          "world_bounds_min": [
+            -1.56,
+            -4.024158,
+            0.14
+          ],
+          "world_bounds_max": [
+            1.56,
+            4.014,
+            3.212
+          ],
+          "vertices": 74648,
+          "polygons": 65718,
+          "materials": [
+            "Paint_Orange",
+            "Gap",
+            "Under",
+            "Seal",
+            "Plastic",
+            "Rubber",
+            "Wiper",
+            "Handle_Cup",
+            "Visor",
+            "Glass",
+            "Glass_Dark",
+            "Frit",
+            "Chrome",
+            "Alu",
+            "Steel",
+            "Bolt",
+            "Cast",
+            "Chassis",
+            "Axle",
+            "Engine",
+            "Spring",
+            "Damper",
+            "Strap",
+            "Step",
+            "Lens",
+            "Lamp_Black",
+            "Lamp_Wall",
+            "Lamp_Chrome",
+            "Lamp_Red",
+            "LED",
+            "Lamp_Amber",
+            "Lens_Dim",
+            "Projector",
+            "Beacon",
+            "Grille",
+            "Mirror",
+            "Mirror_Case",
+            "Plate",
+            "Plate_Back",
+            "Trim",
+            "Trim_Grey",
+            "Skin",
+            "Carpet",
+            "Headliner",
+            "Seat",
+            "Seat_Insert",
+            "Screens",
+            "Screen_Edge",
+            "Belt_Red",
+            "Pedal",
+            "Hydraulic",
+            "Crane_Dark",
+            "Hose_Black"
+          ]
+        },
+        {
+          "name": "Steering_Wheel",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            0.66,
+            -3.17,
+            1.74
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.66
+            ],
+            [
+              0.0,
+              0.848048,
+              -0.529919,
+              -3.17
+            ],
+            [
+              0.0,
+              0.529919,
+              0.848048,
+              1.74
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.482,
+            0.0635,
+            0.482
+          ],
+          "world_bounds_min": [
+            0.419,
+            -3.331633,
+            1.514424
+          ],
+          "world_bounds_max": [
+            0.901,
+            -3.02236,
+            1.956833
+          ],
+          "vertices": 1257,
+          "polygons": 1588,
+          "materials": [
+            "Chrome",
+            "Trim"
+          ]
+        },
+        {
+          "name": "Tailgate",
+          "type": "MESH",
+          "parent": "Bed",
+          "role_hint": "other",
+          "local_location": [
+            0.0,
+            0.13,
+            1.3
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              3.96
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              2.4
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            2.63,
+            0.22,
+            1.26
+          ],
+          "world_bounds_min": [
+            -1.315,
+            3.84,
+            1.26
+          ],
+          "world_bounds_max": [
+            1.315,
+            4.06,
+            2.52
+          ],
+          "vertices": 1707,
+          "polygons": 1084,
+          "materials": [
+            "Steel",
+            "Chevron",
+            "Bed_Grey"
+          ]
+        },
+        {
+          "name": "Wheel_1_Left",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            1.095,
+            -2.6,
+            0.52
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              1.095
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -2.6
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.52
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.349328,
+            1.04,
+            1.04
+          ],
+          "world_bounds_min": [
+            0.935672,
+            -3.12,
+            0.0
+          ],
+          "world_bounds_max": [
+            1.285,
+            -2.08,
+            1.04
+          ],
+          "vertices": 7191,
+          "polygons": 7910,
+          "materials": [
+            "Bolt",
+            "Rim_White",
+            "Hub",
+            "Nut",
+            "Disc",
+            "Tyre",
+            "Tread_Steer",
+            "Sidewall"
+          ]
+        },
+        {
+          "name": "Wheel_1_Right",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            -1.095,
+            -2.6,
+            0.52
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -1.095
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -2.6
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.52
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.349328,
+            1.04,
+            1.04
+          ],
+          "world_bounds_min": [
+            -1.285,
+            -3.12,
+            0.0
+          ],
+          "world_bounds_max": [
+            -0.935672,
+            -2.08,
+            1.04
+          ],
+          "vertices": 7191,
+          "polygons": 7910,
+          "materials": [
+            "Bolt",
+            "Rim_White",
+            "Hub",
+            "Nut",
+            "Disc",
+            "Tyre",
+            "Tread_Steer",
+            "Sidewall"
+          ]
+        },
+        {
+          "name": "Wheel_2_Left",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            1.095,
+            -0.75,
+            0.52
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              1.095
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.75
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.52
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.349328,
+            1.04,
+            1.04
+          ],
+          "world_bounds_min": [
+            0.935672,
+            -1.27,
+            0.0
+          ],
+          "world_bounds_max": [
+            1.285,
+            -0.23,
+            1.04
+          ],
+          "vertices": 7191,
+          "polygons": 7910,
+          "materials": [
+            "Bolt",
+            "Rim_White",
+            "Hub",
+            "Nut",
+            "Disc",
+            "Tyre",
+            "Tread_Steer",
+            "Sidewall"
+          ]
+        },
+        {
+          "name": "Wheel_2_Right",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            -1.095,
+            -0.75,
+            0.52
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -1.095
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.75
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.52
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.349328,
+            1.04,
+            1.04
+          ],
+          "world_bounds_min": [
+            -1.285,
+            -1.27,
+            0.0
+          ],
+          "world_bounds_max": [
+            -0.935672,
+            -0.23,
+            1.04
+          ],
+          "vertices": 7191,
+          "polygons": 7910,
+          "materials": [
+            "Bolt",
+            "Rim_White",
+            "Hub",
+            "Nut",
+            "Disc",
+            "Tyre",
+            "Tread_Steer",
+            "Sidewall"
+          ]
+        },
+        {
+          "name": "Wheel_3_Left",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            1.095,
+            1.75,
+            0.52
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              1.095
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.75
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.52
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.658655,
+            1.04,
+            1.04
+          ],
+          "world_bounds_min": [
+            0.595672,
+            1.23,
+            0.0
+          ],
+          "world_bounds_max": [
+            1.254328,
+            2.27,
+            1.04
+          ],
+          "vertices": 12298,
+          "polygons": 13808,
+          "materials": [
+            "Bolt",
+            "Rim_White",
+            "Hub",
+            "Nut",
+            "Drum",
+            "Tyre",
+            "Tread_Drive",
+            "Sidewall"
+          ]
+        },
+        {
+          "name": "Wheel_3_Right",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            -1.095,
+            1.75,
+            0.52
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -1.095
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.75
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.52
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.658655,
+            1.04,
+            1.04
+          ],
+          "world_bounds_min": [
+            -1.254328,
+            1.23,
+            0.0
+          ],
+          "world_bounds_max": [
+            -0.595672,
+            2.27,
+            1.04
+          ],
+          "vertices": 12298,
+          "polygons": 13808,
+          "materials": [
+            "Bolt",
+            "Rim_White",
+            "Hub",
+            "Nut",
+            "Drum",
+            "Tyre",
+            "Tread_Drive",
+            "Sidewall"
+          ]
+        },
+        {
+          "name": "Wheel_4_Left",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            1.095,
+            3.1,
+            0.52
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              1.095
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              3.1
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.52
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.658655,
+            1.04,
+            1.04
+          ],
+          "world_bounds_min": [
+            0.595672,
+            2.58,
+            0.0
+          ],
+          "world_bounds_max": [
+            1.254328,
+            3.62,
+            1.04
+          ],
+          "vertices": 12298,
+          "polygons": 13808,
+          "materials": [
+            "Bolt",
+            "Rim_White",
+            "Hub",
+            "Nut",
+            "Drum",
+            "Tyre",
+            "Tread_Drive",
+            "Sidewall"
+          ]
+        },
+        {
+          "name": "Wheel_4_Right",
+          "type": "MESH",
+          "parent": null,
+          "role_hint": "wheel",
+          "local_location": [
+            -1.095,
+            3.1,
+            0.52
+          ],
+          "local_rotation_euler": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "world_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -1.095
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              3.1
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.52
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "dimensions": [
+            0.658655,
+            1.04,
+            1.04
+          ],
+          "world_bounds_min": [
+            -1.254328,
+            2.58,
+            0.0
+          ],
+          "world_bounds_max": [
+            -0.595672,
+            3.62,
+            1.04
+          ],
+          "vertices": 12298,
+          "polygons": 13808,
+          "materials": [
+            "Bolt",
+            "Rim_White",
+            "Hub",
+            "Nut",
+            "Drum",
+            "Tyre",
+            "Tread_Drive",
+            "Sidewall"
+          ]
+        }
+      ],
+      "mesh_object_count": 12,
+      "material_count": 67,
+      "loaded_image_count": 26
+    }
+  ]
+}
