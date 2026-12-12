@@ -493,9 +493,67 @@ namespace HeavyHaulers.Tests
             File.WriteAllText(savePath, legacyJson);
 
             Assert.IsTrue(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error), error);
-            Assert.AreEqual(5, loaded.schemaVersion);
+            Assert.AreEqual(6, loaded.schemaVersion);
+            Assert.That(loaded.truckMaintenanceRecords, Is.Empty);
             Assert.AreEqual(string.Empty, loaded.ownedTrucks[0].vehicleStateJson);
             Assert.AreEqual("legacy-truck-001", loaded.activeTruckOwnershipId);
+        }
+
+        [Test]
+        public void TruckMaintenanceHistoryPersistsPerOwnershipRecordAndSurvivesReload()
+        {
+            GameObject systemObject = new GameObject("TruckMaintenanceHistorySaveTest");
+            GameObject reloadObject = new GameObject("TruckMaintenanceHistoryReloadTest");
+            try
+            {
+                CompanySaveSystem system = systemObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(system);
+                Assert.That(system.CreateNewCareer(25000L, "daf-1600-f218", out string createError), Is.True, createError);
+                string ownershipId = system.ActiveTruckOwnershipId;
+
+                Assert.That(system.TryRecordTruckMaintenance(
+                    ownershipId, true, false, 0.42f, 0.1f, 1250L, out string recordError), Is.True, recordError);
+                Assert.That(system.TruckMaintenanceRecords.Count, Is.EqualTo(1));
+                Assert.That(system.TruckMaintenanceRecords[0].truckId, Is.EqualTo("daf-1600-f218"));
+                Assert.That(system.TruckMaintenanceRecords[0].engineWearBefore01, Is.EqualTo(0.42f).Within(0.0001f));
+                Assert.That(system.TryRecordTruckMaintenance(
+                    "not-owned", false, true, 0f, 0.3f, 500L, out _), Is.False);
+
+                CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(reloaded);
+                Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                Assert.That(reloaded.TruckMaintenanceRecords.Count, Is.EqualTo(1));
+                TruckMaintenanceRecordSaveData record = reloaded.TruckMaintenanceRecords[0];
+                Assert.That(record.ownershipId, Is.EqualTo(ownershipId));
+                Assert.That(record.repairedEngine, Is.True);
+                Assert.That(record.repairedClutch, Is.False);
+                Assert.That(record.costFundUnits, Is.EqualTo(1250L));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(systemObject);
+                UnityEngine.Object.DestroyImmediate(reloadObject);
+            }
+        }
+
+        [Test]
+        public void VersionFiveCareerSaveMigratesToEmptyMaintenanceHistory()
+        {
+            Directory.CreateDirectory(directory);
+            string legacyJson = "{\\n" +
+                "  \\"schemaVersion\\": 5,\\n" +
+                "  \\"companyFunds\\": 5000,\\n" +
+                "  \\"activeTruckOwnershipId\\": \\"legacy-truck-001\\",\\n" +
+                "  \\"ownedTrucks\\": [{\\"ownershipId\\":\\"legacy-truck-001\\",\\"truckId\\":\\"daf-1600-f218\\",\\"acquisitionCost\\":0}],\\n" +
+                "  \\"completedContractIds\\": [],\\n" +
+                "  \\"materialStockpiles\\": []\\n" +
+                "}";
+            File.WriteAllText(savePath, legacyJson);
+
+            Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error), Is.True, error);
+            Assert.That(loaded.schemaVersion, Is.EqualTo(6));
+            Assert.That(loaded.truckMaintenanceRecords, Is.Empty);
+            Assert.That(loaded.ownedTrucks[0].ownershipId, Is.EqualTo("legacy-truck-001"));
         }
 
         [Test]
