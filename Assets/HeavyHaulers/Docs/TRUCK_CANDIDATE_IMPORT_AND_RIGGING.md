@@ -19,10 +19,11 @@ The clean conversion artifact contains only the two FBX files and conversion rep
 4. Select **Download, import and create visual prefabs**.
 5. The installer downloads the permanent release package into `Assets/HeavyHaulers/Vehicles/ExternalCandidates`.
 6. It imports FBX with animation disabled, materials externalized, mesh compression enabled and texture maximum size limited to 2048.
-7. It creates visual-only prefabs:
+7. It creates candidate rig prefabs:
    - `Tevy/Prefabs/Tevy_Visual.prefab`
    - `Vinish/Prefabs/Vinish_Visual.prefab`
-8. It classifies source-named wheel, dump-body, hydraulic and steering transforms in `TruckCandidateModelMarker`.
+8. It normalizes the source front direction to Unity +Z using the named front/rear wheel pairs.
+9. It creates one disabled `WheelCollider` anchor per wheel end, groups wheel transforms into three Tevy or four Vinish axles, and stores named dump-body/hydraulic/steering references in `TruckCandidateModelMarker` and `TruckCandidateRigDescriptor`.
 
 The permanent release is hosted in the public model-review repository. The importer does not require the owner to manually download, rename or copy model files.
 
@@ -32,15 +33,15 @@ The permanent release is hosted in the public model-review repository. The impor
 - KTX2/Basis Universal texture preprocessing.
 - FBX conversion and successful non-empty output checks.
 - A clean, FBX-only conversion artifact.
-- A Blender-generated model manifest for source hierarchy and transforms.
-- Unity Editor installer source and candidate metadata component.
-- Automatic visual prefab creation and source-name part classification logic.
+- A Blender-generated model manifest for source hierarchy, transforms, dimensions, mesh counts and material slots.
+- Unity Editor installer source and candidate metadata/rig descriptor components.
+- Automatic candidate prefab creation, forward-axis normalization, wheel-anchor generation, axle grouping and dump-body pivot setup.
 
 ## What is intentionally not fabricated
 
 The uploaded models are candidate meshes, not confirmed factory truck identities/build sheets. Do not infer engine, torque curve, gearbox ratios, axle drive layout, brake architecture, payload rating, fuel capacity or hydraulic PTO from a mesh. Keep the candidates out of `TruckPrefabCatalog` and the approved launch fleet until their exact truck identity and source specifications are confirmed.
 
-The visual prefabs produced by the installer are not drivable yet. The remaining Unity-side work is:
+The candidate prefabs produced by the installer are not drivable yet. Their WheelColliders are deliberately disabled because the exact vehicle mass, suspension and drive/brake specifications are not confirmed. The Vinish dump-body pivot is a rear-bottom geometry estimate; Tevy uses its separate source bed transform as a pivot candidate. The remaining Unity-side work is:
 
 - Verify scale, forward axis, imported material/texture appearance and bounds.
 - Confirm wheel transform centres/radii and axle grouping from the imported hierarchy.
