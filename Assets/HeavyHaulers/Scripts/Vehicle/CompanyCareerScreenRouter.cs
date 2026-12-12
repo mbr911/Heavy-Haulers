@@ -28,6 +28,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private GameObject loadingPanel;
         [SerializeField] private GameObject deliveryPanel;
         [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private GameObject drivingHudPanel;
         [SerializeField] private GameObject[] managedPanels;
 
         [Header("Navigation")]
@@ -147,6 +148,13 @@ namespace HeavyHaulers.Vehicle
 
         public void StartDriving()
         {
+            // The first release keeps the Atbara world and career UI in one scene.
+            if (drivingHudPanel != null)
+            {
+                ShowPanel(drivingHudPanel);
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(drivingSceneName) ||
                 !Application.CanStreamedLevelBeLoaded(drivingSceneName))
             {
@@ -155,6 +163,22 @@ namespace HeavyHaulers.Vehicle
             }
 
             SceneManager.LoadScene(drivingSceneName);
+        }
+
+        public void ConfigureDrivingHud(GameObject hudPanel)
+        {
+            drivingHudPanel = hudPanel;
+            if (hudPanel == null || managedPanels == null)
+                return;
+
+            for (int i = 0; i < managedPanels.Length; i++)
+                if (managedPanels[i] == hudPanel)
+                    return;
+
+            var updated = new GameObject[managedPanels.Length + 1];
+            System.Array.Copy(managedPanels, updated, managedPanels.Length);
+            updated[updated.Length - 1] = hudPanel;
+            managedPanels = updated;
         }
 
         private void ShowPanel(GameObject target)
