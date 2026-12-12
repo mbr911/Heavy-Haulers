@@ -28,6 +28,7 @@ The Atbara opening release must not ship as a silent driving simulator. Audio is
 - Loading loop and loading-complete one-shot hooks; delivery-complete confirmation hook.
 - Persistent independent engine, effects and ambience volume preferences; settings generator creates separate sliders.
 - World ambience layers can now be placed at local world emitters rather than all originating at the service object's origin.
+- `HeavyHaulersAudioImportSettings` applies 32 kHz Vorbis compressed-in-memory import defaults to curated files under `Audio/Runtime`, with mono conversion for `Spatial` and `OneShots` folders; source recordings remain untouched.
 
 These are code hooks only. No imported audio clip is assigned or shipped yet; the first Unity authoring pass must assign the acquired clips and configure emitter positions.
 
