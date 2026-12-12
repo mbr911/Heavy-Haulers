@@ -56,3 +56,17 @@ Use original recordings or assets with explicit commercial-use permission. Prese
 - [ ] Town, traffic, construction, quarry, workshop, wind and birds establish a living Atbara soundscape.
 - [ ] Audio categories, mute, pause/resume and distance attenuation work on Android.
 - [ ] Every shipped clip has verified commercial-use rights and a provenance entry.
+
+## Candidate sound sources reviewed (12 Dec 2026)
+
+These are candidate source recordings, not yet imported into the Unity project. Confirm the individual file page and licence again at acquisition time, then record the exact downloaded filename and checksum in the asset manifest.
+
+| Intended use | Candidate | Rights / limitations |
+|---|---|---|
+| Truck diesel running / road depot | [Truck Diesel Engine 17 — SFXMint](https://sfxmint.com/sounds/car-engine-start-17) | Page states CC0 1.0, commercial use, no attribution; short 8-second AI-generated effect, not a complete RPM-layered engine recording. |
+| Engine start | [Engine Start Truck 08 — SFXMint](https://sfxmint.com/sounds/truck-08) | Page states CC0 1.0 and commercial use; 3.9-second AI-generated starter effect. |
+| Idle loop candidate | [Diesel Truck Idling — Soundza](https://soundza.com/sound/diesel-truck-idling) | Page states CC0 and commercial use; 34-second WAV. Verify the original file metadata and licence page before bundling. |
+| Construction ambience | [Busy Construction Site 04 — SFXMint](https://sfxmint.com/sounds/construction-site-04) | Page states CC0 1.0 and commercial use; 7.4-second AI-generated ambience. |
+| Construction / city ambience texture | [Selekt Industrial Sound Lab](https://selektaudio.com/sound-lab/textures/industrial) | Catalogue labels samples CC0; select and verify each individual item before use. |
+
+The short SFXMint clips can provide initial feedback layers, but they are not a substitute for a convincing heavy-truck engine recording with independent idle, acceleration, deceleration and load layers. Do not loop a one-shot starter or a non-looping construction effect as if it were a continuous authentic recording.
