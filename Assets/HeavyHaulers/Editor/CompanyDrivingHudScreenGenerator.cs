@@ -33,8 +33,10 @@ namespace HeavyHaulers.Editor
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
+            Button cameraButton = CreateButton(root.transform, "CameraToggleButton", "CAM: EXTERNAL",
+                new Vector2(0.82f, 0.94f), new Vector2(160f, 58f));
             Button pauseButton = CreateButton(root.transform, "PauseButton", "PAUSE",
-                new Vector2(0.92f, 0.94f), new Vector2(112f, 58f));
+                new Vector2(0.95f, 0.94f), new Vector2(112f, 58f));
 
             RectTransform pausePanel = CreateRect("PausePanel", root.transform,
                 new Vector2(0.30f, 0.22f), new Vector2(0.70f, 0.78f),
@@ -186,8 +188,12 @@ namespace HeavyHaulers.Editor
                 SetObject(instance.GetComponent<DrivingPauseMenuController>(), "screenRouter", router);
             }
             TruckFollowCamera followCamera = Object.FindAnyObjectByType<TruckFollowCamera>();
+            Button generatedCameraButton = instance.transform.Find("CameraToggleButton") != null
+                ? instance.transform.Find("CameraToggleButton").GetComponent<Button>() : null;
             if (followCamera != null)
-                followCamera.Configure(garage);
+                followCamera.Configure(garage, generatedCameraButton);
+            else if (generatedCameraButton != null)
+                generatedCameraButton.interactable = false;
             NavigationMinimapHUD generatedMinimap = instance.GetComponent<NavigationMinimapHUD>();
             SetObject(generatedMinimap, "tracker", tracker);
             SetObject(generatedMinimap, "catalog", catalog);
