@@ -29,7 +29,7 @@ namespace HeavyHaulers.Editor
 
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
                 !EditorUtility.DisplayDialog("Regenerate Atbara MVP scene?",
-                    "The existing preview scene will be replaced. Continue?", "Replace", "Cancel"))
+                    "The existing Atbara MVP scene will be replaced. Continue?", "Replace", "Cancel"))
                 return;
 
             GenerateScene();
