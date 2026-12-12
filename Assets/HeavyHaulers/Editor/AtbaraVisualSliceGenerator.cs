@@ -268,7 +268,10 @@ namespace HeavyHaulers.Editor
             // All generated canvases start enabled; normalize the scene to the main menu before saving.
             var router = Object.FindAnyObjectByType<HeavyHaulers.Vehicle.CompanyCareerScreenRouter>();
             if (router != null)
+            {
+                router.RefreshBindings();
                 router.ShowMainMenu();
+            }
         }
 
         private static void AddSceneToBuildSettings(string path)
