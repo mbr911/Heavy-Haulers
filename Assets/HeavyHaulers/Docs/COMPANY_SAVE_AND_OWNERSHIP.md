@@ -67,3 +67,8 @@ The loader migrates v1 through v4 sequentially. In particular, v4 records receiv
 Edit Mode tests cover career serialization/migration, ownership validation, backup recovery, funds and stockpile transactions, contract progress/completion, vehicle-state validation, prefab-catalog validation and garage spawning/switching. They have **not** been run in Unity in this environment. C# delimiter checks were performed on the modified source files, but they are not a substitute for Unity compilation or Edit Mode tests.
 
 The repository still needs real production prefab assets, a prefab catalog asset, scene wiring and Unity/Android validation. Do not treat these source foundations as a built or playable APK.
+
+
+## Career bootstrap preflight
+
+`CompanyCareerBootstrap` now resolves the authoritative save, garage, contract board and delivery zones before loading or creating a career. It rejects missing truck-spawn dependencies and delivery zones without a contract board before changing career state. Initialization is idempotent after success, preventing a second call from spawning another active truck. Unity scene wiring and runtime behaviour still require the consolidated integration session.
