@@ -127,6 +127,8 @@ def validate_source_wiring() -> None:
             "Candidate installer does not cache Tevy hydraulic anchors before shared LOD reparenting.")
     require("WheelVisualBinding[] bindings" in validator and "visualRoots.Length != 3" in validator,
             "Candidate rig validator does not require all three wheel visual LODs.")
+    require("hydraulicVisual.BarrelAnchor" in validator and "actuator.BarrelVisual" in validator,
+            "Candidate rig validator does not verify Tevy and Vinish moving-part references.")
 
 
 def main() -> int:
