@@ -56,10 +56,12 @@ namespace HeavyHaulers.Editor
             CreateStreetDetails(metal, concrete, yellow);
             CreateLightingAndCamera();
 
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings(ScenePath);
             GenerateCompleteCareerUiInCurrentScene();
+
+            // Save after screen generation so every career panel and router binding is persisted.
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[Heavy Haulers] Generated the Atbara visual preview scene. Geometry is procedural placeholder content, not production GIS or licensed vehicle/building models.");
