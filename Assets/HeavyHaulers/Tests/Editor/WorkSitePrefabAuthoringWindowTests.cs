@@ -41,6 +41,7 @@ namespace HeavyHaulers.Tests
                 Assert.That(root.GetComponent<WorldWorkSiteIdentity>().AcceptsContractDeliveries, Is.True);
                 Assert.That(root.GetComponent<WorldWorkSiteRoadAccess>(), Is.Not.Null);
                 Assert.That(root.GetComponent<ContractDeliveryZone>(), Is.Not.Null);
+                Assert.That(root.GetComponent<WorkSiteConstructionProgress>(), Is.Not.Null);
                 Assert.That(root.GetComponent<MaterialLoadingStation>(), Is.Null);
             }
             finally
