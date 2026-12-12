@@ -133,7 +133,9 @@ def validate_candidate(name, config):
                 f"{name} LOD{lod_index}: unexpected baked animation data.")
 
         mesh_layout = {
-            canonical(obj.name): len(obj.material_slots)
+            canonical(obj.name): {
+                slot.material.name for slot in obj.material_slots if slot.material is not None
+            }
             for obj in objects if obj.type == "MESH"
         }
         if base_mesh_layout is None:
@@ -141,9 +143,10 @@ def validate_candidate(name, config):
         else:
             require(set(mesh_layout) == set(base_mesh_layout),
                     f"{name} LOD{lod_index}: mesh object names differ from LOD0; LOD material remapping would be incomplete.")
-            for mesh_name, slot_count in base_mesh_layout.items():
-                require(mesh_layout[mesh_name] == slot_count,
-                        f"{name} LOD{lod_index}: material slot count differs for {mesh_name}.")
+            for mesh_name, lod_material_names in mesh_layout.items():
+                missing_materials = lod_material_names - base_mesh_layout[mesh_name]
+                require(not missing_materials,
+                        f"{name} LOD{lod_index}: {mesh_name} uses materials absent from LOD0: {sorted(missing_materials)}.")
 
         triangles = mesh_triangles(objects)
         expected_triangles = None
