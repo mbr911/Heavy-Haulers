@@ -62,6 +62,16 @@ namespace HeavyHaulers.Editor
                         LOD[] lods = lodGroup.GetLODs();
                         if (lods.Length != 3 || lods.Any(lod => lod.renderers == null || lod.renderers.Length == 0))
                             issues.Add("Expected three populated LOD levels.");
+                        else
+                        {
+                            if (lods[0].renderers.Length != lods[1].renderers.Length ||
+                                lods[0].renderers.Length != lods[2].renderers.Length)
+                                issues.Add("LOD renderer counts differ; verify all moving parts exist at every detail level.");
+                            if (!(lods[0].screenRelativeTransitionHeight > lods[1].screenRelativeTransitionHeight &&
+                                  lods[1].screenRelativeTransitionHeight > lods[2].screenRelativeTransitionHeight &&
+                                  lods[2].screenRelativeTransitionHeight > 0f))
+                                issues.Add("LOD transition thresholds are not in descending order.");
+                        }
                     }
                     if (marker != null && marker.WheelMeshes.Length != expectedWheels)
                         issues.Add("Expected " + expectedWheels + " wheel mesh roots; found " + marker.WheelMeshes.Length + ".");
