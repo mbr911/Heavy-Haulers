@@ -187,6 +187,45 @@ namespace HeavyHaulers.Editor
             SetObject(binder, "steeringWheelTouchInput", steeringWheel);
             SetObject(binder, "pedalInput", pedals);
 
+            HudLayoutCustomizer layoutCustomizer = root.AddComponent<HudLayoutCustomizer>();
+            SerializedObject layoutData = new SerializedObject(layoutCustomizer);
+            SerializedProperty layoutControls = layoutData.FindProperty("controls");
+            RectTransform throttleRect = throttle.GetComponent<RectTransform>();
+            RectTransform brakeRect = brake.GetComponent<RectTransform>();
+            RectTransform clutchRect = clutch.GetComponent<RectTransform>();
+            layoutControls.arraySize = 15;
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(0), "steering_wheel",
+                steeringArea, steeringAreaImage, new Vector2(180f, 180f), new Vector2(420f, 420f));
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(1), "throttle",
+                throttleRect, throttle.GetComponent<Image>(), new Vector2(48f, 100f), new Vector2(180f, 420f));
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(2), "service_brake",
+                brakeRect, brake.GetComponent<Image>(), new Vector2(48f, 100f), new Vector2(180f, 420f));
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(3), "clutch",
+                clutchRect, clutch.GetComponent<Image>(), new Vector2(48f, 100f), new Vector2(180f, 420f));
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(4), "gear_up",
+                gearUp.GetComponent<RectTransform>(), gearUp.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(5), "gear_down",
+                gearDown.GetComponent<RectTransform>(), gearDown.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(6), "reverse",
+                reverse.GetComponent<RectTransform>(), reverse.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(7), "neutral",
+                neutral.GetComponent<RectTransform>(), neutral.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(8), "transmission_mode",
+                mode.GetComponent<RectTransform>(), mode.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(9), "dump_raise",
+                raise.GetComponent<RectTransform>(), raise.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(10), "dump_lower",
+                lower.GetComponent<RectTransform>(), lower.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(11), "parking_brake",
+                parking.GetComponent<RectTransform>(), parking.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(12), "camera_toggle",
+                cameraButton.GetComponent<RectTransform>(), cameraButton.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(13), "pause",
+                pauseButton.GetComponent<RectTransform>(), pauseButton.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(14), "navigation_minimap",
+                mapAnchor, null, new Vector2(120f, 120f), new Vector2(500f, 500f));
+            layoutData.ApplyModifiedPropertiesWithoutUndo();
+
             if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
                 GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
@@ -252,6 +291,19 @@ namespace HeavyHaulers.Editor
                 ? null
                 : AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(
                     AssetDatabase.GUIDToAssetPath(matches[0]));
+        }
+
+        private static void SetLayoutControl(SerializedProperty item, string id,
+            RectTransform target, Graphic graphic, Vector2 minimumSize = default, Vector2 maximumSize = default)
+        {
+            item.FindPropertyRelative("id").stringValue = id;
+            item.FindPropertyRelative("target").objectReferenceValue = target;
+            item.FindPropertyRelative("graphic").objectReferenceValue = graphic;
+            item.FindPropertyRelative("canvasGroup").objectReferenceValue = null;
+            item.FindPropertyRelative("minimumSize").vector2Value = minimumSize == default
+                ? new Vector2(48f, 48f) : minimumSize;
+            item.FindPropertyRelative("maximumSize").vector2Value = maximumSize == default
+                ? new Vector2(320f, 320f) : maximumSize;
         }
 
         private static void SetPedal(SerializedProperty item, TruckPedalKind kind, Slider slider)
