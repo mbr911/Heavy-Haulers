@@ -60,6 +60,7 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
+            RemoveOrphanedDeliverySessions();
             UnregisterAllDeliverySessions();
             completionRetryRequired = false;
             failedCompletionTruck = null;
