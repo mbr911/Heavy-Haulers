@@ -26,15 +26,15 @@ namespace HeavyHaulers.Audio
         [SerializeField, Min(0f)] private float fadeSpeed = 0.8f;
         [SerializeField] private Transform listenerTarget;
         [Header("Ambient traffic events")]
-        [SerializeField] private AudioClip[] distantVehiclePassByClips = new AudioClip[0];
-        [SerializeField, Min(1f)] private float vehiclePassByMinInterval = 55f;
-        [SerializeField, Min(1f)] private float vehiclePassByMaxInterval = 100f;
-        [SerializeField, Range(0f, 1f)] private float vehiclePassByVolume = 0.12f;
-        [SerializeField] private Vector3 vehiclePassByLocalPosition = new Vector3(95f, 1f, 30f);
-        [SerializeField, Min(10f)] private float vehiclePassByMaxDistance = 220f;
+        [SerializeField] private AudioClip[] distantTrafficEventClips = new AudioClip[0];
+        [SerializeField, Min(1f)] private float trafficEventMinInterval = 55f;
+        [SerializeField, Min(1f)] private float trafficEventMaxInterval = 100f;
+        [SerializeField, Range(0f, 1f)] private float trafficEventVolume = 0.12f;
+        [SerializeField] private Vector3 trafficEventLocalPosition = new Vector3(95f, 1f, 30f);
+        [SerializeField, Min(10f)] private float trafficEventMaxDistance = 220f;
 
-        private AudioSource vehiclePassBySource;
-        private float nextVehiclePassByTime;
+        private AudioSource trafficEventSource;
+        private float nextTrafficEventTime;
 
         private void Awake()
         {
@@ -61,21 +61,21 @@ namespace HeavyHaulers.Audio
                 if (layer.clip != null) layer.source.Play();
             }
 
-            if (distantVehiclePassByClips != null && distantVehiclePassByClips.Length > 0)
+            if (distantTrafficEventClips != null && distantTrafficEventClips.Length > 0)
             {
-                GameObject passByObject = new GameObject("Distant Heavy Vehicle Pass By");
+                GameObject passByObject = new GameObject("Distant Traffic Event");
                 passByObject.transform.SetParent(transform, false);
-                passByObject.transform.localPosition = vehiclePassByLocalPosition;
-                vehiclePassBySource = passByObject.AddComponent<AudioSource>();
-                vehiclePassBySource.playOnAwake = false;
-                vehiclePassBySource.volume = 1f;
-                vehiclePassBySource.dopplerLevel = 0f;
-                vehiclePassBySource.spatialBlend = 1f;
-                vehiclePassBySource.rolloffMode = AudioRolloffMode.Logarithmic;
-                vehiclePassBySource.minDistance = 22f;
-                vehiclePassBySource.maxDistance = Mathf.Max(30f, vehiclePassByMaxDistance);
-                nextVehiclePassByTime = Time.time + Random.Range(vehiclePassByMinInterval,
-                    Mathf.Max(vehiclePassByMinInterval, vehiclePassByMaxInterval));
+                passByObject.transform.localPosition = trafficEventLocalPosition;
+                trafficEventSource = passByObject.AddComponent<AudioSource>();
+                trafficEventSource.playOnAwake = false;
+                trafficEventSource.volume = 1f;
+                trafficEventSource.dopplerLevel = 0f;
+                trafficEventSource.spatialBlend = 1f;
+                trafficEventSource.rolloffMode = AudioRolloffMode.Logarithmic;
+                trafficEventSource.minDistance = 22f;
+                trafficEventSource.maxDistance = Mathf.Max(30f, trafficEventMaxDistance);
+                nextTrafficEventTime = Time.time + Random.Range(trafficEventMinInterval,
+                    Mathf.Max(trafficEventMinInterval, trafficEventMaxInterval));
             }
         }
 
@@ -98,16 +98,16 @@ namespace HeavyHaulers.Audio
                 if (layer.clip != null && !layer.source.isPlaying) layer.source.Play();
             }
 
-            if (vehiclePassBySource != null && Time.timeScale > 0f &&
-                Time.time >= nextVehiclePassByTime && !vehiclePassBySource.isPlaying)
+            if (trafficEventSource != null && Time.timeScale > 0f &&
+                Time.time >= nextTrafficEventTime && !trafficEventSource.isPlaying)
             {
-                int index = Random.Range(0, distantVehiclePassByClips.Length);
-                AudioClip clip = distantVehiclePassByClips[index];
+                int index = Random.Range(0, distantTrafficEventClips.Length);
+                AudioClip clip = distantTrafficEventClips[index];
                 if (clip != null)
-                    vehiclePassBySource.PlayOneShot(clip,
-                        vehiclePassByVolume * masterVolume * AudioCategoryPreferences.GetVolume(AudioCategory.Ambience));
-                nextVehiclePassByTime = Time.time + Random.Range(vehiclePassByMinInterval,
-                    Mathf.Max(vehiclePassByMinInterval, vehiclePassByMaxInterval));
+                    trafficEventSource.PlayOneShot(clip,
+                        trafficEventVolume * masterVolume * AudioCategoryPreferences.GetVolume(AudioCategory.Ambience));
+                nextTrafficEventTime = Time.time + Random.Range(trafficEventMinInterval,
+                    Mathf.Max(trafficEventMinInterval, trafficEventMaxInterval));
             }
         }
 

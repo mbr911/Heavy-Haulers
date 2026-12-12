@@ -838,10 +838,14 @@ namespace HeavyHaulers.Editor
             SetAmbienceLayer(layers.GetArrayElementAtIndex(4), "Atbara Day Insects",
                 "World/day_insects.mp3", 0.035f, 150f, 0.10f, new Vector3(5f, 0f, 25f));
 
-            SerializedProperty passByClips = data.FindProperty("distantVehiclePassByClips");
-            passByClips.arraySize = 1;
-            passByClips.GetArrayElementAtIndex(0).objectReferenceValue =
+            SerializedProperty trafficEvents = data.FindProperty("distantTrafficEventClips");
+            trafficEvents.arraySize = 3;
+            trafficEvents.GetArrayElementAtIndex(0).objectReferenceValue =
                 LoadAudio("Engine/heavy_diesel_pullaway.mp3");
+            trafficEvents.GetArrayElementAtIndex(1).objectReferenceValue =
+                LoadAudio("World/car_passing_distant.ogg");
+            trafficEvents.GetArrayElementAtIndex(2).objectReferenceValue =
+                LoadAudio("World/distant_car_horn.mp3");
 
             data.ApplyModifiedPropertiesWithoutUndo();
         }
