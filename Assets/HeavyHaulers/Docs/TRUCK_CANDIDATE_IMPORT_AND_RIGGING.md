@@ -49,7 +49,7 @@ Coordinates below are from the source GLB scene before FBX axis conversion. The 
 | Overall mesh bounds | 3.24 × 9.35 × 3.63 m | 3.12 × 8.084 × 3.212 m |
 | Source wheel-root names | FL/FR, ML/MR, RL/RR | Wheel_1 through Wheel_4, left/right |
 
-| Triangles LOD0 / LOD1 / LOD2 | 24,494 / 23,706 / 9,490 | 159,490 / 79,636 / 31,849 |
+| FBX triangles LOD0 / LOD1 / LOD2 (Blender 5.2.5 import) | 47,386 / 29,436 / 6,286 | 159,274 / 79,636 / 31,849 |
 
 Tevy's LOD1 stays close to LOD0 because most of its source parts are already small; its LOD2 reduces the mesh count substantially. Vinish receives the larger reduction at both lower levels. LOD thresholds are 58%, 28% and 8% screen-relative height.
 
@@ -66,6 +66,8 @@ Tevy's LOD1 stays close to LOD0 because most of its source parts are already sma
 - FBX conversion and successful non-empty output checks.
 - A clean FBX package with three geometry LODs per candidate, conversion report, hierarchy manifest, SHA-256 checksums and stable Unity .meta files.
 - A Blender-generated model manifest for source hierarchy, transforms, dimensions, mesh counts and material slots.
+- All six FBX LODs re-imported in Blender 5.2.5 LTS and structurally verified: Tevy has 43 objects/25 meshes and six wheel roots at every LOD; Vinish has 12 objects/12 meshes and eight wheel roots at every LOD. Required Tevy bed/front-frame/hoist/steering nodes and Vinish Body/Bed/Tailgate nodes were found in all three LODs.
+- A repeatable Blender-based FBX hierarchy validation step in GitHub Actions, in addition to checksum/package validation.
 - A standalone GitHub Actions candidate-package validator that verifies all six FBX files, SHA-256 coverage, conversion/LOD report consistency, required source nodes and multi-LOD wheel-sync source wiring; latest run passed without Unity.
 - Unity Editor installer, candidate metadata/rig descriptor components and a candidate scaffold validator.
 - Automatic candidate prefab creation, forward-axis normalization, three-level LODGroup setup with shared materials, wheel-anchor generation, one collider-to-visual binding per wheel end across all three LODs, axle-role mapping, Tevy articulation and hydraulic visuals, Vinish tailgate and procedural ram, and shared moving-part pivots.
