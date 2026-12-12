@@ -584,6 +584,8 @@ namespace HeavyHaulers.Editor
         {
             public string id;
             public string roleHint;
+            public bool steeringCandidate;
+            public bool driveCandidate;
             public List<Transform> wheels = new List<Transform>();
         }
 
