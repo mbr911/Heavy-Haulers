@@ -226,6 +226,8 @@ namespace HeavyHaulers.Vehicle
 
         private static string GetTruckDisplayName(string truckId)
         {
+            if (string.Equals(truckId, "daf-1600-f218", System.StringComparison.OrdinalIgnoreCase))
+                return "DAF 1600 F218 - MVP prototype";
             return TruckFleetSpecifications.TryGet(truckId, out TruckFleetSpecification specification)
                 ? specification.DisplayName
                 : truckId;
