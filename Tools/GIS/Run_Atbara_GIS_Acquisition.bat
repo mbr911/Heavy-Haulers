@@ -32,13 +32,16 @@ if errorlevel 1 goto failed
 where gdal_translate >nul 2>nul
 if errorlevel 1 goto failed
 echo.
-echo Starting one-time Atbara GIS acquisition. Keep this window open.
+echo Preparing Atbara GIS from the existing Temp\AtbaraGIS\source folder. Keep this window open.
+echo Existing source downloads are reused; missing inputs are downloaded automatically.
 echo.
 python "Tools\GIS\prepare_atbara_region.py"
 if errorlevel 1 goto failed
 echo.
-echo SUCCESS: %PROJECT_ROOT%\Temp\AtbaraGIS\processed\AtbaraGIS_Handoff.zip
-echo Upload this ZIP file to the Heavy Haulers ChatGPT conversation.
+echo SUCCESS: Atbara GIS source package is ready.
+echo Output: %PROJECT_ROOT%\Temp\AtbaraGIS\processed\AtbaraGIS_Handoff.zip
+echo Keep the ZIP and the full Temp\AtbaraGIS folder on this computer for the next local import step.
+echo No upload is required.
 pause
 exit /b 0
 :failed
