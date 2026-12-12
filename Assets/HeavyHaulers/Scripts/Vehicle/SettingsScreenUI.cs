@@ -22,6 +22,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button lowGraphicsButton;
         [SerializeField] private Button mediumGraphicsButton;
         [SerializeField] private Button highGraphicsButton;
+        [SerializeField] private Button ultraGraphicsButton;
 
         [Header("Sound")]
         [SerializeField] private Slider masterVolumeSlider;
@@ -109,6 +110,7 @@ namespace HeavyHaulers.Vehicle
         public void SelectLowGraphics() => ApplyGraphicsPreset(MobileGraphicsPreset.Low);
         public void SelectMediumGraphics() => ApplyGraphicsPreset(MobileGraphicsPreset.Medium);
         public void SelectHighGraphics() => ApplyGraphicsPreset(MobileGraphicsPreset.High);
+        public void SelectUltraGraphics() => ApplyGraphicsPreset(MobileGraphicsPreset.Ultra);
 
         public void SetMasterVolume(float value)
         {
@@ -187,6 +189,7 @@ namespace HeavyHaulers.Vehicle
             SetSelected(lowGraphicsButton, graphicsSettings.ActivePreset == MobileGraphicsPreset.Low);
             SetSelected(mediumGraphicsButton, graphicsSettings.ActivePreset == MobileGraphicsPreset.Medium);
             SetSelected(highGraphicsButton, graphicsSettings.ActivePreset == MobileGraphicsPreset.High);
+            SetSelected(ultraGraphicsButton, graphicsSettings.ActivePreset == MobileGraphicsPreset.Ultra);
         }
 
         private void RefreshLanguageSelection()
@@ -203,6 +206,7 @@ namespace HeavyHaulers.Vehicle
             SetButtonLabel(lowGraphicsButton, "Low");
             SetButtonLabel(mediumGraphicsButton, "Medium");
             SetButtonLabel(highGraphicsButton, "High");
+            SetButtonLabel(ultraGraphicsButton, "Ultra");
             SetButtonLabel(editLayoutButton, "Edit button layout");
             SetButtonLabel(closeLayoutButton, "Back");
             SetButtonLabel(resetLayoutButton, "Reset layout");
@@ -215,6 +219,7 @@ namespace HeavyHaulers.Vehicle
             if (lowGraphicsButton != null) lowGraphicsButton.onClick.AddListener(SelectLowGraphics);
             if (mediumGraphicsButton != null) mediumGraphicsButton.onClick.AddListener(SelectMediumGraphics);
             if (highGraphicsButton != null) highGraphicsButton.onClick.AddListener(SelectHighGraphics);
+            if (ultraGraphicsButton != null) ultraGraphicsButton.onClick.AddListener(SelectUltraGraphics);
             if (masterVolumeSlider != null) masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
             if (editLayoutButton != null) editLayoutButton.onClick.AddListener(OpenHudLayoutEditor);
             if (closeLayoutButton != null) closeLayoutButton.onClick.AddListener(CloseHudLayoutEditor);
@@ -228,6 +233,7 @@ namespace HeavyHaulers.Vehicle
             if (lowGraphicsButton != null) lowGraphicsButton.onClick.RemoveListener(SelectLowGraphics);
             if (mediumGraphicsButton != null) mediumGraphicsButton.onClick.RemoveListener(SelectMediumGraphics);
             if (highGraphicsButton != null) highGraphicsButton.onClick.RemoveListener(SelectHighGraphics);
+            if (ultraGraphicsButton != null) ultraGraphicsButton.onClick.RemoveListener(SelectUltraGraphics);
             if (masterVolumeSlider != null) masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
             if (editLayoutButton != null) editLayoutButton.onClick.RemoveListener(OpenHudLayoutEditor);
             if (closeLayoutButton != null) closeLayoutButton.onClick.RemoveListener(CloseHudLayoutEditor);
