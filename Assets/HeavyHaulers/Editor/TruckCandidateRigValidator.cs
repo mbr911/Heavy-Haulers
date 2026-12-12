@@ -162,10 +162,21 @@ namespace HeavyHaulers.Editor
                                 issues.Add("Tevy is missing its articulated front-frame pivot.");
                             if (rig.AxleGroups != null && rig.AxleGroups.Any(axle => axle != null && axle.steeringCandidate))
                                 issues.Add("Tevy must steer through frame articulation, not steerable wheel axles.");
-                            if (prefab.GetComponent<TruckArticulatedSteeringController>() == null)
-                                issues.Add("Tevy articulated steering controller is missing.");
-                            if (prefab.GetComponents<TruckHydraulicActuatorVisual>().Length != 12)
+                            TruckArticulatedSteeringController articulatedController =
+                                prefab.GetComponent<TruckArticulatedSteeringController>();
+                            if (articulatedController == null || articulatedController.ArticulationPivot != rig.ArticulationPivot)
+                                issues.Add("Tevy articulated steering controller is missing or points to the wrong frame pivot.");
+                            TruckHydraulicActuatorVisual[] hydraulicVisuals =
+                                prefab.GetComponents<TruckHydraulicActuatorVisual>();
+                            if (hydraulicVisuals.Length != 12)
                                 issues.Add("Tevy must have four hydraulic visual pairs across all three LODs.");
+                            foreach (TruckHydraulicActuatorVisual hydraulicVisual in hydraulicVisuals)
+                            {
+                                if (hydraulicVisual.BarrelAnchor == null || hydraulicVisual.RodAnchor == null ||
+                                    hydraulicVisual.BarrelAnchor.GetComponentsInChildren<Renderer>(true).Length == 0 ||
+                                    hydraulicVisual.RodAnchor.GetComponentsInChildren<Renderer>(true).Length == 0)
+                                    issues.Add("A Tevy hydraulic visual has missing or renderer-free source anchors.");
+                            }
                             if (prefab.GetComponents<TruckProceduralHydraulicActuator>().Length != 0)
                                 issues.Add("Tevy should use its supplied hydraulic meshes, not the procedural Vinish ram.");
                         }
@@ -182,12 +193,23 @@ namespace HeavyHaulers.Editor
                                     !rig.AxleGroups[2].driveCandidate || !rig.AxleGroups[3].driveCandidate)
                                     issues.Add("Vinish drive axle hints do not match the rear tandem.");
                             }
-                            if (prefab.GetComponent<TruckTipperTailgateController>() == null)
-                                issues.Add("Vinish top-hinged tailgate controller is missing.");
+                            TruckTipperTailgateController tailgateController =
+                                prefab.GetComponent<TruckTipperTailgateController>();
+                            if (tailgateController == null || tailgateController.DumpBody != prefab.GetComponent<TruckDumpBodyController>() ||
+                                tailgateController.TailgatePivot == null)
+                                issues.Add("Vinish top-hinged tailgate controller is missing or has incomplete references.");
                             if (prefab.GetComponents<TruckHydraulicActuatorVisual>().Length != 0)
                                 issues.Add("Vinish should not reference non-existent source hydraulic meshes.");
-                            if (prefab.GetComponents<TruckProceduralHydraulicActuator>().Length != 1)
+                            TruckProceduralHydraulicActuator[] proceduralActuators =
+                                prefab.GetComponents<TruckProceduralHydraulicActuator>();
+                            if (proceduralActuators.Length != 1)
                                 issues.Add("Vinish must have one generated front hydraulic ram visual.");
+                            foreach (TruckProceduralHydraulicActuator actuator in proceduralActuators)
+                            {
+                                if (actuator.BaseAnchor == null || actuator.RodAnchor == null ||
+                                    actuator.BarrelVisual == null || actuator.RodVisual == null)
+                                    issues.Add("Vinish generated front ram has missing anchor or visual references.");
+                            }
 
                             if (rig.DumpBodyPivot != null && rig.AxleGroups != null &&
                                 rig.AxleGroups.Length == 4 && rig.AxleGroups[3] != null &&
