@@ -365,20 +365,10 @@ namespace HeavyHaulers.Vehicle
             for (int i = 0; i < data.truckMaintenanceRecords.Count; i++)
             {
                 TruckMaintenanceRecordSaveData record = data.truckMaintenanceRecords[i];
-                OwnedTruckSaveData owner = null;
-                for (int j = 0; j < data.ownedTrucks.Count; j++)
-                {
-                    if (data.ownedTrucks[j] != null && record != null &&
-                        string.Equals(data.ownedTrucks[j].ownershipId, record.ownershipId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        owner = data.ownedTrucks[j];
-                        break;
-                    }
-                }
-
                 if (record == null || string.IsNullOrWhiteSpace(record.recordId) ||
-                    !maintenanceRecordIds.Add(record.recordId) || owner == null ||
-                    !string.Equals(owner.truckId, record.truckId, StringComparison.OrdinalIgnoreCase) ||
+                    !maintenanceRecordIds.Add(record.recordId) ||
+                    string.IsNullOrWhiteSpace(record.ownershipId) ||
+                    !TruckFleetSpecifications.TryGet(record.truckId, out _) ||
                     record.servicedAtUnixSeconds <= 0L ||
                     (!record.repairedEngine && !record.repairedClutch) ||
                     !PayloadMassModel.IsFinite(record.engineWearBefore01) ||
@@ -387,7 +377,7 @@ namespace HeavyHaulers.Vehicle
                     record.clutchWearBefore01 < 0f || record.clutchWearBefore01 > 1f ||
                     record.costFundUnits <= 0L)
                 {
-                    error = "Truck maintenance history record " + i + " is invalid or references an unowned truck.";
+                    error = "Truck maintenance history record " + i + " is invalid.";
                     return false;
                 }
             }
