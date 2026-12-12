@@ -303,3 +303,11 @@ Append newest work first. Every entry must include the commit URL and distinguis
 Paste this into a new conversation if needed:
 
 > Continue Heavy Haulers in repository mbr911/Heavy-Haulers, branch chatgpt-edits. Read Assets/HeavyHaulers/Docs/PROJECT_CONTINUITY_HANDOFF.md from the latest branch head first; it is the consolidated project memory and points to the detailed source-of-truth documents. Preserve the owner's Sudanese Arabic and autonomous-work preferences. Do not ask for decisions already recorded. Do not run Unity, builds, tests, validators or device checks without explicit authorization. Do not claim generated or tested results without evidence. Continue the highest-priority unfinished MVP task, avoid repeated audits, make real source/assets changes, commit coherent batches and update the handoff with exact commit evidence. Keep the MVP limited to the DAF 1600 F218 and compact Atbara first-playable loop unless the owner explicitly changes scope.
+
+## 2026-12-12 — Candidate dump-body motion freeze
+
+- The user clarified that the previously observed incorrect dump-body motion (front hinge remaining fixed while the rear drops into the chassis) belonged to the **DAF**, not to Tevy or Vinish.
+- Tevy and Vinish have **not yet been tested in Unity**. Do not transfer the DAF issue to either candidate and do not change their dump-body pivots, lift axes, hinge positions, or animation setup before the user's first Unity test.
+- An untested Vinish rear-axle hinge adjustment was briefly committed, then reverted. The candidate installer is restored to its pre-adjustment content in commit `7fb9c1e388e358af359641e69f65fff61ebdb01b`.
+- Keep the DAF issue isolated. After the user tests each candidate, only adjust the specific model whose observed motion is wrong.
+
