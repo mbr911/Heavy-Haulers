@@ -28,7 +28,7 @@ namespace HeavyHaulers.World
 
             double centralMeridian = zone * 6d - 183d;
             double longitudeDelta = longitudeDegrees - centralMeridian;
-            if (Math.Abs(longitudeDelta) > 6d)
+            if (Math.Abs(longitudeDelta) > 3d)
                 return false;
 
             double radians = Math.PI / 180d;
