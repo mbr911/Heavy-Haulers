@@ -9,7 +9,7 @@ The two owner-selected source GLBs were converted successfully to FBX by Blender
 | Tevy | `dump-truck-v1-lod0.fbx` | 913,164 bytes | 47,410 source triangles (publisher) |
 | Vinish | `tipper-truck.fbx` | 4,994,268 bytes | 159,490 source triangles |
 
-The permanent v5 package contains all six FBX variants, the conversion report, a Blender-generated hierarchy/transform manifest and SHA-256 checksums. Tevy uses the publisher's official LOD1/LOD2 files; Vinish uses generated LOD1/LOD2 variants. The installer uses checked-in assets when present, otherwise downloads the same package from the public release, and verifies every file before import.
+The permanent v5 package contains all six FBX variants, the conversion report, a Blender-generated hierarchy/transform manifest and SHA-256 checksums. Tevy uses the publisher's official LOD1/LOD2 files with their textures embedded in each FBX; Vinish uses generated LOD1/LOD2 variants and reuses LOD0 materials by matching material names. The installer uses checked-in assets when present, otherwise downloads the same package from the public release, and verifies every file before import.
 
 ## Mobile-first import path
 
@@ -30,7 +30,7 @@ The permanent v5 package contains all six FBX variants, the conversion report, a
 
 The permanent release is hosted in the public model-review repository and includes SHA-256 checksums; the installer verifies every downloaded asset before importing it. The importer does not require the owner to manually download, rename or copy model files.
 
-Permanent package: [truck-model-candidates-2026-12-12-v5](https://github.com/mbr911/heavy-haulers-model-review/releases/tag/truck-model-candidates-2026-12-12-v5).
+Permanent package: [truck-model-candidates-2026-12-12-v6](https://github.com/mbr911/heavy-haulers-model-review/releases/tag/truck-model-candidates-2026-12-12-v6).
 
 ## Source identity and licence
 
@@ -64,7 +64,7 @@ Tevy's LOD1 stays close to LOD0 because most of its source parts are already sma
 - GLB validation and source geometry review.
 - KTX2/Basis Universal texture preprocessing.
 - FBX conversion and successful non-empty output checks.
-- A clean FBX package with three geometry LODs per candidate, conversion report, hierarchy manifest, SHA-256 checksums and stable Unity .meta files.
+- A clean FBX package with three geometry LODs per candidate, conversion report, hierarchy manifest, SHA-256 checksums and stable Unity .meta files. Tevy's official LOD1/LOD2 texture images are embedded in their FBX files; no `_preprocessed` texture folder is needed at import time.
 - A Blender-generated model manifest for source hierarchy, transforms, dimensions, mesh counts and material slots.
 - All six FBX LODs re-imported in Blender 5.2.5 LTS and structurally verified: Tevy has 43 objects/25 meshes and six wheel roots at every LOD; Vinish has 12 objects/12 meshes and eight wheel roots at every LOD. Required Tevy bed/front-frame/hoist/steering nodes and Vinish Body/Bed/Tailgate nodes were found in all three LODs.
 - A repeatable Blender-based FBX hierarchy validation step in GitHub Actions, in addition to checksum/package validation.
