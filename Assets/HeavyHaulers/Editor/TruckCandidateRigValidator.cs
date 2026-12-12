@@ -111,6 +111,8 @@ namespace HeavyHaulers.Editor
                                 issues.Add("Tevy articulated steering controller is missing.");
                             if (prefab.GetComponents<TruckHydraulicActuatorVisual>().Length != 12)
                                 issues.Add("Tevy must have four hydraulic visual pairs across all three LODs.");
+                            if (prefab.GetComponents<TruckProceduralHydraulicActuator>().Length != 0)
+                                issues.Add("Tevy should use its supplied hydraulic meshes, not the procedural Vinish ram.");
                         }
                         else
                         {
@@ -129,6 +131,8 @@ namespace HeavyHaulers.Editor
                                 issues.Add("Vinish top-hinged tailgate controller is missing.");
                             if (prefab.GetComponents<TruckHydraulicActuatorVisual>().Length != 0)
                                 issues.Add("Vinish should not reference non-existent source hydraulic meshes.");
+                            if (prefab.GetComponents<TruckProceduralHydraulicActuator>().Length != 1)
+                                issues.Add("Vinish must have one generated front hydraulic ram visual.");
                         }
 
                         if (prefab.GetComponent<TruckDumpBodyController>() == null)
