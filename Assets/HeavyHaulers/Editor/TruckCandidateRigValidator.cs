@@ -1,0 +1,161 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using HeavyHaulers.Vehicle;
+using UnityEditor;
+using UnityEngine;
+
+namespace HeavyHaulers.Editor
+{
+    public static class TruckCandidateRigValidator
+    {
+        private static readonly string[] PrefabPaths =
+        {
+            "Assets/HeavyHaulers/Vehicles/ExternalCandidates/Tevy/Prefabs/Tevy_Visual.prefab",
+            "Assets/HeavyHaulers/Vehicles/ExternalCandidates/Vinish/Prefabs/Vinish_Visual.prefab"
+        };
+
+        [MenuItem("Heavy Haulers/Assets/Validate Tevy and Vinish Rig Scaffolds")]
+        public static void ValidateCandidateRigs()
+        {
+            StringBuilder report = new StringBuilder();
+            report.AppendLine("# Truck candidate rig scaffold validation");
+            report.AppendLine();
+            report.AppendLine("Structural prefab check only; it does not validate handling, factory specifications, suspension calibration or runtime behaviour.");
+            report.AppendLine();
+
+            int passed = 0;
+            int failed = 0;
+            for (int i = 0; i < PrefabPaths.Length; i++)
+            {
+                string path = PrefabPaths[i];
+                List<string> issues = new List<string>();
+                GameObject prefab = PrefabUtility.LoadPrefabContents(path);
+                if (prefab == null)
+                {
+                    failed++;
+                    report.AppendLine("## FAIL — " + path);
+                    report.AppendLine("- Prefab could not be loaded. Run the candidate installer first.");
+                    report.AppendLine();
+                    continue;
+                }
+
+                try
+                {
+                    int expectedWheels = i == 0 ? 6 : 8;
+                    int expectedAxles = i == 0 ? 3 : 4;
+                    TruckCandidateModelMarker marker = prefab.GetComponent<TruckCandidateModelMarker>();
+                    TruckCandidateRigDescriptor rig = prefab.GetComponent<TruckCandidateRigDescriptor>();
+                    WheelCollider[] colliders = prefab.GetComponentsInChildren<WheelCollider>(true);
+                    Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
+
+                    if (marker == null) issues.Add("Missing TruckCandidateModelMarker.");
+                    if (rig == null) issues.Add("Missing TruckCandidateRigDescriptor.");
+                    if (marker != null && marker.WheelMeshes.Length != expectedWheels)
+                        issues.Add("Expected " + expectedWheels + " wheel mesh roots; found " + marker.WheelMeshes.Length + ".");
+                    if (colliders.Length != expectedWheels)
+                        issues.Add("Expected " + expectedWheels + " WheelCollider anchors; found " + colliders.Length + ".");
+                    if (colliders.Any(w => w.enabled))
+                        issues.Add("One or more candidate WheelColliders are enabled before calibration.");
+                    if (colliders.Any(w => !IsFinite(w.radius) || w.radius < 0.2f || w.radius > 1.5f))
+                        issues.Add("One or more WheelCollider radii are invalid or outside the supported candidate range.");
+
+                    if (rig != null)
+                    {
+                        if (rig.AxleGroups == null || rig.AxleGroups.Length != expectedAxles)
+                            issues.Add("Expected " + expectedAxles + " axle groups.");
+                        else
+                        {
+                            foreach (TruckCandidateAxleGroup axle in rig.AxleGroups)
+                            {
+                                if (axle == null || axle.wheelMeshes == null || axle.wheelMeshes.Length != 2)
+                                    issues.Add("An axle group does not contain exactly two wheel ends.");
+                                if (axle == null || axle.wheelColliders == null || axle.wheelColliders.Length != 2 ||
+                                    axle.wheelColliders.Any(w => w == null))
+                                    issues.Add("An axle group has missing WheelCollider references.");
+                            }
+                        }
+                        if (rig.DumpBodyPivot == null) issues.Add("Dump-body pivot reference is missing.");
+                        if (rig.HydraulicActuators == null || rig.HydraulicActuators.Length == 0)
+                            issues.Add("No hydraulic actuator transforms were detected.");
+                        if (rig.EstimatedAxleCount != expectedAxles)
+                            issues.Add("Stored axle count does not match the candidate layout.");
+                    }
+
+                    if (marker != null && marker.DumpBodyMeshes.Length == 0)
+                        issues.Add("No dump-body mesh/root was classified.");
+                    if (renderers.Length == 0)
+                        issues.Add("No renderers were found in the prefab.");
+                    if (prefab.GetComponent<TruckVehicleController>() != null)
+                        issues.Add("Candidate was incorrectly given a production TruckVehicleController before factory data approval.");
+
+                    Bounds bounds = new Bounds();
+                    if (renderers.Length > 0)
+                    {
+                        bounds = renderers[0].bounds;
+                        for (int r = 1; r < renderers.Length; r++)
+                            bounds.Encapsulate(renderers[r].bounds);
+                    }
+
+                    if (issues.Count == 0)
+                    {
+                        passed++;
+                        report.AppendLine("## PASS — " + (marker == null ? path : marker.DisplayName));
+                    }
+                    else
+                    {
+                        failed++;
+                        report.AppendLine("## FAIL — " + (marker == null ? path : marker.DisplayName));
+                    }
+
+                    report.AppendLine("- Prefab: " + path);
+                    report.AppendLine("- Wheel meshes: " + (marker == null ? 0 : marker.WheelMeshes.Length));
+                    report.AppendLine("- WheelCollider anchors: " + colliders.Length + " (all disabled: " + colliders.All(w => !w.enabled) + ")");
+                    report.AppendLine("- Axle groups: " + (rig == null || rig.AxleGroups == null ? 0 : rig.AxleGroups.Length));
+                    report.AppendLine("- Hydraulic transforms: " + (rig == null || rig.HydraulicActuators == null ? 0 : rig.HydraulicActuators.Length));
+                    report.AppendLine("- Renderer bounds: " + (renderers.Length == 0 ? "unavailable" :
+                        bounds.size.x.ToString("F3") + " × " + bounds.size.y.ToString("F3") + " × " + bounds.size.z.ToString("F3") + " Unity units"));
+                    foreach (string issue in issues)
+                        report.AppendLine("- [ ] " + issue);
+                    report.AppendLine();
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(prefab);
+                }
+            }
+
+            report.AppendLine("## Summary");
+            report.AppendLine("- Passed: " + passed);
+            report.AppendLine("- Failed: " + failed);
+            report.AppendLine("- Result: " + (failed == 0 ? "Structural scaffold checks passed." : "Resolve the listed structural issues."));
+            string folder = "Assets/HeavyHaulers/Docs/Asset_Reports";
+            EnsureFolder(folder);
+            string output = folder + "/TRUCK_CANDIDATE_RIG_VALIDATION.md";
+            File.WriteAllText(output, report.ToString(), new UTF8Encoding(false));
+            AssetDatabase.Refresh();
+            Debug.Log("[Heavy Haulers] Candidate rig validation: " + passed + " passed, " + failed + " failed. Report: " + output);
+            EditorUtility.DisplayDialog("Candidate rig validation",
+                passed + " passed, " + failed + " failed.\n\nThe report was saved to " + output, "OK");
+        }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        private static void EnsureFolder(string path)
+        {
+            string[] parts = path.Split('/');
+            string current = parts[0];
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string next = current + "/" + parts[i];
+                if (!AssetDatabase.IsValidFolder(next))
+                    AssetDatabase.CreateFolder(current, parts[i]);
+                current = next;
+            }
+        }
+    }
+}
+#endif
