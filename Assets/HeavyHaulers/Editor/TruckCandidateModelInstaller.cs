@@ -102,7 +102,16 @@ namespace HeavyHaulers.Editor
         {
             downloadIndex = 0;
             downloading = true;
-            status = "Starting download...";
+            bool packageAlreadyPresent = Package.All(item =>
+                File.Exists(Path.GetFullPath(Root + "/" + item.RelativePath)));
+            if (packageAlreadyPresent)
+            {
+                status = "Verifying checked-in candidate assets...";
+                FinishInstall();
+                return;
+            }
+
+            status = "Starting package download...";
             Directory.CreateDirectory(Root);
             DownloadNext();
         }
