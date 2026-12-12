@@ -423,6 +423,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, HideInInspector] private string saveDirectoryOverride;
 
         private CompanyCareerSaveData data;
+        private float lastSuccessfulLifecycleSaveRealtime = -10f;
 
         public event Action<long, string, string> FundsTransactionCommitted;
 
@@ -1507,14 +1508,42 @@ namespace HeavyHaulers.Vehicle
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && data != null && !Save(out string error))
-                Debug.LogError("[CompanySave] Could not save while pausing: " + error, this);
+            if (paused)
+                SaveForLifecycle("pausing");
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                SaveForLifecycle("losing application focus");
+        }
+
+        private void OnApplicationLowMemory()
+        {
+            SaveForLifecycle("low-memory notification");
         }
 
         private void OnApplicationQuit()
         {
-            if (data != null && !Save(out string error))
-                Debug.LogError("[CompanySave] Could not save on application quit: " + error, this);
+            SaveForLifecycle("application quit");
+        }
+
+        private void SaveForLifecycle(string reason)
+        {
+            if (data == null)
+                return;
+
+            float now = Time.realtimeSinceStartup;
+            if (now - lastSuccessfulLifecycleSaveRealtime < 1f)
+                return;
+
+            if (!Save(out string error))
+            {
+                Debug.LogError("[CompanySave] Could not save while " + reason + ": " + error, this);
+                return;
+            }
+
+            lastSuccessfulLifecycleSaveRealtime = now;
         }
 
         public bool TrySetActiveTruck(string ownershipId, out string error)
