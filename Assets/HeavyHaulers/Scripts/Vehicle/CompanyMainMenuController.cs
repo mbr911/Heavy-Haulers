@@ -151,6 +151,14 @@ namespace HeavyHaulers.Vehicle
 
         private void CreateNewCareer()
         {
+            // Commit pending delivery progress before the existing career files are archived.
+            if (companySave != null && companySave.IsInitialized &&
+                !companySave.Save(out string saveError))
+            {
+                SetText(feedbackText, "Could not preserve the current career before creating a new one: {0}", saveError);
+                return;
+            }
+
             // The save system archives the old career before committing a replacement.
             if (!companySave.CreateNewCareerPreservingExisting(
                 startingFunds, starterTruckId, out string archivePath, out string error))
