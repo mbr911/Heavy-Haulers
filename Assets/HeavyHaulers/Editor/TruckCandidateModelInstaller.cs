@@ -167,7 +167,7 @@ namespace HeavyHaulers.Editor
                 status = "Imported FBX files and created two candidate rig prefabs with disabled wheel colliders. Unity calibration and runtime verification are still required.";
                 Debug.Log("[Heavy Haulers] Candidate model package installed. Geometry-derived rig scaffolds are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
                 EditorUtility.DisplayDialog("Candidate models installed",
-                    "Both FBX models and their manifest were imported. Visual prefabs were created. " +
+                    "Both FBX models and their manifest were imported. Candidate rig scaffolds and disabled wheel anchors were created. " +
                     "They are not yet drivable and are not registered in the launch fleet.", "OK");
             }
             catch (Exception exception)
