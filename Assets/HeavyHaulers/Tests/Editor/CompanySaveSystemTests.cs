@@ -558,11 +558,13 @@ namespace HeavyHaulers.Tests
             Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error), Is.True, error);
             Assert.That(loaded.schemaVersion, Is.EqualTo(7));
             Assert.That(loaded.truckMaintenanceRecords, Is.Empty);
+            Assert.That(loaded.workSiteMaterialDeliveries, Is.Empty);
+            Assert.That(loaded.completedSiteDeliveryContractIds, Is.Empty);
             Assert.That(loaded.ownedTrucks[0].ownershipId, Is.EqualTo("legacy-truck-001"));
         }
 
         [Test]
-        public void CompletedContractAtomicallyAddsMaterialToWorkSiteLedgerAndRejectsDuplicateDelivery()
+        public void CompletedContractAtomicallyAddsMaterialToWorkSiteLedger()
         {
             GameObject saveObject = new GameObject("WorkSiteDeliveryLedgerTest");
             try
@@ -575,6 +577,16 @@ namespace HeavyHaulers.Tests
                 Assert.That(save.TrySetOwnedTruckVehicleStateJson(ownershipId, "{}", out string stateError), Is.False,
                     "Invalid vehicle state must not be used to complete a contract.");
 
+                float notifiedSiteVolume = 0f;
+                int notifiedDeliveryCount = 0;
+                save.WorkSiteMaterialDeliveryCommitted += (siteId, materialType, totalVolume, deliveryCount) =>
+                {
+                    if (siteId == "atbara-site-01" && materialType == PayloadMaterialType.Sand)
+                    {
+                        notifiedSiteVolume = totalVolume;
+                        notifiedDeliveryCount = deliveryCount;
+                    }
+                };
                 Assert.That(save.TryRecordActiveContractDelivery(PayloadMaterialType.Sand, 12.5f, out string deliveryError), Is.True, deliveryError);
                 Assert.That(save.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
                     2500L, ownershipId, "{\\"version\\":0,\\"partIds\\":[]}", "atbara-site-01", PayloadMaterialType.Sand, 12.5f,
@@ -584,6 +596,8 @@ namespace HeavyHaulers.Tests
                     "atbara-site-01", PayloadMaterialType.Sand, out WorkSiteMaterialDeliverySaveData ledger), Is.True);
                 Assert.That(ledger.deliveredVolumeCubicMetres, Is.EqualTo(12.5f).Within(0.0001f));
                 Assert.That(ledger.completedDeliveryCount, Is.EqualTo(1));
+                Assert.That(notifiedSiteVolume, Is.EqualTo(12.5f).Within(0.0001f));
+                Assert.That(notifiedDeliveryCount, Is.EqualTo(1));
                 Assert.That(save.CompanyFunds, Is.EqualTo(12500L));
                 Assert.That(save.TryAcceptContract("site-sand-002", out string nextAcceptError), Is.True, nextAcceptError);
                 Assert.That(save.TryRecordActiveContractDelivery(PayloadMaterialType.Sand, 7.5f, out string nextDeliveryError), Is.True, nextDeliveryError);
