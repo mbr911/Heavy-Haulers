@@ -510,6 +510,8 @@ namespace HeavyHaulers.Tests
                 SetSaveDirectory(system);
                 Assert.That(system.CreateNewCareer(25000L, "daf-1600-f218", out string createError), Is.True, createError);
                 string ownershipId = system.ActiveTruckOwnershipId;
+                Assert.That(system.TryPurchaseTruck("toyota-da116-1976", 5000L,
+                    out string secondOwnershipId, out string purchaseError), Is.True, purchaseError);
 
                 Assert.That(system.TryRecordTruckMaintenance(
                     ownershipId, true, false, 0.42f, 0.1f, 1250L, out string recordError), Is.True, recordError);
@@ -518,6 +520,8 @@ namespace HeavyHaulers.Tests
                 Assert.That(system.TruckMaintenanceRecords[0].engineWearBefore01, Is.EqualTo(0.42f).Within(0.0001f));
                 Assert.That(system.TryRecordTruckMaintenance(
                     "not-owned", false, true, 0f, 0.3f, 500L, out _), Is.False);
+                Assert.That(system.TrySellTruck(ownershipId, 1000L, out string saleError), Is.True, saleError);
+                Assert.That(system.ActiveTruckOwnershipId, Is.EqualTo(secondOwnershipId));
 
                 CompanySaveSystem reloaded = reloadObject.AddComponent<CompanySaveSystem>();
                 SetSaveDirectory(reloaded);
