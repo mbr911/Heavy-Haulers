@@ -43,7 +43,7 @@ Coordinates below are from the source GLB scene before FBX axis conversion. The 
 | Source wheel-root names | FL/FR, ML/MR, RL/RR | Wheel_1 through Wheel_4, left/right |
 
 - Tevy has a separate `bed` transform at the rear hinge candidate, plus separate left/right hoist ram barrel/rod and steering ram barrel/rod transforms.
-- Vinish has a `Bed` mesh root and `Tailgate` child. Its rear-bottom hinge is estimated from the bed renderer bounds; it must be visually calibrated.
+- Vinish has a `Bed` mesh root and `Tailgate` child. Its rear-bottom hinge is estimated from the bed renderer bounds; it must be visually calibrated. The source manifest does not expose a separate named hydraulic actuator mesh for Vinish, so its cylinder/barrel/rod geometry still needs to be sourced or authored.
 - Wheel radii are estimated from imported renderer bounds and written to disabled WheelCollider anchors. These are source-scale estimates, not confirmed tyre specifications.
 - Vinish is labelled as an 8x4 candidate from the source review, but the exact real truck identity and axle hardware still need confirmation. Tevy's drive layout is not assigned.
 
@@ -68,7 +68,7 @@ The candidate prefabs produced by the installer are not drivable yet. Their Whee
 - Confirm wheel transform centres/radii and axle grouping from the imported hierarchy.
 - Create correctly oriented WheelColliders and connect visual wheel sync.
 - Establish real dump-body hinge pivots; mesh names alone do not identify a safe pivot.
-- Connect the body pivot and any separate hydraulic barrel/rod meshes to the dump-body controller.
+- Connect the body pivot and separate hydraulic barrel/rod meshes to the dump-body controller; Vinish still needs a hydraulic visual assembly because none is exposed as a separate named source part.
 - Create provisional test physics only if explicitly marked as provisional; production physics requires matching factory data.
 - Run Unity prefab validation and the owner's requested play/device tests.
 
