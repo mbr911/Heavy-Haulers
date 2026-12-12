@@ -142,6 +142,17 @@ def validate_candidate(name, config):
                 require(actual_parent == expected_parent,
                         f"Tevy LOD{lod_index}: {object_name} parent is {actual_parent}, expected {expected_parent}.")
 
+        if name == "Tevy" and lod_index > 0:
+            embedded_images = []
+            for material in bpy.data.materials:
+                if material.node_tree:
+                    for node in material.node_tree.nodes:
+                        if node.type == "TEX_IMAGE" and node.image:
+                            embedded_images.append(node.image)
+            require(embedded_images, f"Tevy LOD{lod_index}: no material textures were imported.")
+            require(all(image.packed_file is not None for image in embedded_images),
+                    f"Tevy LOD{lod_index}: one or more material textures are external instead of embedded in the FBX.")
+
         if name == "Vinish":
             require(by_name["tailgate"][0].parent == by_name["bed"][0],
                     f"Vinish LOD{lod_index}: Tailgate is no longer parented to Bed.")
