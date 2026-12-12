@@ -133,6 +133,36 @@ namespace HeavyHaulers.Editor
                                 issues.Add("Vinish should not reference non-existent source hydraulic meshes.");
                             if (prefab.GetComponents<TruckProceduralHydraulicActuator>().Length != 1)
                                 issues.Add("Vinish must have one generated front hydraulic ram visual.");
+
+                            if (rig.DumpBodyPivot != null && rig.AxleGroups != null &&
+                                rig.AxleGroups.Length == 4 && rig.AxleGroups[3] != null &&
+                                rig.AxleGroups[3].wheelMeshes != null &&
+                                rig.AxleGroups[3].wheelMeshes.Length == 2 &&
+                                rig.AxleGroups[3].wheelMeshes.All(wheel => wheel != null))
+                            {
+                                Vector3 rearAxleCenter =
+                                    (rig.AxleGroups[3].wheelMeshes[0].position +
+                                     rig.AxleGroups[3].wheelMeshes[1].position) * 0.5f;
+                                float hingeOffset = Mathf.Abs(rig.DumpBodyPivot.position.z - rearAxleCenter.z);
+                                if (hingeOffset > 0.05f)
+                                    issues.Add("Vinish dump-body hinge is not aligned with the rear axle centreline (" +
+                                        hingeOffset.ToString("F3") + " m offset).");
+
+                                Transform bedRoot = marker == null || marker.DumpBodyMeshes.Length == 0
+                                    ? null : marker.DumpBodyMeshes[0];
+                                if (bedRoot == null)
+                                    issues.Add("Vinish bed root is missing for front-lift direction validation.");
+                                else
+                                {
+                                    Bounds bedBounds = GetRendererBounds(bedRoot);
+                                    if (bedBounds.max.z <= rig.DumpBodyPivot.position.z + 0.5f)
+                                        issues.Add("Vinish dump body has no forward section ahead of its rear hinge to lift.");
+                                }
+                            }
+                            else
+                            {
+                                issues.Add("Vinish rear axle references are unavailable for dump-body hinge validation.");
+                            }
                         }
 
                         TruckDumpBodyController dumpController = prefab.GetComponent<TruckDumpBodyController>();
@@ -186,6 +216,18 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- Tailgate controller: " + (prefab.GetComponent<TruckTipperTailgateController>() != null));
                     report.AppendLine("- Dump-body lift axis: " + (prefab.GetComponent<TruckDumpBodyController>() == null
                         ? "missing" : prefab.GetComponent<TruckDumpBodyController>().LocalRotationAxis.ToString("F3")));
+                    if (i == 1 && rig != null && rig.DumpBodyPivot != null &&
+                        rig.AxleGroups != null && rig.AxleGroups.Length == 4 &&
+                        rig.AxleGroups[3] != null && rig.AxleGroups[3].wheelMeshes != null &&
+                        rig.AxleGroups[3].wheelMeshes.Length == 2 &&
+                        rig.AxleGroups[3].wheelMeshes.All(wheel => wheel != null))
+                    {
+                        Vector3 rearCenter = (rig.AxleGroups[3].wheelMeshes[0].position +
+                                              rig.AxleGroups[3].wheelMeshes[1].position) * 0.5f;
+                        report.AppendLine("- Vinish rear axle / dump hinge longitudinal offset: " +
+                            Mathf.Abs(rig.DumpBodyPivot.position.z - rearCenter.z).ToString("F3") + " m");
+                        report.AppendLine("- Vinish front lift direction: +Z front rotates upward around -X.");
+                    }
                     if (hydraulicCount == 0)
                         report.AppendLine("- Note: no separate named hydraulic actuator mesh or generated ram anchors were found.");
                     report.AppendLine("- Steering axle candidates: " + (rig == null || rig.AxleGroups == null
@@ -216,6 +258,18 @@ namespace HeavyHaulers.Editor
             Debug.Log("[Heavy Haulers] Candidate rig validation: " + passed + " passed, " + failed + " failed. Report: " + output);
             EditorUtility.DisplayDialog("Candidate rig validation",
                 passed + " passed, " + failed + " failed.\n\nThe report was saved to " + output, "OK");
+        }
+
+        private static Bounds GetRendererBounds(Transform root)
+        {
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0)
+                return new Bounds(root.position, Vector3.zero);
+
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+            return bounds;
         }
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
