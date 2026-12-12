@@ -74,18 +74,30 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.04f, 0.29f), new Vector2(0.20f, 0.38f), TextAnchor.MiddleCenter);
             Slider volume = MakeSlider(panel, "MasterVolume", new Vector2(0.20f, 0.31f),
                 new Vector2(0.43f, 0.36f));
+            Label(panel, "EngineVolumeLabel", "Engine", 13, new Vector2(0.06f, 0.27f),
+                new Vector2(0.15f, 0.30f), TextAnchor.MiddleCenter);
+            Slider engineVolume = MakeSlider(panel, "EngineVolume", new Vector2(0.15f, 0.275f),
+                new Vector2(0.38f, 0.295f));
+            Label(panel, "EffectsVolumeLabel", "Effects", 13, new Vector2(0.39f, 0.27f),
+                new Vector2(0.49f, 0.30f), TextAnchor.MiddleCenter);
+            Slider effectsVolume = MakeSlider(panel, "EffectsVolume", new Vector2(0.49f, 0.275f),
+                new Vector2(0.70f, 0.295f));
+            Label(panel, "AmbienceVolumeLabel", "World", 13, new Vector2(0.71f, 0.27f),
+                new Vector2(0.81f, 0.30f), TextAnchor.MiddleCenter);
+            Slider ambienceVolume = MakeSlider(panel, "AmbienceVolume", new Vector2(0.81f, 0.275f),
+                new Vector2(0.94f, 0.295f));
             Label(panel, "FrameRateTitle", "FPS", 19,
-                new Vector2(0.45f, 0.29f), new Vector2(0.58f, 0.38f), TextAnchor.MiddleCenter);
-            Button fps30 = MakeButton(panel, "FPS30", "30", new Vector2(0.59f, 0.30f),
-                new Vector2(0.65f, 0.37f), Color.gray);
-            Button fps45 = MakeButton(panel, "FPS45", "45", new Vector2(0.66f, 0.30f),
-                new Vector2(0.72f, 0.37f), Color.gray);
-            Button fps60 = MakeButton(panel, "FPS60", "60", new Vector2(0.73f, 0.30f),
-                new Vector2(0.79f, 0.37f), Accent);
-            Button fps90 = MakeButton(panel, "FPS90", "90", new Vector2(0.80f, 0.30f),
-                new Vector2(0.86f, 0.37f), Color.gray);
-            Button fps120 = MakeButton(panel, "FPS120", "120", new Vector2(0.87f, 0.30f),
-                new Vector2(0.94f, 0.37f), Color.gray);
+                new Vector2(0.45f, 0.31f), new Vector2(0.58f, 0.38f), TextAnchor.MiddleCenter);
+            Button fps30 = MakeButton(panel, "FPS30", "30", new Vector2(0.59f, 0.31f),
+                new Vector2(0.65f, 0.38f), Color.gray);
+            Button fps45 = MakeButton(panel, "FPS45", "45", new Vector2(0.66f, 0.31f),
+                new Vector2(0.72f, 0.38f), Color.gray);
+            Button fps60 = MakeButton(panel, "FPS60", "60", new Vector2(0.73f, 0.31f),
+                new Vector2(0.79f, 0.38f), Accent);
+            Button fps90 = MakeButton(panel, "FPS90", "90", new Vector2(0.80f, 0.31f),
+                new Vector2(0.86f, 0.38f), Color.gray);
+            Button fps120 = MakeButton(panel, "FPS120", "120", new Vector2(0.87f, 0.31f),
+                new Vector2(0.94f, 0.38f), Color.gray);
             fps30.GetComponentInChildren<Text>().fontSize = 15;
             fps45.GetComponentInChildren<Text>().fontSize = 15;
             fps60.GetComponentInChildren<Text>().fontSize = 15;
@@ -121,6 +133,9 @@ namespace HeavyHaulers.Editor
             Set(settingsData, "fps90Button", fps90);
             Set(settingsData, "fps120Button", fps120);
             Set(settingsData, "masterVolumeSlider", volume);
+            Set(settingsData, "engineVolumeSlider", engineVolume);
+            Set(settingsData, "effectsVolumeSlider", effectsVolume);
+            Set(settingsData, "ambienceVolumeSlider", ambienceVolume);
             Set(settingsData, "editLayoutButton", editLayout);
             Set(settingsData, "resetLayoutButton", resetLayout);
             Set(settingsData, "feedbackLabel", feedback);
