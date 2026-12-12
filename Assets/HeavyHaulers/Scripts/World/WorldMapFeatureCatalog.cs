@@ -128,7 +128,7 @@ namespace HeavyHaulers.World
                 if (string.IsNullOrWhiteSpace(feature.RetrievalDateIso))
                     errors.Add("Feature at index " + i + " has no retrieval date.");
 
-                string key = feature.SourceDataset + "\\u001f" + feature.SourceId;
+                string key = feature.SourceDataset + "\u001f" + feature.SourceId;
                 if (!sourceKeys.Add(key))
                     errors.Add("Duplicate source feature key: " + key + ".");
             }
