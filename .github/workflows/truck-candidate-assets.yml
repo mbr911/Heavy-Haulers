@@ -10,6 +10,7 @@ on:
       - "Assets/HeavyHaulers/Editor/TruckCandidateRigValidator.cs"
       - "Assets/HeavyHaulers/Scripts/Vehicle/WheelVisualSync.cs"
       - "Tools/validate_truck_candidate_assets.py"
+      - "Tools/validate_truck_candidate_fbx.py"
       - ".github/workflows/truck-candidate-assets.yml"
   workflow_dispatch:
 
@@ -30,3 +31,12 @@ jobs:
 
       - name: Validate FBX package, hashes, hierarchy and LOD bindings
         run: python3 Tools/validate_truck_candidate_assets.py
+
+      - name: Install Blender 5.2.5 LTS
+        run: |
+          curl -fL --retry 3 --retry-all-errors -o /tmp/blender.tar.xz https://mirror.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /opt
+          /opt/blender-5.2.5-linux-x64/blender --version
+
+      - name: Import and inspect all six FBX LODs
+        run: /opt/blender-5.2.5-linux-x64/blender --background --python Tools/validate_truck_candidate_fbx.py
