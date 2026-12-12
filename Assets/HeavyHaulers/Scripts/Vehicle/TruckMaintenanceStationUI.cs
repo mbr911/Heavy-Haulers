@@ -131,7 +131,8 @@ namespace HeavyHaulers.Vehicle
         {
             CompanySaveSystem save = maintenanceStation == null ? null : maintenanceStation.CompanySave;
             TruckInstanceIdentity identity = activeTruck == null ? null : activeTruck.GetComponent<TruckInstanceIdentity>();
-            string ownershipId = identity != null && !string.IsNullOrWhiteSpace(identity.PersistentId)
+            string ownershipId = identity != null && !identity.IsRuntimeOnlyIdentity &&
+                !string.IsNullOrWhiteSpace(identity.PersistentId)
                 ? identity.PersistentId
                 : save == null ? string.Empty : save.ActiveTruckOwnershipId;
             if (save == null || !save.IsInitialized || string.IsNullOrWhiteSpace(ownershipId))
