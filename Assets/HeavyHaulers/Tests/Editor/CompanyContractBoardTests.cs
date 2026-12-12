@@ -210,6 +210,45 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void DestroyedTruckAfterFailedCompletionAllowsReplacementTruckToRegister()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject failedTruckObject = CreateDeliveryTruck("FailedCompletionTruck");
+            GameObject replacementTruckObject = CreateDeliveryTruck("ReplacementCompletionTruck");
+            try
+            {
+                CompanySaveSystem sharedSave = saveObject.GetComponent<CompanySaveSystem>();
+                TruckVehicleController failedTruck = failedTruckObject.GetComponent<TruckVehicleController>();
+                failedTruckObject.GetComponent<TruckWorkshopSystem>().ConfigureCareerSaveSystem(sharedSave);
+                Assert.IsTrue(board.RegisterTruckAtDeliverySite(
+                    failedTruck, first.DeliverySiteId, out string firstRegisterError), firstRegisterError);
+
+                SetPrivateField(board, "completionRetryRequired", true);
+                SetPrivateField(board, "failedCompletionTruck", failedTruck);
+                SetPrivateField(board, "failedCompletionSiteId", first.DeliverySiteId);
+                Object.DestroyImmediate(failedTruckObject);
+                failedTruckObject = null;
+
+                TruckVehicleController replacementTruck =
+                    replacementTruckObject.GetComponent<TruckVehicleController>();
+                replacementTruckObject.GetComponent<TruckWorkshopSystem>().ConfigureCareerSaveSystem(sharedSave);
+                Assert.IsTrue(board.RegisterTruckAtDeliverySite(
+                    replacementTruck, first.DeliverySiteId, out string replacementRegisterError),
+                    replacementRegisterError);
+                Assert.IsFalse((bool)typeof(CompanyContractBoard).GetField(
+                    "completionRetryRequired", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board),
+                    "A destroyed truck must not leave a failed-completion lock that no live truck can retry.");
+            }
+            finally
+            {
+                if (failedTruckObject != null)
+                    Object.DestroyImmediate(failedTruckObject);
+                if (replacementTruckObject != null)
+                    Object.DestroyImmediate(replacementTruckObject);
+            }
+        }
+
+        [Test]
         public void WorkshopSaveReassignmentCommitsPendingDeliveryBeforeSwitchingCareer()
         {
             Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
