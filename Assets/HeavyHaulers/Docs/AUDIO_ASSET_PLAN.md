@@ -18,6 +18,19 @@ The Atbara opening release must not ship as a silent driving simulator. Audio is
 | Material handling | Sand loading, aggregate loading and granular unloading | Triggered by station and discharge events |
 | Horn | Heavy truck horn | Driver input |
 
+## Implemented runtime hooks (code committed; clips still unassigned)
+
+- Truck engine loop and RPM pitch / speed-linked gain.
+- Rolling loop selection from the dominant contacted wheel surface: asphalt, compacted dirt, loose sand, gravel and mud (with dirt fallback clips).
+- Gear-shift, pneumatic brake application transition, handbrake and horn one-shot hooks.
+- Dump-body hydraulic loop follows actual pivot movement while raising or lowering.
+- Material-discharge one-shots are selected by sand, aggregate, concrete or mortar and rate-limited so the fixed-step payload event cannot spam dozens of sounds per second.
+- Loading loop and loading-complete one-shot hooks; delivery-complete confirmation hook.
+- Persistent independent engine, effects and ambience volume preferences; settings generator creates separate sliders.
+- World ambience layers can now be placed at local world emitters rather than all originating at the service object's origin.
+
+These are code hooks only. No imported audio clip is assigned or shipped yet; the first Unity authoring pass must assign the acquired clips and configure emitter positions.
+
 ## Atbara world ambience
 
 - Town bed: distant Sudanese town traffic, diffuse human activity and occasional distant horns.
