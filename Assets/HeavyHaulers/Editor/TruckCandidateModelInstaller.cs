@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Security.Cryptography;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -13,14 +14,15 @@ namespace HeavyHaulers.Editor
     public sealed class TruckCandidateModelInstaller : EditorWindow
     {
         private const string ReleaseBase =
-            "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v1/";
+            "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v2/";
         private const string Root = "Assets/HeavyHaulers/Vehicles/ExternalCandidates";
         private static readonly DownloadItem[] Package =
         {
             new DownloadItem("dump-truck-v1-lod0.fbx", "Tevy/Models/dump-truck-v1-lod0.fbx"),
             new DownloadItem("tipper-truck.fbx", "Vinish/Models/tipper-truck.fbx"),
             new DownloadItem("conversion-report.json", "Shared/conversion-report.json"),
-            new DownloadItem("model-manifest.json", "Shared/model-manifest.json")
+            new DownloadItem("model-manifest.json", "Shared/model-manifest.json"),
+            new DownloadItem("SHA256SUMS.txt", "Shared/SHA256SUMS.txt")
         };
 
         private sealed class DownloadItem
@@ -146,6 +148,7 @@ namespace HeavyHaulers.Editor
         {
             try
             {
+                VerifyPackageChecksums();
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
                 for (int i = 0; i < ModelPaths.Length; i++)
@@ -173,6 +176,38 @@ namespace HeavyHaulers.Editor
                 status = "Import failed: " + exception.Message;
                 Debug.LogException(exception);
                 EditorUtility.DisplayDialog("Candidate import failed", exception.Message, "OK");
+            }
+        }
+
+        private static void VerifyPackageChecksums()
+        {
+            string checksumPath = Path.GetFullPath(Root + "/Shared/SHA256SUMS.txt");
+            if (!File.Exists(checksumPath))
+                throw new FileNotFoundException("The model package checksum manifest is missing.", checksumPath);
+
+            string[] lines = File.ReadAllLines(checksumPath);
+            foreach (string line in lines)
+            {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                string[] fields = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (fields.Length < 2)
+                    throw new InvalidDataException("Invalid SHA256SUMS.txt entry: " + line);
+
+                string fileName = Path.GetFileName(fields[fields.Length - 1].TrimStart('*'));
+                DownloadItem item = Package.FirstOrDefault(entry => entry.FileName == fileName);
+                if (item == null)
+                    throw new InvalidDataException("Checksum manifest contains an unexpected file: " + fileName);
+
+                string filePath = Path.GetFullPath(Root + "/" + item.RelativePath);
+                if (!File.Exists(filePath))
+                    throw new FileNotFoundException("A required model package file is missing.", filePath);
+
+                byte[] actual;
+                using (SHA256 sha = SHA256.Create())
+                    actual = sha.ComputeHash(File.ReadAllBytes(filePath));
+                string actualHex = BitConverter.ToString(actual).Replace("-", "").ToLowerInvariant();
+                if (!string.Equals(actualHex, fields[0], StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("SHA-256 verification failed for " + fileName + ".");
             }
         }
 
