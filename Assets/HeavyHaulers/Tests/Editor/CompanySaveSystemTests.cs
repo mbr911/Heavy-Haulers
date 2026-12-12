@@ -589,6 +589,10 @@ namespace HeavyHaulers.Tests
                 };
                 Assert.That(save.TryRecordActiveContractDelivery(PayloadMaterialType.Sand, 12.5f, out string deliveryError), Is.True, deliveryError);
                 Assert.That(save.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+                    2500L, ownershipId, "{\\"version\\":0,\\"partIds\\":[]}", "atbara-site-01", PayloadMaterialType.Gravel, 12.5f,
+                    out _), Is.False, "The site ledger must not accept a material different from the completed contract cargo.");
+                Assert.That(save.ActiveContractId, Is.EqualTo("site-sand-001"));
+                Assert.That(save.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
                     2500L, ownershipId, "{\"version\":0,\"partIds\":[]}", "atbara-site-01", PayloadMaterialType.Sand, 12.5f,
                     out string completionError), Is.True, completionError);
 
