@@ -14,14 +14,14 @@ namespace HeavyHaulers.Editor
     public static class AtbaraVisualSliceGenerator
     {
         private const string SceneFolder = "Assets/HeavyHaulers/Scenes";
-        private const string ScenePath = SceneFolder + "/Atbara_VisualPreview.unity";
+        private const string ScenePath = SceneFolder + "/Atbara_MVP.unity";
         private const string MaterialFolder = "Assets/HeavyHaulers/Generated/VisualMaterials";
 
-        [MenuItem("Heavy Haulers/World/Generate Atbara Visual Preview")]
+        [MenuItem("Heavy Haulers/Release/Generate Atbara MVP Scene")]
         public static void GenerateFromMenu()
         {
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
-                !EditorUtility.DisplayDialog("Regenerate Atbara preview?",
+                !EditorUtility.DisplayDialog("Regenerate Atbara MVP scene?",
                     "The existing preview scene will be replaced. Continue?", "Replace", "Cancel"))
                 return;
 
@@ -47,7 +47,7 @@ namespace HeavyHaulers.Editor
             Material yellow = MakeMaterial("ConstructionYellow", new Color(0.92f, 0.57f, 0.10f));
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            scene.name = "Atbara_VisualPreview";
+            scene.name = "Atbara_MVP";
 
             CreateGround(sand);
             CreateRoad(asphalt, concrete);
@@ -260,8 +260,9 @@ namespace HeavyHaulers.Editor
         private static void AddSceneToBuildSettings(string path)
         {
             List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            scenes.RemoveAll(scene => scene.path == "Assets/HeavyHaulers/Scenes/Atbara_VisualPreview.unity");
             for (int i = 0; i < scenes.Count; i++)
-                if (scenes[i].path == path) return;
+                if (scenes[i].path == path) { EditorBuildSettings.scenes = scenes.ToArray(); return; }
             scenes.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
