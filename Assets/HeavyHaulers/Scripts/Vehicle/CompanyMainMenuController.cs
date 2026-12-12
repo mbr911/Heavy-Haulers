@@ -82,7 +82,7 @@ namespace HeavyHaulers.Vehicle
                 companySave = FindAnyObjectByType<CompanySaveSystem>();
             if (companySave == null)
             {
-                SetText(feedbackText, "Could not load career: CompanySaveSystem is unavailable.");
+                SetText(feedbackText, "Could not load career: {0}", "CompanySaveSystem is unavailable.");
                 return;
             }
 
@@ -101,7 +101,7 @@ namespace HeavyHaulers.Vehicle
                 companySave = FindAnyObjectByType<CompanySaveSystem>();
             if (companySave == null)
             {
-                SetText(feedbackText, "Could not create a new career: CompanySaveSystem is unavailable.");
+                SetText(feedbackText, "Could not create a new career: {0}", "CompanySaveSystem is unavailable.");
                 return;
             }
 
