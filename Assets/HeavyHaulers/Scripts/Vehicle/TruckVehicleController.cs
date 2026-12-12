@@ -18,6 +18,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private WheelCollider[] drivenWheels = new WheelCollider[0];
         [SerializeField] private WheelCollider[] allWheels = new WheelCollider[0];
         [SerializeField] private WheelCollider[] steerableWheels = new WheelCollider[0];
+        [SerializeField] private TruckArticulatedSteeringController articulatedSteering;
         [SerializeField] private TruckAxlePhysicsGroup[] axleGroups = new TruckAxlePhysicsGroup[0];
         [SerializeField] private TruckAirBrakeSystem airBrakeSystem;
         [SerializeField] private TruckHydraulicBrakeSystem hydraulicBrakeSystem;
@@ -159,6 +160,8 @@ namespace HeavyHaulers.Vehicle
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            if (articulatedSteering == null)
+                articulatedSteering = GetComponent<TruckArticulatedSteeringController>();
             if (airBrakeSystem == null)
                 airBrakeSystem = GetComponent<TruckAirBrakeSystem>();
             if (hydraulicBrakeSystem == null)
@@ -1523,6 +1526,9 @@ namespace HeavyHaulers.Vehicle
 
         private void ApplySteering()
         {
+            if (articulatedSteering != null)
+                articulatedSteering.SetSteeringInput(steering);
+
             float targetSteerAngle = steering * steeringAngle;
             currentSteerAngle = Mathf.MoveTowards(
                 currentSteerAngle,
