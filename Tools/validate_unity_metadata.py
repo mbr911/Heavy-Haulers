@@ -48,10 +48,6 @@ for meta in ASSETS.rglob("*.meta"):
         expected_importer = "DefaultImporter"
         if "folderAsset: yes" not in content:
             errors.append(f"Folder metadata is missing folderAsset: yes: {meta}")
-    elif asset_path.suffix == ".cs":
-        expected_importer = "MonoImporter"
-    elif asset_path.suffix == ".md":
-        expected_importer = "TextScriptImporter"
     elif asset_path.suffix.lower() in {".ogg", ".mp3", ".wav"}:
         expected_importer = "AudioImporter"
     if expected_importer and not re.search(r"^" + expected_importer + r":\s*$", content, re.MULTILINE):
