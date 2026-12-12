@@ -116,6 +116,8 @@ namespace HeavyHaulers.Vehicle
         public bool InitializeCareer(out string error)
         {
             error = string.Empty;
+            if (IsInitialized)
+                return true;
             IsInitialized = false;
 
             // Clear stale scene references before resolving the next career's authoritative services.
@@ -127,6 +129,25 @@ namespace HeavyHaulers.Vehicle
             if (companySave == null)
             {
                 error = "Assign the scene CompanySaveSystem before starting the career.";
+                return false;
+            }
+
+            if (spawnActiveTruck && garageSpawnService == null)
+            {
+                error = "Assign the TruckGarageSpawnService when active-truck spawning is enabled.";
+                return false;
+            }
+            if (spawnActiveTruck && initialTruckSpawnPoint == null)
+            {
+                error = "An initial truck spawn point is required when active-truck spawning is enabled.";
+                return false;
+            }
+
+            ContractDeliveryZone[] deliveryZones = FindObjectsByType<ContractDeliveryZone>(
+                FindObjectsInactive.Include);
+            if (deliveryZones.Length > 0 && contractBoard == null)
+            {
+                error = "Physical contract delivery zones exist, but no authoritative CompanyContractBoard is available.";
                 return false;
             }
 
@@ -166,13 +187,6 @@ namespace HeavyHaulers.Vehicle
 
             CompanyCareerRuntimeServices.Configure(companySave, contractBoard);
 
-            ContractDeliveryZone[] deliveryZones = FindObjectsByType<ContractDeliveryZone>(
-                FindObjectsInactive.Include);
-            if (deliveryZones.Length > 0 && contractBoard == null)
-            {
-                error = "Physical contract delivery zones exist, but no authoritative CompanyContractBoard is available.";
-                return false;
-            }
             for (int i = 0; i < deliveryZones.Length; i++)
                 if (deliveryZones[i] != null)
                     deliveryZones[i].ConfigureContractBoard(contractBoard);
@@ -196,18 +210,6 @@ namespace HeavyHaulers.Vehicle
 
             if (spawnActiveTruck)
             {
-                if (garageSpawnService == null)
-                {
-                    error = "Assign the TruckGarageSpawnService when active-truck spawning is enabled.";
-                    return false;
-                }
-
-                if (initialTruckSpawnPoint == null)
-                {
-                    error = "An initial truck spawn point is required when active-truck spawning is enabled.";
-                    return false;
-                }
-
                 if (!garageSpawnService.TrySpawnActiveTruck(
                     initialTruckSpawnPoint, out _, out error))
                 {
