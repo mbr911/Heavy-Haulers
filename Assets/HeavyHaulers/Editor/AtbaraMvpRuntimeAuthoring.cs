@@ -21,6 +21,8 @@ namespace HeavyHaulers.Editor
         private const string CatalogPath = RootFolder + "/TruckPrefabCatalog.asset";
         private const string SandPath = RootFolder + "/Materials/Sand.asset";
         private const string ContractPath = RootFolder + "/Contracts/AtbaraSandDelivery.asset";
+        private const string RoadCatalogPath = RootFolder + "/AtbaraRoadNetwork.asset";
+        private const string RoadGripPath = RootFolder + "/Materials/AtbaraRoadGrip.asset";
         private const string TruckId = "daf-1600-f218";
         private const string DeliverySiteId = "atbara-site-east-01";
         private const string SupplierSiteId = "atbara-quarry-west-01";
@@ -43,6 +45,7 @@ namespace HeavyHaulers.Editor
             CompanySaveSystem save = services.AddComponent<CompanySaveSystem>();
             TruckGarageSpawnService garage = services.AddComponent<TruckGarageSpawnService>();
             CompanyContractBoard board = services.AddComponent<CompanyContractBoard>();
+            CreateNavigationServices(services.transform);
 
             GameObject spawnObject = new GameObject("DAF Starter Spawn");
             spawnObject.transform.SetParent(services.transform, false);
@@ -373,6 +376,116 @@ namespace HeavyHaulers.Editor
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(contract);
             return contract;
+        }
+
+        private static void CreateNavigationServices(Transform parent)
+        {
+            SurfaceGrip grip = AssetDatabase.LoadAssetAtPath<SurfaceGrip>(RoadGripPath);
+            if (grip == null)
+            {
+                grip = ScriptableObject.CreateInstance<SurfaceGrip>();
+                AssetDatabase.CreateAsset(grip, RoadGripPath);
+            }
+            grip.material = GroundMaterial.CompactedDirt;
+            grip.forwardGrip = 0.92f;
+            grip.sidewaysGrip = 0.88f;
+            grip.rollingResistance = 0.035f;
+            grip.sinkFactor = 0.08f;
+            EditorUtility.SetDirty(grip);
+
+            Material roadMaterial = MakeMaterial("AtbaraMvpRoad", new Color(0.27f, 0.25f, 0.21f));
+            RoadSurfaceSection townRoad = CreateNavigationSection(parent, "Atbara Main Road Route",
+                grip, roadMaterial, new[]
+                {
+                    new Vector3(-160f, 0.02f, -18f),
+                    new Vector3(12f, 0.02f, -18f),
+                    new Vector3(12f, 0.02f, 90f)
+                });
+            RoadSurfaceSection deliveryRoad = CreateNavigationSection(parent, "Atbara Delivery Spur Route",
+                grip, roadMaterial, new[]
+                {
+                    new Vector3(12f, 0.02f, 69f),
+                    new Vector3(42f, 0.02f, 69f)
+                });
+
+            RoadNetworkCatalog catalog = AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(RoadCatalogPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
+                AssetDatabase.CreateAsset(catalog, RoadCatalogPath);
+            }
+            SerializedObject catalogData = new SerializedObject(catalog);
+            SerializedProperty routes = catalogData.FindProperty("routes");
+            routes.arraySize = 2;
+            ConfigureRoute(routes.GetArrayElementAtIndex(0), "atbara-main-road", "atbara",
+                "atbara", townRoad);
+            ConfigureRoute(routes.GetArrayElementAtIndex(1), "atbara-delivery-spur", "atbara",
+                "atbara", deliveryRoad);
+            catalogData.FindProperty("connections").arraySize = 0;
+            catalogData.FindProperty("junctions").arraySize = 0;
+            catalogData.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(catalog);
+
+            RoadNavigationTracker tracker = parent.gameObject.AddComponent<RoadNavigationTracker>();
+            SerializedObject trackerData = new SerializedObject(tracker);
+            SetObject(trackerData, "catalog", catalog);
+            SetString(trackerData, "destinationRouteId", "atbara-delivery-spur");
+            SetFloat(trackerData, "roadCaptureDistanceMetres", 12f);
+            SetFloat(trackerData, "updateIntervalSeconds", 0.25f);
+            trackerData.ApplyModifiedPropertiesWithoutUndo();
+
+            OffRoadTerrainRoutePlanner planner = parent.gameObject.AddComponent<OffRoadTerrainRoutePlanner>();
+            SerializedObject plannerData = new SerializedObject(planner);
+            SetObject(plannerData, "navigationTracker", tracker);
+            SetFloat(plannerData, "automaticRefreshSeconds", 8f);
+            SetFloat(plannerData, "minimumTruckMovementForRefreshMetres", 8f);
+            plannerData.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static RoadSurfaceSection CreateNavigationSection(Transform parent, string name,
+            SurfaceGrip grip, Material material, Vector3[] points)
+        {
+            GameObject sectionObject = new GameObject(name);
+            sectionObject.transform.SetParent(parent, false);
+            RoadSurfaceSection section = sectionObject.AddComponent<RoadSurfaceSection>();
+            SerializedObject sectionData = new SerializedObject(section);
+            SetObject(sectionData, "surfaceProfile", grip);
+            SetObject(sectionData, "visualMaterial", material);
+            SetBool(sectionData, "generateAtRuntime", false);
+            SetInt(sectionData, "longitudinalSegmentsPerSpan", 12);
+            SetInt(sectionData, "lateralSegments", 6);
+            SerializedProperty controlPoints = sectionData.FindProperty("controlPoints");
+            controlPoints.arraySize = points.Length;
+            for (int i = 0; i < points.Length; i++)
+            {
+                SerializedProperty point = controlPoints.GetArrayElementAtIndex(i);
+                point.FindPropertyRelative("localPosition").vector3Value = points[i];
+                point.FindPropertyRelative("widthMetres").floatValue = 10f;
+                point.FindPropertyRelative("crossfallDegrees").floatValue = 0.5f;
+            }
+            sectionData.ApplyModifiedPropertiesWithoutUndo();
+
+            SurfaceGripSurface gripSurface = section.GetComponent<SurfaceGripSurface>();
+            if (gripSurface != null)
+            {
+                SerializedObject gripData = new SerializedObject(gripSurface);
+                SetObject(gripData, "surfaceProfile", grip);
+                gripData.ApplyModifiedPropertiesWithoutUndo();
+            }
+            return section;
+        }
+
+        private static void ConfigureRoute(SerializedProperty route, string routeId,
+            string startRegion, string endRegion, RoadSurfaceSection section)
+        {
+            SetString(route, "routeId", routeId);
+            SetString(route, "startRegionId", startRegion);
+            SetString(route, "endRegionId", endRegion);
+            SerializedProperty twoWay = route.FindPropertyRelative("isTwoWay");
+            if (twoWay != null) twoWay.boolValue = true;
+            SerializedProperty sections = route.FindPropertyRelative("sections");
+            sections.arraySize = 1;
+            sections.GetArrayElementAtIndex(0).objectReferenceValue = section;
         }
 
         private static void CreateSupplierAndDeliveryApproach()
