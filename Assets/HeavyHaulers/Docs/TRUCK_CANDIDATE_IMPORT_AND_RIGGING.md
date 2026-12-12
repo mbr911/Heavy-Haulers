@@ -89,3 +89,21 @@ The candidate prefabs produced by the installer contain three render LODs, Tevy 
 ## Important boundary
 
 A successful FBX conversion is not a successful Unity import. A visual prefab is not a drivable truck. This document tracks source preparation and editor automation only; no Unity execution, runtime, APK or device result is claimed.
+
+## Unity-side calibration sequence (owner-run)
+
+The following is the first-import checklist. Keep the candidate prefabs as non-drivable visual/rig scaffolds until the checks are complete.
+
+1. Open the project in Unity 6.6 and allow the first asset import and script compilation to finish. Resolve any compile error before running candidate menu commands.
+2. Run **Heavy Haulers → Assets → Install Tevy and Vinish Candidates**. The installer verifies package SHA-256 values, imports all six FBX files, creates both prefabs and keeps every candidate WheelCollider disabled.
+3. Run **Heavy Haulers → Assets → Validate Tevy and Vinish Rig Scaffolds**. Review `Docs/Asset_Reports/TRUCK_CANDIDATE_RIG_VALIDATION.md`. The validator checks three LOD levels, renderer ownership and uniqueness, material assignments, wheel bindings, collider state and calibration ranges, candidate root scale, articulated/hydraulic references and the tailgate relationship. It also reports each wheel collider's estimated radius, suspension distance and world-space centre.
+4. Run **Heavy Haulers → Assets → Generate Candidate Inspection Scene** and open `Scenes/TruckCandidates_Inspection.unity`. Inspect both trucks at LOD0 first: overall scale, forward direction (+Z), ground contact, material/texture appearance, cab/body orientation and wheel placement.
+5. Inspect LOD1 and LOD2 by forcing the LOD level on each instance. Confirm the correct model variant appears, no part disappears, no texture turns pink/white, and moving bed/frame/tailgate parts remain visually aligned. Return each instance to automatic LOD after inspection.
+6. For Tevy, inspect the front-frame hierarchy, front wheel attachment and all four source hydraulic pairs. Do not alter the frame pivot or dump-body pivot while checking. Articulation angle and hydraulic visual extension are provisional visual settings, not factory specifications.
+7. For Vinish, inspect the first two steering-axle hints, rear tandem drive hints, tailgate attachment and generated front ram. The front ram anchor locations and dimensions are estimates; adjust them only after observing the imported prefab in Unity, and keep the bed pivot/lift axis unchanged unless the owner confirms a real motion defect.
+8. Do not enable WheelColliders, add a production TruckVehicleController, or register either candidate in the launch fleet at this stage. Engine, transmission, axle drive, brake, payload, mass and suspension specifications have not been assigned.
+9. Record the validation report and any visual issues separately for Tevy and Vinish. Only after both visual scaffolds are accepted should the next phase add an explicitly approved vehicle profile and calibrated physics.
+
+### What the source validator now reports
+
+The editor validator additionally detects null or duplicate renderers across LOD levels, renderers outside the prefab, missing material slots, non-unit prefab root scale and invalid WheelCollider suspension distances. Its wheel measurements are geometry estimates only; passing the checks does not certify real-world wheel, suspension or factory dimensions.
