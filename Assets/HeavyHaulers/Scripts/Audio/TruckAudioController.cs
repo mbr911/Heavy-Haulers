@@ -90,7 +90,7 @@ namespace HeavyHaulers.Audio
             float rpm01 = Mathf.InverseLerp(550f, enginePitchRpmRange, truck.EngineRpm);
             engineSource.pitch = Mathf.Lerp(enginePitchRange.x, enginePitchRange.y, rpm01);
             float speedLoad = Mathf.InverseLerp(0f, 1f, Mathf.Clamp01(truck.SpeedKph / 45f));
-            engineSource.volume = engineLoop == null ? 0f : engineVolume * Mathf.Lerp(0.72f, 1f, speedLoad);
+            engineSource.volume = engineLoop == null ? 0f : engineVolume * AudioCategoryPreferences.GetVolume(AudioCategory.Engine) * Mathf.Lerp(0.72f, 1f, speedLoad);
             if (engineLoop != null && !engineSource.isPlaying) engineSource.Play();
             if (engineLoop == null && engineSource.isPlaying) engineSource.Stop();
         }
@@ -117,7 +117,7 @@ namespace HeavyHaulers.Audio
                 if (selected != null) rollingSource.Play();
             }
             rollingSource.volume = selected == null ? 0f :
-                Mathf.Clamp01(truck.SpeedKph / 35f) * 0.65f;
+                Mathf.Clamp01(truck.SpeedKph / 35f) * 0.65f * AudioCategoryPreferences.GetVolume(AudioCategory.Effects);
             if (selected != null && !rollingSource.isPlaying) rollingSource.Play();
         }
 
@@ -153,7 +153,7 @@ namespace HeavyHaulers.Audio
                 hydraulicSource.Play();
             if ((!hydraulicCommand || hydraulicLoop == null) && hydraulicSource.isPlaying)
                 hydraulicSource.Stop();
-            hydraulicSource.volume = hydraulicCommand ? hydraulicVolume : 0f;
+            hydraulicSource.volume = hydraulicCommand ? hydraulicVolume * AudioCategoryPreferences.GetVolume(AudioCategory.Effects) : 0f;
         }
 
         public void SetHydraulicOperation(bool active)
@@ -180,7 +180,7 @@ namespace HeavyHaulers.Audio
         private void PlayOneShot(AudioClip clip)
         {
             if (clip != null && effectsSource != null)
-                effectsSource.PlayOneShot(clip, effectsVolume);
+                effectsSource.PlayOneShot(clip, effectsVolume * AudioCategoryPreferences.GetVolume(AudioCategory.Effects));
         }
 
         private static void ConfigureLoop(AudioSource source, AudioClip clip)
