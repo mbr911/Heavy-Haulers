@@ -58,6 +58,11 @@ namespace HeavyHaulers.Editor
             GameObject truckParent = new GameObject("Active Truck Runtime");
             truckParent.transform.SetParent(services.transform, false);
 
+            GameObject garageSpawn = new GameObject("GarageSpawnPoint");
+            garageSpawn.transform.SetParent(services.transform, false);
+            garageSpawn.transform.position = new Vector3(82f, 1.15f, 48f);
+            garageSpawn.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+
             SerializedObject garageData = new SerializedObject(garage);
             SetObject(garageData, "companySave", save);
             SetObject(garageData, "prefabCatalog", catalog);
