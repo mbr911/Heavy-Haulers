@@ -54,6 +54,16 @@ namespace HeavyHaulers.World
             }
         }
 
+        public void ConfigureTruck(Transform truckTransform)
+        {
+            truck = truckTransform;
+            if (tracker != null)
+                tracker.SetTruck(truckTransform);
+
+            if (isActiveAndEnabled && tracker != null)
+                HandleNavigationUpdated(tracker.Snapshot);
+        }
+
         public string[] GetSetupWarnings()
         {
             var warnings = new List<string>();
