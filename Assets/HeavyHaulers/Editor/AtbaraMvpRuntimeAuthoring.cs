@@ -98,7 +98,8 @@ namespace HeavyHaulers.Editor
             SetObjectArray(bootstrapData, "materialLoadingStations",
                 new UnityEngine.Object[] { station });
             SetObject(bootstrapData, "initialTruckSpawnPoint", spawnObject.transform);
-            SetBool(bootstrapData, "createCareerWhenNoSaveExists", true);
+            SetBool(bootstrapData, "initializeOnStart", false);
+            SetBool(bootstrapData, "createCareerWhenNoSaveExists", false);
             SetLong(bootstrapData, "startingFunds", 250000L);
             SetString(bootstrapData, "starterTruckId", TruckId);
             SetBool(bootstrapData, "initializeMaterialStockpiles", true);
