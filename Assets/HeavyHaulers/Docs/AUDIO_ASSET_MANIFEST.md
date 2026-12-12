@@ -128,3 +128,16 @@ The accessible source pages provide metadata and preview players, but this execu
 - `Assets/HeavyHaulers/Audio/Previews/` — short review samples for the project owner.
 
 Recommended runtime defaults: mono for spatial one-shots, short seamless mono loops for spatial emitters, stereo only for broad non-spatial ambience, Vorbis compression for longer ambience and ADPCM / Vorbis for short effects as appropriate. Final import quality and memory use must be checked on the target Android device.
+
+
+## African street and market ambience assets — 2026-12-12
+
+Three additional runtime recordings are present in the repository:
+
+| Runtime file | Authored use | Provenance status |
+|---|---|---|
+| `World/african_street_traffic.mp3` | Spatial street-traffic ambience in the Atbara MVP authoring | Source page, recordist and exact licence metadata are not recorded in the current Git commit; verify before distribution. |
+| `World/african_people_ambience.mp3` | Low-level nearby people ambience | Source page, recordist and exact licence metadata are not recorded in the current Git commit; verify before distribution. |
+| `World/african_market_hawkers.mp3` | Separate low-volume market-activity emitter | Source page, recordist and exact licence metadata are not recorded in the current Git commit; verify before distribution. |
+
+The Atbara MVP scene authoring now uses these files instead of the earlier Delhi traffic and Hindi crowd placeholders, and adds a separate market-activity layer. These recordings are described only as African ambience: they are not verified as Sudanese or Atbara field recordings. The generator source change does not mean the Unity scene has been regenerated or playback tested.
