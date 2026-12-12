@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
+using HeavyHaulers.World;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -18,6 +19,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private MaterialLoadingStation[] materialLoadingStations =
             Array.Empty<MaterialLoadingStation>();
         [SerializeField] private Transform initialTruckSpawnPoint;
+        [SerializeField] private RoadNetworkCatalog deliveryNavigationCatalog;
+        [SerializeField] private string deliveryRouteId = "atbara-delivery-target";
 
         [Header("New career")]
         [SerializeField] private bool createCareerWhenNoSaveExists;
@@ -53,6 +56,33 @@ namespace HeavyHaulers.Vehicle
                 Debug.LogError("[CareerBootstrap] " + error, this);
         }
 
+
+        private void ConfigureNavigationForRestoredCareer()
+        {
+            RoadNavigationTracker tracker = FindAnyObjectByType<RoadNavigationTracker>(
+                FindObjectsInactive.Include);
+            if (tracker == null)
+                return;
+
+            TruckVehicleController truck = garageSpawnService != null
+                ? garageSpawnService.ActiveVehicle : null;
+            if (truck != null)
+                tracker.SetTruck(truck.transform);
+
+            DeliveryContractDefinition contract = contractBoard != null
+                ? contractBoard.ActiveContract : null;
+            PayloadMassModel payload = truck != null ? truck.CurrentPayload : null;
+            if (deliveryNavigationCatalog == null || contract == null || payload == null ||
+                !payload.hasMaterialType || payload.materialType != contract.RequiredMaterial ||
+                payload.volumeCubicMetres + 0.0001f < contract.RequiredVolumeCubicMetres)
+                return;
+
+            tracker.SetNetworkAndDestination(deliveryNavigationCatalog, deliveryRouteId);
+            NavigationMinimapHUD minimap = FindAnyObjectByType<NavigationMinimapHUD>(
+                FindObjectsInactive.Include);
+            if (minimap != null)
+                minimap.Configure(tracker, deliveryNavigationCatalog, truck.transform);
+        }
 
         private bool ResolveSceneServices(out string error)
         {
@@ -229,6 +259,7 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
+            ConfigureNavigationForRestoredCareer();
             IsInitialized = true;
             return true;
         }
