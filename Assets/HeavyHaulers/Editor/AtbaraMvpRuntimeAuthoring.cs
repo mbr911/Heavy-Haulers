@@ -181,6 +181,17 @@ namespace HeavyHaulers.Editor
             CreateWheel(root.transform, "Rear Left", -0.96f, -1.48f, dark, allWheels, drivenWheels, wheelMeshes, rear, 0);
             CreateWheel(root.transform, "Rear Right", 0.96f, -1.48f, dark, allWheels, drivenWheels, wheelMeshes, rear, 1);
 
+            // The first playable build uses a documented 120 L DAF F1600 tank option as a provisional fitment.
+            TruckFuelSystem fuelSystem = root.AddComponent<TruckFuelSystem>();
+            SerializedObject fuelData = new SerializedObject(fuelSystem);
+            SetFloat(fuelData, "tankCapacityLitres", 120f);
+            SetFloat(fuelData, "startingFuelLitres", 120f);
+            SetFloat(fuelData, "initialFillFraction", 1f);
+            SetFloat(fuelData, "specificFuelConsumptionGramsPerKwh", 220f);
+            SetFloat(fuelData, "fuelDensityKgPerLitre", 0.832f);
+            SetFloat(fuelData, "idleFuelLitresPerHour", 1.5f);
+            fuelData.ApplyModifiedPropertiesWithoutUndo();
+
             TruckVehicleController vehicle = root.AddComponent<TruckVehicleController>();
             TruckInstanceIdentity identity = root.AddComponent<TruckInstanceIdentity>();
             TruckWorkshopSystem workshop = root.AddComponent<TruckWorkshopSystem>();
