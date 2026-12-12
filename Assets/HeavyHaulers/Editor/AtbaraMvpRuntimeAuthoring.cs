@@ -136,7 +136,10 @@ namespace HeavyHaulers.Editor
             Material amber = MakeMaterial("DAFPrototypeAmber", new Color(0.93f, 0.55f, 0.12f));
 
             GameObject root = new GameObject("DAF 1600 F218 - Playable Prototype");
-            root.AddComponent<Rigidbody>().mass = 7500f;
+            Rigidbody truckBody = root.AddComponent<Rigidbody>();
+            truckBody.mass = 7500f;
+            truckBody.interpolation = RigidbodyInterpolation.Interpolate;
+            truckBody.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             BoxCollider chassisCollider = root.AddComponent<BoxCollider>();
             chassisCollider.center = new Vector3(0f, 0.05f, -0.05f);
             chassisCollider.size = new Vector3(2.05f, 1.0f, 4.95f);
@@ -195,6 +198,14 @@ namespace HeavyHaulers.Editor
             SetFloat(fuelData, "fuelDensityKgPerLitre", 0.832f);
             SetFloat(fuelData, "idleFuelLitresPerHour", 1.5f);
             fuelData.ApplyModifiedPropertiesWithoutUndo();
+
+            TruckPowertrainConditionSystem conditionSystem = root.AddComponent<TruckPowertrainConditionSystem>();
+            SerializedObject conditionData = new SerializedObject(conditionSystem);
+            SetFloat(conditionData, "engineTemperatureC", 85f);
+            SetFloat(conditionData, "clutchTemperatureC", 45f);
+            SetFloat(conditionData, "clutchTorqueCapacityNm", 2400f);
+            SetBool(conditionData, "turbochargedEngine", false);
+            conditionData.ApplyModifiedPropertiesWithoutUndo();
 
             TruckVehicleController vehicle = root.AddComponent<TruckVehicleController>();
             TruckInstanceIdentity identity = root.AddComponent<TruckInstanceIdentity>();
