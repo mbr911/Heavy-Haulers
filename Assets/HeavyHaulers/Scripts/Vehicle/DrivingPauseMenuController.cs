@@ -12,6 +12,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
+        [SerializeField] private Button settingsButton;
         [SerializeField] private Button returnToHubButton;
         [SerializeField] private Text saveStatusText;
         [SerializeField] private CompanyCareerScreenRouter screenRouter;
@@ -24,6 +25,8 @@ namespace HeavyHaulers.Vehicle
                 pauseButton.onClick.AddListener(Pause);
             if (resumeButton != null)
                 resumeButton.onClick.AddListener(Resume);
+            if (settingsButton != null)
+                settingsButton.onClick.AddListener(OpenSettings);
             if (returnToHubButton != null)
                 returnToHubButton.onClick.AddListener(ReturnToHub);
         }
@@ -32,6 +35,7 @@ namespace HeavyHaulers.Vehicle
         {
             if (pauseButton != null) pauseButton.onClick.RemoveListener(Pause);
             if (resumeButton != null) resumeButton.onClick.RemoveListener(Resume);
+            if (settingsButton != null) settingsButton.onClick.RemoveListener(OpenSettings);
             if (returnToHubButton != null) returnToHubButton.onClick.RemoveListener(ReturnToHub);
             Time.timeScale = 1f;
         }
@@ -69,6 +73,12 @@ namespace HeavyHaulers.Vehicle
             if (pausePanel != null)
                 pausePanel.SetActive(false);
             Time.timeScale = 1f;
+        }
+
+        private void OpenSettings()
+        {
+            if (screenRouter != null)
+                screenRouter.ShowSettings();
         }
 
         private void ReturnToHub()
