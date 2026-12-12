@@ -25,6 +25,7 @@ The clean conversion artifact contains only the two FBX files and conversion rep
 8. It normalizes the source front direction to Unity +Z using the named front/rear wheel pairs.
 9. It creates one disabled `WheelCollider` anchor per wheel end, groups wheel transforms into three Tevy or four Vinish axles, and stores named dump-body/hydraulic/steering references in `TruckCandidateModelMarker` and `TruckCandidateRigDescriptor`.
 10. Run **Heavy Haulers → Assets → Validate Tevy and Vinish Rig Scaffolds** to generate a structural report after import.
+11. Run **Heavy Haulers → Assets → Generate Candidate Inspection Scene** to create a side-by-side visual inspection scene.
 
 The permanent release is hosted in the public model-review repository and includes SHA-256 checksums; the installer verifies every downloaded asset before importing it. The importer does not require the owner to manually download, rename or copy model files.
 
