@@ -30,6 +30,14 @@ namespace HeavyHaulers.Vehicle
 
         public bool IsInitialized { get; private set; }
 
+        public bool ReinitializeAfterNewCareer(out string error)
+        {
+            IsInitialized = false;
+            if (garageSpawnService != null)
+                garageSpawnService.DiscardActiveTruckForNewCareer();
+            return InitializeCareer(out error);
+        }
+
         private void Awake()
         {
             // Prevent streamed stations from binding to a previous scene's career before this scene loads its save.
