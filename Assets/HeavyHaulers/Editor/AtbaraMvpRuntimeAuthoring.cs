@@ -84,6 +84,13 @@ namespace HeavyHaulers.Editor
             SetFloat(stationData, "loadedMaterialVerticalCenterMetres", 0.75f);
             stationData.ApplyModifiedPropertiesWithoutUndo();
 
+            GameObject workshopYard = new GameObject("Atbara Physical Workshop Yard");
+            workshopYard.transform.position = new Vector3(82f, 0f, 34f);
+            BoxCollider workshopTrigger = workshopYard.AddComponent<BoxCollider>();
+            workshopTrigger.isTrigger = true;
+            workshopTrigger.size = new Vector3(28f, 4f, 18f);
+            workshopYard.AddComponent<TruckWorkshopZone>();
+
             GameObject deliverySite = CreateWorkSite("Atbara East Construction Delivery Site",
                 DeliverySiteId, WorldWorkSiteKind.ConstructionSite, true, new Vector3(42f, 0f, 69f));
             BoxCollider deliveryTrigger = deliverySite.AddComponent<BoxCollider>();
@@ -532,6 +539,12 @@ namespace HeavyHaulers.Editor
             deliverySpur.transform.position = new Vector3(27f, -0.10f, 69f);
             deliverySpur.transform.localScale = new Vector3(30f, 0.22f, 10f);
             deliverySpur.GetComponent<Renderer>().sharedMaterial = roadMaterial;
+
+            GameObject workshopSpur = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            workshopSpur.name = "Atbara workshop access spur";
+            workshopSpur.transform.position = new Vector3(47f, -0.10f, 34f);
+            workshopSpur.transform.localScale = new Vector3(70f, 0.22f, 10f);
+            workshopSpur.GetComponent<Renderer>().sharedMaterial = roadMaterial;
         }
 
         private static void ConfigureAxle(SerializedProperty axle, string id, int role,
