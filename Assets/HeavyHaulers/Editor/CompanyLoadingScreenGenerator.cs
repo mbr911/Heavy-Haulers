@@ -57,6 +57,8 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.92f, 0.28f), new Color(1f, 0.78f, 0.38f, 1f));
             Button load = CreateButton(panel, "LoadMaterialButton", "Load selected volume",
                 new Vector2(0.27f, 0.07f), new Vector2(0.73f, 0.18f));
+            Button close = CreateButton(panel, "CloseLoadingButton", "CLOSE",
+                new Vector2(0.78f, 0.86f), new Vector2(0.94f, 0.97f));
 
             MaterialLoadingStationUI loadingUI = panel.gameObject.AddComponent<MaterialLoadingStationUI>();
             SerializedObject uiData = new SerializedObject(loadingUI);
@@ -73,6 +75,7 @@ namespace HeavyHaulers.Editor
             SerializedObject binderData = new SerializedObject(binder);
             Set(binderData, "loadingUI", loadingUI);
             Set(binderData, "loadingPanel", panel.gameObject);
+            Set(binderData, "closeButton", close);
             binderData.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
