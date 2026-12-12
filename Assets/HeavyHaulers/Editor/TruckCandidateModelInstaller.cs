@@ -546,7 +546,7 @@ namespace HeavyHaulers.Editor
             StringBuilder notes = new StringBuilder();
             notes.AppendLine("# External truck candidate import");
             notes.AppendLine();
-            notes.AppendLine("Package release: truck-model-candidates-2026-12-12-v1");
+            notes.AppendLine("Package release: truck-model-candidates-2026-12-12-v2");
             notes.AppendLine();
             notes.AppendLine("| Candidate | Candidate prefab | Rig scaffold | Status |");
             notes.AppendLine("|---|---|---|---|");
