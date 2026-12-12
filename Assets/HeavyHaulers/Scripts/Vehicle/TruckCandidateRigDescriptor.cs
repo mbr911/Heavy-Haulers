@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HeavyHaulers.Vehicle
@@ -43,5 +44,51 @@ namespace HeavyHaulers.Vehicle
         public Transform[] HydraulicActuators => hydraulicActuators;
         public Transform[] SteeringActuators => steeringActuators;
         public string CalibrationStatus => calibrationStatus;
+
+        public void ConfigureVehicleController(TruckVehicleController controller)
+        {
+            if (controller == null)
+                return;
+
+            List<WheelCollider> allWheels = new List<WheelCollider>();
+            List<WheelCollider> drivenWheels = new List<WheelCollider>();
+            List<WheelCollider> steerableWheels = new List<WheelCollider>();
+            TruckAxlePhysicsGroup[] physicsGroups = new TruckAxlePhysicsGroup[axleGroups == null ? 0 : axleGroups.Length];
+
+            for (int i = 0; i < physicsGroups.Length; i++)
+            {
+                TruckCandidateAxleGroup candidateAxle = axleGroups[i];
+                if (candidateAxle == null)
+                    continue;
+
+                TruckAxleRole role = candidateAxle.steeringCandidate
+                    ? (candidateAxle.driveCandidate ? TruckAxleRole.SteeringAndDriven : TruckAxleRole.Steering)
+                    : (candidateAxle.driveCandidate ? TruckAxleRole.Driven : TruckAxleRole.FreeRolling);
+                WheelCollider[] wheels = candidateAxle.wheelColliders ?? Array.Empty<WheelCollider>();
+                physicsGroups[i] = new TruckAxlePhysicsGroup
+                {
+                    axleId = candidateAxle.axleId,
+                    role = role,
+                    wheelColliders = wheels,
+                    targetStaticDeflectionMetres = 0.12f,
+                    springRateMultiplier = 1f,
+                    dampingRatio = 0.7f
+                };
+
+                foreach (WheelCollider wheel in wheels)
+                {
+                    if (wheel == null)
+                        continue;
+                    allWheels.Add(wheel);
+                    if (candidateAxle.driveCandidate)
+                        drivenWheels.Add(wheel);
+                    if (candidateAxle.steeringCandidate)
+                        steerableWheels.Add(wheel);
+                }
+            }
+
+            controller.ConfigureWheelRig(
+                allWheels.ToArray(), drivenWheels.ToArray(), steerableWheels.ToArray(), physicsGroups);
+        }
     }
 }
