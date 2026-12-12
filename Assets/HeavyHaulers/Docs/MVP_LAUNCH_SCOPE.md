@@ -27,7 +27,7 @@ Additional cities and fleets, advanced company staffing/accounting, rescue/winch
 - The Atbara environment and starter truck geometry remain procedural blockouts, not production-grade meshes or GIS-derived terrain. The starter truck has four wheel colliders, rear-drive prototype configuration, dump-body animation, fuel, steering, transmission, touch controls, and follow camera; its powertrain values are explicitly provisional gameplay calibration.
 - These are Unity authoring scripts committed to the repository. When the PC is available, the single generation entry point is **Heavy Haulers → Release → Generate Atbara MVP Scene**. Unity has not been run in this work session, so the prefab, ScriptableObject assets, UI prefabs, and scene have not yet been generated or verified in the editor.
 - The first player journey is authored as: new/continue career → hub → contracts → loading zone and 3 m3 sand load → drive to the assigned delivery zone → tip payload → reward and receipt. It still requires a Unity Editor generation pass and a single end-to-end verification before it can be called playable or release-ready.
-- The MVP navigation authoring adds a delivery-site destination anchor and terrain-aware off-road route planning for the single starter contract. It is not yet a complete connected Atbara road graph, and its route behavior still needs in-editor and device verification.
+- The MVP navigation authoring starts with a sand-supplier destination and switches to the delivery-site destination once the accepted contract load is complete. It uses terrain-aware off-road route planning rather than a complete connected Atbara road graph, and still needs in-editor and device verification.
 
 ## Working rule
 
