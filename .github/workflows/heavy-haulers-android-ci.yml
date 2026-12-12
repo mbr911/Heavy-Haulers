@@ -27,5 +27,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install metadata validation dependency
+        run: python3 -m pip install --user --disable-pip-version-check PyYAML
+
       - name: Validate Unity metadata, GUIDs and assembly definitions
         run: python3 Tools/validate_unity_metadata.py
