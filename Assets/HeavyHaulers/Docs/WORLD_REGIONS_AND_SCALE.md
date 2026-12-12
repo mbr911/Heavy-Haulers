@@ -90,6 +90,38 @@ These are runtime foundations only. The repository does not yet contain the prod
 6. Create the world bootstrap scene and connect the truck, chunk catalog, streamer, terrain and road network.
 7. Validate loading/unloading, memory and frame time on the target Android device before increasing detail or active chunk radius.
 
+
+
+## Owner requirement: true-to-place terrain and complete geographic naming
+
+**Owner decision (2026-12-12):** The launch world must use the real landforms and the real expanded local names. A flat placeholder landscape with decorative hills is not acceptable as the production world.
+
+### Terrain fidelity
+
+- Build terrain from georeferenced elevation data, not from a flat plane or hand-invented generic hills.
+- Use FABDEM V1-2 as the first bare-earth DEM candidate for the regional terrain because it removes estimated building/tree height bias from Copernicus GLO-30. Its native grid is approximately 30 m, so it captures broad valleys, wadis, ridges, escarpments and mountain forms but cannot reproduce every small pit, road ditch, embankment or quarry face. Its published licence is CC BY-NC-SA 4.0; **commercial-use permission must be resolved before shipping it in the game**.
+- Cross-check the elevation surface against Copernicus DEM GLO-30 and available Sentinel imagery / authoritative topographic references. Copernicus GLO-30 is a digital surface model and can include buildings and vegetation; do not blindly treat it as bare earth.
+- Preserve real drainage patterns and landform continuity: wadis remain depressions and channels, hills/ridges retain their real positions, slopes and relative heights, and known quarries retain their excavated footprints and benches when source imagery supports them.
+- Do not exaggerate vertical relief or invent mountains to make the game look dramatic. Any visual enhancement must be measured, documented and must not change the real identity or relative geometry of the place.
+- 30 m DEM is a regional foundation, not "100% ground truth". For high-detail locations (quarries, road cuts, embankments, settlement edges), use finer licensed elevation sources or carefully traced stereo/imagery/engineering references when available. If no finer source exists, preserve the known broad landform and mark fine-scale geometry as unresolved rather than fabricating it.
+- Model river channels, seasonal drainage and floodplain lows from elevation + hydrography + imagery together. Do not infer a watercourse from a single dark satellite pixel.
+
+### Full names and labels
+
+- Preserve all available official and locally used names for towns, neighbourhoods, villages, localities, administrative units, wadis, hills, mountains, roads, bridges, railway features, industrial sites, quarries and named landmarks.
+- Use OSM `name`, `name:ar`, `name:en`, `official_name`, `alt_name`, `short_name`, `loc_name`, `old_name`, `ref`, `place`, `boundary`, `highway`, `waterway` and related tags where present. Reconcile spelling variants instead of discarding them.
+- For roads, preserve the road's mapped name/reference and road class; for streets inside towns, retain street names wherever mapped. Do not invent street names when none are recorded. Keep unnamed roads navigable and identify them as unnamed in source metadata.
+- Keep Arabic and English labels separately where the source provides both. Do not machine-translate a proper local name and present it as official. Record transliteration/translation as an alternate label with its provenance.
+- Every imported feature must retain source ID, source URL/dataset, retrieval date, licence, original tags, coordinates/geometry and confidence. Keep a provenance trail so a label can be corrected without losing its source.
+
+### Source limitations and shipping gate
+
+- FABDEM V1-2: approximately 30 m bare-earth terrain candidate; CC BY-NC-SA 4.0 is non-commercial/share-alike, so it is **not approved for commercial game redistribution** without a separate licence/permission. See University of Bristol dataset record and paper.
+- Copernicus DEM GLO-30: approximately 30 m global DSM; access conditions and redistribution terms must be checked for the exact downloaded product before packaging.
+- OpenStreetMap: use the Sudan extract for roads, named places, buildings, boundaries and feature tags; comply with ODbL attribution/share-alike obligations and review derivative database obligations before release.
+- Sentinel imagery is a reference/interpretation source only unless its exact product licence and derivative-texture use are cleared.
+- Never claim centimetre-level or 100% accuracy from 30 m elevation or incomplete map data. The target is maximum defensible fidelity to available real-world evidence, with source gaps explicitly tracked.
+
 ## Scale and realism
 
 Do not select a world size or travel compression from prototype chunk dimensions. Preserve real relative distances and the real layout of settlements, roads and industrial sites. The 256 m chunk size is an internal prototype value, not a statement about final map scale or geographic accuracy.
