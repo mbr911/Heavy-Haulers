@@ -49,3 +49,8 @@ The validation profile and editor command are source-code foundations. No produc
 For the first private APK, register Atbara as the single launch map and keep it playable offline. Do not add future map assets to the base catalog until their separate packaging workflow is deliberately implemented; this code does not download maps or provide remote hosting.
 
 The editor validation command now also checks every `WorldMapCatalog`, including the one-launch-map rule and each map's complete content profile.
+
+
+## One-click Unity asset scaffolding
+
+Use **Heavy Haulers → World → Create Atbara Asset Shells** once in a clean project to create and wire the geographic reference, chunk catalog, region catalog, feature catalog, road network, validation profile, Atbara launch-map definition and top-level map catalog. The command refuses to overwrite any existing target asset. The generated catalogs are intentionally empty and must be populated from the real GIS handoff; validation will continue to report missing content until then. The geographic reference is deliberately marked as lacking a DEM-confirmed origin elevation, so it cannot pass production validation until the correct FABDEM elevation is sampled and confirmed.
