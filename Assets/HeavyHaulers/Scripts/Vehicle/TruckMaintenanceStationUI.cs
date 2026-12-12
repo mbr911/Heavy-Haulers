@@ -19,6 +19,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text clutchWearText;
         [SerializeField] private Text estimatedCostText;
         [SerializeField] private Text feedbackText;
+        [SerializeField] private Text maintenanceHistoryText;
 
         private void OnEnable()
         {
@@ -73,6 +74,7 @@ namespace HeavyHaulers.Vehicle
 
             float engineWear = Mathf.Clamp01(condition.EngineWear01);
             float clutchWear = Mathf.Clamp01(condition.ClutchWear01);
+            RefreshMaintenanceHistory();
             SetText(engineWearText, "Engine wear: " + (engineWear * 100f).ToString("0.0") + "%");
             SetText(clutchWearText, "Clutch wear: " + (clutchWear * 100f).ToString("0.0") + "%");
 
@@ -123,6 +125,39 @@ namespace HeavyHaulers.Vehicle
             }
 
             Refresh();
+        }
+
+        private void RefreshMaintenanceHistory()
+        {
+            CompanySaveSystem save = maintenanceStation == null ? null : maintenanceStation.CompanySave;
+            if (save == null || !save.IsInitialized || string.IsNullOrWhiteSpace(save.ActiveTruckOwnershipId))
+            {
+                SetText(maintenanceHistoryText, "Maintenance history is unavailable for this truck.");
+                return;
+            }
+
+            var history = new System.Text.StringBuilder();
+            int shown = 0;
+            for (int i = save.TruckMaintenanceRecords.Count - 1; i >= 0 && shown < 8; i--)
+            {
+                TruckMaintenanceRecordSaveData record = save.TruckMaintenanceRecords[i];
+                if (record == null || !string.Equals(record.ownershipId, save.ActiveTruckOwnershipId,
+                    StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string date = DateTimeOffset.FromUnixTimeSeconds(record.servicedAtUnixSeconds)
+                    .ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+                string systems = record.repairedEngine && record.repairedClutch ? "Engine + clutch" :
+                    record.repairedEngine ? "Engine" : "Clutch";
+                history.Append(date).Append(" | ").Append(systems)
+                    .Append(" | Before: E ").Append((record.engineWearBefore01 * 100f).ToString("0.0"))
+                    .Append("% / C ").Append((record.clutchWearBefore01 * 100f).ToString("0.0"))
+                    .Append("% | ").Append(record.costFundUnits.ToString("N0")).Append(" SDG")
+                    .AppendLine();
+                shown++;
+            }
+
+            SetText(maintenanceHistoryText, shown == 0 ? "No maintenance records for this truck yet." : history.ToString());
         }
 
         private void HandleSelectionChanged(bool selected)
