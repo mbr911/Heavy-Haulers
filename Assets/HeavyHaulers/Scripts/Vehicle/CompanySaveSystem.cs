@@ -24,9 +24,23 @@ namespace HeavyHaulers.Vehicle
     }
 
     [Serializable]
+    public sealed class TruckMaintenanceRecordSaveData
+    {
+        public string recordId;
+        public string ownershipId;
+        public string truckId;
+        public long servicedAtUnixSeconds;
+        public bool repairedEngine;
+        public bool repairedClutch;
+        public float engineWearBefore01;
+        public float clutchWearBefore01;
+        public long costFundUnits;
+    }
+
+    [Serializable]
     public sealed class CompanyCareerSaveData
     {
-        public int schemaVersion = 5;
+        public int schemaVersion = 6;
         public long companyFunds;
         public string activeTruckOwnershipId;
         public List<OwnedTruckSaveData> ownedTrucks = new List<OwnedTruckSaveData>();
@@ -34,6 +48,7 @@ namespace HeavyHaulers.Vehicle
         public long activeContractAcceptedAtUnixSeconds;
         public List<string> completedContractIds = new List<string>();
         public List<MaterialStockpileSaveData> materialStockpiles = new List<MaterialStockpileSaveData>();
+        public List<TruckMaintenanceRecordSaveData> truckMaintenanceRecords = new List<TruckMaintenanceRecordSaveData>();
         public float activeContractDeliveredVolumeCubicMetres;
         public PayloadMaterialType activeContractDeliveredMaterialType;
         public bool activeContractHasDeliveredMaterial;
@@ -41,7 +56,7 @@ namespace HeavyHaulers.Vehicle
 
     public static class CompanySaveFile
     {
-        public const int CurrentSchemaVersion = 5;
+        public const int CurrentSchemaVersion = 6;
         private const string BackupSuffix = ".bak";
 
         public static bool TrySave(string path, CompanyCareerSaveData data, out string error)
@@ -245,6 +260,12 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            if (data.truckMaintenanceRecords == null)
+            {
+                error = "Truck maintenance history collection is missing.";
+                return false;
+            }
+
             var stockpileIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < data.materialStockpiles.Count; i++)
             {
@@ -340,6 +361,37 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            var maintenanceRecordIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < data.truckMaintenanceRecords.Count; i++)
+            {
+                TruckMaintenanceRecordSaveData record = data.truckMaintenanceRecords[i];
+                OwnedTruckSaveData owner = null;
+                for (int j = 0; j < data.ownedTrucks.Count; j++)
+                {
+                    if (data.ownedTrucks[j] != null && record != null &&
+                        string.Equals(data.ownedTrucks[j].ownershipId, record.ownershipId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        owner = data.ownedTrucks[j];
+                        break;
+                    }
+                }
+
+                if (record == null || string.IsNullOrWhiteSpace(record.recordId) ||
+                    !maintenanceRecordIds.Add(record.recordId) || owner == null ||
+                    !string.Equals(owner.truckId, record.truckId, StringComparison.OrdinalIgnoreCase) ||
+                    record.servicedAtUnixSeconds <= 0L ||
+                    (!record.repairedEngine && !record.repairedClutch) ||
+                    !PayloadMassModel.IsFinite(record.engineWearBefore01) ||
+                    record.engineWearBefore01 < 0f || record.engineWearBefore01 > 1f ||
+                    !PayloadMassModel.IsFinite(record.clutchWearBefore01) ||
+                    record.clutchWearBefore01 < 0f || record.clutchWearBefore01 > 1f ||
+                    record.costFundUnits <= 0L)
+                {
+                    error = "Truck maintenance history record " + i + " is invalid or references an unowned truck.";
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -385,7 +437,7 @@ namespace HeavyHaulers.Vehicle
                 if (data != null && data.schemaVersion == 4)
                 {
                     // Version 4 saves stored vehicle state separately; migrate with an empty central state.
-                    data.schemaVersion = CurrentSchemaVersion;
+                    data.schemaVersion = 5;
                     if (data.ownedTrucks != null)
                     {
                         for (int i = 0; i < data.ownedTrucks.Count; i++)
@@ -394,6 +446,13 @@ namespace HeavyHaulers.Vehicle
                                 data.ownedTrucks[i].vehicleStateJson = string.Empty;
                         }
                     }
+                }
+
+                if (data != null && data.schemaVersion == 5)
+                {
+                    // Version 5 saves did not retain per-truck maintenance history.
+                    data.schemaVersion = CurrentSchemaVersion;
+                    data.truckMaintenanceRecords = new List<TruckMaintenanceRecordSaveData>();
                 }
 
                 if (!Validate(data, out error))
@@ -437,6 +496,8 @@ namespace HeavyHaulers.Vehicle
             data == null ? Array.Empty<string>() : data.completedContractIds;
         public IReadOnlyList<MaterialStockpileSaveData> MaterialStockpiles =>
             data == null ? Array.Empty<MaterialStockpileSaveData>() : data.materialStockpiles;
+        public IReadOnlyList<TruckMaintenanceRecordSaveData> TruckMaintenanceRecords =>
+            data == null ? Array.Empty<TruckMaintenanceRecordSaveData>() : data.truckMaintenanceRecords;
         public float ActiveContractDeliveredVolumeCubicMetres =>
             data == null ? 0f : data.activeContractDeliveredVolumeCubicMetres;
         public PayloadMaterialType ActiveContractDeliveredMaterialType =>
@@ -948,6 +1009,63 @@ namespace HeavyHaulers.Vehicle
                 data.materialStockpiles.Remove(existing);
             else
                 existing.availableVolumeCubicMetres = previousVolume;
+            return false;
+        }
+
+        public bool TryRecordTruckMaintenance(
+            string ownershipId,
+            bool repairedEngine,
+            bool repairedClutch,
+            float engineWearBefore01,
+            float clutchWearBefore01,
+            long costFundUnits,
+            out string error)
+        {
+            error = string.Empty;
+            if (!PrepareForMutation(out error))
+                return false;
+            if (data == null || data.truckMaintenanceRecords == null)
+            {
+                error = "Career save or truck maintenance history is not initialized.";
+                return false;
+            }
+
+            int truckIndex = FindOwnedTruckIndex(ownershipId);
+            if (truckIndex < 0 || (!repairedEngine && !repairedClutch) || costFundUnits <= 0L ||
+                !PayloadMassModel.IsFinite(engineWearBefore01) || engineWearBefore01 < 0f || engineWearBefore01 > 1f ||
+                !PayloadMassModel.IsFinite(clutchWearBefore01) || clutchWearBefore01 < 0f || clutchWearBefore01 > 1f)
+            {
+                error = "Maintenance history details are invalid or the truck is not owned by this company.";
+                return false;
+            }
+
+            var record = new TruckMaintenanceRecordSaveData
+            {
+                recordId = Guid.NewGuid().ToString("N"),
+                ownershipId = data.ownedTrucks[truckIndex].ownershipId,
+                truckId = data.ownedTrucks[truckIndex].truckId,
+                servicedAtUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                repairedEngine = repairedEngine,
+                repairedClutch = repairedClutch,
+                engineWearBefore01 = engineWearBefore01,
+                clutchWearBefore01 = clutchWearBefore01,
+                costFundUnits = costFundUnits
+            };
+
+            data.truckMaintenanceRecords.Add(record);
+            TruckMaintenanceRecordSaveData trimmedRecord = null;
+            if (data.truckMaintenanceRecords.Count > 500)
+            {
+                trimmedRecord = data.truckMaintenanceRecords[0];
+                data.truckMaintenanceRecords.RemoveAt(0);
+            }
+
+            if (Save(out error))
+                return true;
+
+            data.truckMaintenanceRecords.Remove(record);
+            if (trimmedRecord != null)
+                data.truckMaintenanceRecords.Insert(0, trimmedRecord);
             return false;
         }
 
