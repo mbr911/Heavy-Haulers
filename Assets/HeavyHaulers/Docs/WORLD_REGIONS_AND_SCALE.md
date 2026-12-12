@@ -140,7 +140,7 @@ The first elevation bundle is **N10E030-N20E040_FABDEM_V1-2.zip** from the Unive
 - `N18E033_FABDEM_V1-2.tif`
 - `N18E034_FABDEM_V1-2.tif`
 
-The bundle is large (approximately 1.76 GB); extract only these four GeoTIFF members, mosaic them without changing their native grid, then crop to 33.65–34.15° E and 17.45–18.02° N. Do not resample or vertically exaggerate the source DEM during acquisition. Record the actual raster metadata and nodata handling in the generated provenance file.
+The bundle is large (approximately 1.76 GB); extract only these four GeoTIFF members, mosaic them without changing their native grid, then crop to 33.65–34.15° E and 17.45–18.02° N. Do not resample or vertically exaggerate the source DEM during acquisition. Preserve the native WGS84 horizontal CRS and EGM2008 vertical datum (EPSG:3855); record the actual raster metadata, nodata handling and vertical reference in the generated provenance file.
 
 For vector data, use the public Geofabrik Sudan PBF extract (not the internal contributor-metadata extract). Clip the extract to the acquisition envelope while retaining complete ways/relations, then convert the clipped PBF to GeoPackage with the GDAL OSM driver. Preserve the OSM feature IDs and name/tag fields, including Arabic and English variants. The public Geofabrik extract is updated frequently; record its exact retrieval date and checksum in the provenance output rather than hardcoding a snapshot date.
 
