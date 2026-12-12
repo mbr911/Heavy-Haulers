@@ -27,6 +27,7 @@ namespace HeavyHaulers.Editor
             WorkshopScreenGenerator.Generate();
             CompanyContractScreenGenerator.Generate();
             CompanyLoadingScreenGenerator.Generate();
+            CompanyDrivingHudScreenGenerator.Generate();
             SettingsScreenGenerator.Generate();
 
             Debug.Log("[Heavy Haulers] Existing career UI generators have been invoked in design-book order. Review generated scene instances and assign any scene-specific gameplay services that were unavailable during generation.");
