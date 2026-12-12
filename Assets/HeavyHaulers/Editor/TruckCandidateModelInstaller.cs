@@ -333,6 +333,7 @@ namespace HeavyHaulers.Editor
                 if (dumpBody == null)
                     throw new InvalidOperationException("No named dump-body root (Bed/bed/tipper) was found.");
 
+                Bounds dumpBodyBounds = GetRendererBounds(dumpBody);
                 Transform dumpPivot;
                 if (index == 0 && dumpBody.name.Equals("bed", StringComparison.OrdinalIgnoreCase))
                 {
@@ -341,8 +342,7 @@ namespace HeavyHaulers.Editor
                 }
                 else
                 {
-                    Bounds bodyBounds = GetRendererBounds(dumpBody);
-                    Vector3 hingePosition = new Vector3(bodyBounds.center.x, bodyBounds.min.y, bodyBounds.min.z);
+                    Vector3 hingePosition = new Vector3(dumpBodyBounds.center.x, dumpBodyBounds.min.y, dumpBodyBounds.min.z);
                     GameObject pivotObject = new GameObject("DumpBodyPivot");
                     pivotObject.transform.SetParent(root.transform, false);
                     pivotObject.transform.SetPositionAndRotation(hingePosition, Quaternion.identity);
@@ -393,6 +393,8 @@ namespace HeavyHaulers.Editor
 
                 List<Transform> hydraulics = FindNamedParts(modelInstance.transform, false);
                 List<Transform> steering = FindNamedParts(modelInstance.transform, true);
+                if (index == 1)
+                    CreateVinishProceduralHydraulicActuator(root, modelInstance.transform, dumpPivot, dumpBodyBounds, hydraulics);
                 Dictionary<Transform, WheelCollider> collidersByWheel = new Dictionary<Transform, WheelCollider>();
                 float radiusTotal = 0f;
 
@@ -618,6 +620,77 @@ namespace HeavyHaulers.Editor
                 key = key.Replace("_lod1", "").Replace("_lod2", "");
                 if (string.Equals(key, sourceName.ToLowerInvariant(), StringComparison.Ordinal))
                     return item;
+            }
+            return null;
+        }
+
+        private static void CreateVinishProceduralHydraulicActuator(
+            GameObject prefabRoot, Transform modelRoot, Transform dumpPivot, Bounds bedBounds, List<Transform> hydraulicParts)
+        {
+            Transform chassis = FindNamedTransform(modelRoot, "Body");
+            if (chassis == null)
+                throw new InvalidOperationException("Vinish chassis/body mesh was not found for the front ram anchor.");
+
+            Bounds chassisBounds = GetRendererBounds(chassis);
+            GameObject baseAnchorObject = new GameObject("Vinish_Hydraulic_Base_Anchor");
+            baseAnchorObject.transform.position = new Vector3(
+                chassisBounds.center.x,
+                chassisBounds.min.y + Mathf.Clamp(chassisBounds.size.y * 0.28f, 0.75f, 1.0f),
+                chassisBounds.center.z + 0.35f);
+            baseAnchorObject.transform.SetParent(chassis, true);
+
+            GameObject rodAnchorObject = new GameObject("Vinish_Hydraulic_Rod_Anchor");
+            rodAnchorObject.transform.position = new Vector3(
+                bedBounds.center.x,
+                bedBounds.min.y + 0.16f,
+                bedBounds.max.z - 0.55f);
+            rodAnchorObject.transform.SetParent(dumpPivot, true);
+
+            Renderer chassisRenderer = chassis.GetComponent<Renderer>();
+            Material hydraulicMaterial = FindMaterial(chassisRenderer, "Hydraulic");
+            Material steelMaterial = FindMaterial(chassisRenderer, "Steel");
+            if (hydraulicMaterial == null) hydraulicMaterial = steelMaterial;
+            if (steelMaterial == null) steelMaterial = hydraulicMaterial;
+            if (hydraulicMaterial == null)
+                throw new InvalidOperationException("No Hydraulic or Steel material was found for the generated front ram.");
+
+            GameObject barrelVisual = CreateHydraulicCylinder(prefabRoot.transform, "Vinish_Hydraulic_Barrel", hydraulicMaterial);
+            GameObject rodVisual = CreateHydraulicCylinder(prefabRoot.transform, "Vinish_Hydraulic_Rod", steelMaterial);
+
+            TruckProceduralHydraulicActuator actuator =
+                prefabRoot.AddComponent<TruckProceduralHydraulicActuator>();
+            SerializedObject serialized = new SerializedObject(actuator);
+            serialized.FindProperty("baseAnchor").objectReferenceValue = baseAnchorObject.transform;
+            serialized.FindProperty("rodAnchor").objectReferenceValue = rodAnchorObject.transform;
+            serialized.FindProperty("barrelVisual").objectReferenceValue = barrelVisual.transform;
+            serialized.FindProperty("rodVisual").objectReferenceValue = rodVisual.transform;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            hydraulicParts.Add(baseAnchorObject.transform);
+            hydraulicParts.Add(rodAnchorObject.transform);
+        }
+
+        private static GameObject CreateHydraulicCylinder(Transform parent, string objectName, Material material)
+        {
+            GameObject cylinder = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cylinder.name = objectName;
+            Collider primitiveCollider = cylinder.GetComponent<Collider>();
+            if (primitiveCollider != null)
+                DestroyImmediate(primitiveCollider);
+            cylinder.transform.SetParent(parent, false);
+            Renderer renderer = cylinder.GetComponent<Renderer>();
+            if (renderer != null)
+                renderer.sharedMaterial = material;
+            return cylinder;
+        }
+
+        private static Material FindMaterial(Renderer renderer, string materialName)
+        {
+            if (renderer == null) return null;
+            foreach (Material material in renderer.sharedMaterials)
+            {
+                if (material != null && material.name.IndexOf(materialName, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return material;
             }
             return null;
         }
