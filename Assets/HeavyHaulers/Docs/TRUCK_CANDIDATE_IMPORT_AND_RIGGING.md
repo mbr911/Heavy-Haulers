@@ -9,7 +9,7 @@ The two owner-selected source GLBs were converted successfully to FBX by Blender
 | Tevy | `dump-truck-v1-lod0.fbx` | 913,164 bytes | 47,410 source triangles (publisher) |
 | Vinish | `tipper-truck.fbx` | 4,994,268 bytes | 159,490 source triangles |
 
-The permanent v5 package contains all six FBX variants, the conversion report, a Blender-generated hierarchy/transform manifest and SHA-256 checksums. Tevy uses the publisher's official LOD1/LOD2 files with their textures embedded in each FBX; Vinish uses generated LOD1/LOD2 variants and reuses LOD0 materials by matching material names. The installer uses checked-in assets when present, otherwise downloads the same package from the public release, and verifies every file before import.
+The permanent v6 package contains all six FBX variants, the conversion report, a Blender-generated hierarchy/transform manifest and SHA-256 checksums. Total FBX size is 11,104,376 bytes (10.59 MiB). Tevy uses the publisher's official LOD1/LOD2 files with their textures embedded in each FBX; Vinish uses generated LOD1/LOD2 variants and reuses LOD0 materials by matching material names. The installer uses checked-in assets when present, otherwise downloads the same package from the public release, and verifies every file before import.
 
 ## Mobile-first import path
 
