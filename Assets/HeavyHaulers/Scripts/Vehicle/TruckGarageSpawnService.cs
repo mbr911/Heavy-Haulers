@@ -45,7 +45,13 @@ namespace HeavyHaulers.Vehicle
                     return false;
             }
 
-            return companySave == null || !companySave.IsInitialized || companySave.Save(out error);
+            if (companySave == null || !companySave.IsInitialized)
+            {
+                error = "The career save is not initialized.";
+                return false;
+            }
+
+            return companySave.Save(out error);
         }
 
         private void OnApplicationPause(bool paused)
