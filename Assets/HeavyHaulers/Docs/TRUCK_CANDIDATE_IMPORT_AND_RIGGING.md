@@ -17,14 +17,14 @@ The permanent v5 package contains all six FBX variants, the conversion report, a
 2. Wait for scripts to compile.
 3. Open **Heavy Haulers → Assets → Install Tevy and Vinish Candidates**.
 4. Select **Download, import and create visual prefabs** (the installer uses the checked-in package when available).
-5. The installer downloads the permanent release package into `Assets/HeavyHaulers/Vehicles/ExternalCandidates`.
-6. It imports FBX with animation disabled, materials externalized, mesh compression enabled and texture maximum size limited to 2048.
+5. The installer verifies the checked-in package under `Assets/HeavyHaulers/Vehicles/ExternalCandidates`; if any required file is missing, it downloads the permanent release package there.
+6. It imports FBX with animation disabled, LOD0 materials externalized, LOD1/LOD2 material slots remapped to LOD0, mesh compression enabled and texture maximum size limited to 2048.
 7. It creates candidate rig prefabs with three LOD levels:
    - `Tevy/Prefabs/Tevy_Visual.prefab`
    - `Vinish/Prefabs/Vinish_Visual.prefab`
 8. It normalizes the source front direction to Unity +Z using the named front/rear wheel pairs.
-9. It creates one disabled `WheelCollider` anchor per wheel end, groups wheel transforms into three Tevy or four Vinish axles, and stores named dump-body/hydraulic/steering references in `TruckCandidateModelMarker` and `TruckCandidateRigDescriptor`.
-10. The installer creates a three-level LODGroup per candidate (LOD0 58%, LOD1 28%, LOD2 8% screen-relative transition thresholds) and reuses LOD0 materials on lower-detail meshes.
+9. It creates one disabled `WheelCollider` anchor per wheel end, parents Tevy's front wheel colliders to its articulated front frame, and maps Vinish's first two axles as steering candidates and rear tandem as drive candidates. It stores wheel, axle, dump-body and actuator references in the candidate descriptors.
+10. The installer creates a three-level LODGroup per candidate (LOD0 58%, LOD1 28%, LOD2 8% screen-relative transition thresholds), reuses LOD0 materials, shares moving bed/frame/tailgate pivots across LODs, adds Tevy articulation and hydraulic controllers, and adds Vinish tailgate plus procedural front-ram controls. Both dump-body controllers use the negative-X lift axis for normalized +Z models.
 11. Run **Heavy Haulers → Assets → Validate Tevy and Vinish Rig Scaffolds** to generate a structural report after import.
 12. Run **Heavy Haulers → Assets → Generate Candidate Inspection Scene** to create a side-by-side visual inspection scene.
 
