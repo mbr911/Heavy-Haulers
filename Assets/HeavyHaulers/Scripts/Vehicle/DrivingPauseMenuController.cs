@@ -45,7 +45,8 @@ namespace HeavyHaulers.Vehicle
         public void Pause()
         {
             CompanySaveSystem save = FindFirstObjectByType<CompanySaveSystem>();
-            if (save != null && save.IsInitialized && save.Save(out string error))
+            string error = string.Empty;
+            if (save != null && save.IsInitialized && save.Save(out error))
                 SetSaveStatus("Progress saved.");
             else
                 SetSaveStatus(save == null || !save.IsInitialized
