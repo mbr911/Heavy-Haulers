@@ -149,7 +149,7 @@ namespace HeavyHaulers.Vehicle
                 completedTrucks.Add(truck);
                 if (deliveryCompleteClip != null && deliveryAudioSource != null)
                     deliveryAudioSource.PlayOneShot(deliveryCompleteClip,
-                        0.9f * AudioCategoryPreferences.GetVolume(AudioCategory.Ui));
+                        0.9f * AudioCategoryPreferences.GetVolume(AudioCategory.Effects));
             }
         }
 

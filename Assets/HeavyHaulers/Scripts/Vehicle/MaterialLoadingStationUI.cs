@@ -70,7 +70,7 @@ namespace HeavyHaulers.Vehicle
             loadingAudioSource.clip = null;
             if (completed && loadingCompleteClip != null)
                 loadingAudioSource.PlayOneShot(loadingCompleteClip,
-                    0.9f * AudioCategoryPreferences.GetVolume(AudioCategory.Ui));
+                    0.9f * AudioCategoryPreferences.GetVolume(AudioCategory.Effects));
         }
 
         private void OnEnable()
