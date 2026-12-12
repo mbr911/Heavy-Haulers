@@ -125,6 +125,9 @@ def validate_source_wiring() -> None:
             "Candidate installer does not cache and bind wheel visuals across LODs.")
     require("tevyBarrelAnchorsByPair" in installer and "tevyRodAnchorsByPair" in installer,
             "Candidate installer does not cache Tevy hydraulic anchors before shared LOD reparenting.")
+    require('ConfigureModelImporter(ModelPaths[i][lod], true)' in installer and
+            "baseMaterialsByName" in installer and "remappedMaterials" in installer,
+            "Candidate installer does not preserve and remap source material names across reduced LOD slots.")
     require("WheelVisualBinding[] bindings" in validator and "visualRoots.Length != 3" in validator,
             "Candidate rig validator does not require all three wheel visual LODs.")
     require("hydraulicVisual.BarrelAnchor" in validator and "actuator.BarrelVisual" in validator,
