@@ -54,3 +54,9 @@ The editor validation command now also checks every `WorldMapCatalog`, including
 ## One-click Unity asset scaffolding
 
 Use **Heavy Haulers → World → Create Atbara Asset Shells** once in a clean project to create and wire the geographic reference, chunk catalog, region catalog, feature catalog, road network, validation profile, Atbara launch-map definition and top-level map catalog. The command refuses to overwrite any existing target asset. The generated catalogs are intentionally empty and must be populated from the real GIS handoff; validation will continue to report missing content until then. The geographic reference is deliberately marked as lacking a DEM-confirmed origin elevation, so it cannot pass production validation until the correct FABDEM elevation is sampled and confirmed.
+
+## Unity-ready elevation handoff
+
+The GIS conversion command additionally exports a resampled 2049 × 2049 ENVI Float32 heightmap under `Temp/AtbaraGIS/unity_import/terrain/`. The Unity GIS manifest records the raw data path, ENVI header path, dimensions, GDAL geotransform, coordinate-system WKT, elevation range when reported by GDAL, sample format, resampling method and vertical datum. The original FABDEM GeoTIFF remains unchanged in the source handoff.
+
+The Float32 raster is an intermediate import format, not a Unity Terrain asset. The Editor importer must honour its geotransform and vertical datum, subtract the DEM-sampled origin elevation, split terrain into streamable chunks, and keep the production elevation-confirmation gate closed until the owner confirms the sampled origin value. Do not treat the heightmap as a playable world by itself.
