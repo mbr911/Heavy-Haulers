@@ -97,15 +97,39 @@ def validate_candidate(name, config):
             matches = by_name.get(canonical(part_name), [])
             require(len(matches) == 1, f"{name} LOD{lod_index}: expected one {part_name} node, found {len(matches)}")
 
-        if name == "Vinish" and lod_index == 0:
-            body = by_name["body"][0]
-            material_names = {
-                slot.material.name for slot in body.material_slots if slot.material is not None
+        if name == "Tevy":
+            parent_expectations = {
+                "front_frame": "dump-truck",
+                "wheel_fl": "front_frame",
+                "wheel_fr": "front_frame",
+                "hoist_ram_l_barrel": "dump-truck",
+                "hoist_ram_l_rod": "bed",
+                "hoist_ram_r_barrel": "dump-truck",
+                "hoist_ram_r_rod": "bed",
+                "steer_ram_l_barrel": "dump-truck",
+                "steer_ram_l_rod": "front_frame",
+                "steer_ram_r_barrel": "dump-truck",
+                "steer_ram_r_rod": "front_frame",
             }
-            require("Hydraulic" in material_names and "Steel" in material_names,
-                    "Vinish LOD0 Body is missing Hydraulic/Steel materials required by the generated ram visual.")
+            for object_name, expected_parent in parent_expectations.items():
+                obj = by_name[object_name][0]
+                actual_parent = canonical(obj.parent.name) if obj.parent else None
+                require(actual_parent == expected_parent,
+                        f"Tevy LOD{lod_index}: {object_name} parent is {actual_parent}, expected {expected_parent}.")
+
+        if name == "Vinish":
             require(by_name["tailgate"][0].parent == by_name["bed"][0],
-                    "Vinish Tailgate is no longer parented to the Bed source node.")
+                    f"Vinish LOD{lod_index}: Tailgate is no longer parented to Bed.")
+            if lod_index == 0:
+                body = by_name["body"][0]
+                material_names = {
+                    slot.material.name for slot in body.material_slots if slot.material is not None
+                }
+                require("Hydraulic" in material_names and "Steel" in material_names,
+                        "Vinish LOD0 Body is missing Hydraulic/Steel materials required by the generated ram visual.")
+
+        require(not bpy.data.actions and not any(obj.animation_data for obj in objects),
+                f"{name} LOD{lod_index}: unexpected baked animation data.")
 
         triangles = mesh_triangles(objects)
         expected_triangles = None
