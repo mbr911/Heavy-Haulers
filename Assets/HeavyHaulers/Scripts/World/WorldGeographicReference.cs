@@ -12,6 +12,7 @@ namespace HeavyHaulers.World
         [SerializeField, Range(-80f, 84f)] private double originLatitude = 17.7d;
         [SerializeField, Range(-180f, 180f)] private double originLongitude = 33.9d;
         [SerializeField] private double originElevationMetres;
+        [SerializeField] private bool originElevationConfirmedFromSource;
         [SerializeField] private string horizontalCrs = "EPSG:32636";
         [SerializeField] private string verticalDatum = "EGM2008 (EPSG:3855)";
 
@@ -20,6 +21,7 @@ namespace HeavyHaulers.World
         public double OriginLatitude => originLatitude;
         public double OriginLongitude => originLongitude;
         public double OriginElevationMetres => originElevationMetres;
+        public bool OriginElevationConfirmedFromSource => originElevationConfirmedFromSource;
         public string HorizontalCrs => horizontalCrs;
         public string VerticalDatum => verticalDatum;
 
@@ -60,6 +62,16 @@ namespace HeavyHaulers.World
             if (!TryGetOriginProjected(out _, out _))
             {
                 error = "The geographic origin cannot be projected using the selected UTM zone.";
+                return false;
+            }
+            if (!originElevationConfirmedFromSource)
+            {
+                error = "The origin elevation must be sampled from the selected DEM and explicitly confirmed; zero elevation must not be assumed.";
+                return false;
+            }
+            if (double.IsNaN(originElevationMetres) || double.IsInfinity(originElevationMetres))
+            {
+                error = "The geographic origin elevation is not finite.";
                 return false;
             }
             return true;
