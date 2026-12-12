@@ -270,7 +270,7 @@ Only rely on a listed document after confirming that it exists on the current br
 ## 13. Current checkpoint and update ledger
 
 - **Branch:** `chatgpt-edits`.
-- **Latest confirmed source checkpoint before this update:** `c2395fb6288920de4fe0fbf010fc8d7f23b9090b` — African ambience asset provenance limits recorded; Atbara authoring now references the three newer African ambience clips. The current handoff update is committed immediately after this checkpoint.
+- **Latest confirmed source checkpoint before this update:** `e2e0de7bc2be01ffd1ed4070b25c1c718c620d36` — Atbara ambience wiring and audio-plan documentation aligned to the three newer African ambience clips. The current handoff update is committed immediately after this checkpoint.
 - **State represented by that commit:** committed source, assets and documentation only. No Unity scene generation, compilation, test execution, Play Mode, Android APK build or target-device verification is claimed.
 - **Next priority while PC remains unavailable:** continue only mobile/GitHub-feasible work that directly closes a first-playable MVP gap; update this file after each coherent batch. Do not start deferred fleet expansion or advanced company simulation.
 - **First PC checkpoint:** only after the owner confirms the PC is available and explicitly authorizes Unity execution. Use Unity 6000.6.0f1 and the single release scene generator described above.
@@ -284,6 +284,8 @@ Append newest work first. Every entry must include the commit URL and distinguis
 - 2026-12-12 — Expanded the asset search to free downloadable dump/tipper models and recorded 15 candidates, exact visible mesh statistics, file formats, licence conditions, mobile risks and a technical ranking. Catalogue: [FREE_DUMP_TRUCK_MODELS_CATALOG_2026-12-12.md](FREE_DUMP_TRUCK_MODELS_CATALOG_2026-12-12.md). Catalogue commit: [d31d2dadfacd1be1f87cddfa30c0c30c1c01309b](https://github.com/mbr911/Heavy-Haulers/commit/d31d2dadfacd1be1f87cddfa30c0c30c1c01309b). Research/documentation only: no files downloaded/imported and no Unity/device verification. This handoff update is committed separately.
 
 - 2026-12-12 — Replaced the Atbara MVP author's Delhi traffic and Hindi crowd ambience references with the three newer African street/people/market clips, and added a dedicated low-volume market emitter. Recorded the provenance gap explicitly: source page, recordist and exact licence metadata are not present in the asset commit, and the clips are not verified as Sudanese/Atbara recordings. Authoring commit: [03be0dba107bce4cd0aa105e0ee59100e286ae4a](https://github.com/mbr911/Heavy-Haulers/commit/03be0dba107bce4cd0aa105e0ee59100e286ae4a). Manifest commit: [c2395fb6288920de4fe0fbf010fc8d7f23b9090b](https://github.com/mbr911/Heavy-Haulers/commit/c2395fb6288920de4fe0fbf010fc8d7f23b9090b). Source-only changes; Unity scene generation, import and playback remain unverified.
+
+- 2026-12-12 — Updated the MVP audio plan to match the six authored ambience layers and accurately describe the new African traffic/people/market recordings as regional placeholders with provenance/licensing verification still required. Audio-plan commit: [e2e0de7bc2be01ffd1ed4070b25c1c718c620d36](https://github.com/mbr911/Heavy-Haulers/commit/e2e0de7bc2be01ffd1ed4070b25c1c718c620d36). Documentation-only; Unity generation/import/playback remain unverified.
 
 ## 14. Recovery prompt for a fresh conversation
 
