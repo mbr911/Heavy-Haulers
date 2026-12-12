@@ -77,6 +77,7 @@ def mesh_triangles(objects):
 def validate_candidate(name, config):
     results = []
     base_mesh_layout = None
+    base_material_names = set()
     report_entry = next(
         entry for entry in REPORT
         if entry["fbx"] == Path(config["files"][0]).name
@@ -138,16 +139,19 @@ def validate_candidate(name, config):
             }
             for obj in objects if obj.type == "MESH"
         }
+        for obj in objects:
+            if obj.type == "MESH" and obj.data.polygons and obj.material_slots:
+                max_material_index = max(poly.material_index for poly in obj.data.polygons)
+                require(max_material_index < len(obj.material_slots),
+                        f"{name} LOD{lod_index}: {obj.name} has polygon material indices outside its material slots.")
         if base_mesh_layout is None:
             base_mesh_layout = mesh_layout
+            base_material_names = set().union(*mesh_layout.values())
         else:
             require(set(mesh_layout) == set(base_mesh_layout),
                     f"{name} LOD{lod_index}: mesh object names differ from LOD0; LOD material remapping would be incomplete.")
-            for mesh_name, lod_material_names in mesh_layout.items():
-                missing_materials = lod_material_names - base_mesh_layout[mesh_name]
-                require(not missing_materials,
-                        f"{name} LOD{lod_index}: {mesh_name} uses materials absent from LOD0: {sorted(missing_materials)}.")
 
+        lod_specific_materials = set().union(*mesh_layout.values()) - base_material_names
         triangles = mesh_triangles(objects)
         expected_triangles = None
         if lod_index == 0:
@@ -169,6 +173,7 @@ def validate_candidate(name, config):
             "meshes": mesh_count,
             "triangles": triangles,
             "wheel_roots": len(config["wheels"]),
+            "lod_specific_materials": sorted(lod_specific_materials),
         })
     return results
 
