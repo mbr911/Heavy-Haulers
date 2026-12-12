@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Acquire and clip the approved Atbara–Ad-Damar–Abu Saffar GIS source package.
+
+The script downloads source data into Unity's ignored Temp directory. It does not
+modify Unity scenes, generate terrain assets, or upload source datasets to Git.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+WORK = ROOT / "Temp" / "AtbaraGIS"
+SOURCE = WORK / "source"
+OUTPUT = WORK / "processed"
+
+BOUNDS = {
+    "west": 33.65,
+    "south": 17.45,
+    "east": 34.15,
+    "north": 18.02,
+}
+OSM_URL = "https://download.geofabrik.de/africa/sudan-latest.osm.pbf"
+OSM_MD5_URL = OSM_URL + ".md5"
+FABDEM_URL = (
+    "https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b4ew3sn/"
+    "N10E030-N20E040_FABDEM_V1-2.zip"
+)
+FABDEM_MEMBERS = [
+    "N17E033_FABDEM_V1-2.tif",
+    "N17E034_FABDEM_V1-2.tif",
+    "N18E033_FABDEM_V1-2.tif",
+    "N18E034_FABDEM_V1-2.tif",
+]
+
+
+def require_tool(name: str) -> str:
+    executable = shutil.which(name)
+    if not executable:
+        raise RuntimeError(
+            f"Required tool '{name}' was not found. Install osmium-tool and GDAL."
+        )
+    return executable
+
+
+def download(url: str, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    partial = destination.with_suffix(destination.suffix + ".part")
+    offset = partial.stat().st_size if partial.exists() else 0
+    headers = {"User-Agent": "HeavyHaulers-GIS-acquisition/1.0"}
+    if offset:
+        headers["Range"] = f"bytes={offset}-"
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=90) as response:
+        if offset and response.status != 206:
+            offset = 0
+            partial.unlink(missing_ok=True)
+        mode = "ab" if offset else "wb"
+        with partial.open(mode) as output:
+            shutil.copyfileobj(response, output, length=1024 * 1024)
+    partial.replace(destination)
+
+
+def md5_file(path: Path) -> str:
+    digest = hashlib.md5()
+    with path.open("rb") as source_file:
+        for block in iter(lambda: source_file.read(8 * 1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def fetch_osm_checksum() -> str | None:
+    try:
+        with urllib.request.urlopen(OSM_MD5_URL, timeout=30) as response:
+            content = response.read().decode("ascii", errors="replace")
+        match = re.search(r"([0-9a-fA-F]{32})", content)
+        return match.group(1).lower() if match else None
+    except Exception:
+        return None
+
+
+def run(command: list[str]) -> None:
+    print("+", " ".join(command), flush=True)
+    subprocess.run(command, check=True)
+
+
+def main() -> int:
+    osmium = require_tool("osmium")
+    ogr2ogr = require_tool("ogr2ogr")
+    gdalbuildvrt = require_tool("gdalbuildvrt")
+    gdal_translate = require_tool("gdal_translate")
+
+    SOURCE.mkdir(parents=True, exist_ok=True)
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+
+    osm_source = SOURCE / "sudan-latest.osm.pbf"
+    osm_clipped = OUTPUT / "atbara_ad_damar_abu_saffar.osm.pbf"
+    osm_gpkg = OUTPUT / "atbara_ad_damar_abu_saffar.gpkg"
+    fabdem_zip = SOURCE / "N10E030-N20E040_FABDEM_V1-2.zip"
+    tile_dir = SOURCE / "fabdem_tiles"
+    vrt = OUTPUT / "fabdem_four_tile_mosaic.vrt"
+    dem_output = OUTPUT / "atbara_ad_damar_abu_saffar_fabdem_v1-2.tif"
+
+    if not osm_source.exists():
+        print("Downloading public Geofabrik Sudan PBF…", flush=True)
+        download(OSM_URL, osm_source)
+    expected_md5 = fetch_osm_checksum()
+    actual_md5 = md5_file(osm_source)
+    if expected_md5 and actual_md5 != expected_md5:
+        raise RuntimeError(
+            f"Geofabrik MD5 mismatch: expected {expected_md5}, received {actual_md5}"
+        )
+
+    if not osm_clipped.exists():
+        bbox = (
+            f"{BOUNDS['west']},{BOUNDS['south']},"
+            f"{BOUNDS['east']},{BOUNDS['north']}"
+        )
+        run([
+            osmium, "extract", "--bbox", bbox, "--strategy", "complete_ways",
+            "--output", str(osm_clipped), str(osm_source),
+        ])
+    if not osm_gpkg.exists():
+        run([
+            ogr2ogr, "-f", "GPKG", str(osm_gpkg), str(osm_clipped),
+            "-clipsrc", str(BOUNDS["west"]), str(BOUNDS["south"]),
+            str(BOUNDS["east"]), str(BOUNDS["north"]),
+            "-nlt", "PROMOTE_TO_MULTI",
+        ])
+
+    if not fabdem_zip.exists():
+        print("Downloading FABDEM 10° bundle (about 1.76 GB)…", flush=True)
+        download(FABDEM_URL, fabdem_zip)
+
+    tile_dir.mkdir(parents=True, exist_ok=True)
+    extracted_tiles: list[Path] = []
+    with zipfile.ZipFile(fabdem_zip) as archive:
+        available = {Path(name).name: name for name in archive.namelist()}
+        for member in FABDEM_MEMBERS:
+            if member not in available:
+                raise RuntimeError(f"Required FABDEM tile is absent from bundle: {member}")
+            target = tile_dir / member
+            if not target.exists():
+                with archive.open(available[member]) as source_file, target.open("wb") as target_file:
+                    shutil.copyfileobj(source_file, target_file, length=8 * 1024 * 1024)
+            extracted_tiles.append(target)
+
+    if not vrt.exists():
+        run([gdalbuildvrt, "-overwrite", str(vrt), *map(str, extracted_tiles)])
+    if not dem_output.exists():
+        run([
+            gdal_translate, "-projwin",
+            str(BOUNDS["west"]), str(BOUNDS["north"]),
+            str(BOUNDS["east"]), str(BOUNDS["south"]),
+            "-co", "TILED=YES", "-co", "COMPRESS=DEFLATE",
+            "-co", "BIGTIFF=IF_SAFER", str(vrt), str(dem_output),
+        ])
+
+    manifest = {
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "region": "Atbara–Ad-Damar–Abu Saffar, River Nile State, Sudan",
+        "acquisition_bounds_wgs84": BOUNDS,
+        "bounds_are_final_playable_polygon": False,
+        "osm": {
+            "source": OSM_URL,
+            "source_license": "Open Database License 1.0 (ODbL)",
+            "retrieved_file": str(osm_source.relative_to(ROOT)),
+            "md5": actual_md5,
+            "expected_md5": expected_md5,
+            "clipped_pbf": str(osm_clipped.relative_to(ROOT)),
+            "geopackage": str(osm_gpkg.relative_to(ROOT)),
+            "extraction_strategy": "complete_ways",
+        },
+        "elevation": {
+            "source": FABDEM_URL,
+            "dataset": "FABDEM V1-2",
+            "resolution": "1 arc-second, approximately 30 m",
+            "vertical_units": "metres",
+            "license": "CC BY-NC-SA 4.0",
+            "bundle_sha256": hashlib.sha256(fabdem_zip.read_bytes()).hexdigest(),
+            "source_tiles": FABDEM_MEMBERS,
+            "cropped_geotiff": str(dem_output.relative_to(ROOT)),
+            "processing": "Native-grid mosaic and geographic crop; no vertical exaggeration.",
+        },
+        "limitations": [
+            "30 m elevation does not resolve small pits, road ditches or quarry benches.",
+            "OSM completeness depends on mapped contributor coverage.",
+            "The rectangular acquisition crop is not the final connected gameplay polygon.",
+        ],
+    }
+    manifest_path = OUTPUT / "acquisition_manifest.json"
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"GIS acquisition package prepared: {OUTPUT}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, RuntimeError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
+        print(f"GIS acquisition failed: {error}", file=sys.stderr)
+        raise SystemExit(1)
