@@ -23,6 +23,8 @@ namespace HeavyHaulers.Editor
         private const string ContractPath = RootFolder + "/Contracts/AtbaraSandDelivery.asset";
         private const string RoadCatalogPath = RootFolder + "/AtbaraRoadNetwork.asset";
         private const string RoadGripPath = RootFolder + "/Materials/AtbaraRoadGrip.asset";
+        private const string SandGripPath = RootFolder + "/Materials/AtbaraLooseSandGrip.asset";
+        private const string AsphaltGripPath = RootFolder + "/Materials/AtbaraWornAsphaltGrip.asset";
         private const string GarageOfferCatalogPath = RootFolder + "/AtbaraGarageOffers.asset";
         private const string TruckId = "daf-1600-f218";
         private const string DeliverySiteId = "atbara-site-east-01";
@@ -436,6 +438,12 @@ namespace HeavyHaulers.Editor
             grip.sinkFactor = 0.08f;
             EditorUtility.SetDirty(grip);
 
+            SurfaceGrip sandGrip = CreateSurfaceGrip(SandGripPath, GroundMaterial.LooseSand,
+                0.62f, 0.55f, 0.13f, 0.30f);
+            SurfaceGrip asphaltGrip = CreateSurfaceGrip(AsphaltGripPath, GroundMaterial.Asphalt,
+                1.05f, 1.0f, 0.02f, 0f);
+            ApplySceneSurfaceProfiles(grip, sandGrip, asphaltGrip);
+
             Material roadMaterial = MakeMaterial("AtbaraMvpRoad", new Color(0.27f, 0.25f, 0.21f));
             // This short authored route section acts as the delivery destination anchor.
             // The off-road planner then finds a terrain-aware path from the truck's actual position.
@@ -476,6 +484,55 @@ namespace HeavyHaulers.Editor
             SetFloat(plannerData, "automaticRefreshSeconds", 8f);
             SetFloat(plannerData, "minimumTruckMovementForRefreshMetres", 8f);
             plannerData.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static SurfaceGrip CreateSurfaceGrip(string path, GroundMaterial material,
+            float forward, float sideways, float rolling, float sink)
+        {
+            SurfaceGrip profile = AssetDatabase.LoadAssetAtPath<SurfaceGrip>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<SurfaceGrip>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            profile.material = material;
+            profile.forwardGrip = forward;
+            profile.sidewaysGrip = sideways;
+            profile.rollingResistance = rolling;
+            profile.sinkFactor = sink;
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        private static void ApplySceneSurfaceProfiles(SurfaceGrip dirt, SurfaceGrip sand, SurfaceGrip asphalt)
+        {
+            GameObject ground = GameObject.Find("Atbara Ground - visual placeholder");
+            AssignSurfaceProfile(ground, sand);
+            Renderer[] renderers = UnityEngine.Object.FindObjectsByType<Renderer>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (Renderer renderer in renderers)
+            {
+                if (renderer == null) continue;
+                string objectName = renderer.gameObject.name;
+                if (objectName.Contains("Main Dirt-Asphalt Road") ||
+                    objectName.Contains("Road shoulder") || objectName.Contains("Broken road patch"))
+                    AssignSurfaceProfile(renderer.gameObject, asphalt);
+                else if (objectName.Contains("access road") || objectName.Contains("Active construction yard"))
+                    AssignSurfaceProfile(renderer.gameObject, dirt);
+                else if (objectName.Contains("Sand stockpile"))
+                    AssignSurfaceProfile(renderer.gameObject, sand);
+            }
+        }
+
+        private static void AssignSurfaceProfile(GameObject target, SurfaceGrip profile)
+        {
+            if (target == null || profile == null || target.GetComponent<Collider>() == null)
+                return;
+            SurfaceGripSurface surface = target.GetComponent<SurfaceGripSurface>();
+            if (surface == null)
+                surface = target.AddComponent<SurfaceGripSurface>();
+            surface.SetProfile(profile);
+            EditorUtility.SetDirty(surface);
         }
 
         private static RoadSurfaceSection CreateNavigationSection(string name, string prefabPath,
