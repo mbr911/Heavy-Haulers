@@ -28,6 +28,7 @@ namespace HeavyHaulers.Audio
         [SerializeField] private AudioClip looseSandRollingLoop;
         [SerializeField] private AudioClip gravelRollingLoop;
         [SerializeField] private AudioClip mudRollingLoop;
+        [SerializeField] private AudioClip roughRoadImpactClip;
         [SerializeField] private AudioSource effectsSource;
         [SerializeField] private AudioClip gearShiftClip;
         [SerializeField] private AudioClip airBrakeReleaseClip;
@@ -55,6 +56,7 @@ namespace HeavyHaulers.Audio
         private bool externalHydraulicCommand;
         private bool wasBraking;
         private float nextDischargeSoundTime;
+        private float nextRoughRoadImpactTime;
 
         private void Awake()
         {
@@ -74,6 +76,7 @@ namespace HeavyHaulers.Audio
             ConfigureLoop(engineLoadSource, engineLoadLoop);
             ConfigureLoop(rollingSource, asphaltRollingLoop);
             ConfigureLoop(hydraulicSource, hydraulicLoop);
+            nextRoughRoadImpactTime = Time.time + Random.Range(2f, 4f);
             PlayEngineOneShot(engineStartClip);
         }
 
@@ -155,6 +158,16 @@ namespace HeavyHaulers.Audio
             rollingSource.volume = selected == null ? 0f :
                 rollingSpeed * 0.65f * AudioCategoryPreferences.GetVolume(AudioCategory.Effects);
             if (selected != null && !rollingSource.isPlaying) rollingSource.Play();
+
+            GroundMaterial ground = truck.GetDominantGroundMaterial();
+            bool roughSurface = ground == GroundMaterial.CompactedDirt ||
+                ground == GroundMaterial.LooseSand || ground == GroundMaterial.Gravel;
+            if (roughSurface && truck.SpeedKph >= 8f && roughRoadImpactClip != null &&
+                Time.time >= nextRoughRoadImpactTime)
+            {
+                PlayOneShot(roughRoadImpactClip);
+                nextRoughRoadImpactTime = Time.time + Random.Range(5f, 11f);
+            }
         }
 
         private void UpdateGearAndBrakeEvents()

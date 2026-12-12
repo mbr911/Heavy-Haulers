@@ -814,6 +814,7 @@ namespace HeavyHaulers.Editor
             SetObject(data, "looseSandRollingLoop", LoadAudio("Road/heavy_truck_dirt_rolling.mp3"));
             SetObject(data, "gravelRollingLoop", LoadAudio("Road/gravel_rolling.mp3"));
             SetObject(data, "mudRollingLoop", LoadAudio("Road/mud_cabin_rattle.mp3"));
+            SetObject(data, "roughRoadImpactClip", LoadAudio("Road/underbody_rocks.mp3"));
             SetObject(data, "hydraulicLoop", LoadAudio("Mechanical/hydraulic_machine_loop.ogg"));
             SetObject(data, "sandDischargeClip", LoadAudio("Materials/flowing_sand_discharge.ogg"));
             SetObject(data, "aggregateDischargeClip", LoadAudio("Materials/gravel_shovel_discharge.ogg"));
@@ -836,6 +837,11 @@ namespace HeavyHaulers.Editor
                 "World/distant_people_chatter.mp3", 0.045f, 95f, 0.82f, new Vector3(42f, 1f, 69f));
             SetAmbienceLayer(layers.GetArrayElementAtIndex(4), "Atbara Day Insects",
                 "World/day_insects.mp3", 0.035f, 150f, 0.10f, new Vector3(5f, 0f, 25f));
+
+            SerializedProperty passByClips = data.FindProperty("distantVehiclePassByClips");
+            passByClips.arraySize = 1;
+            passByClips.GetArrayElementAtIndex(0).objectReferenceValue =
+                LoadAudio("Engine/heavy_diesel_pullaway.mp3");
 
             data.ApplyModifiedPropertiesWithoutUndo();
         }

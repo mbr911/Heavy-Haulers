@@ -60,14 +60,14 @@ A second acquisition pass added genuine field recordings (all CC0 1.0) from Free
 |---|---|---|---|
 | `Engine/heavy_diesel_idle.mp3` | Diesel Truck Idling Front.wav — ibirdfilm | https://freesound.org/people/ibirdfilm/sounds/128160/ | Heavy diesel idle loop |
 | `Engine/heavy_diesel_load.mp3` | Truck big diesel engine working up a hill — kyles | https://freesound.org/people/kyles/sounds/637914/ | Engine load / sustained rev loop |
-| `Engine/heavy_diesel_pullaway.mp3` | Dump trucks passing close and pulling away — kyles | https://freesound.org/people/kyles/sounds/637507/ | Recorded heavy-truck pull-away cue, available for later event mapping |
+| `Engine/heavy_diesel_pullaway.mp3` | Dump trucks passing close and pulling away — kyles | https://freesound.org/people/kyles/sounds/637507/ | Random distant heavy-vehicle pass-by ambience |
 | `Engine/heavy_diesel_start.mp3` | Truck big diesel water-tank start and pull-away — kyles | https://freesound.org/people/kyles/sounds/406886/ | Starter / engine-on cue |
 | `Effects/air_brake_release.mp3` | Air brakes loud fade out — rabbydaw | https://freesound.org/people/rabbydaw/sounds/504865/ | Pneumatic brake release |
 | `Effects/air_brake_burst.mp3` | Bus coach air-brake release — kyles | https://freesound.org/people/kyles/sounds/454420/ | Brake release at low-speed stop |
 | `Effects/handbrake_apply.mp3` | Parking brake tighten and loosen — devy32 | https://freesound.org/people/devy32/sounds/439251/ | Handbrake cue (generic vehicle recording) |
 | `Road/gravel_rolling.mp3` | Tires on Gravel Road 2 — OBXJohn | https://freesound.org/people/OBXJohn/sounds/251662/ | Gravel tyre / road loop |
 | `Road/heavy_truck_dirt_rolling.mp3` | Heavy truck advancing over dirt — jusebago | https://freesound.org/people/jusebago/sounds/515042/ | Dirt and loose-sand driving loop |
-| `Road/underbody_rocks.mp3` | Truck on dirt road, small rocks hitting underbody — kyles | https://freesound.org/people/kyles/sounds/637192/ | Underbody / road impact texture, not yet event-triggered |
+| `Road/underbody_rocks.mp3` | Truck on dirt road, small rocks hitting underbody — kyles | https://freesound.org/people/kyles/sounds/637192/ | Intermittent rough-road impact cue on dirt, sand and gravel |
 | `Road/mud_cabin_rattle.mp3` | Truck driving through mud puddles, onboard rattle — kyles | https://freesound.org/people/kyles/sounds/637196/ | Mud / rough-road cabin rattle loop |
 | `World/desert_wind.mp3` | Wind with night cricket background — felix.blume | https://freesound.org/people/felix.blume/sounds/165526/ | Open-air wind bed |
 | `World/day_insects.mp3` | Cicadas — dethrok | https://freesound.org/people/dethrok/sounds/272169/ | Low-level daytime insect ambience |
