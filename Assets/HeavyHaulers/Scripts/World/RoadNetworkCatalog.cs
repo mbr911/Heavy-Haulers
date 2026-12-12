@@ -65,6 +65,32 @@ namespace HeavyHaulers.World
             return null;
         }
 
+        public List<string> Validate(WorldRegionCatalog regionCatalog,
+            float sectionJoinToleranceMetres = 0.75f, float widthToleranceMetres = 1f)
+        {
+            List<string> issues = Validate(sectionJoinToleranceMetres, widthToleranceMetres);
+            if (regionCatalog == null)
+            {
+                issues.Add("A world region catalog is required to validate route endpoints.");
+                return issues;
+            }
+
+            if (routes == null)
+                return issues;
+
+            for (int i = 0; i < routes.Length; i++)
+            {
+                RoadRouteDefinition route = routes[i];
+                if (route == null)
+                    continue;
+                if (regionCatalog.FindRegion(route.StartRegionId) == null)
+                    issues.Add("Route '" + route.RouteId + "' references missing start region '" + route.StartRegionId + "'.");
+                if (regionCatalog.FindRegion(route.EndRegionId) == null)
+                    issues.Add("Route '" + route.RouteId + "' references missing end region '" + route.EndRegionId + "'.");
+            }
+            return issues;
+        }
+
         public List<string> Validate(float sectionJoinToleranceMetres = 0.75f, float widthToleranceMetres = 1f)
         {
             var issues = new List<string>();
