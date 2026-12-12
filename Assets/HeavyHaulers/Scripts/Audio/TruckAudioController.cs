@@ -48,6 +48,7 @@ namespace HeavyHaulers.Audio
         private int previousGear;
         private bool previousHandbrake;
         private bool hydraulicCommand;
+        private bool externalHydraulicCommand;
         private bool wasBraking;
         private float nextDischargeSoundTime;
 
@@ -151,7 +152,7 @@ namespace HeavyHaulers.Audio
             {
                 float angle = dumpBody.CurrentDumpAngleDegrees;
                 bool moving = hasDumpAngleSample && Mathf.Abs(angle - previousDumpAngle) > 0.001f;
-                hydraulicCommand = moving;
+                hydraulicCommand = moving || externalHydraulicCommand;
                 previousDumpAngle = angle;
                 hasDumpAngleSample = true;
             }
@@ -165,7 +166,7 @@ namespace HeavyHaulers.Audio
 
         public void SetHydraulicOperation(bool active)
         {
-            hydraulicCommand = active;
+            externalHydraulicCommand = active;
         }
 
         private void HandleMaterialDischarged(PayloadMaterialType material, float volume)
