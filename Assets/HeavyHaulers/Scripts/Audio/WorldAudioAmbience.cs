@@ -63,7 +63,7 @@ namespace HeavyHaulers.Audio
                 }
 
                 float targetVolume = layer.clip == null ? 0f :
-                    layer.volume * masterVolume * layer.dayNightWeight * distanceWeight;
+                    layer.volume * masterVolume * AudioCategoryPreferences.GetVolume(AudioCategory.Ambience) * layer.dayNightWeight * distanceWeight;
                 layer.source.volume = Mathf.MoveTowards(layer.source.volume, targetVolume,
                     Mathf.Max(0.01f, fadeSpeed) * Time.unscaledDeltaTime);
                 if (layer.clip != null && !layer.source.isPlaying) layer.source.Play();
