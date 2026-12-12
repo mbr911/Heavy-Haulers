@@ -14,6 +14,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private MaterialLoadingStationUI loadingUI;
         [SerializeField] private GameObject loadingPanel;
         [SerializeField] private Button closeButton;
+        [SerializeField] private CompanyCareerScreenRouter screenRouter;
 
         private TruckVehicleController activeTruck;
         private bool wasInsideZone;
@@ -25,6 +26,8 @@ namespace HeavyHaulers.Vehicle
                 closeButton.onClick.AddListener(Dismiss);
             if (garageSpawnService == null)
                 garageSpawnService = FindAnyObjectByType<TruckGarageSpawnService>();
+            if (screenRouter == null)
+                screenRouter = FindAnyObjectByType<CompanyCareerScreenRouter>();
             if (station == null)
                 station = FindAnyObjectByType<MaterialLoadingStation>();
 
@@ -65,7 +68,8 @@ namespace HeavyHaulers.Vehicle
 
         private void UpdateLoadingScreen()
         {
-            bool insideZone = station != null && activeTruck != null &&
+            bool drivingActive = screenRouter == null || screenRouter.IsDrivingHudVisible;
+            bool insideZone = drivingActive && station != null && activeTruck != null &&
                 station.IsTruckInsideZone(activeTruck);
 
             if (insideZone != wasInsideZone)
