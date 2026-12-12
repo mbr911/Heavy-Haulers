@@ -39,6 +39,7 @@ def main() -> int:
     ogr2ogr = tool("ogr2ogr")
     gdalinfo = tool("gdalinfo")
     gdallocationinfo = tool("gdallocationinfo")
+    gdal_translate = tool("gdal_translate")
 
     for path in (GPKG, DEM, MANIFEST):
         if not path.is_file():
@@ -48,6 +49,8 @@ def main() -> int:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     vector_dir = OUTPUT / "vectors"
     vector_dir.mkdir(parents=True, exist_ok=True)
+    terrain_dir = OUTPUT / "terrain"
+    terrain_dir.mkdir(parents=True, exist_ok=True)
 
     listing = run([ogrinfo, "-ro", "-q", str(GPKG)])
     layers = []
@@ -86,6 +89,28 @@ def main() -> int:
     if not (origin_elevation == origin_elevation and abs(origin_elevation) != float("inf")):
         raise RuntimeError("DEM origin sample is not a finite elevation value.")
 
+    heightmap_raw = terrain_dir / "atbara_heightmap_float32.raw"
+    run([
+        gdal_translate, "-of", "ENVI", "-ot", "Float32",
+        "-outsize", "2049", "2049", "-r", "bilinear",
+        str(DEM), str(heightmap_raw),
+    ])
+    heightmap_info = json.loads(run([gdalinfo, "-json", str(heightmap_raw)]))
+    heightmap_band = (heightmap_info.get("bands") or [{}])[0]
+    heightmap_metadata = {
+        "file": str(heightmap_raw.relative_to(ROOT)).replace("\\\\", "/"),
+        "header_file": str(heightmap_raw.with_suffix(".hdr").relative_to(ROOT)).replace("\\\\", "/"),
+        "width": heightmap_info.get("size", [None, None])[0],
+        "height": heightmap_info.get("size", [None, None])[1],
+        "geotransform": heightmap_info.get("geoTransform"),
+        "coordinate_system": heightmap_info.get("coordinateSystem", {}).get("wkt"),
+        "minimum_elevation_metres": heightmap_band.get("minimum"),
+        "maximum_elevation_metres": heightmap_band.get("maximum"),
+        "sample_format": "IEEE Float32 little-endian ENVI",
+        "resampling": "Bilinear; 2049 x 2049 samples",
+        "vertical_datum": source_manifest.get("elevation", {}).get("vertical_datum", "EGM2008 (EPSG:3855)"),
+    }
+
     result = {
         "region": source_manifest.get("region"),
         "coordinate_reference": {
@@ -107,8 +132,10 @@ def main() -> int:
             "height": raster_info.get("size", [None, None])[1],
             "bands": len(raster_info.get("bands", [])),
             "coordinate_system": raster_info.get("coordinateSystem", {}).get("wkt"),
-            "processing_note": "Source DEM retained unchanged; terrain chunk generation is a separate Unity import step.",
+            "processing_note": "Source DEM retained unchanged; Unity-ready Float32 heightmap is exported separately.",
         },
+        "unity_heightmap": heightmap_metadata,
+        "_legacy_raster_close": null,
         "vector_layers": exported,
         "attribution_file": str((INPUT / "ATTRIBUTION.txt").relative_to(ROOT)).replace("\\", "/"),
         "source_licences": {
