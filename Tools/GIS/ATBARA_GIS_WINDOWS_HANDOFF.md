@@ -15,7 +15,7 @@ The launcher downloads and processes:
 Final output:
 Temp/AtbaraGIS/processed/AtbaraGIS_Handoff.zip
 
-It contains the clipped OSM PBF, a GeoPackage conversion, the cropped FABDEM GeoTIFF, a provenance/checksum manifest and attribution text. Source downloads and intermediate files remain under Temp/AtbaraGIS; that directory is ignored by Git and must not be committed.
+It contains the clipped OSM PBF, a GeoPackage conversion, the cropped FABDEM GeoTIFF, a provenance/checksum manifest with explicit WGS84-to-UTM 36N coordinate metadata and attribution text. Source downloads and intermediate files remain under Temp/AtbaraGIS; that directory is ignored by Git and must not be committed.
 
 ## Before starting
 
@@ -60,3 +60,8 @@ If the download is interrupted, do not delete the Temp folder. Double-click the 
 - Miniforge Windows installation: https://github.com/conda-forge/miniforge
 
 FABDEM attribution and CC BY-NC-SA 4.0 terms are recorded in the output. OSM attribution and ODbL 1.0 are recorded in the output manifest and attribution file.
+
+
+## Coordinate reference recorded in the manifest
+
+The manifest records source EPSG:4326, runtime WGS 84 / UTM zone 36N (EPSG:32636), Unity X/easting, Y/elevation and Z/northing axes, and EGM2008 vertical datum. It also records a provisional acquisition-envelope centre at 17.735° N, 33.9° E. That point is only a recommended origin: the final Unity geographic-reference asset must use the chosen documented origin and sample its elevation from the cropped FABDEM raster. The manifest intentionally leaves origin elevation unset so the project never silently assumes sea level.
