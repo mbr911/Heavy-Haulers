@@ -530,7 +530,8 @@ namespace HeavyHaulers.Editor
                 bool steeringRigPresent = savedPrefab != null && (index == 0
                     ? savedPrefab.GetComponent<TruckArticulatedSteeringController>() != null &&
                       savedPrefab.GetComponents<TruckHydraulicActuatorVisual>().Length == 12
-                    : savedPrefab.GetComponent<TruckTipperTailgateController>() != null);
+                    : savedPrefab.GetComponent<TruckTipperTailgateController>() != null &&
+                      savedPrefab.GetComponent<TruckProceduralHydraulicActuator>() != null);
                 if (savedMarker == null || savedRig == null || savedLodGroup == null ||
                     savedDumpController == null || !steeringRigPresent ||
                     savedMarker.WheelMeshes.Length != expectedWheelCount ||
