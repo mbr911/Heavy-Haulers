@@ -6,10 +6,10 @@ The two owner-selected source GLBs were converted successfully to FBX by Blender
 
 | Candidate | FBX | Size | Source geometry |
 |---|---|---:|---|
-| Tevy | `dump-truck-v1-lod0.fbx` | 913,164 bytes | 24,494 source triangles |
+| Tevy | `dump-truck-v1-lod0.fbx` | 913,164 bytes | 47,410 source triangles (publisher) |
 | Vinish | `tipper-truck.fbx` | 4,994,268 bytes | 159,490 source triangles |
 
-The permanent v4 package contains all six FBX variants, the conversion report, a Blender-generated hierarchy/transform manifest and SHA-256 checksums. The installer uses checked-in assets when present, otherwise downloads the same package from the public release, and verifies every file before import.
+The permanent v5 package contains all six FBX variants, the conversion report, a Blender-generated hierarchy/transform manifest and SHA-256 checksums. Tevy uses the publisher's official LOD1/LOD2 files; Vinish uses generated LOD1/LOD2 variants. The installer uses checked-in assets when present, otherwise downloads the same package from the public release, and verifies every file before import.
 
 ## Mobile-first import path
 
@@ -54,7 +54,7 @@ Coordinates below are from the source GLB scene before FBX axis conversion. The 
 Tevy's LOD1 stays close to LOD0 because most of its source parts are already small; its LOD2 reduces the mesh count substantially. Vinish receives the larger reduction at both lower levels. LOD thresholds are 58%, 28% and 8% screen-relative height.
 
 - Tevy has a separate `bed` transform at the rear hinge candidate, plus separate left/right hoist ram barrel/rod and steering ram barrel/rod transforms.
-- Vinish has a `Bed` mesh root and `Tailgate` child. Its rear-bottom hinge is estimated from the bed renderer bounds; it must be visually calibrated. The source manifest does not expose a separate named hydraulic actuator mesh for Vinish, so its cylinder/barrel/rod geometry still needs to be sourced or authored.
+- Vinish has a `Bed` mesh root and `Tailgate` child. Its rear-bottom hinge is estimated from the bed renderer bounds. The source page describes a front ram, but the GLB has no separate ram mesh; the installer now adds a procedural barrel/rod visual with estimated mounting points, which must be visually calibrated.
 - Wheel radii are estimated from imported renderer bounds and written to disabled WheelCollider anchors. These are source-scale estimates, not confirmed tyre specifications.
 - Vinish is labelled as an 8x4 candidate from the source review, but the exact real truck identity and axle hardware still need confirmation. Tevy's drive layout is not assigned.
 
@@ -67,20 +67,20 @@ Tevy's LOD1 stays close to LOD0 because most of its source parts are already sma
 - A clean FBX package with three geometry LODs per candidate, conversion report, hierarchy manifest and SHA-256 checksums.
 - A Blender-generated model manifest for source hierarchy, transforms, dimensions, mesh counts and material slots.
 - Unity Editor installer, candidate metadata/rig descriptor components and a candidate scaffold validator.
-- Automatic candidate prefab creation, forward-axis normalization, three-level LODGroup setup with shared materials, wheel-anchor generation, axle grouping and shared dump-body pivot setup.
+- Automatic candidate prefab creation, forward-axis normalization, three-level LODGroup setup with shared materials, wheel-anchor generation, axle-role mapping, Tevy articulation and hydraulic visuals, Vinish tailgate and procedural ram, and shared moving-part pivots.
 
 ## What is intentionally not fabricated
 
-The uploaded models are candidate meshes, not confirmed factory truck identities/build sheets. Do not infer engine, torque curve, gearbox ratios, axle drive layout, brake architecture, payload rating, fuel capacity or hydraulic PTO from a mesh. Keep the candidates out of `TruckPrefabCatalog` and the approved launch fleet until their exact truck identity and source specifications are confirmed.
+The uploaded models are candidate meshes, not confirmed factory truck identities/build sheets. Do not infer engine, torque curve, gearbox ratios, brake architecture, payload rating, fuel capacity or hydraulic PTO from a mesh. These are generic designs with no real make or factory specification to retrieve. Keep them out of `TruckPrefabCatalog` and the approved fleet until the owner chooses whether to assign fictional game-balanced profiles or select real-world equivalents.
 
-The candidate prefabs produced by the installer contain three render LODs, model-specific articulation/tailgate control scaffolds, hydraulic visual assemblies and geometry-derived wheel anchors, but are not drivable yet. Their WheelColliders are deliberately disabled because the exact vehicle mass, suspension and drive/brake specifications are not confirmed. The Vinish dump-body pivot is a rear-bottom geometry estimate; Tevy uses its separate source bed transform as a pivot candidate. The remaining Unity-side work is:
+The candidate prefabs produced by the installer contain three render LODs, Tevy articulated steering and source hydraulic visuals, Vinish conventional steering/tailgate and a procedural front ram, plus geometry-derived wheel anchors. They are not drivable yet. Their WheelColliders are deliberately disabled because the exact vehicle mass, suspension and drive/brake specifications are not confirmed. The Vinish dump-body pivot is a rear-bottom geometry estimate; Tevy uses its separate source bed transform as a pivot candidate. The remaining Unity-side work is:
 
 - Verify scale, forward axis, imported material/texture appearance and bounds.
 - Confirm wheel transform centres/radii and axle grouping from the imported hierarchy.
 - Confirm the generated WheelCollider centres/radii and connect visual wheel sync after suspension calibration.
 - Confirm the Tevy source hinge and calibrate the estimated Vinish rear-bottom dump-body pivot.
-- Connect the body pivot and separate hydraulic barrel/rod meshes to the dump-body controller; Vinish still needs a hydraulic visual assembly because none is exposed as a separate named source part.
-- Create provisional test physics only if explicitly marked as provisional; production physics requires matching factory data.
+- Confirm the Tevy articulation and hydraulic actuator alignment; calibrate the Vinish procedural front-ram anchors/extension and top-hinged tailgate.
+- Decide whether to use clearly labelled fictional class profiles or choose real-world equivalents before adding engine, gearbox, brake, payload and mass values.
 - Run Unity prefab validation and the owner's requested play/device tests.
 
 ## Important boundary
