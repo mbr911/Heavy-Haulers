@@ -157,6 +157,18 @@ namespace HeavyHaulers.Vehicle
         public bool HasFuel => fuelSystem == null || fuelSystem.CanRunEngine;
         public int AxleGroupCount => axleGroups == null ? 0 : axleGroups.Length;
 
+        public void ConfigureWheelRig(
+            WheelCollider[] configuredAllWheels,
+            WheelCollider[] configuredDrivenWheels,
+            WheelCollider[] configuredSteerableWheels,
+            TruckAxlePhysicsGroup[] configuredAxleGroups)
+        {
+            allWheels = configuredAllWheels ?? new WheelCollider[0];
+            drivenWheels = configuredDrivenWheels ?? new WheelCollider[0];
+            steerableWheels = configuredSteerableWheels ?? new WheelCollider[0];
+            axleGroups = configuredAxleGroups ?? new TruckAxlePhysicsGroup[0];
+        }
+
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
@@ -174,6 +186,9 @@ namespace HeavyHaulers.Vehicle
                 fuelSystem = GetComponent<TruckFuelSystem>();
             if (powertrainConditionSystem == null)
                 powertrainConditionSystem = GetComponent<TruckPowertrainConditionSystem>();
+            TruckCandidateRigDescriptor candidateRig = GetComponent<TruckCandidateRigDescriptor>();
+            if (candidateRig != null)
+                candidateRig.ConfigureVehicleController(this);
             if (profile == null)
                 return;
 
