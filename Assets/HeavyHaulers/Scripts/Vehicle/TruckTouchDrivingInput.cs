@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using HeavyHaulers.Audio;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -25,6 +26,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button reverseButton;
         [SerializeField] private Button neutralButton;
         [SerializeField] private Button transmissionModeButton;
+        [SerializeField] private Button hornButton;
+        private TruckAudioController audioController;
 
         [Header("Feedback")]
         [SerializeField] private Text gearStatusText;
@@ -55,6 +58,7 @@ namespace HeavyHaulers.Vehicle
             if (reverseButton != null) reverseButton.onClick.AddListener(HandleSelectReverse);
             if (neutralButton != null) neutralButton.onClick.AddListener(HandleSelectNeutral);
             if (transmissionModeButton != null) transmissionModeButton.onClick.AddListener(HandleToggleTransmissionMode);
+            if (hornButton != null) hornButton.onClick.AddListener(HandleHorn);
 
             RefreshFeedback();
         }
@@ -128,6 +132,7 @@ namespace HeavyHaulers.Vehicle
             if (reverseButton != null) reverseButton.onClick.RemoveListener(HandleSelectReverse);
             if (neutralButton != null) neutralButton.onClick.RemoveListener(HandleSelectNeutral);
             if (transmissionModeButton != null) transmissionModeButton.onClick.RemoveListener(HandleToggleTransmissionMode);
+            if (hornButton != null) hornButton.onClick.RemoveListener(HandleHorn);
         }
 
         private void Update()
@@ -180,6 +185,7 @@ namespace HeavyHaulers.Vehicle
                 vehicle.SetSteering(0f);
 
             vehicle = target;
+            audioController = vehicle == null ? null : vehicle.GetComponent<TruckAudioController>();
             if (steeringSlider != null)
                 steeringSlider.SetValueWithoutNotify(0f);
             if (vehicle != null)
@@ -188,6 +194,13 @@ namespace HeavyHaulers.Vehicle
         }
 
         private void HandleToggleTransmissionMode() => ToggleTransmissionMode();
+        private void HandleHorn()
+        {
+            if (audioController == null && vehicle != null)
+                audioController = vehicle.GetComponent<TruckAudioController>();
+            if (audioController != null)
+                audioController.PlayHorn();
+        }
         private void HandleShiftUp() => ShiftUp();
         private void HandleShiftDown() => ShiftDown();
         private void HandleSelectReverse() => SelectReverse();

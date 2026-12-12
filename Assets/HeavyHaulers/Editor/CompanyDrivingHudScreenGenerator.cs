@@ -129,6 +129,8 @@ namespace HeavyHaulers.Editor
             Button neutral = CreateButton(root.transform, "Neutral", "N", new Vector2(0.91f, 0.18f), new Vector2(76f, 72f));
             Button mode = CreateButton(root.transform, "TransmissionMode", "AUTO / MANUAL",
                 new Vector2(0.83f, 0.08f), new Vector2(190f, 54f));
+            Button horn = CreateButton(root.transform, "HornButton", "HORN",
+                new Vector2(0.47f, 0.23f), new Vector2(104f, 64f));
             Text gearStatus = CreateText(root.transform, "GearStatus", "--", 18,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.91f, 0.08f), new Vector2(80f, 44f));
 
@@ -138,6 +140,7 @@ namespace HeavyHaulers.Editor
             SetObject(touch, "reverseButton", reverse);
             SetObject(touch, "neutralButton", neutral);
             SetObject(touch, "transmissionModeButton", mode);
+            SetObject(touch, "hornButton", horn);
             SetObject(touch, "gearStatusText", gearStatus);
             SetObject(touch, "transmissionModeText", CreateText(root.transform, "ModeStatus", "--", 16,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.91f, 0.125f), new Vector2(150f, 32f)));
@@ -193,7 +196,7 @@ namespace HeavyHaulers.Editor
             RectTransform throttleRect = throttle.GetComponent<RectTransform>();
             RectTransform brakeRect = brake.GetComponent<RectTransform>();
             RectTransform clutchRect = clutch.GetComponent<RectTransform>();
-            layoutControls.arraySize = 15;
+            layoutControls.arraySize = 16;
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(0), "steering_wheel",
                 steeringArea, steeringAreaImage, new Vector2(180f, 180f), new Vector2(420f, 420f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(1), "throttle",
@@ -224,6 +227,8 @@ namespace HeavyHaulers.Editor
                 pauseButton.GetComponent<RectTransform>(), pauseButton.GetComponent<Image>());
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(14), "navigation_minimap",
                 mapAnchor, null, new Vector2(120f, 120f), new Vector2(500f, 500f));
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(15), "horn",
+                horn.GetComponent<RectTransform>(), horn.GetComponent<Image>());
             layoutData.ApplyModifiedPropertiesWithoutUndo();
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
