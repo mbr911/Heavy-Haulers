@@ -95,6 +95,16 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void GarageRowsTranslateStateLabelsWithoutTranslatingTruckNames()
+        {
+            Assert.IsTrue(PlayerTextLocalization.SetLanguage(PlayerInterfaceLanguage.Arabic, out string error), error);
+            Assert.AreEqual("DAF 1600 F218 | مملوكة | نشط",
+                PlayerTextLocalization.Resolve("garage.owned.row", "DAF 1600 F218", "ACTIVE"));
+            Assert.AreEqual("DAF 1600 F218 | 125000 SDG | شراء",
+                PlayerTextLocalization.Resolve("garage.offer.row", "DAF 1600 F218", "125000 SDG", "Purchase"));
+        }
+
+        [Test]
         public void MissingArabicValueFallsBackToEnglish()
         {
             Type type = typeof(PlayerTextLocalization);
