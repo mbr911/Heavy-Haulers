@@ -18,7 +18,7 @@ The permanent v5 package contains all six FBX variants, the conversion report, a
 3. Open **Heavy Haulers → Assets → Install Tevy and Vinish Candidates**.
 4. Select **Download, import and create visual prefabs** (the installer uses the checked-in package when available).
 5. The installer verifies the checked-in package under `Assets/HeavyHaulers/Vehicles/ExternalCandidates`; if any required file is missing, it downloads the permanent release package there.
-6. It imports FBX with animation disabled and external material names retained for all LODs. LOD1/LOD2 material slots are remapped by material name to the LOD0 material assets, so lower LODs may keep fewer material slots instead of inheriting an incorrect full slot array. Mesh compression is enabled and texture maximum size is limited to 2048.
+6. It imports FBX with animation disabled and external material names retained for all LODs. LOD1/LOD2 slots are remapped by name to shared LOD0 materials when names match; legitimate LOD-specific materials are retained, and reduced slot counts are not overwritten with an incompatible LOD0 array. Mesh compression is enabled and texture maximum size is limited to 2048.
 7. It creates candidate rig prefabs with three LOD levels:
    - `Tevy/Prefabs/Tevy_Visual.prefab`
    - `Vinish/Prefabs/Vinish_Visual.prefab`
