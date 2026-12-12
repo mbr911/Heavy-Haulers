@@ -1,5 +1,6 @@
 using UnityEngine;
 using HeavyHaulers.Vehicle;
+using HeavyHaulers.World;
 
 namespace HeavyHaulers.Audio
 {
@@ -21,6 +22,9 @@ namespace HeavyHaulers.Audio
         [SerializeField] private AudioSource rollingSource;
         [SerializeField] private AudioClip asphaltRollingLoop;
         [SerializeField] private AudioClip dirtRollingLoop;
+        [SerializeField] private AudioClip looseSandRollingLoop;
+        [SerializeField] private AudioClip gravelRollingLoop;
+        [SerializeField] private AudioClip mudRollingLoop;
         [SerializeField] private AudioSource effectsSource;
         [SerializeField] private AudioClip gearShiftClip;
         [SerializeField] private AudioClip airBrakeReleaseClip;
@@ -31,9 +35,13 @@ namespace HeavyHaulers.Audio
         [Header("Dump body")]
         [SerializeField] private AudioSource hydraulicSource;
         [SerializeField] private AudioClip hydraulicLoop;
+        [SerializeField] private AudioClip materialDischargeClip;
         [SerializeField, Range(0f, 1f)] private float hydraulicVolume = 0.7f;
 
         private TruckVehicleController truck;
+        private TruckDumpBodyController dumpBody;
+        private float previousDumpAngle;
+        private bool hasDumpAngleSample;
         private int previousGear;
         private bool previousHandbrake;
         private bool hydraulicCommand;
@@ -42,6 +50,9 @@ namespace HeavyHaulers.Audio
         private void Awake()
         {
             truck = GetComponent<TruckVehicleController>();
+            dumpBody = GetComponent<TruckDumpBodyController>();
+            if (dumpBody != null)
+                dumpBody.MaterialDischarged += HandleMaterialDischarged;
             previousGear = truck.CurrentGear;
             EnsureSource(ref engineSource, "Engine Audio");
             EnsureSource(ref rollingSource, "Tyre Audio");
@@ -59,6 +70,12 @@ namespace HeavyHaulers.Audio
             UpdateRolling();
             UpdateGearAndBrakeEvents();
             UpdateHydraulics();
+        }
+
+        private void OnDestroy()
+        {
+            if (dumpBody != null)
+                dumpBody.MaterialDischarged -= HandleMaterialDischarged;
         }
 
         private void UpdateEngine()
@@ -81,8 +98,18 @@ namespace HeavyHaulers.Audio
         private void UpdateRolling()
         {
             if (rollingSource == null) return;
-            AudioClip selected = truck.SpeedKph < 2f ? null :
-                (truck.SpeedKph > 0f ? (asphaltRollingLoop != null ? asphaltRollingLoop : dirtRollingLoop) : null);
+            AudioClip selected = null;
+            if (truck.SpeedKph >= 2f)
+            {
+                switch (truck.GetDominantGroundMaterial())
+                {
+                    case GroundMaterial.Asphalt: selected = asphaltRollingLoop; break;
+                    case GroundMaterial.LooseSand: selected = looseSandRollingLoop != null ? looseSandRollingLoop : dirtRollingLoop; break;
+                    case GroundMaterial.Gravel: selected = gravelRollingLoop != null ? gravelRollingLoop : dirtRollingLoop; break;
+                    case GroundMaterial.Mud: selected = mudRollingLoop != null ? mudRollingLoop : dirtRollingLoop; break;
+                    default: selected = dirtRollingLoop; break;
+                }
+            }
             if (rollingSource.clip != selected)
             {
                 rollingSource.Stop();
@@ -113,6 +140,14 @@ namespace HeavyHaulers.Audio
 
         private void UpdateHydraulics()
         {
+            if (dumpBody != null)
+            {
+                float angle = dumpBody.CurrentDumpAngleDegrees;
+                bool moving = hasDumpAngleSample && Mathf.Abs(angle - previousDumpAngle) > 0.001f;
+                hydraulicCommand = moving;
+                previousDumpAngle = angle;
+                hasDumpAngleSample = true;
+            }
             if (hydraulicSource == null) return;
             if (hydraulicCommand && hydraulicLoop != null && !hydraulicSource.isPlaying)
                 hydraulicSource.Play();
@@ -124,6 +159,12 @@ namespace HeavyHaulers.Audio
         public void SetHydraulicOperation(bool active)
         {
             hydraulicCommand = active;
+        }
+
+        private void HandleMaterialDischarged(PayloadMaterialType material, float volume)
+        {
+            if (volume > 0.0001f)
+                PlayOneShot(materialDischargeClip);
         }
 
         public void PlayAirBrakeRelease()
