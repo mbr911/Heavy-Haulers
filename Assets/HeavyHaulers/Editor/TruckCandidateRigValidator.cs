@@ -71,6 +71,26 @@ namespace HeavyHaulers.Editor
                                   lods[1].screenRelativeTransitionHeight > lods[2].screenRelativeTransitionHeight &&
                                   lods[2].screenRelativeTransitionHeight > 0f))
                                 issues.Add("LOD transition thresholds are not in descending order.");
+
+                            HashSet<Renderer> seenLodRenderers = new HashSet<Renderer>();
+                            for (int lodIndex = 0; lodIndex < lods.Length; lodIndex++)
+                            {
+                                foreach (Renderer lodRenderer in lods[lodIndex].renderers)
+                                {
+                                    if (lodRenderer == null)
+                                    {
+                                        issues.Add("LOD" + lodIndex + " contains a null renderer reference.");
+                                        continue;
+                                    }
+                                    if (!lodRenderer.transform.IsChildOf(prefab.transform))
+                                        issues.Add("LOD" + lodIndex + " references a renderer outside the candidate prefab.");
+                                    if (!seenLodRenderers.Add(lodRenderer))
+                                        issues.Add("A renderer is duplicated across LOD levels: " + lodRenderer.name + ".");
+                                    if (lodRenderer.sharedMaterials == null || lodRenderer.sharedMaterials.Length == 0 ||
+                                        lodRenderer.sharedMaterials.Any(material => material == null))
+                                        issues.Add("A renderer has missing material slots: " + lodRenderer.name + ".");
+                                }
+                            }
                         }
                     }
                     if (marker != null && marker.WheelMeshes.Length != expectedWheels)
@@ -81,6 +101,11 @@ namespace HeavyHaulers.Editor
                         issues.Add("One or more candidate WheelColliders are enabled before calibration.");
                     if (colliders.Any(w => !IsFinite(w.radius) || w.radius < 0.2f || w.radius > 1.5f))
                         issues.Add("One or more WheelCollider radii are invalid or outside the supported candidate range.");
+                    if (colliders.Any(w => !IsFinite(w.suspensionDistance) ||
+                        w.suspensionDistance < 0.05f || w.suspensionDistance > 0.5f))
+                        issues.Add("One or more WheelCollider suspension distances are invalid or outside the candidate inspection range.");
+                    if (prefab.transform.localScale != Vector3.one)
+                        issues.Add("Candidate prefab root scale is not one; verify import normalization before physics calibration.");
 
                     WheelVisualSync wheelVisualSync = prefab.GetComponent<WheelVisualSync>();
                     if (wheelVisualSync == null)
@@ -303,6 +328,14 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- Prefab: " + path);
                     report.AppendLine("- Wheel meshes: " + (marker == null ? 0 : marker.WheelMeshes.Length));
                     report.AppendLine("- WheelCollider anchors: " + colliders.Length + " (all disabled: " + colliders.All(w => !w.enabled) + ")");
+                    report.AppendLine("- Prefab root scale: " + prefab.transform.localScale.ToString("F4"));
+                    foreach (WheelCollider wheelCollider in colliders.OrderBy(wheel => wheel.name, StringComparer.Ordinal))
+                    {
+                        report.AppendLine("  - " + wheelCollider.name +
+                            ": radius " + wheelCollider.radius.ToString("F3") + " m, suspension " +
+                            wheelCollider.suspensionDistance.ToString("F3") + " m, world centre " +
+                            wheelCollider.transform.position.ToString("F3") + ", enabled " + wheelCollider.enabled);
+                    }
                     WheelVisualSync reportWheelSync = prefab.GetComponent<WheelVisualSync>();
                     report.AppendLine("- Wheel visual bindings: " + (reportWheelSync == null || reportWheelSync.WheelBindings == null
                         ? 0 : reportWheelSync.WheelBindings.Length));
