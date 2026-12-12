@@ -140,7 +140,7 @@ def main() -> int:
         )
         run([
             osmium, "extract", "--bbox", bbox, "--strategy", "smart",
-            "--option", "types=multipolygon,route,boundary", "--set-bounds",
+            "--option", "types=multipolygon,route", "--set-bounds",
             "--output", str(osm_clipped), str(osm_source),
         ])
     if not osm_gpkg.exists():
@@ -195,7 +195,7 @@ def main() -> int:
             "source_sha256": sha256_file(osm_source),
             "clipped_pbf_sha256": sha256_file(osm_clipped),
             "geopackage_sha256": sha256_file(osm_gpkg),
-            "extraction_strategy": "smart; complete multipolygon, route and boundary relations",
+            "extraction_strategy": "smart; complete multipolygon and route relations; retain related boundary relations without forcing full regional/national member expansion",
         },
         "elevation": {
             "source": FABDEM_URL,
