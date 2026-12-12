@@ -42,6 +42,8 @@ namespace HeavyHaulers.Vehicle
         public bool HasConfiguredPivot => dumpBodyPivot != null;
         public float MaximumDumpAngleDegrees => maximumDumpAngleDegrees;
         public float MaximumDumpOperatingSpeedKph => maximumDumpOperatingSpeedKph;
+        public Vector3 LocalRotationAxis => localRotationAxis;
+        public Transform DumpBodyPivot => dumpBodyPivot;
         public float RemainingPayloadVolumeCubicMetres => activePayload == null ? 0f : activePayload.volumeCubicMetres;
         public event Action<PayloadMaterialType, float> MaterialDischarged;
 
