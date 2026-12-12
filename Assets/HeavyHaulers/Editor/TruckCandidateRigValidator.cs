@@ -175,7 +175,17 @@ namespace HeavyHaulers.Editor
                                 if (hydraulicVisual.BarrelAnchor == null || hydraulicVisual.RodAnchor == null ||
                                     hydraulicVisual.BarrelAnchor.GetComponentsInChildren<Renderer>(true).Length == 0 ||
                                     hydraulicVisual.RodAnchor.GetComponentsInChildren<Renderer>(true).Length == 0)
+                                {
                                     issues.Add("A Tevy hydraulic visual has missing or renderer-free source anchors.");
+                                    continue;
+                                }
+                                string actuatorName = hydraulicVisual.BarrelAnchor.name.ToLowerInvariant();
+                                if (actuatorName.Contains("steer_ram") &&
+                                    !hydraulicVisual.RodAnchor.IsChildOf(rig.ArticulationPivot))
+                                    issues.Add("A Tevy steering ram rod is not attached to the articulated front frame.");
+                                if (actuatorName.Contains("hoist_ram") &&
+                                    !hydraulicVisual.RodAnchor.IsChildOf(rig.DumpBodyPivot))
+                                    issues.Add("A Tevy hoist ram rod is not attached to the dump-body pivot.");
                             }
                             if (prefab.GetComponents<TruckProceduralHydraulicActuator>().Length != 0)
                                 issues.Add("Tevy should use its supplied hydraulic meshes, not the procedural Vinish ram.");
@@ -198,6 +208,8 @@ namespace HeavyHaulers.Editor
                             if (tailgateController == null || tailgateController.DumpBody != prefab.GetComponent<TruckDumpBodyController>() ||
                                 tailgateController.TailgatePivot == null)
                                 issues.Add("Vinish top-hinged tailgate controller is missing or has incomplete references.");
+                            else if (!tailgateController.TailgatePivot.IsChildOf(rig.DumpBodyPivot))
+                                issues.Add("Vinish tailgate pivot is not attached to the moving dump body.");
                             if (prefab.GetComponents<TruckHydraulicActuatorVisual>().Length != 0)
                                 issues.Add("Vinish should not reference non-existent source hydraulic meshes.");
                             TruckProceduralHydraulicActuator[] proceduralActuators =
@@ -208,7 +220,15 @@ namespace HeavyHaulers.Editor
                             {
                                 if (actuator.BaseAnchor == null || actuator.RodAnchor == null ||
                                     actuator.BarrelVisual == null || actuator.RodVisual == null)
+                                {
                                     issues.Add("Vinish generated front ram has missing anchor or visual references.");
+                                    continue;
+                                }
+                                if (actuator.BaseAnchor.parent == null ||
+                                    !string.Equals(actuator.BaseAnchor.parent.name, "Body", StringComparison.OrdinalIgnoreCase))
+                                    issues.Add("Vinish front ram base anchor is not attached to the chassis Body.");
+                                if (!actuator.RodAnchor.IsChildOf(rig.DumpBodyPivot))
+                                    issues.Add("Vinish front ram rod anchor is not attached to the moving dump body.");
                             }
 
                             if (rig.DumpBodyPivot != null && rig.AxleGroups != null &&
