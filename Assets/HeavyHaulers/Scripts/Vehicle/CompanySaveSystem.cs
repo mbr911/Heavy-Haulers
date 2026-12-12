@@ -1382,7 +1382,9 @@ namespace HeavyHaulers.Vehicle
             if (rewardFunds < 0L || data.companyFunds > long.MaxValue - rewardFunds ||
                 (recordSiteDelivery && (deliverySiteId != deliverySiteId.Trim() ||
                     !Enum.IsDefined(typeof(PayloadMaterialType), materialType) ||
-                    !PayloadMassModel.IsFinite(deliveredVolumeCubicMetres) || deliveredVolumeCubicMetres <= 0f)) ||
+                    !PayloadMassModel.IsFinite(deliveredVolumeCubicMetres) || deliveredVolumeCubicMetres <= 0f ||
+                    !data.activeContractHasDeliveredMaterial || data.activeContractDeliveredMaterialType != materialType ||
+                    Mathf.Abs(data.activeContractDeliveredVolumeCubicMetres - deliveredVolumeCubicMetres) > 0.0001f)) ||
                 (!recordSiteDelivery && deliveredVolumeCubicMetres != 0f))
             {
                 error = "Contract reward or work-site delivery details are invalid.";
