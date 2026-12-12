@@ -104,6 +104,8 @@ namespace HeavyHaulers.Editor
             if (startingFunds != null) startingFunds.longValue = 250000L;
             SerializedProperty starterTruckId = serialized.FindProperty("starterTruckId");
             if (starterTruckId != null) starterTruckId.stringValue = "daf-1600-f218";
+            SerializedProperty hubSceneName = serialized.FindProperty("hubSceneName");
+            if (hubSceneName != null) hubSceneName.stringValue = string.Empty;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
