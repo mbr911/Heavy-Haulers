@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="truck-model-candidates-2026-12-12-v4"
+          TAG="truck-model-candidates-2026-12-12-v5"
           BASE="https://github.com/mbr911/heavy-haulers-model-review/releases/download/${TAG}"
           DOWNLOAD_DIR="$(mktemp -d)"
           FILES=(
