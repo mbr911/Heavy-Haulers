@@ -224,7 +224,8 @@ namespace HeavyHaulers.Vehicle
             }
 
             TruckInstanceIdentity truckIdentity = truck.GetComponent<TruckInstanceIdentity>();
-            string ownershipId = truckIdentity != null && !string.IsNullOrWhiteSpace(truckIdentity.PersistentId)
+            string ownershipId = truckIdentity != null && !truckIdentity.IsRuntimeOnlyIdentity &&
+                !string.IsNullOrWhiteSpace(truckIdentity.PersistentId)
                 ? truckIdentity.PersistentId
                 : companySave.ActiveTruckOwnershipId;
             if (!companySave.TryRecordTruckMaintenance(
