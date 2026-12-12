@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
 
+# Re-run this workflow after a new permanent model package is published.
 concurrency:
   group: sync-truck-candidate-assets
   cancel-in-progress: false
