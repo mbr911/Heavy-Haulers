@@ -30,7 +30,12 @@ The permanent v4 package contains all six FBX variants, the conversion report, a
 
 The permanent release is hosted in the public model-review repository and includes SHA-256 checksums; the installer verifies every downloaded asset before importing it. The importer does not require the owner to manually download, rename or copy model files.
 
-Permanent package: [truck-model-candidates-2026-12-12-v4](https://github.com/mbr911/heavy-haulers-model-review/releases/tag/truck-model-candidates-2026-12-12-v4).
+Permanent package: [truck-model-candidates-2026-12-12-v5](https://github.com/mbr911/heavy-haulers-model-review/releases/tag/truck-model-candidates-2026-12-12-v5).
+
+## Source identity and licence
+
+- Tevy is the generic six-wheel articulated dump truck by tevy.dev, not a real manufacturer model. Its source provides three official LODs and separate front-frame, bed, steering-ram and hoist-ram nodes. Licence: CC0 1.0. Source: https://tevy.dev/models/dump-truck.
+- Vinish is the generic 8x4 Tipper Truck by vinish.dev, not a real manufacturer model. The first two axles steer, the rear tandem is the expected driven pair, the bed and tailgate are separate nodes, and the author describes a front ram. The downloaded mesh has no separate hydraulic ram object, so the installer adds a simple procedural front-ram visual with estimated mounting points. Licence: CC BY 4.0; attribution is shown in the main menu and recorded in [THIRD_PARTY_ASSET_CREDITS.md](THIRD_PARTY_ASSET_CREDITS.md). Source: https://vinish.dev/free-3d-models/trucks.
 
 ## Geometry extracted from the Blender manifest
 
@@ -68,7 +73,7 @@ Tevy's LOD1 stays close to LOD0 because most of its source parts are already sma
 
 The uploaded models are candidate meshes, not confirmed factory truck identities/build sheets. Do not infer engine, torque curve, gearbox ratios, axle drive layout, brake architecture, payload rating, fuel capacity or hydraulic PTO from a mesh. Keep the candidates out of `TruckPrefabCatalog` and the approved launch fleet until their exact truck identity and source specifications are confirmed.
 
-The candidate prefabs produced by the installer contain three render LODs and geometry-derived rig scaffolds but are not drivable yet. Their WheelColliders are deliberately disabled because the exact vehicle mass, suspension and drive/brake specifications are not confirmed. The Vinish dump-body pivot is a rear-bottom geometry estimate; Tevy uses its separate source bed transform as a pivot candidate. The remaining Unity-side work is:
+The candidate prefabs produced by the installer contain three render LODs, model-specific articulation/tailgate control scaffolds, hydraulic visual assemblies and geometry-derived wheel anchors, but are not drivable yet. Their WheelColliders are deliberately disabled because the exact vehicle mass, suspension and drive/brake specifications are not confirmed. The Vinish dump-body pivot is a rear-bottom geometry estimate; Tevy uses its separate source bed transform as a pivot candidate. The remaining Unity-side work is:
 
 - Verify scale, forward axis, imported material/texture appearance and bounds.
 - Confirm wheel transform centres/radii and axle grouping from the imported hierarchy.
