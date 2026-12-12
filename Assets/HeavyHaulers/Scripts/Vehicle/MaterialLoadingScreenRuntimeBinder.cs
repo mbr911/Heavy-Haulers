@@ -23,6 +23,9 @@ namespace HeavyHaulers.Vehicle
             if (station == null)
                 station = FindAnyObjectByType<MaterialLoadingStation>();
 
+            if (loadingPanel != null)
+                loadingPanel.SetActive(false);
+
             if (garageSpawnService != null)
             {
                 garageSpawnService.ActiveTruckChanged -= HandleActiveTruckChanged;
