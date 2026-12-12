@@ -395,18 +395,13 @@ namespace HeavyHaulers.Editor
             EditorUtility.SetDirty(grip);
 
             Material roadMaterial = MakeMaterial("AtbaraMvpRoad", new Color(0.27f, 0.25f, 0.21f));
-            RoadSurfaceSection townRoad = CreateNavigationSection("Atbara Main Road Route",
-                RootFolder + "/Routes/AtbaraMainRoadRoute.prefab", grip, roadMaterial, new[]
+            // This short authored route section acts as the delivery destination anchor.
+            // The off-road planner then finds a terrain-aware path from the truck's actual position.
+            RoadSurfaceSection deliveryTarget = CreateNavigationSection("Atbara East Delivery Target",
+                RootFolder + "/Routes/AtbaraDeliveryTarget.prefab", grip, roadMaterial, new[]
                 {
-                    new Vector3(-160f, 0.02f, -18f),
-                    new Vector3(12f, 0.02f, -18f),
-                    new Vector3(12f, 0.02f, 90f)
-                });
-            RoadSurfaceSection deliveryRoad = CreateNavigationSection("Atbara Delivery Spur Route",
-                RootFolder + "/Routes/AtbaraDeliverySpurRoute.prefab", grip, roadMaterial, new[]
-                {
-                    new Vector3(12f, 0.02f, 69f),
-                    new Vector3(42f, 0.02f, 69f)
+                    new Vector3(42f, 0.02f, 68.5f),
+                    new Vector3(42f, 0.02f, 69.5f)
                 });
 
             RoadNetworkCatalog catalog = AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(RoadCatalogPath);
@@ -417,11 +412,9 @@ namespace HeavyHaulers.Editor
             }
             SerializedObject catalogData = new SerializedObject(catalog);
             SerializedProperty routes = catalogData.FindProperty("routes");
-            routes.arraySize = 2;
-            ConfigureRoute(routes.GetArrayElementAtIndex(0), "atbara-main-road", "atbara",
-                "atbara", townRoad);
-            ConfigureRoute(routes.GetArrayElementAtIndex(1), "atbara-delivery-spur", "atbara",
-                "atbara", deliveryRoad);
+            routes.arraySize = 1;
+            ConfigureRoute(routes.GetArrayElementAtIndex(0), "atbara-delivery-target", "atbara",
+                "atbara", deliveryTarget);
             catalogData.FindProperty("connections").arraySize = 0;
             catalogData.FindProperty("junctions").arraySize = 0;
             catalogData.ApplyModifiedPropertiesWithoutUndo();
@@ -430,7 +423,7 @@ namespace HeavyHaulers.Editor
             RoadNavigationTracker tracker = parent.gameObject.AddComponent<RoadNavigationTracker>();
             SerializedObject trackerData = new SerializedObject(tracker);
             SetObject(trackerData, "catalog", catalog);
-            SetString(trackerData, "destinationRouteId", "atbara-delivery-spur");
+            SetString(trackerData, "destinationRouteId", "atbara-delivery-target");
             SetFloat(trackerData, "roadCaptureDistanceMetres", 12f);
             SetFloat(trackerData, "updateIntervalSeconds", 0.25f);
             trackerData.ApplyModifiedPropertiesWithoutUndo();
