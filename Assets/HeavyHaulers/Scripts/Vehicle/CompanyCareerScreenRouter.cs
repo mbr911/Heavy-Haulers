@@ -41,6 +41,17 @@ namespace HeavyHaulers.Vehicle
 
         private void OnEnable()
         {
+            RefreshBindings();
+        }
+
+        private void OnDisable()
+        {
+            UnbindAll();
+        }
+
+        public void RefreshBindings()
+        {
+            UnbindAll();
             BindButtons();
 
             if (mainMenu != null)
@@ -66,7 +77,7 @@ namespace HeavyHaulers.Vehicle
                 ShowPanel(initialPanel);
         }
 
-        private void OnDisable()
+        private void UnbindAll()
         {
             UnbindButtons();
 
