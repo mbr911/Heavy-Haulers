@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using HeavyHaulers.Audio;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -32,6 +33,9 @@ namespace HeavyHaulers.Vehicle
 
         [Header("Sound")]
         [SerializeField] private Slider masterVolumeSlider;
+        [SerializeField] private Slider engineVolumeSlider;
+        [SerializeField] private Slider effectsVolumeSlider;
+        [SerializeField] private Slider ambienceVolumeSlider;
 
         [Header("Driving controls")]
         [SerializeField] private HudLayoutEditorUI hudLayoutEditor;
@@ -73,6 +77,10 @@ namespace HeavyHaulers.Vehicle
                 masterVolumeSlider.minValue = 0f;
                 masterVolumeSlider.maxValue = 1f;
             }
+
+            if (engineVolumeSlider != null) engineVolumeSlider.SetValueWithoutNotify(AudioCategoryPreferences.GetVolume(AudioCategory.Engine));
+            if (effectsVolumeSlider != null) effectsVolumeSlider.SetValueWithoutNotify(AudioCategoryPreferences.GetVolume(AudioCategory.Effects));
+            if (ambienceVolumeSlider != null) ambienceVolumeSlider.SetValueWithoutNotify(AudioCategoryPreferences.GetVolume(AudioCategory.Ambience));
 
             LocalizeControls();
         }
@@ -159,6 +167,10 @@ namespace HeavyHaulers.Vehicle
             PlayerPrefs.Save();
             SetFeedback("settings.feedback.sound_saved");
         }
+
+        public void SetEngineVolume(float value) => AudioCategoryPreferences.SetVolume(AudioCategory.Engine, value);
+        public void SetEffectsVolume(float value) => AudioCategoryPreferences.SetVolume(AudioCategory.Effects, value);
+        public void SetAmbienceVolume(float value) => AudioCategoryPreferences.SetVolume(AudioCategory.Ambience, value);
 
         public void OpenHudLayoutEditor()
         {
@@ -266,6 +278,9 @@ namespace HeavyHaulers.Vehicle
             if (fps90Button != null) fps90Button.onClick.AddListener(SelectFrameRate90);
             if (fps120Button != null) fps120Button.onClick.AddListener(SelectFrameRate120);
             if (masterVolumeSlider != null) masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
+            if (engineVolumeSlider != null) engineVolumeSlider.onValueChanged.AddListener(SetEngineVolume);
+            if (effectsVolumeSlider != null) effectsVolumeSlider.onValueChanged.AddListener(SetEffectsVolume);
+            if (ambienceVolumeSlider != null) ambienceVolumeSlider.onValueChanged.AddListener(SetAmbienceVolume);
             if (editLayoutButton != null) editLayoutButton.onClick.AddListener(OpenHudLayoutEditor);
             if (closeLayoutButton != null) closeLayoutButton.onClick.AddListener(CloseHudLayoutEditor);
             if (resetLayoutButton != null) resetLayoutButton.onClick.AddListener(ResetHudLayout);
@@ -285,6 +300,9 @@ namespace HeavyHaulers.Vehicle
             if (fps90Button != null) fps90Button.onClick.RemoveListener(SelectFrameRate90);
             if (fps120Button != null) fps120Button.onClick.RemoveListener(SelectFrameRate120);
             if (masterVolumeSlider != null) masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
+            if (engineVolumeSlider != null) engineVolumeSlider.onValueChanged.RemoveListener(SetEngineVolume);
+            if (effectsVolumeSlider != null) effectsVolumeSlider.onValueChanged.RemoveListener(SetEffectsVolume);
+            if (ambienceVolumeSlider != null) ambienceVolumeSlider.onValueChanged.RemoveListener(SetAmbienceVolume);
             if (editLayoutButton != null) editLayoutButton.onClick.RemoveListener(OpenHudLayoutEditor);
             if (closeLayoutButton != null) closeLayoutButton.onClick.RemoveListener(CloseHudLayoutEditor);
             if (resetLayoutButton != null) resetLayoutButton.onClick.RemoveListener(ResetHudLayout);
