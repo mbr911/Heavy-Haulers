@@ -26,6 +26,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private InputField employeeIdInput, employeeNameInput, dailyWageInput;
         [SerializeField] private Dropdown employeeRoleDropdown;
         [SerializeField] private Button hireEmployeeButton;
+        [SerializeField] private InputField employmentEmployeeIdInput;
+        [SerializeField] private Button activateEmployeeButton, deactivateEmployeeButton;
         [Header("Inventory setup")]
         [SerializeField] private InputField inventoryProductIdInput, inventoryNameInput, supplierNameInput;
         [SerializeField] private InputField openingQuantityInput, reorderPointInput, targetQuantityInput;
@@ -54,6 +56,8 @@ namespace HeavyHaulers.Vehicle
             if (refreshButton != null) refreshButton.onClick.AddListener(Refresh);
             if (reconcileBooksButton != null) reconcileBooksButton.onClick.AddListener(ReconcileBooks);
             if (hireEmployeeButton != null) hireEmployeeButton.onClick.AddListener(HireEmployee);
+            if (activateEmployeeButton != null) activateEmployeeButton.onClick.AddListener(ActivateEmployee);
+            if (deactivateEmployeeButton != null) deactivateEmployeeButton.onClick.AddListener(DeactivateEmployee);
             if (registerInventoryButton != null) registerInventoryButton.onClick.AddListener(RegisterInventoryItem);
             if (assignMarketQuoteButton != null) assignMarketQuoteButton.onClick.AddListener(AssignInventoryMarketQuote);
             if (purchaseInventoryButton != null) purchaseInventoryButton.onClick.AddListener(PurchaseInventory);
@@ -109,6 +113,8 @@ namespace HeavyHaulers.Vehicle
             if (refreshButton != null) refreshButton.onClick.RemoveListener(Refresh);
             if (reconcileBooksButton != null) reconcileBooksButton.onClick.RemoveListener(ReconcileBooks);
             if (hireEmployeeButton != null) hireEmployeeButton.onClick.RemoveListener(HireEmployee);
+            if (activateEmployeeButton != null) activateEmployeeButton.onClick.RemoveListener(ActivateEmployee);
+            if (deactivateEmployeeButton != null) deactivateEmployeeButton.onClick.RemoveListener(DeactivateEmployee);
             if (registerInventoryButton != null) registerInventoryButton.onClick.RemoveListener(RegisterInventoryItem);
             if (assignMarketQuoteButton != null) assignMarketQuoteButton.onClick.RemoveListener(AssignInventoryMarketQuote);
             if (purchaseInventoryButton != null) purchaseInventoryButton.onClick.RemoveListener(PurchaseInventory);
@@ -299,6 +305,29 @@ namespace HeavyHaulers.Vehicle
             if (business.TryAddEmployee(id, name, (CompanyEmployeeRole)roleIndex, wage, out string error))
                 SetText(feedbackText, "Employee added. Daily wage: " + wage.ToString("N0") + " SDG.");
             else SetText(feedbackText, error);
+            Refresh();
+        }
+
+        public void ActivateEmployee() => SetEmployeeEmployment(true);
+
+        public void DeactivateEmployee() => SetEmployeeEmployment(false);
+
+        private void SetEmployeeEmployment(bool employed)
+        {
+            if (!TryGetBusinessSystem(out CompanyBusinessSystem business)) return;
+            string employeeId = Read(employmentEmployeeIdInput);
+            if (string.IsNullOrWhiteSpace(employeeId))
+            {
+                SetText(feedbackText, "Enter the employee ID to change employment status.");
+                return;
+            }
+
+            if (business.TrySetEmployeeEmployed(employeeId, employed, out string error))
+                SetText(feedbackText, employed
+                    ? "Employee reactivated; daily payroll will resume."
+                    : "Employee deactivated; daily payroll will stop.");
+            else
+                SetText(feedbackText, error);
             Refresh();
         }
 
