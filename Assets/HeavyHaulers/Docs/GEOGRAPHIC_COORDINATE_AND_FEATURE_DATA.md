@@ -14,7 +14,7 @@ The Atbara GIS handoff uses georeferenced WGS84 coordinates and FABDEM elevation
 
 WorldGeographicProjection implements the WGS84 Transverse Mercator forward projection without a runtime GIS dependency. WorldGeographicReference stores the origin and vertical datum and converts source coordinates to Unity positions.
 
-The default origin near Atbara is only an editable starting point, not a surveyed benchmark. Set the production asset from the exact origin and elevation recorded in the GIS manifest. FABDEM uses EGM2008; do not mix another vertical datum without an explicit transformation.
+The GIS manifest records a provisional acquisition-envelope centre (17.735° N, 33.9° E), not a surveyed benchmark or a final origin. Confirm the final connected playable polygon, select and record the production origin, then sample its elevation from the cropped FABDEM raster. The manifest deliberately leaves origin elevation unset until that sampling step. FABDEM uses EGM2008; do not mix another vertical datum without an explicit transformation.
 
 ## Source-backed point feature catalog
 
