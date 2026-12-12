@@ -217,6 +217,7 @@ namespace HeavyHaulers.Vehicle
 
             graphicsSettings.ApplyPreset(preset);
             RefreshGraphicsSelection();
+            RefreshFrameRateSelection();
             SetFeedback("settings.feedback.graphics_saved");
         }
 
