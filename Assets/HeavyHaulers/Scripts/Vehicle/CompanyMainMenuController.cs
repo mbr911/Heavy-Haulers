@@ -94,6 +94,14 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
+            if (careerBootstrap == null)
+                careerBootstrap = FindAnyObjectByType<CompanyCareerBootstrap>();
+            if (careerBootstrap != null && !careerBootstrap.InitializeCareer(out string initializeError))
+            {
+                SetText(feedbackText, "Career could not be initialized: {0}", initializeError);
+                return;
+            }
+
             LoadCompanyHub();
         }
 
