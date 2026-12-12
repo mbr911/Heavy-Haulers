@@ -15,7 +15,7 @@ namespace HeavyHaulers.Editor
     public sealed class TruckCandidateModelInstaller : EditorWindow
     {
         private const string ReleaseBase =
-            "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v5/";
+            "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v6/";
         private const string Root = "Assets/HeavyHaulers/Vehicles/ExternalCandidates";
         private static readonly DownloadItem[] Package =
         {
@@ -964,7 +964,7 @@ namespace HeavyHaulers.Editor
             StringBuilder notes = new StringBuilder();
             notes.AppendLine("# External truck candidate import");
             notes.AppendLine();
-            notes.AppendLine("Package release: truck-model-candidates-2026-12-12-v5");
+            notes.AppendLine("Package release: truck-model-candidates-2026-12-12-v6");
             notes.AppendLine();
             notes.AppendLine("| Candidate | Candidate prefab | Rig scaffold | Status |");
             notes.AppendLine("|---|---|---|---|");
