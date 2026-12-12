@@ -15,6 +15,9 @@ namespace HeavyHaulers.Vehicle
 
         private Quaternion closedLocalRotation;
 
+        public TruckDumpBodyController DumpBody => dumpBody;
+        public Transform TailgatePivot => tailgatePivot;
+
         private void Awake()
         {
             if (dumpBody == null)
