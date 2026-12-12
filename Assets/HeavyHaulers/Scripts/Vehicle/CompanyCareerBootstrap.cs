@@ -25,6 +25,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private string starterTruckId;
 
         [Header("Startup")]
+        [SerializeField] private bool initializeOnStart = true;
         [SerializeField] private bool initializeMaterialStockpiles = true;
         [SerializeField] private bool spawnActiveTruck = true;
 
@@ -46,7 +47,7 @@ namespace HeavyHaulers.Vehicle
 
         private void Start()
         {
-            if (!InitializeCareer(out string error) && !string.IsNullOrEmpty(error))
+            if (initializeOnStart && !InitializeCareer(out string error) && !string.IsNullOrEmpty(error))
                 Debug.LogError("[CareerBootstrap] " + error, this);
         }
 
