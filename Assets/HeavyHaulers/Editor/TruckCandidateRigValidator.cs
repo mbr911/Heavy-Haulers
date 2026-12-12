@@ -100,6 +100,39 @@ namespace HeavyHaulers.Editor
                         if (rig.DumpBodyPivot == null) issues.Add("Dump-body pivot reference is missing.");
                         if (rig.EstimatedAxleCount != expectedAxles)
                             issues.Add("Stored axle count does not match the candidate layout.");
+
+                        if (i == 0)
+                        {
+                            if (!rig.IsArticulated || rig.ArticulationPivot == null)
+                                issues.Add("Tevy is missing its articulated front-frame pivot.");
+                            if (rig.AxleGroups != null && rig.AxleGroups.Any(axle => axle != null && axle.steeringCandidate))
+                                issues.Add("Tevy must steer through frame articulation, not steerable wheel axles.");
+                            if (prefab.GetComponent<TruckArticulatedSteeringController>() == null)
+                                issues.Add("Tevy articulated steering controller is missing.");
+                            if (prefab.GetComponents<TruckHydraulicActuatorVisual>().Length != 12)
+                                issues.Add("Tevy must have four hydraulic visual pairs across all three LODs.");
+                        }
+                        else
+                        {
+                            if (rig.IsArticulated || rig.ArticulationPivot != null)
+                                issues.Add("Vinish should use conventional wheel steering, not frame articulation.");
+                            if (rig.AxleGroups != null && rig.AxleGroups.Length == 4)
+                            {
+                                if (!rig.AxleGroups[0].steeringCandidate || !rig.AxleGroups[1].steeringCandidate ||
+                                    rig.AxleGroups[2].steeringCandidate || rig.AxleGroups[3].steeringCandidate)
+                                    issues.Add("Vinish steering axle hints do not match the first two axles.");
+                                if (rig.AxleGroups[0].driveCandidate || rig.AxleGroups[1].driveCandidate ||
+                                    !rig.AxleGroups[2].driveCandidate || !rig.AxleGroups[3].driveCandidate)
+                                    issues.Add("Vinish drive axle hints do not match the rear tandem.");
+                            }
+                            if (prefab.GetComponent<TruckTipperTailgateController>() == null)
+                                issues.Add("Vinish top-hinged tailgate controller is missing.");
+                            if (prefab.GetComponents<TruckHydraulicActuatorVisual>().Length != 0)
+                                issues.Add("Vinish should not reference non-existent source hydraulic meshes.");
+                        }
+
+                        if (prefab.GetComponent<TruckDumpBodyController>() == null)
+                            issues.Add("TruckDumpBodyController is missing.");
                     }
 
                     if (marker != null && marker.DumpBodyMeshes.Length == 0)
