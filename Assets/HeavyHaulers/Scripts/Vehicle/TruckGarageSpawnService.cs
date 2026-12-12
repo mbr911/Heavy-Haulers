@@ -30,6 +30,36 @@ namespace HeavyHaulers.Vehicle
             companySave = saveSystem;
         }
 
+        public bool SaveCareerStateNow(out string error)
+        {
+            error = string.Empty;
+            if (activeTruckInstance != null)
+            {
+                TruckWorkshopSystem workshop = activeTruckInstance.GetComponent<TruckWorkshopSystem>();
+                if (workshop == null)
+                {
+                    error = "The active truck has no persistence component.";
+                    return false;
+                }
+                if (!workshop.SaveVehicleStateNow(out error))
+                    return false;
+            }
+
+            return companySave == null || !companySave.IsInitialized || companySave.Save(out error);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && !SaveCareerStateNow(out string error) && !string.IsNullOrEmpty(error))
+                Debug.LogError("[Garage] Could not persist the active truck while pausing: " + error, this);
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (!SaveCareerStateNow(out string error) && !string.IsNullOrEmpty(error))
+                Debug.LogError("[Garage] Could not persist the active truck on quit: " + error, this);
+        }
+
         public bool TrySpawnActiveTruck(Transform spawnPoint, out GameObject spawnedTruck, out string error)
         {
             spawnedTruck = null;
