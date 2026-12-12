@@ -39,6 +39,8 @@ namespace HeavyHaulers.Vehicle
 
         private GameObject previousPanel;
 
+        public bool IsDrivingHudVisible => drivingHudPanel != null && drivingHudPanel.activeSelf;
+
         private void OnEnable()
         {
             RefreshBindings();
