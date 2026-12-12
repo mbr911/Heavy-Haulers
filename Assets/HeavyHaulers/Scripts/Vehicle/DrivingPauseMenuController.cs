@@ -40,12 +40,6 @@ namespace HeavyHaulers.Vehicle
             Time.timeScale = 1f;
         }
 
-        private void OnApplicationPause(bool paused)
-        {
-            if (paused)
-                Time.timeScale = 1f;
-        }
-
         public void Pause()
         {
             TruckGarageSpawnService garage = FindFirstObjectByType<TruckGarageSpawnService>();
