@@ -7,6 +7,7 @@ modify Unity scenes, generate terrain assets, or upload source datasets to Git.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -110,7 +111,55 @@ def run(command: list[str]) -> None:
     subprocess.run(command, check=True)
 
 
+def import_existing_handoff(handoff_zip: Path) -> int:
+    """Import an already-prepared handoff archive without downloading source data."""
+    required = {
+        "atbara_ad_damar_abu_saffar_smart.osm.pbf",
+        "atbara_ad_damar_abu_saffar.gpkg",
+        "atbara_ad_damar_abu_saffar_fabdem_v1-2.tif",
+        "acquisition_manifest.json",
+        "ATTRIBUTION.txt",
+    }
+    if not handoff_zip.is_file():
+        raise RuntimeError(f"Selected handoff archive does not exist: {handoff_zip}")
+
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(handoff_zip) as archive:
+        available = {Path(name).name: name for name in archive.namelist() if not name.endswith("/")}
+        missing = sorted(required - available.keys())
+        if missing:
+            raise RuntimeError(
+                "Selected ZIP is not a complete AtbaraGIS handoff. Missing: "
+                + ", ".join(missing)
+            )
+        for filename in sorted(required):
+            source_name = available[filename]
+            target = OUTPUT / filename
+            with archive.open(source_name) as source_file, target.open("wb") as target_file:
+                shutil.copyfileobj(source_file, target_file, length=8 * 1024 * 1024)
+
+    manifest_path = OUTPUT / "acquisition_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("region") != "Atbara–Ad-Damar–Abu Saffar, River Nile State, Sudan":
+        raise RuntimeError("The selected archive manifest is not for the approved Atbara region.")
+
+    print(f"Imported existing local GIS package: {handoff_zip}", flush=True)
+    print(f"Prepared files are in: {OUTPUT}", flush=True)
+    print("No source downloads were performed.", flush=True)
+    return 0
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Prepare or import the Atbara GIS package.")
+    parser.add_argument(
+        "--handoff-zip",
+        type=Path,
+        help="Import an existing AtbaraGIS_Handoff.zip without downloading GIS data.",
+    )
+    args = parser.parse_args()
+    if args.handoff_zip:
+        return import_existing_handoff(args.handoff_zip)
+
     osmium = require_tool("osmium")
     ogr2ogr = require_tool("ogr2ogr")
     gdalbuildvrt = require_tool("gdalbuildvrt")
