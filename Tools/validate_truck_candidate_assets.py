@@ -84,6 +84,9 @@ def validate_conversion_report() -> None:
         require(len(entry.get("lods", [])) == 2, f"Expected LOD1 and LOD2 for {source}")
         for lod in entry["lods"]:
             require(lod.get("source") == lod_source, f"Unexpected LOD source for {source}/{lod.get('name')}")
+            if source.startswith("dump-truck"):
+                require(lod.get("textures_embedded") is True,
+                        f"Tevy {lod.get('name')} textures are not marked as embedded in the FBX report.")
             fbx_path = (ASSET_ROOT / "Tevy/Models" / lod["fbx"]) if source.startswith("dump-truck") else (
                 ASSET_ROOT / "Vinish/Models" / lod["fbx"])
             require(fbx_path.is_file() and fbx_path.stat().st_size == lod.get("fbx_bytes"),
