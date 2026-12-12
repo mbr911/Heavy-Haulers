@@ -130,7 +130,11 @@ namespace HeavyHaulers.Vehicle
         private void RefreshMaintenanceHistory()
         {
             CompanySaveSystem save = maintenanceStation == null ? null : maintenanceStation.CompanySave;
-            if (save == null || !save.IsInitialized || string.IsNullOrWhiteSpace(save.ActiveTruckOwnershipId))
+            TruckInstanceIdentity identity = activeTruck == null ? null : activeTruck.GetComponent<TruckInstanceIdentity>();
+            string ownershipId = identity != null && !string.IsNullOrWhiteSpace(identity.PersistentId)
+                ? identity.PersistentId
+                : save == null ? string.Empty : save.ActiveTruckOwnershipId;
+            if (save == null || !save.IsInitialized || string.IsNullOrWhiteSpace(ownershipId))
             {
                 SetText(maintenanceHistoryText, "Maintenance history is unavailable for this truck.");
                 return;
@@ -141,7 +145,7 @@ namespace HeavyHaulers.Vehicle
             for (int i = save.TruckMaintenanceRecords.Count - 1; i >= 0 && shown < 8; i--)
             {
                 TruckMaintenanceRecordSaveData record = save.TruckMaintenanceRecords[i];
-                if (record == null || !string.Equals(record.ownershipId, save.ActiveTruckOwnershipId,
+                if (record == null || !string.Equals(record.ownershipId, ownershipId,
                     StringComparison.OrdinalIgnoreCase))
                     continue;
 
