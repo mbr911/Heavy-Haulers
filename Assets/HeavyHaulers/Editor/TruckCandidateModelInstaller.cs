@@ -351,6 +351,36 @@ namespace HeavyHaulers.Editor
                     }
                 }
 
+                string[] tevyActuatorPairs = index == 0
+                    ? new[] { "hoist_ram_L", "hoist_ram_R", "steer_ram_L", "steer_ram_R" }
+                    : Array.Empty<string>();
+                Transform[][] tevyBarrelAnchorsByPair = index == 0
+                    ? new Transform[tevyActuatorPairs.Length][]
+                    : null;
+                Transform[][] tevyRodAnchorsByPair = index == 0
+                    ? new Transform[tevyActuatorPairs.Length][]
+                    : null;
+                if (index == 0)
+                {
+                    for (int pairIndex = 0; pairIndex < tevyActuatorPairs.Length; pairIndex++)
+                    {
+                        tevyBarrelAnchorsByPair[pairIndex] = new Transform[modelInstances.Length];
+                        tevyRodAnchorsByPair[pairIndex] = new Transform[modelInstances.Length];
+                        for (int lod = 0; lod < modelInstances.Length; lod++)
+                        {
+                            tevyBarrelAnchorsByPair[pairIndex][lod] =
+                                FindNamedTransform(modelInstances[lod].transform, tevyActuatorPairs[pairIndex] + "_barrel");
+                            tevyRodAnchorsByPair[pairIndex][lod] =
+                                FindNamedTransform(modelInstances[lod].transform, tevyActuatorPairs[pairIndex] + "_rod");
+                            if (tevyBarrelAnchorsByPair[pairIndex][lod] == null ||
+                                tevyRodAnchorsByPair[pairIndex][lod] == null)
+                                throw new InvalidOperationException(
+                                    "Tevy hydraulic anchor pair " + tevyActuatorPairs[pairIndex] +
+                                    " is incomplete in LOD" + lod + ".");
+                        }
+                    }
+                }
+
                 Transform dumpBody = FindDumpBodyRoot(modelInstance.transform);
                 if (dumpBody == null)
                     throw new InvalidOperationException("No named dump-body root (Bed/bed/tipper) was found.");
@@ -520,15 +550,16 @@ namespace HeavyHaulers.Editor
                     articulatedSerialized.FindProperty("responseDegreesPerSecond").floatValue = 45f;
                     articulatedSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-                    string[] actuatorPairs =
+                    for (int pairIndex = 0; pairIndex < tevyActuatorPairs.Length; pairIndex++)
                     {
-                        "hoist_ram_L", "hoist_ram_R",
-                        "steer_ram_L", "steer_ram_R"
-                    };
-                    for (int lod = 0; lod < modelInstances.Length; lod++)
-                    {
-                        foreach (string pair in actuatorPairs)
-                            AddHydraulicActuatorVisual(root, modelInstances[lod].transform, pair);
+                        for (int lod = 0; lod < modelInstances.Length; lod++)
+                        {
+                            AddHydraulicActuatorVisual(
+                                root,
+                                tevyBarrelAnchorsByPair[pairIndex][lod],
+                                tevyRodAnchorsByPair[pairIndex][lod],
+                                tevyActuatorPairs[pairIndex]);
+                        }
                     }
                 }
                 else
@@ -762,10 +793,9 @@ namespace HeavyHaulers.Editor
             return null;
         }
 
-        private static void AddHydraulicActuatorVisual(GameObject prefabRoot, Transform modelRoot, string pairName)
+        private static void AddHydraulicActuatorVisual(
+            GameObject prefabRoot, Transform barrel, Transform rod, string pairName)
         {
-            Transform barrel = FindNamedTransform(modelRoot, pairName + "_barrel");
-            Transform rod = FindNamedTransform(modelRoot, pairName + "_rod");
             if (barrel == null || rod == null)
                 throw new InvalidOperationException("Hydraulic actuator pair is incomplete: " + pairName + ".");
 
