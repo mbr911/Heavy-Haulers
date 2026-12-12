@@ -137,6 +137,20 @@ def validate_source_wiring() -> None:
             "Candidate rig validator does not verify Tevy and Vinish moving-part references.")
     require("IsChildOf(rig.ArticulationPivot)" in validator and "IsChildOf(rig.DumpBodyPivot)" in validator,
             "Candidate rig validator does not verify moving hydraulic anchors follow their intended parent pivots.")
+    require("seenLodRenderers" in validator and "sharedMaterials.Any(material => material == null)" in validator,
+            "Candidate rig validator does not detect duplicate LOD renderers or missing material slots.")
+    require("suspensionDistance" in validator and "Prefab root scale" in validator,
+            "Candidate rig validator does not report the wheel calibration dimensions and prefab root scale.")
+    for script in (
+        "TruckCandidateRigDescriptor.cs",
+        "TruckArticulatedSteeringController.cs",
+        "TruckHydraulicActuatorVisual.cs",
+        "TruckProceduralHydraulicActuator.cs",
+        "TruckTipperTailgateController.cs",
+    ):
+        source = REPO_ROOT / "Assets/HeavyHaulers/Scripts/Vehicle" / script
+        require(source.is_file() and Path(str(source) + ".meta").is_file(),
+                f"Candidate runtime component or Unity metadata is missing: {script}")
 
 
 def main() -> int:
