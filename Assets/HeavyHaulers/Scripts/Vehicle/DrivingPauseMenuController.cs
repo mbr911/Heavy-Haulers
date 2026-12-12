@@ -44,13 +44,13 @@ namespace HeavyHaulers.Vehicle
 
         public void Pause()
         {
-            CompanySaveSystem save = FindFirstObjectByType<CompanySaveSystem>();
+            TruckGarageSpawnService garage = FindFirstObjectByType<TruckGarageSpawnService>();
             string error = string.Empty;
-            if (save != null && save.IsInitialized && save.Save(out error))
+            if (garage != null && garage.SaveCareerStateNow(out error))
                 SetSaveStatus("Progress saved.");
             else
-                SetSaveStatus(save == null || !save.IsInitialized
-                    ? "Career save is not ready."
+                SetSaveStatus(garage == null
+                    ? "Career save service is unavailable."
                     : "Save failed: " + error);
 
             Time.timeScale = 0f;
