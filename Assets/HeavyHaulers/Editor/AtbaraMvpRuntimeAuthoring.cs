@@ -181,17 +181,17 @@ namespace HeavyHaulers.Editor
 
             GameObject dumpPivot = new GameObject("Dump Body Pivot");
             dumpPivot.transform.SetParent(root.transform, false);
-            dumpPivot.transform.localPosition = new Vector3(0f, 0.22f, -0.45f);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Floor", new Vector3(0f, 0.38f, -0.82f),
-                new Vector3(1.94f, 0.12f, 2.85f), dark);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Left Side", new Vector3(-0.94f, 0.77f, -0.82f),
-                new Vector3(0.10f, 0.72f, 2.85f), chassis);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Right Side", new Vector3(0.94f, 0.77f, -0.82f),
-                new Vector3(0.10f, 0.72f, 2.85f), chassis);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Front", new Vector3(0f, 0.77f, 0.58f),
-                new Vector3(1.94f, 0.72f, 0.10f), chassis);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Tailgate", new Vector3(0f, 0.77f, -2.22f),
-                new Vector3(1.94f, 0.72f, 0.10f), chassis);
+            dumpPivot.transform.localPosition = new Vector3(0f, 0.22f, -0.55f);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Floor", new Vector3(0f, 0.18f, -0.82f),
+                new Vector3(1.94f, 0.12f, 3.20f), dark);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Left Side", new Vector3(-0.94f, 0.67f, -0.82f),
+                new Vector3(0.10f, 0.98f, 3.20f), chassis);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Right Side", new Vector3(0.94f, 0.67f, -0.82f),
+                new Vector3(0.10f, 0.98f, 3.20f), chassis);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Front", new Vector3(0f, 0.67f, 0.78f),
+                new Vector3(1.94f, 0.98f, 0.10f), chassis);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Tailgate", new Vector3(0f, 0.67f, -2.42f),
+                new Vector3(1.94f, 0.98f, 0.10f), chassis);
 
             var allWheels = new List<WheelCollider>();
             var drivenWheels = new List<WheelCollider>();
