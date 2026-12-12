@@ -62,12 +62,12 @@ namespace HeavyHaulers.Editor
             Label(panel, "GraphicsTitle", "Graphics quality / جودة الرسوم", 26,
                 new Vector2(0.08f, 0.50f), new Vector2(0.92f, 0.60f), TextAnchor.MiddleCenter);
             Button low = MakeButton(panel, "Low", "Low / منخفضة", new Vector2(0.08f, 0.40f),
-                new Vector2(0.22f, 0.49f), Color.gray);
-            Button medium = MakeButton(panel, "Medium", "Medium / متوسطة", new Vector2(0.26f, 0.40f),
-                new Vector2(0.40f, 0.49f), Accent);
-            Button high = MakeButton(panel, "High", "High / عالية", new Vector2(0.60f, 0.40f),
-                new Vector2(0.74f, 0.49f), Color.gray);
-            Button ultra = MakeButton(panel, "Ultra", "Ultra / فائقة", new Vector2(0.78f, 0.40f),
+                new Vector2(0.26f, 0.49f), Color.gray);
+            Button medium = MakeButton(panel, "Medium", "Medium / متوسطة", new Vector2(0.30f, 0.40f),
+                new Vector2(0.48f, 0.49f), Accent);
+            Button high = MakeButton(panel, "High", "High / عالية", new Vector2(0.52f, 0.40f),
+                new Vector2(0.70f, 0.49f), Color.gray);
+            Button ultra = MakeButton(panel, "Ultra", "Ultra / فائقة", new Vector2(0.74f, 0.40f),
                 new Vector2(0.92f, 0.49f), Color.gray);
 
             Label(panel, "SoundTitle", "Volume / الصوت", 19,
