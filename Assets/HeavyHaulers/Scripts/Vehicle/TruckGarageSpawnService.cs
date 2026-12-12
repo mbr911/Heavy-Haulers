@@ -17,6 +17,14 @@ namespace HeavyHaulers.Vehicle
 
         public event Action<TruckVehicleController> ActiveTruckChanged;
 
+        public void DiscardActiveTruckForNewCareer()
+        {
+            if (activeTruckInstance != null)
+                DestroySpawnedObject(activeTruckInstance);
+            activeTruckInstance = null;
+            ActiveTruckChanged?.Invoke(null);
+        }
+
         public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
         {
             companySave = saveSystem;
