@@ -38,9 +38,18 @@ namespace HeavyHaulers.Vehicle
     }
 
     [Serializable]
+    public sealed class WorkSiteMaterialDeliverySaveData
+    {
+        public string siteId;
+        public PayloadMaterialType materialType;
+        public float deliveredVolumeCubicMetres;
+        public int completedDeliveryCount;
+    }
+
+    [Serializable]
     public sealed class CompanyCareerSaveData
     {
-        public int schemaVersion = 6;
+        public int schemaVersion = 7;
         public long companyFunds;
         public string activeTruckOwnershipId;
         public List<OwnedTruckSaveData> ownedTrucks = new List<OwnedTruckSaveData>();
@@ -49,6 +58,8 @@ namespace HeavyHaulers.Vehicle
         public List<string> completedContractIds = new List<string>();
         public List<MaterialStockpileSaveData> materialStockpiles = new List<MaterialStockpileSaveData>();
         public List<TruckMaintenanceRecordSaveData> truckMaintenanceRecords = new List<TruckMaintenanceRecordSaveData>();
+        public List<WorkSiteMaterialDeliverySaveData> workSiteMaterialDeliveries = new List<WorkSiteMaterialDeliverySaveData>();
+        public List<string> completedSiteDeliveryContractIds = new List<string>();
         public float activeContractDeliveredVolumeCubicMetres;
         public PayloadMaterialType activeContractDeliveredMaterialType;
         public bool activeContractHasDeliveredMaterial;
@@ -56,7 +67,7 @@ namespace HeavyHaulers.Vehicle
 
     public static class CompanySaveFile
     {
-        public const int CurrentSchemaVersion = 6;
+        public const int CurrentSchemaVersion = 7;
         private const string BackupSuffix = ".bak";
 
         public static bool TrySave(string path, CompanyCareerSaveData data, out string error)
@@ -266,6 +277,12 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            if (data.workSiteMaterialDeliveries == null || data.completedSiteDeliveryContractIds == null)
+            {
+                error = "Work-site material delivery collections are missing.";
+                return false;
+            }
+
             var stockpileIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < data.materialStockpiles.Count; i++)
             {
@@ -317,6 +334,35 @@ namespace HeavyHaulers.Vehicle
             {
                 error = "An active contract cannot already be marked completed.";
                 return false;
+            }
+
+            var siteDeliveryIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < data.completedSiteDeliveryContractIds.Count; i++)
+            {
+                string contractId = data.completedSiteDeliveryContractIds[i];
+                if (string.IsNullOrWhiteSpace(contractId) || !siteDeliveryIds.Add(contractId) ||
+                    !completedIds.Contains(contractId))
+                {
+                    error = "Completed work-site delivery contract IDs must be unique and refer to completed contracts.";
+                    return false;
+                }
+            }
+
+            var siteMaterialKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < data.workSiteMaterialDeliveries.Count; i++)
+            {
+                WorkSiteMaterialDeliverySaveData delivery = data.workSiteMaterialDeliveries[i];
+                string key = delivery == null ? string.Empty : delivery.siteId + "|" + (int)delivery.materialType;
+                if (delivery == null || string.IsNullOrWhiteSpace(delivery.siteId) ||
+                    delivery.siteId != delivery.siteId.Trim() ||
+                    !Enum.IsDefined(typeof(PayloadMaterialType), delivery.materialType) ||
+                    !siteMaterialKeys.Add(key) ||
+                    !PayloadMassModel.IsFinite(delivery.deliveredVolumeCubicMetres) ||
+                    delivery.deliveredVolumeCubicMetres <= 0f || delivery.completedDeliveryCount <= 0)
+                {
+                    error = "Work-site material delivery record " + i + " is invalid or duplicated.";
+                    return false;
+                }
             }
 
             var ownershipIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -441,8 +487,16 @@ namespace HeavyHaulers.Vehicle
                 if (data != null && data.schemaVersion == 5)
                 {
                     // Version 5 saves did not retain per-truck maintenance history.
-                    data.schemaVersion = CurrentSchemaVersion;
+                    data.schemaVersion = 6;
                     data.truckMaintenanceRecords = new List<TruckMaintenanceRecordSaveData>();
+                }
+
+                if (data != null && data.schemaVersion == 6)
+                {
+                    // Version 6 saves did not retain cumulative material deliveries by work site.
+                    data.schemaVersion = CurrentSchemaVersion;
+                    data.workSiteMaterialDeliveries = new List<WorkSiteMaterialDeliverySaveData>();
+                    data.completedSiteDeliveryContractIds = new List<string>();
                 }
 
                 if (!Validate(data, out error))
@@ -475,6 +529,7 @@ namespace HeavyHaulers.Vehicle
         private float lastSuccessfulLifecycleSaveRealtime = -10f;
 
         public event Action<long, string, string> FundsTransactionCommitted;
+        public event Action<string, PayloadMaterialType, float, int> WorkSiteMaterialDeliveryCommitted;
 
         public bool IsInitialized => data != null;
         public long CompanyFunds => data == null ? 0L : data.companyFunds;
@@ -488,6 +543,8 @@ namespace HeavyHaulers.Vehicle
             data == null ? Array.Empty<MaterialStockpileSaveData>() : data.materialStockpiles;
         public IReadOnlyList<TruckMaintenanceRecordSaveData> TruckMaintenanceRecords =>
             data == null ? Array.Empty<TruckMaintenanceRecordSaveData>() : data.truckMaintenanceRecords;
+        public IReadOnlyList<WorkSiteMaterialDeliverySaveData> WorkSiteMaterialDeliveries =>
+            data == null ? Array.Empty<WorkSiteMaterialDeliverySaveData>() : data.workSiteMaterialDeliveries;
         public float ActiveContractDeliveredVolumeCubicMetres =>
             data == null ? 0f : data.activeContractDeliveredVolumeCubicMetres;
         public PayloadMaterialType ActiveContractDeliveredMaterialType =>
@@ -1059,6 +1116,34 @@ namespace HeavyHaulers.Vehicle
             return false;
         }
 
+        public bool TryGetWorkSiteMaterialDelivery(
+            string siteId, PayloadMaterialType materialType, out WorkSiteMaterialDeliverySaveData delivery)
+        {
+            delivery = null;
+            if (data == null || data.workSiteMaterialDeliveries == null || string.IsNullOrWhiteSpace(siteId) ||
+                !Enum.IsDefined(typeof(PayloadMaterialType), materialType))
+                return false;
+
+            for (int i = 0; i < data.workSiteMaterialDeliveries.Count; i++)
+            {
+                WorkSiteMaterialDeliverySaveData stored = data.workSiteMaterialDeliveries[i];
+                if (stored != null && stored.materialType == materialType &&
+                    string.Equals(stored.siteId, siteId.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    delivery = new WorkSiteMaterialDeliverySaveData
+                    {
+                        siteId = stored.siteId,
+                        materialType = stored.materialType,
+                        deliveredVolumeCubicMetres = stored.deliveredVolumeCubicMetres,
+                        completedDeliveryCount = stored.completedDeliveryCount
+                    };
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool TryGetOwnedTruckVehicleStateJson(string ownershipId, out string vehicleStateJson)
         {
             vehicleStateJson = string.Empty;
@@ -1268,6 +1353,19 @@ namespace HeavyHaulers.Vehicle
             string vehicleStateJson,
             out string error)
         {
+            return TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+                rewardFunds, ownershipId, vehicleStateJson, string.Empty, default, 0f, out error);
+        }
+
+        public bool TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+            long rewardFunds,
+            string ownershipId,
+            string vehicleStateJson,
+            string deliverySiteId,
+            PayloadMaterialType materialType,
+            float deliveredVolumeCubicMetres,
+            out string error)
+        {
             error = string.Empty;
             if (!PrepareForMutation(out error))
                 return false;
@@ -1280,13 +1378,75 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
-            if (rewardFunds < 0L || data.companyFunds > long.MaxValue - rewardFunds)
+            bool recordSiteDelivery = !string.IsNullOrWhiteSpace(deliverySiteId);
+            if (rewardFunds < 0L || data.companyFunds > long.MaxValue - rewardFunds ||
+                (recordSiteDelivery && (deliverySiteId != deliverySiteId.Trim() ||
+                    !Enum.IsDefined(typeof(PayloadMaterialType), materialType) ||
+                    !PayloadMassModel.IsFinite(deliveredVolumeCubicMetres) || deliveredVolumeCubicMetres <= 0f)) ||
+                (!recordSiteDelivery && deliveredVolumeCubicMetres != 0f))
             {
-                error = "Contract reward is invalid or would overflow company funds.";
+                error = "Contract reward or work-site delivery details are invalid.";
+                return false;
+            }
+
+            if (data.workSiteMaterialDeliveries == null || data.completedSiteDeliveryContractIds == null)
+            {
+                error = "Work-site material delivery history is not initialized.";
                 return false;
             }
 
             string completedId = data.activeContractId;
+            if (recordSiteDelivery && data.completedSiteDeliveryContractIds.Contains(completedId))
+            {
+                error = "This completed contract has already been recorded at its work site.";
+                return false;
+            }
+
+            int deliveryIndex = -1;
+            WorkSiteMaterialDeliverySaveData existingDelivery = null;
+            float previousSiteVolume = 0f;
+            int previousSiteCount = 0;
+            if (recordSiteDelivery)
+            {
+                for (int i = 0; i < data.workSiteMaterialDeliveries.Count; i++)
+                {
+                    WorkSiteMaterialDeliverySaveData candidate = data.workSiteMaterialDeliveries[i];
+                    if (candidate != null && candidate.materialType == materialType &&
+                        string.Equals(candidate.siteId, deliverySiteId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        deliveryIndex = i;
+                        existingDelivery = candidate;
+                        break;
+                    }
+                }
+
+                if (existingDelivery != null)
+                {
+                    previousSiteVolume = existingDelivery.deliveredVolumeCubicMetres;
+                    previousSiteCount = existingDelivery.completedDeliveryCount;
+                    if (!PayloadMassModel.IsFinite(previousSiteVolume + deliveredVolumeCubicMetres) ||
+                        previousSiteCount == int.MaxValue)
+                    {
+                        error = "Accumulated work-site delivery totals exceed the supported range.";
+                        return false;
+                    }
+                    existingDelivery.deliveredVolumeCubicMetres += deliveredVolumeCubicMetres;
+                    existingDelivery.completedDeliveryCount++;
+                }
+                else
+                {
+                    existingDelivery = new WorkSiteMaterialDeliverySaveData
+                    {
+                        siteId = deliverySiteId,
+                        materialType = materialType,
+                        deliveredVolumeCubicMetres = deliveredVolumeCubicMetres,
+                        completedDeliveryCount = 1
+                    };
+                    data.workSiteMaterialDeliveries.Add(existingDelivery);
+                }
+                data.completedSiteDeliveryContractIds.Add(completedId);
+            }
+
             long previousFunds = data.companyFunds;
             long previousTimestamp = data.activeContractAcceptedAtUnixSeconds;
             float previousDeliveredVolume = data.activeContractDeliveredVolumeCubicMetres;
@@ -1306,6 +1466,9 @@ namespace HeavyHaulers.Vehicle
             if (Save(out error))
             {
                 if (rewardFunds != 0L) NotifyFundsTransactionCommitted(rewardFunds, "contract-reward", "Completed contract " + completedId);
+                if (recordSiteDelivery)
+                    NotifyWorkSiteMaterialDeliveryCommitted(deliverySiteId, materialType,
+                        existingDelivery.deliveredVolumeCubicMetres, existingDelivery.completedDeliveryCount);
                 return true;
             }
 
@@ -1317,7 +1480,35 @@ namespace HeavyHaulers.Vehicle
             data.activeContractDeliveredMaterialType = previousDeliveredMaterial;
             data.activeContractHasDeliveredMaterial = previousHasDeliveredMaterial;
             data.ownedTrucks[truckIndex].vehicleStateJson = previousJson;
+            if (recordSiteDelivery)
+            {
+                data.completedSiteDeliveryContractIds.RemoveAt(data.completedSiteDeliveryContractIds.Count - 1);
+                if (deliveryIndex >= 0)
+                {
+                    existingDelivery.deliveredVolumeCubicMetres = previousSiteVolume;
+                    existingDelivery.completedDeliveryCount = previousSiteCount;
+                }
+                else
+                {
+                    data.workSiteMaterialDeliveries.Remove(existingDelivery);
+                }
+            }
             return false;
+        }
+
+        private void NotifyWorkSiteMaterialDeliveryCommitted(
+            string siteId, PayloadMaterialType materialType, float totalVolume, int deliveryCount)
+        {
+            Action<string, PayloadMaterialType, float, int> handlers = WorkSiteMaterialDeliveryCommitted;
+            if (handlers == null) return;
+            foreach (Action<string, PayloadMaterialType, float, int> handler in handlers.GetInvocationList())
+            {
+                try { handler(siteId, materialType, totalVolume, deliveryCount); }
+                catch (Exception exception)
+                {
+                    Debug.LogError("[CompanySave] Work-site progress listener failed after a committed delivery: " + exception);
+                }
+            }
         }
 
         [Serializable]
