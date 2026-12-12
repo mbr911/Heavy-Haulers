@@ -65,9 +65,9 @@ The generated test vehicle is a four-wheel-drive placeholder. Its suspension is 
 ## Project structure
 
 - `Assets/HeavyHaulers/Scripts/Vehicle`: vehicle data, payload mass, company save/contracts, material stockpiles/loading, prototype drivetrain, wheel visuals, keyboard input.
-- `Assets/HeavyHaulers/Scripts/World`: terrain grip profiles, WGS84/UTM 36N geographic projection and shared world origin, source-backed bilingual map-feature catalog, chunk/region catalogs, runtime world streaming, deformable road-section mesh authoring, data-driven road network catalog, and multi-approach junction mesh authoring.
+- `Assets/HeavyHaulers/Scripts/World`: terrain grip profiles, WGS84/UTM 36N geographic projection and shared world origin, source-backed bilingual map-feature catalog, chunk/region catalogs, runtime world streaming, deformable road-section mesh authoring, data-driven road network catalog, and multi-approach junction mesh authoring. Cross-layer world content validation checks feature provenance, geographic conversion, region/chunk membership and road endpoint references.
 - `Assets/HeavyHaulers/Scripts/Camera`: prototype chase camera.
-- `Assets/HeavyHaulers/Editor`: editor utilities, including test-scene generation, the **Heavy Haulers → Validate Production Truck Prefabs** command, and the Road Network Catalog Inspector validator and Road Junction mesh authoring tool.
+- `Assets/HeavyHaulers/Editor`: editor utilities, including cross-layer world content validation, including test-scene generation, the **Heavy Haulers → Validate Production Truck Prefabs** command, and the Road Network Catalog Inspector validator and Road Junction mesh authoring tool.
 - `Assets/HeavyHaulers/Tests/Editor`: Edit Mode unit tests.
 - `Assets/HeavyHaulers/Docs`: approved fleet baseline, technical baseline, roadmap, [vehicle asset production specification](Assets/HeavyHaulers/Docs/VEHICLE_ASSET_PRODUCTION_SPEC.md), [truck file closure record](Assets/HeavyHaulers/Docs/TRUCK_FILE_CLOSURE.md), and [payload mass integration notes](Assets/HeavyHaulers/Docs/PAYLOAD_MASS_INTEGRATION.md).
 
