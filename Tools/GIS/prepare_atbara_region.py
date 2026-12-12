@@ -97,7 +97,16 @@ def fetch_osm_checksum() -> str | None:
 
 
 def run(command: list[str]) -> None:
-    print("+", " ".join(command), flush=True)
+    display = " ".join(command)
+    print("+", display, flush=True)
+    if sys.platform == "win32" and command[0].lower().endswith("osmium.exe"):
+        # Keep argv[0] independent from the absolute executable path on Windows.
+        subprocess.run(
+            [Path(command[0]).stem, *command[1:]],
+            executable=command[0],
+            check=True,
+        )
+        return
     subprocess.run(command, check=True)
 
 
