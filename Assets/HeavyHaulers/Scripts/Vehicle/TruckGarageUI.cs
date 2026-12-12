@@ -46,7 +46,7 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
-            SetText(companyFundsText, "Company funds: " + companySave.CompanyFunds.ToString("N0") + " SDG");
+            PlayerTextLocalization.Set(companyFundsText, "Company funds: {0} SDG", companySave.CompanyFunds.ToString("N0"));
 
             foreach (OwnedTruckSaveData owned in companySave.OwnedTrucks)
             {
@@ -64,8 +64,8 @@ namespace HeavyHaulers.Vehicle
                 row.interactable = !active && prefabAvailable && spawnService != null && spawnPoint != null;
                 Text label = row.GetComponentInChildren<Text>();
                 if (label != null)
-                    PlayerTextLocalization.Set(label, displayName + " | OWNED | " +
-                                 (active ? "ACTIVE" : prefabAvailable ? "Select truck" : "Prefab unavailable"));
+                    PlayerTextLocalization.Set(label, "garage.owned.row", displayName,
+                        active ? "ACTIVE" : prefabAvailable ? "Select truck" : "Prefab unavailable");
 
                 string ownershipId = owned.ownershipId;
                 row.onClick.AddListener(() => SelectOwnedTruck(ownershipId));
@@ -107,8 +107,8 @@ namespace HeavyHaulers.Vehicle
                         else
                             availability = "Purchase";
 
-                        PlayerTextLocalization.Set(label, GetTruckDisplayName(offer.truckId) + " | " +
-                                     price + " | " + availability);
+                        PlayerTextLocalization.Set(label, "garage.offer.row",
+                            GetTruckDisplayName(offer.truckId), price, availability);
                     }
 
                     string truckId = offer.truckId;
@@ -120,7 +120,7 @@ namespace HeavyHaulers.Vehicle
             if (offerCatalog == null)
                 SetText(statusText, "No garage offer catalog is assigned. Owned trucks remain available.");
             else if (!offerCatalogValid)
-                SetText(statusText, "Garage offer catalog is invalid: " + string.Join("; ", offerErrors));
+                PlayerTextLocalization.Set(statusText, "Garage offer catalog is invalid: {0}", string.Join("; ", offerErrors));
         }
 
         public void SelectOwnedTruck(string ownershipId)
@@ -141,7 +141,7 @@ namespace HeavyHaulers.Vehicle
             if (spawnService.TrySpawnOwnedTruck(
                 ownershipId, spawnPoint, out _, out string error))
             {
-                SetText(statusText, "Selected: " + GetTruckDisplayName(owned.truckId));
+                PlayerTextLocalization.Set(statusText, "Selected: {0}", GetTruckDisplayName(owned.truckId));
             }
             else
             {
@@ -184,12 +184,12 @@ namespace HeavyHaulers.Vehicle
             if (spawnService.TrySpawnOwnedTruck(
                 ownershipId, spawnPoint, out _, out string spawnError))
             {
-                SetText(statusText, "Purchased and selected: " + GetTruckDisplayName(truckId));
+                PlayerTextLocalization.Set(statusText, "Purchased and selected: {0}", GetTruckDisplayName(truckId));
             }
             else
             {
-                SetText(statusText,
-                    "Truck purchased and added to the owned fleet, but it could not be spawned: " + spawnError);
+                PlayerTextLocalization.Set(statusText,
+                    "Truck purchased and added to the owned fleet, but it could not be spawned: {0}", spawnError);
             }
 
             Refresh();
