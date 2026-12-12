@@ -23,6 +23,8 @@ namespace HeavyHaulers.Vehicle
 
         public Transform BaseAnchor => baseAnchor;
         public Transform RodAnchor => rodAnchor;
+        public Transform BarrelVisual => barrelVisual;
+        public Transform RodVisual => rodVisual;
 
         private void LateUpdate()
         {
