@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -13,6 +14,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0.01f)] private float positionSharpness = 5f;
         [SerializeField, Min(0.01f)] private float rotationSharpness = 7f;
         [SerializeField] private Vector3 lookAtOffset = new Vector3(0f, 1.5f, 1.5f);
+        [SerializeField] private Vector3 cabViewOffset = new Vector3(0f, 1.25f, 2.35f);
+        [SerializeField] private Button cameraToggleButton;
+        private bool cabView;
 
         private void LateUpdate()
         {
@@ -23,11 +27,13 @@ namespace HeavyHaulers.Vehicle
             if (target == null)
                 return;
 
-            Vector3 desiredPosition = target.TransformPoint(followOffset);
+            Vector3 desiredPosition = target.TransformPoint(cabView ? cabViewOffset : followOffset);
             float positionBlend = 1f - Mathf.Exp(-positionSharpness * Time.unscaledDeltaTime);
             transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
 
-            Vector3 lookDirection = target.TransformPoint(lookAtOffset) - transform.position;
+            Vector3 lookDirection = cabView
+                ? target.forward
+                : target.TransformPoint(lookAtOffset) - transform.position;
             if (lookDirection.sqrMagnitude > 0.001f)
             {
                 Quaternion desiredRotation = Quaternion.LookRotation(lookDirection.normalized, Vector3.up);
@@ -39,6 +45,47 @@ namespace HeavyHaulers.Vehicle
         public void Configure(TruckGarageSpawnService service)
         {
             garage = service;
+        }
+
+        public void Configure(TruckGarageSpawnService service, Button toggleButton)
+        {
+            garage = service;
+            if (cameraToggleButton != null)
+                cameraToggleButton.onClick.RemoveListener(ToggleView);
+            cameraToggleButton = toggleButton;
+            if (cameraToggleButton != null)
+            {
+                cameraToggleButton.onClick.AddListener(ToggleView);
+                cameraToggleButton.interactable = true;
+            }
+            RefreshCameraLabel();
+        }
+
+        private void Awake()
+        {
+            if (cameraToggleButton != null)
+                cameraToggleButton.onClick.AddListener(ToggleView);
+            RefreshCameraLabel();
+        }
+
+        private void OnDestroy()
+        {
+            if (cameraToggleButton != null)
+                cameraToggleButton.onClick.RemoveListener(ToggleView);
+        }
+
+        public void ToggleView()
+        {
+            cabView = !cabView;
+            RefreshCameraLabel();
+        }
+
+        private void RefreshCameraLabel()
+        {
+            Text label = cameraToggleButton == null
+                ? null : cameraToggleButton.GetComponentInChildren<Text>();
+            if (label != null)
+                label.text = cabView ? "CAM: CAB" : "CAM: EXTERNAL";
         }
     }
 }
