@@ -803,10 +803,17 @@ namespace HeavyHaulers.Editor
         private static void ConfigureTruckAudio(TruckAudioController controller)
         {
             SerializedObject data = new SerializedObject(controller);
-            SetObject(data, "engineLoop", LoadAudio("Engine/engine_idle_loop.ogg"));
-            SetObject(data, "engineStartClip", LoadAudio("Engine/engine_start.ogg"));
-            SetObject(data, "engineRevClip", LoadAudio("Engine/engine_rev_short.ogg"));
+            SetObject(data, "engineLoop", LoadAudio("Engine/heavy_diesel_idle.mp3"));
+            SetObject(data, "engineLoadLoop", LoadAudio("Engine/heavy_diesel_load.mp3"));
+            SetObject(data, "engineStartClip", LoadAudio("Engine/heavy_diesel_start.mp3"));
+            SetObject(data, "airBrakeReleaseClip", LoadAudio("Effects/air_brake_release.mp3"));
+            SetObject(data, "airBrakeBurstClip", LoadAudio("Effects/air_brake_burst.mp3"));
+            SetObject(data, "handbrakeClip", LoadAudio("Effects/handbrake_apply.mp3"));
             SetObject(data, "hornClip", LoadAudio("Effects/horn_short.ogg"));
+            SetObject(data, "dirtRollingLoop", LoadAudio("Road/heavy_truck_dirt_rolling.mp3"));
+            SetObject(data, "looseSandRollingLoop", LoadAudio("Road/heavy_truck_dirt_rolling.mp3"));
+            SetObject(data, "gravelRollingLoop", LoadAudio("Road/gravel_rolling.mp3"));
+            SetObject(data, "mudRollingLoop", LoadAudio("Road/mud_cabin_rattle.mp3"));
             data.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -814,27 +821,32 @@ namespace HeavyHaulers.Editor
         {
             SerializedObject data = new SerializedObject(ambience);
             SerializedProperty layers = data.FindProperty("layers");
-            layers.arraySize = 2;
+            layers.arraySize = 5;
 
-            SerializedProperty construction = layers.GetArrayElementAtIndex(0);
-            construction.FindPropertyRelative("layerName").stringValue = "Atbara Construction Site Audio";
-            construction.FindPropertyRelative("clip").objectReferenceValue = LoadAudio("World/construction_site_loop.ogg");
-            construction.FindPropertyRelative("volume").floatValue = 0.34f;
-            construction.FindPropertyRelative("maxDistance").floatValue = 150f;
-            construction.FindPropertyRelative("spatialBlend").floatValue = 0.72f;
-            construction.FindPropertyRelative("dayNightWeight").floatValue = 1f;
-            construction.FindPropertyRelative("localPosition").vector3Value = new Vector3(42f, 1f, 69f);
-
-            SerializedProperty wind = layers.GetArrayElementAtIndex(1);
-            wind.FindPropertyRelative("layerName").stringValue = "Atbara Open Air Wind";
-            wind.FindPropertyRelative("clip").objectReferenceValue = LoadAudio("World/open_air_wind_loop.ogg");
-            wind.FindPropertyRelative("volume").floatValue = 0.16f;
-            wind.FindPropertyRelative("maxDistance").floatValue = 220f;
-            wind.FindPropertyRelative("spatialBlend").floatValue = 0.18f;
-            wind.FindPropertyRelative("dayNightWeight").floatValue = 1f;
-            wind.FindPropertyRelative("localPosition").vector3Value = Vector3.zero;
+            SetAmbienceLayer(layers.GetArrayElementAtIndex(0), "Atbara Construction Site Audio",
+                "World/construction_site_loop.ogg", 0.28f, 150f, 0.72f, new Vector3(42f, 1f, 69f));
+            SetAmbienceLayer(layers.GetArrayElementAtIndex(1), "Atbara Desert Wind",
+                "World/desert_wind.mp3", 0.13f, 240f, 0.14f, Vector3.zero);
+            SetAmbienceLayer(layers.GetArrayElementAtIndex(2), "Distant Street Traffic",
+                "World/distant_urban_traffic.mp3", 0.10f, 220f, 0.22f, new Vector3(15f, 1f, 50f));
+            SetAmbienceLayer(layers.GetArrayElementAtIndex(3), "Distant People Chatter",
+                "World/distant_people_chatter.mp3", 0.045f, 95f, 0.82f, new Vector3(42f, 1f, 69f));
+            SetAmbienceLayer(layers.GetArrayElementAtIndex(4), "Atbara Day Insects",
+                "World/day_insects.mp3", 0.035f, 150f, 0.10f, new Vector3(5f, 0f, 25f));
 
             data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetAmbienceLayer(SerializedProperty layer, string layerName,
+            string clipPath, float volume, float maxDistance, float spatialBlend, Vector3 localPosition)
+        {
+            layer.FindPropertyRelative("layerName").stringValue = layerName;
+            layer.FindPropertyRelative("clip").objectReferenceValue = LoadAudio(clipPath);
+            layer.FindPropertyRelative("volume").floatValue = volume;
+            layer.FindPropertyRelative("maxDistance").floatValue = maxDistance;
+            layer.FindPropertyRelative("spatialBlend").floatValue = spatialBlend;
+            layer.FindPropertyRelative("dayNightWeight").floatValue = 1f;
+            layer.FindPropertyRelative("localPosition").vector3Value = localPosition;
         }
 
     }

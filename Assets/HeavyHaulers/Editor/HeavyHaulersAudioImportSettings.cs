@@ -27,7 +27,9 @@ namespace HeavyHaulers.Editor
             importer.preloadAudioData = true;
 
             string normalizedPath = assetPath.Replace('\\', '/');
-            if (normalizedPath.Contains("/Spatial/") || normalizedPath.Contains("/OneShots/"))
+            if (normalizedPath.Contains("/Spatial/") || normalizedPath.Contains("/OneShots/") ||
+                normalizedPath.Contains("/Engine/") || normalizedPath.Contains("/Road/") ||
+                normalizedPath.Contains("/Effects/") || normalizedPath.Contains("/Mechanical/"))
                 importer.forceToMono = true;
         }
     }

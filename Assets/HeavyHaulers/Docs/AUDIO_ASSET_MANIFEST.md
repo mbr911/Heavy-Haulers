@@ -50,6 +50,33 @@ These imported clips establish a functioning first audio pass, but do not comple
 
 Do not describe generic game SFX as recorded DAF / heavy-truck audio.
 
+
+## Recorded heavy-vehicle and city layers added
+
+A second acquisition pass added genuine field recordings (all CC0 1.0) from Freesound, using the prepared MP3 runtime cuts in the public Heavy-Haul audio bank. Only audio files were reused; the original recordists and exact Freesound source pages are preserved below.
+
+| Runtime file | Recording / creator | Source page | Intended runtime use |
+|---|---|---|---|
+| `Engine/heavy_diesel_idle.mp3` | Diesel Truck Idling Front.wav — ibirdfilm | https://freesound.org/people/ibirdfilm/sounds/128160/ | Heavy diesel idle loop |
+| `Engine/heavy_diesel_load.mp3` | Truck big diesel engine working up a hill — kyles | https://freesound.org/people/kyles/sounds/637914/ | Engine load / sustained rev loop |
+| `Engine/heavy_diesel_pullaway.mp3` | Dump trucks passing close and pulling away — kyles | https://freesound.org/people/kyles/sounds/637507/ | Recorded heavy-truck pull-away cue, available for later event mapping |
+| `Engine/heavy_diesel_start.mp3` | Truck big diesel water-tank start and pull-away — kyles | https://freesound.org/people/kyles/sounds/406886/ | Starter / engine-on cue |
+| `Effects/air_brake_release.mp3` | Air brakes loud fade out — rabbydaw | https://freesound.org/people/rabbydaw/sounds/504865/ | Pneumatic brake release |
+| `Effects/air_brake_burst.mp3` | Bus coach air-brake release — kyles | https://freesound.org/people/kyles/sounds/454420/ | Brake release at low-speed stop |
+| `Effects/handbrake_apply.mp3` | Parking brake tighten and loosen — devy32 | https://freesound.org/people/devy32/sounds/439251/ | Handbrake cue (generic vehicle recording) |
+| `Road/gravel_rolling.mp3` | Tires on Gravel Road 2 — OBXJohn | https://freesound.org/people/OBXJohn/sounds/251662/ | Gravel tyre / road loop |
+| `Road/heavy_truck_dirt_rolling.mp3` | Heavy truck advancing over dirt — jusebago | https://freesound.org/people/jusebago/sounds/515042/ | Dirt and loose-sand driving loop |
+| `Road/underbody_rocks.mp3` | Truck on dirt road, small rocks hitting underbody — kyles | https://freesound.org/people/kyles/sounds/637192/ | Underbody / road impact texture, not yet event-triggered |
+| `Road/mud_cabin_rattle.mp3` | Truck driving through mud puddles, onboard rattle — kyles | https://freesound.org/people/kyles/sounds/637196/ | Mud / rough-road cabin rattle loop |
+| `World/desert_wind.mp3` | Wind with night cricket background — felix.blume | https://freesound.org/people/felix.blume/sounds/165526/ | Open-air wind bed |
+| `World/day_insects.mp3` | Cicadas — dethrok | https://freesound.org/people/dethrok/sounds/272169/ | Low-level daytime insect ambience |
+| `World/distant_urban_traffic.mp3` | Indian Street - Delhi.wav — grololo | https://freesound.org/people/grololo/sounds/34864/ | Distant traffic bed; generic South Asian city recording, not Atbara-specific |
+| `World/distant_people_chatter.mp3` | Delhi World Book Fair crowd — Piotrek Zyla / SoundEnsemble | https://freesound.org/people/SoundEnsemble/sounds/516660/ | Very quiet distant human murmur; Hindi speech, not Sudanese Arabic, retained only as a temporary placeholder |
+
+All listed Freesound recordings are marked CC0 1.0 in their source metadata. The source license is https://creativecommons.org/publicdomain/zero/1.0/. Runtime MP3s are pre-trimmed/normalized cuts from the source project's audio bank; this repository stores only the audio and the provenance needed to identify the original recordings.
+
+The authoring now wires the genuine heavy-diesel idle/load/start, pneumatic brake cues, gravel/dirt/mud road beds, construction ambience, desert wind, insects, distant traffic and a low-volume people bed. The DAF runtime uses two engine sources so the idle and loaded engine recordings crossfade with throttle and road speed.
+
 ## Reviewed candidates (not downloaded / not bundled)
 
 | Candidate | Intended use | Rights stated by source | Limitations |

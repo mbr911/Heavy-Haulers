@@ -14,8 +14,9 @@ namespace HeavyHaulers.Audio
         [Header("Engine")]
         [SerializeField] private AudioSource engineSource;
         [SerializeField] private AudioClip engineLoop;
+        [SerializeField] private AudioSource engineLoadSource;
+        [SerializeField] private AudioClip engineLoadLoop;
         [SerializeField] private AudioClip engineStartClip;
-        [SerializeField] private AudioClip engineRevClip;
         [SerializeField, Min(0f)] private float engineVolume = 0.85f;
         [SerializeField] private Vector2 enginePitchRange = new Vector2(0.78f, 1.42f);
         [SerializeField, Min(1f)] private float enginePitchRpmRange = 2200f;
@@ -30,6 +31,7 @@ namespace HeavyHaulers.Audio
         [SerializeField] private AudioSource effectsSource;
         [SerializeField] private AudioClip gearShiftClip;
         [SerializeField] private AudioClip airBrakeReleaseClip;
+        [SerializeField] private AudioClip airBrakeBurstClip;
         [SerializeField] private AudioClip handbrakeClip;
         [SerializeField] private AudioClip hornClip;
         [SerializeField, Range(0f, 1f)] private float effectsVolume = 0.8f;
@@ -53,7 +55,6 @@ namespace HeavyHaulers.Audio
         private bool externalHydraulicCommand;
         private bool wasBraking;
         private float nextDischargeSoundTime;
-        private float previousThrottle;
 
         private void Awake()
         {
@@ -63,10 +64,12 @@ namespace HeavyHaulers.Audio
                 dumpBody.MaterialDischarged += HandleMaterialDischarged;
             previousGear = truck.CurrentGear;
             EnsureSource(ref engineSource, "Engine Audio");
+            EnsureSource(ref engineLoadSource, "Engine Load Audio");
             EnsureSource(ref rollingSource, "Tyre Audio");
             EnsureSource(ref effectsSource, "Truck Effects Audio");
             EnsureSource(ref hydraulicSource, "Hydraulic Audio");
             ConfigureLoop(engineSource, engineLoop);
+            ConfigureLoop(engineLoadSource, engineLoadLoop);
             ConfigureLoop(rollingSource, asphaltRollingLoop);
             ConfigureLoop(hydraulicSource, hydraulicLoop);
             PlayOneShot(engineStartClip);
@@ -96,18 +99,32 @@ namespace HeavyHaulers.Audio
                 if (engineLoop != null && !engineSource.isPlaying) engineSource.Play();
             }
 
+            if (engineLoadSource != null && engineLoadLoop != engineLoadSource.clip)
+            {
+                engineLoadSource.Stop();
+                engineLoadSource.clip = engineLoadLoop;
+                if (engineLoadLoop != null) engineLoadSource.Play();
+            }
+
             float rpm01 = Mathf.InverseLerp(550f, enginePitchRpmRange, truck.EngineRpm);
-            engineSource.pitch = Mathf.Lerp(enginePitchRange.x, enginePitchRange.y, rpm01);
-            if (truck.ThrottleInput > 0.55f && previousThrottle <= 0.25f && truck.SpeedKph > 0.5f)
-                PlayOneShot(engineRevClip);
-            previousThrottle = truck.ThrottleInput;
+            float rpmPitch = Mathf.Lerp(enginePitchRange.x, enginePitchRange.y, rpm01);
+            engineSource.pitch = rpmPitch;
             float speedLoad = Mathf.Clamp01(truck.SpeedKph / 45f);
-            float engineLoad = Mathf.Clamp01(truck.ThrottleInput * 0.75f + speedLoad * 0.25f);
-            engineSource.volume = engineLoop == null ? 0f : engineVolume *
-                AudioCategoryPreferences.GetVolume(AudioCategory.Engine) *
-                Mathf.Lerp(0.68f, 1f, engineLoad);
+            float engineLoad = Mathf.Clamp01(truck.ThrottleInput * 0.82f + speedLoad * 0.18f);
+            float categoryVolume = AudioCategoryPreferences.GetVolume(AudioCategory.Engine);
+            float baseVolume = engineVolume * categoryVolume;
+            engineSource.volume = engineLoop == null ? 0f :
+                baseVolume * Mathf.Lerp(1f, 0.28f, engineLoad);
             if (engineLoop != null && !engineSource.isPlaying) engineSource.Play();
             if (engineLoop == null && engineSource.isPlaying) engineSource.Stop();
+
+            if (engineLoadSource != null)
+            {
+                engineLoadSource.pitch = rpmPitch * 1.015f;
+                engineLoadSource.volume = engineLoadLoop == null ? 0f : baseVolume * engineLoad * 0.92f;
+                if (engineLoadLoop != null && !engineLoadSource.isPlaying) engineLoadSource.Play();
+                if (engineLoadLoop == null && engineLoadSource.isPlaying) engineLoadSource.Stop();
+            }
         }
 
         private void UpdateRolling()
@@ -149,6 +166,8 @@ namespace HeavyHaulers.Audio
                 PlayOneShot(handbrakeClip);
             if (braking && !wasBraking && truck.HasPneumaticBrakes)
                 PlayOneShot(airBrakeReleaseClip);
+            if (wasBraking && !braking && truck.SpeedKph < 1.5f && truck.HasPneumaticBrakes)
+                PlayOneShot(airBrakeBurstClip);
             previousHandbrake = truck.IsHandbrakeApplied;
             wasBraking = braking;
         }
