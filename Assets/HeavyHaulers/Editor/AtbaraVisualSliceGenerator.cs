@@ -72,7 +72,7 @@ namespace HeavyHaulers.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Heavy Haulers] Generated the Atbara visual preview scene. Geometry is procedural placeholder content, not production GIS or licensed vehicle/building models.");
+            Debug.Log("[Heavy Haulers] Generated the Atbara MVP release scene. Geometry is procedural placeholder content, not production GIS or licensed vehicle/building models.");
         }
 
         private static void CreateGround(Material material)
