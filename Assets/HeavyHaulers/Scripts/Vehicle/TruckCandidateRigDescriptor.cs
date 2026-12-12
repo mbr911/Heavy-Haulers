@@ -8,6 +8,8 @@ namespace HeavyHaulers.Vehicle
     {
         public string axleId;
         public string roleHint;
+        public bool steeringCandidate;
+        public bool driveCandidate;
         public Transform[] wheelMeshes = Array.Empty<Transform>();
         public WheelCollider[] wheelColliders = Array.Empty<WheelCollider>();
     }
@@ -21,6 +23,8 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private string candidateId;
         [SerializeField] private string geometryLayoutHint;
+        [SerializeField] private bool isArticulated;
+        [SerializeField] private Transform articulationPivot;
         [SerializeField] private TruckCandidateAxleGroup[] axleGroups = Array.Empty<TruckCandidateAxleGroup>();
         [SerializeField] private Transform dumpBodyPivot;
         [SerializeField] private Transform[] hydraulicActuators = Array.Empty<Transform>();
@@ -31,6 +35,8 @@ namespace HeavyHaulers.Vehicle
 
         public string CandidateId => candidateId;
         public TruckCandidateAxleGroup[] AxleGroups => axleGroups;
+        public bool IsArticulated => isArticulated;
+        public Transform ArticulationPivot => articulationPivot;
         public Transform DumpBodyPivot => dumpBodyPivot;
         public float EstimatedWheelRadiusMetres => estimatedWheelRadiusMetres;
         public int EstimatedAxleCount => estimatedAxleCount;
