@@ -75,7 +75,7 @@ jobs:
           guid: {guid}
           folderAsset: yes
           DefaultImporter:
-            externalObjects: {}
+            externalObjects: {{}}
             userData:
             assetBundleName:
             assetBundleVariant:
@@ -93,7 +93,7 @@ jobs:
           text_template = """fileFormatVersion: 2
           guid: {guid}
           TextScriptImporter:
-            externalObjects: {}
+            externalObjects: {{}}
             userData:
             assetBundleName:
             assetBundleVariant:
