@@ -74,6 +74,29 @@ def mesh_triangles(objects):
     )
 
 
+def material_details(material_name):
+    material = bpy.data.materials.get(material_name)
+    if material is None:
+        return {"name": material_name, "available": False}
+    images = []
+    if material.node_tree:
+        for node in material.node_tree.nodes:
+            if node.type == "TEX_IMAGE" and node.image:
+                images.append({
+                    "name": node.image.name,
+                    "path": node.image.filepath,
+                    "packed": node.image.packed_file is not None,
+                })
+    return {
+        "name": material.name,
+        "available": True,
+        "diffuse": [round(float(value), 4) for value in material.diffuse_color],
+        "metallic": round(float(material.metallic), 4),
+        "roughness": round(float(material.roughness), 4),
+        "images": images,
+    }
+
+
 def validate_candidate(name, config):
     results = []
     base_mesh_layout = None
@@ -174,6 +197,11 @@ def validate_candidate(name, config):
             "triangles": triangles,
             "wheel_roots": len(config["wheels"]),
             "lod_specific_materials": sorted(lod_specific_materials),
+            "body_material_details": [
+                material_details(material.name)
+                for material in bpy.data.materials
+                if "dump-truck_body" in material.name.lower()
+            ],
         })
     return results
 
