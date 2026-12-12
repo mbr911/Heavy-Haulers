@@ -280,10 +280,9 @@ namespace HeavyHaulers.Editor
         private static void AddSceneToBuildSettings(string path)
         {
             List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            scenes.RemoveAll(scene => scene.path == "Assets/HeavyHaulers/Scenes/Atbara_VisualPreview.unity");
-            for (int i = 0; i < scenes.Count; i++)
-                if (scenes[i].path == path) { EditorBuildSettings.scenes = scenes.ToArray(); return; }
-            scenes.Add(new EditorBuildSettingsScene(path, true));
+            scenes.RemoveAll(scene => scene.path == "Assets/HeavyHaulers/Scenes/Atbara_VisualPreview.unity" ||
+                scene.path == path);
+            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 
