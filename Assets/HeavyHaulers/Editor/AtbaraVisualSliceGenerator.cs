@@ -18,6 +18,8 @@ namespace HeavyHaulers.Editor
     {
         private const string SceneFolder = "Assets/HeavyHaulers/Scenes";
         private const string ScenePath = SceneFolder + "/Atbara_VisualPreview.unity";
+        private const string MainMenuScenePath = SceneFolder + "/MainMenu_Preview.unity";
+        private const string DrivingHudScenePath = SceneFolder + "/DrivingHUD_Preview.unity";
         private const string MaterialFolder = "Assets/HeavyHaulers/Generated/VisualMaterials";
 
         static AtbaraVisualSliceGenerator()
@@ -79,7 +81,10 @@ namespace HeavyHaulers.Editor
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
+            AddSceneToBuildSettings(MainMenuScenePath);
             AddSceneToBuildSettings(ScenePath);
+            AddSceneToBuildSettings(DrivingHudScenePath);
+            GenerateUiPreviewScenes();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[Heavy Haulers] Generated the Atbara visual preview scene. Geometry is procedural placeholder content, not production GIS or licensed vehicle/building models.");
@@ -324,6 +329,22 @@ namespace HeavyHaulers.Editor
             material.color = color;
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+
+        private static void GenerateUiPreviewScenes()
+        {
+            Scene menuScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            menuScene.name = "MainMenu_Preview";
+            CompanyMainMenuScreenGenerator.Generate();
+            EditorSceneManager.MarkSceneDirty(menuScene);
+            EditorSceneManager.SaveScene(menuScene, MainMenuScenePath);
+
+            Scene hudScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            hudScene.name = "DrivingHUD_Preview";
+            CompanyDrivingHudScreenGenerator.Generate();
+            EditorSceneManager.MarkSceneDirty(hudScene);
+            EditorSceneManager.SaveScene(hudScene, DrivingHudScenePath);
         }
 
         private static void AddSceneToBuildSettings(string path)
