@@ -34,6 +34,7 @@ namespace HeavyHaulers.Editor
             EnsureFolder(RootFolder + "/Vehicles");
             EnsureFolder(RootFolder + "/Materials");
             EnsureFolder(RootFolder + "/Contracts");
+            EnsureFolder(RootFolder + "/Routes");
 
             GameObject truckPrefab = CreateStarterTruckPrefab();
             TruckPrefabCatalog catalog = CreateTruckCatalog(truckPrefab);
@@ -394,15 +395,15 @@ namespace HeavyHaulers.Editor
             EditorUtility.SetDirty(grip);
 
             Material roadMaterial = MakeMaterial("AtbaraMvpRoad", new Color(0.27f, 0.25f, 0.21f));
-            RoadSurfaceSection townRoad = CreateNavigationSection(parent, "Atbara Main Road Route",
-                grip, roadMaterial, new[]
+            RoadSurfaceSection townRoad = CreateNavigationSection("Atbara Main Road Route",
+                RootFolder + "/Routes/AtbaraMainRoadRoute.prefab", grip, roadMaterial, new[]
                 {
                     new Vector3(-160f, 0.02f, -18f),
                     new Vector3(12f, 0.02f, -18f),
                     new Vector3(12f, 0.02f, 90f)
                 });
-            RoadSurfaceSection deliveryRoad = CreateNavigationSection(parent, "Atbara Delivery Spur Route",
-                grip, roadMaterial, new[]
+            RoadSurfaceSection deliveryRoad = CreateNavigationSection("Atbara Delivery Spur Route",
+                RootFolder + "/Routes/AtbaraDeliverySpurRoute.prefab", grip, roadMaterial, new[]
                 {
                     new Vector3(12f, 0.02f, 69f),
                     new Vector3(42f, 0.02f, 69f)
@@ -442,11 +443,10 @@ namespace HeavyHaulers.Editor
             plannerData.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static RoadSurfaceSection CreateNavigationSection(Transform parent, string name,
+        private static RoadSurfaceSection CreateNavigationSection(string name, string prefabPath,
             SurfaceGrip grip, Material material, Vector3[] points)
         {
             GameObject sectionObject = new GameObject(name);
-            sectionObject.transform.SetParent(parent, false);
             RoadSurfaceSection section = sectionObject.AddComponent<RoadSurfaceSection>();
             SerializedObject sectionData = new SerializedObject(section);
             SetObject(sectionData, "surfaceProfile", grip);
@@ -472,7 +472,13 @@ namespace HeavyHaulers.Editor
                 SetObject(gripData, "surfaceProfile", grip);
                 gripData.ApplyModifiedPropertiesWithoutUndo();
             }
-            return section;
+            PrefabUtility.SaveAsPrefabAsset(sectionObject, prefabPath);
+            UnityEngine.Object.DestroyImmediate(sectionObject);
+            AssetDatabase.SaveAssets();
+            GameObject sectionPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (sectionPrefab == null)
+                throw new InvalidOperationException("Could not create navigation route prefab: " + prefabPath);
+            return sectionPrefab.GetComponent<RoadSurfaceSection>();
         }
 
         private static void ConfigureRoute(SerializedProperty route, string routeId,
@@ -596,6 +602,11 @@ namespace HeavyHaulers.Editor
         {
             SerializedProperty property = data.FindPropertyRelative(name);
             if (property != null) property.floatValue = value;
+        }
+        private static void SetInt(SerializedObject data, string name, int value)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            if (property != null) property.intValue = value;
         }
         private static void SetInt(SerializedProperty data, string name, int value)
         {
