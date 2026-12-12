@@ -251,7 +251,7 @@ The repository contains focused design/engineering records. Use these as the det
 - `GAME_VISION.md`, `MVP_LAUNCH_SCOPE.md`, `EXECUTION_ROADMAP.md`, `PROJECT_ROADMAP.md`, `PROJECT_COMPLETION_CHECKLIST.md`, `FIRST_PLAYABLE_APK_INTEGRATION.md`, `FIRST_UNITY_OPEN_WORKFLOW.md`, `FIRST_ANDROID_APK_CHECKLIST.md`.
 
 ### Trucks, specifications and workshop
-- `LAUNCH_FLEET.md`, `FACTORY_SPECIFICATION_AUDIT.md`, `TECHNICAL_BASELINE.md`, `VEHICLE_ASSET_PRODUCTION_SPEC.md`, `TRUCK_FILE_CLOSURE.md`, `TRUCK_PREFAB_PIPELINE.md`, `DAF_1600_F218_PLAYABLE_PREFAB.md`, `DAF1600F218_VISUAL_MATERIALS.md`, `DAF_VISUAL_FINISHING.md`, `DAF_VISUAL_FINISH_PIPELINE.md`, `3D_ASSET_PRODUCTION_PIPELINE.md`, `WORKSHOP_FITMENT_RULES.md`, `WORKSHOP_FLEET_FITMENT_MATRIX.md`, `PAYLOAD_MASS_INTEGRATION.md`.
+- `LAUNCH_FLEET.md`, `FACTORY_SPECIFICATION_AUDIT.md`, `TECHNICAL_BASELINE.md`, `VEHICLE_ASSET_PRODUCTION_SPEC.md`, `TRUCK_FILE_CLOSURE.md`, `TRUCK_PREFAB_PIPELINE.md`, `DAF_1600_F218_PLAYABLE_PREFAB.md`, `DAF1600F218_VISUAL_MATERIALS.md`, `DAF_VISUAL_FINISHING.md`, `DAF_VISUAL_FINISH_PIPELINE.md`, `3D_ASSET_PRODUCTION_PIPELINE.md`, `WORKSHOP_FITMENT_RULES.md`, `WORKSHOP_FLEET_FITMENT_MATRIX.md`, `PAYLOAD_MASS_INTEGRATION.md`, `DUMP_TRUCK_MODEL_SEARCH_2026-12-12.md` — current external model search, technical screening and selection decision.
 
 ### Driving, HUD and camera
 - `TOUCH_DRIVING_CONTROLS.md`, `MOBILE_DRIVING_HUD_LAYOUT.md`, `CONTEXT_AWARE_VEHICLE_HUD.md`, `GAMEPLAY_HUD_BINDING.md`, `DRIVER_TELEMETRY_HUD.md`, `EXTERNAL_CAMERA_CONTROLS.md`, `UI_WIREFRAMES.md`.
@@ -270,7 +270,7 @@ Only rely on a listed document after confirming that it exists on the current br
 ## 13. Current checkpoint and update ledger
 
 - **Branch:** `chatgpt-edits`.
-- **Verified branch head when this expanded handoff was prepared:** `bccc47c9c10a47a10a1a438d3dc5f8341663e824` — “Add project continuity and recovery handoff”.
+- **Verified branch head at the 2026-12-12 model-search update:** `54a53419d8555aa72bb0719cf38bdf1855fff66f` — dump-truck model search report added. The original continuity handoff checkpoint remains `bccc47c9c10a47a10a1a438d3dc5f8341663e824`.
 - **State represented by that commit:** committed source, assets and documentation only. No Unity scene generation, compilation, test execution, Play Mode, Android APK build or target-device verification is claimed.
 - **Next priority while PC remains unavailable:** continue only mobile/GitHub-feasible work that directly closes a first-playable MVP gap; update this file after each coherent batch. Do not start deferred fleet expansion or advanced company simulation.
 - **First PC checkpoint:** only after the owner confirms the PC is available and explicitly authorizes Unity execution. Use Unity 6000.6.0f1 and the single release scene generator described above.
@@ -279,7 +279,8 @@ Only rely on a listed document after confirming that it exists on the current br
 Append newest work first. Every entry must include the commit URL and distinguish source changes from generated/tested results.
 
 - 2026-12-12 — Created the original continuity handoff and linked it from the root README. Commit: [bccc47c9c10a47a10a1a438d3dc5f8341663e824](https://github.com/mbr911/Heavy-Haulers/commit/bccc47c9c10a47a10a1a438d3dc5f8341663e824). Documentation-only continuity work; no Unity or device verification.
-- 2026-12-12 — Expanded this handoff into the consolidated project memory: product identity, MVP boundary, long-term fleet, engineering rules, company/world/UI/audio/asset decisions, document map and recovery instructions. This entry is completed by the commit that updates this file; source documentation only.
+- 2026-12-12 — Expanded this handoff into the consolidated project memory: product identity, MVP boundary, long-term fleet, engineering rules, company/world/UI/audio/asset decisions, document map and recovery instructions. Commit: [2466e0f30ce7e601326d750368b33975c8d444f4](https://github.com/mbr911/Heavy-Haulers/commit/2466e0f30ce7e601326d750368b33975c8d444f4). Documentation only; no Unity or device verification.
+- 2026-12-12 — Searched exact and generic commercial 3D dump-truck sources for all six approved fleet candidates; recorded technical comparisons, licensing gates and the decision not to replace the approved DAF 1600 F218 MVP truck with a mismatched model. Report: [DUMP_TRUCK_MODEL_SEARCH_2026-12-12.md](DUMP_TRUCK_MODEL_SEARCH_2026-12-12.md). Report commit: [54a53419d8555aa72bb0719cf38bdf1855fff66f](https://github.com/mbr911/Heavy-Haulers/commit/54a53419d8555aa72bb0719cf38bdf1855fff66f). Source documentation only: no asset purchased/downloaded/imported and no Unity/device verification. This handoff update is committed separately.
 
 ## 14. Recovery prompt for a fresh conversation
 
