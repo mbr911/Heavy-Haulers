@@ -80,7 +80,7 @@ namespace HeavyHaulers.Editor
             EditorGUILayout.LabelField("External truck candidate installer", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Downloads the reviewed FBX files and their geometry manifest from the permanent model-review release. " +
-                "It creates candidate prefabs with geometry-derived wheel anchors, disabled WheelColliders, axle grouping hints and dump-body pivot references. It does not invent engine, gearbox, brake, drive-axle or payload specifications, and it does not add these candidates to the approved launch fleet.",
+                "It creates three-level LOD candidate prefabs with geometry-derived wheel anchors, disabled WheelColliders, axle grouping hints and shared dump-body pivot references. It does not invent engine, gearbox, brake, drive-axle or payload specifications, and it does not add these candidates to the approved launch fleet.",
                 MessageType.Info);
             EditorGUILayout.LabelField("Status", status);
             using (new EditorGUI.DisabledScope(downloading))
@@ -179,8 +179,8 @@ namespace HeavyHaulers.Editor
                 AssetDatabase.Refresh();
 
                 downloading = false;
-                status = "Imported FBX files and created two candidate rig prefabs with disabled wheel colliders. Unity calibration and runtime verification are still required.";
-                Debug.Log("[Heavy Haulers] Candidate model package installed. Geometry-derived rig scaffolds are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
+                status = "Imported six FBX LOD files and created two three-level candidate rig prefabs with disabled wheel colliders. Unity calibration and runtime verification are still required.";
+                Debug.Log("[Heavy Haulers] Candidate model package installed. Three-level LOD rig scaffolds are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
                 EditorUtility.DisplayDialog("Candidate models installed",
                     "Both FBX models and their manifest were imported. Candidate rig scaffolds and disabled wheel anchors were created. " +
                     "They are not yet drivable and are not registered in the launch fleet.", "OK");
@@ -634,10 +634,10 @@ namespace HeavyHaulers.Editor
             notes.AppendLine("| Candidate | Candidate prefab | Rig scaffold | Status |");
             notes.AppendLine("|---|---|---|---|");
             for (int i = 0; i < PrefabPaths.Length; i++)
-                notes.AppendLine("| " + CandidateNames[i] + " | " + PrefabPaths[i] + " | Named wheel anchors + disabled WheelColliders | Not drivable; factory data pending |");
+                notes.AppendLine("| " + CandidateNames[i] + " | " + PrefabPaths[i] + " | 3 LODs + disabled WheelColliders + axle groups | Not drivable; factory data pending |");
             notes.AppendLine();
             notes.AppendLine("## Remaining work");
-            notes.AppendLine("- Confirm imported scale, orientation and texture appearance in Unity.");
+            notes.AppendLine("- Confirm imported scale, orientation, LOD transitions and texture appearance in Unity.");
             notes.AppendLine("- Confirm wheel collider centres/radii and the generated axle groups against the imported geometry.");
             notes.AppendLine("- Confirm the Tevy source bed pivot and calibrate the estimated Vinish rear-bottom dump-body pivot; connect hydraulic actuation geometry.");
             notes.AppendLine("- Confirm exact real-world truck identity and matching factory powertrain, axle, brake and payload specifications.");
