@@ -37,7 +37,8 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.92f, 0.94f), new Vector2(112f, 58f));
 
             RectTransform pausePanel = CreateRect("PausePanel", root.transform,
-                new Vector2(0.30f, 0.22f), new Vector2(0.70f, 0.78f));
+                new Vector2(0.30f, 0.22f), new Vector2(0.70f, 0.78f),
+                Vector2.zero, Vector2.zero);
             Image pauseBackdrop = pausePanel.gameObject.AddComponent<Image>();
             pauseBackdrop.color = new Color(0.055f, 0.06f, 0.065f, 0.97f);
             Text pauseTitle = CreateText(pausePanel, "PauseTitle", "PAUSED", 38,
