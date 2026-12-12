@@ -223,61 +223,255 @@ namespace HeavyHaulers.Editor
             string prefabFolder = Path.GetDirectoryName(PrefabPaths[index]).Replace("\\", "/");
             EnsureFolder(prefabFolder);
 
-            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
-            PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            GameObject modelInstance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            PrefabUtility.UnpackPrefabInstance(modelInstance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            GameObject root = new GameObject(index == 0 ? "Tevy_CandidateRig" : "Vinish_CandidateRig");
+
             try
             {
-                instance.name = index == 0 ? "Tevy_Visual" : "Vinish_Visual";
-                TruckCandidateModelMarker marker = instance.AddComponent<TruckCandidateModelMarker>();
-                Transform[] descendants = instance.GetComponentsInChildren<Transform>(true);
-                List<Transform> wheels = new List<Transform>();
-                List<Transform> beds = new List<Transform>();
-                List<Transform> hydraulics = new List<Transform>();
-                List<Transform> steering = new List<Transform>();
+                modelInstance.name = "Model";
+                modelInstance.transform.SetParent(root.transform, false);
+                List<Transform> wheels = FindWheelRoots(modelInstance.transform);
+                int expectedWheelCount = index == 0 ? 6 : 8;
+                if (wheels.Count != expectedWheelCount)
+                    throw new InvalidOperationException(CandidateNames[index] + " expected " +
+                        expectedWheelCount + " named wheel roots, but the imported hierarchy contains " + wheels.Count + ".");
 
-                foreach (Transform item in descendants)
+                Vector3 frontCenter = GetAxleCenter(wheels, index, true);
+                Vector3 rearCenter = GetAxleCenter(wheels, index, false);
+                Vector3 sourceForward = frontCenter - rearCenter;
+                if (sourceForward.sqrMagnitude < 0.001f)
+                    throw new InvalidOperationException("Could not determine the front-to-rear direction from named wheel groups.");
+
+                Vector3 localForward = modelInstance.transform.InverseTransformDirection(sourceForward.normalized);
+                modelInstance.transform.localRotation =
+                    Quaternion.FromToRotation(localForward, Vector3.forward) * modelInstance.transform.localRotation;
+
+                wheels = FindWheelRoots(modelInstance.transform);
+                Transform dumpBody = FindDumpBodyRoot(modelInstance.transform);
+                if (dumpBody == null)
+                    throw new InvalidOperationException("No named dump-body root (Bed/bed/tipper) was found.");
+
+                Transform dumpPivot;
+                if (index == 0 && dumpBody.name.Equals("bed", StringComparison.OrdinalIgnoreCase))
                 {
-                    string key = item.name.ToLowerInvariant();
-                    bool isSteeringPart = ContainsAny(key, "steering", "steer");
-                    bool isMeshLeaf = ContainsAny(key, "_mesh", "_fittings");
-                    if (!isSteeringPart && !isMeshLeaf && ContainsAny(key, "wheel", "tyre", "tire", "reifen"))
-                        wheels.Add(item);
-                    if (key == "bed" || key == "tipper" || key == "dump_body" ||
-                        key == "dumpbody" || key == "cargo_box")
-                        beds.Add(item);
-                    if (!isMeshLeaf && ContainsAny(key, "hydraulic", "hoist", "cylinder", "ram", "piston"))
-                        hydraulics.Add(item);
-                    if (isSteeringPart && !isMeshLeaf)
-                        steering.Add(item);
+                    // Tevy supplies a separate bed transform at the rear hinge.
+                    dumpPivot = dumpBody;
+                }
+                else
+                {
+                    Bounds bodyBounds = GetRendererBounds(dumpBody);
+                    Vector3 hingePosition = new Vector3(bodyBounds.center.x, bodyBounds.min.y, bodyBounds.min.z);
+                    GameObject pivotObject = new GameObject("DumpBodyPivot");
+                    pivotObject.transform.SetParent(root.transform, false);
+                    pivotObject.transform.SetPositionAndRotation(hingePosition, Quaternion.identity);
+                    dumpBody.SetParent(pivotObject.transform, true);
+                    dumpPivot = pivotObject.transform;
                 }
 
-                SerializedObject serialized = new SerializedObject(marker);
-                serialized.FindProperty("candidateId").stringValue = CandidateIds[index];
-                serialized.FindProperty("displayName").stringValue = CandidateNames[index];
-                serialized.FindProperty("readinessNote").stringValue =
-                    "Visual import only. Wheel and body meshes are classified by source names. " +
-                    "WheelCollider placement, dump-body hinge calibration, chassis physics and factory drivetrain/brake data remain pending review.";
-                SetTransformArray(serialized.FindProperty("wheelMeshes"), wheels);
-                SetTransformArray(serialized.FindProperty("dumpBodyMeshes"), beds);
-                SetTransformArray(serialized.FindProperty("hydraulicMeshes"), hydraulics);
-                SetTransformArray(serialized.FindProperty("steeringMeshes"), steering);
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                List<Transform> hydraulics = FindNamedParts(modelInstance.transform, false);
+                List<Transform> steering = FindNamedParts(modelInstance.transform, true);
+                Dictionary<Transform, WheelCollider> collidersByWheel = new Dictionary<Transform, WheelCollider>();
+                float radiusTotal = 0f;
 
-                PrefabUtility.SaveAsPrefabAsset(instance, PrefabPaths[index]);
+                foreach (Transform wheel in wheels)
+                {
+                    Bounds wheelBounds = GetRendererBounds(wheel);
+                    float radius = Mathf.Max(wheelBounds.extents.y, wheelBounds.extents.z);
+                    if (radius < 0.2f || radius > 1.5f)
+                        throw new InvalidOperationException("Wheel radius estimate is outside safe bounds for " + wheel.name + ": " + radius);
+
+                    GameObject colliderObject = new GameObject("WheelCollider_" + wheel.name);
+                    colliderObject.transform.SetParent(root.transform, false);
+                    colliderObject.transform.SetPositionAndRotation(wheelBounds.center, Quaternion.identity);
+                    WheelCollider wheelCollider = colliderObject.AddComponent<WheelCollider>();
+                    wheelCollider.radius = radius;
+                    wheelCollider.suspensionDistance = Mathf.Clamp(radius * 0.28f, 0.12f, 0.32f);
+                    wheelCollider.mass = 60f;
+                    wheelCollider.wheelDampingRate = 1.5f;
+                    wheelCollider.forceAppPointDistance = radius * 0.2f;
+                    wheelCollider.enabled = false;
+                    collidersByWheel.Add(wheel, wheelCollider);
+                    radiusTotal += radius;
+                }
+
+                List<AxleGroupData> axleGroups = BuildAxleGroups(wheels, index);
+                TruckCandidateModelMarker marker = root.AddComponent<TruckCandidateModelMarker>();
+                SerializedObject markerSerialized = new SerializedObject(marker);
+                markerSerialized.FindProperty("candidateId").stringValue = CandidateIds[index];
+                markerSerialized.FindProperty("displayName").stringValue = CandidateNames[index];
+                markerSerialized.FindProperty("readinessNote").stringValue =
+                    "Geometry-derived candidate rig. WheelCollider objects are present but disabled. " +
+                    "Axle drive roles, suspension, brakes, engine, gearbox, payload and final dump-body pivot still require matching factory data and Unity calibration.";
+                SetTransformArray(markerSerialized.FindProperty("wheelMeshes"), wheels);
+                SetTransformArray(markerSerialized.FindProperty("dumpBodyMeshes"), new List<Transform> { dumpBody });
+                SetTransformArray(markerSerialized.FindProperty("hydraulicMeshes"), hydraulics);
+                SetTransformArray(markerSerialized.FindProperty("steeringMeshes"), steering);
+                markerSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+                TruckCandidateRigDescriptor rig = root.AddComponent<TruckCandidateRigDescriptor>();
+                SerializedObject rigSerialized = new SerializedObject(rig);
+                rigSerialized.FindProperty("candidateId").stringValue = CandidateIds[index];
+                rigSerialized.FindProperty("geometryLayoutHint").stringValue = index == 0
+                    ? "Six wheel ends across three axles; source naming indicates front, middle and rear axle groups. Drive roles remain unconfirmed."
+                    : "Eight wheel ends across four axles; source review identifies an 8x4 road tipper configuration. Confirm exact steering and drive axle hardware.";
+                rigSerialized.FindProperty("dumpBodyPivot").objectReferenceValue = dumpPivot;
+                SetTransformArray(rigSerialized.FindProperty("hydraulicActuators"), hydraulics);
+                SetTransformArray(rigSerialized.FindProperty("steeringActuators"), steering);
+                rigSerialized.FindProperty("estimatedWheelRadiusMetres").floatValue = radiusTotal / Mathf.Max(1, wheels.Count);
+                rigSerialized.FindProperty("estimatedAxleCount").intValue = axleGroups.Count;
+                rigSerialized.FindProperty("calibrationStatus").stringValue =
+                    "WheelCollider anchors are generated from imported wheel bounds and intentionally disabled. " +
+                    "Confirm model scale, collider radius, suspension travel, steering and drive axle assignment in Unity before enabling. " +
+                    "The Vinish dump-body pivot is a geometry-derived rear-bottom estimate; calibrate it visually. " +
+                    "The Tevy model supplies a separate bed transform used as the initial pivot candidate.";
+                SerializedProperty axleArray = rigSerialized.FindProperty("axleGroups");
+                axleArray.arraySize = axleGroups.Count;
+                for (int i = 0; i < axleGroups.Count; i++)
+                {
+                    SerializedProperty item = axleArray.GetArrayElementAtIndex(i);
+                    item.FindPropertyRelative("axleId").stringValue = axleGroups[i].id;
+                    item.FindPropertyRelative("roleHint").stringValue = axleGroups[i].roleHint;
+                    SetTransformArray(item.FindPropertyRelative("wheelMeshes"), axleGroups[i].wheels);
+                    SetWheelColliderArray(item.FindPropertyRelative("wheelColliders"), axleGroups[i].wheels, collidersByWheel);
+                }
+                rigSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPaths[index]);
                 GameObject savedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[index]);
                 TruckCandidateModelMarker savedMarker = savedPrefab == null
                     ? null : savedPrefab.GetComponent<TruckCandidateModelMarker>();
-                int expectedWheelCount = index == 0 ? 6 : 8;
-                if (savedMarker == null || savedMarker.WheelMeshes.Length != expectedWheelCount)
-                    Debug.LogWarning("[Heavy Haulers] " + CandidateNames[index] +
-                        " expected " + expectedWheelCount + " wheel root(s), found " +
-                        (savedMarker == null ? 0 : savedMarker.WheelMeshes.Length) +
-                        ". Review the model manifest before creating wheel physics.");
+                TruckCandidateRigDescriptor savedRig = savedPrefab == null
+                    ? null : savedPrefab.GetComponent<TruckCandidateRigDescriptor>();
+                if (savedMarker == null || savedRig == null ||
+                    savedMarker.WheelMeshes.Length != expectedWheelCount ||
+                    savedRig.AxleGroups.Length != (index == 0 ? 3 : 4))
+                    throw new InvalidOperationException("The candidate rig prefab did not preserve all expected wheel/axle references.");
             }
             finally
             {
-                DestroyImmediate(instance);
+                DestroyImmediate(root);
             }
+        }
+
+        private sealed class AxleGroupData
+        {
+            public string id;
+            public string roleHint;
+            public List<Transform> wheels = new List<Transform>();
+        }
+
+        private static List<Transform> FindWheelRoots(Transform root)
+        {
+            List<Transform> result = new List<Transform>();
+            foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
+            {
+                string key = item.name.ToLowerInvariant();
+                if (ContainsAny(key, "steering", "steer", "_mesh", "_fittings"))
+                    continue;
+                if (ContainsAny(key, "wheel", "tyre", "tire", "reifen"))
+                    result.Add(item);
+            }
+            return result;
+        }
+
+        private static Vector3 GetAxleCenter(List<Transform> wheels, int modelIndex, bool front)
+        {
+            List<Transform> axle = new List<Transform>();
+            foreach (Transform wheel in wheels)
+            {
+                string key = wheel.name.ToLowerInvariant();
+                bool match = modelIndex == 0
+                    ? (front ? ContainsAny(key, "wheel_fl", "wheel_fr") : ContainsAny(key, "wheel_rl", "wheel_rr"))
+                    : (front ? ContainsAny(key, "wheel_1_") : ContainsAny(key, "wheel_4_"));
+                if (match) axle.Add(wheel);
+            }
+            if (axle.Count != 2)
+                throw new InvalidOperationException("Could not resolve the named " + (front ? "front" : "rear") + " wheel pair.");
+            return (axle[0].position + axle[1].position) * 0.5f;
+        }
+
+        private static Transform FindDumpBodyRoot(Transform root)
+        {
+            foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
+            {
+                string key = item.name.ToLowerInvariant();
+                if (key == "bed" || key == "tipper" || key == "dump_body" ||
+                    key == "dumpbody" || key == "cargo_box")
+                    return item;
+            }
+            return null;
+        }
+
+        private static List<Transform> FindNamedParts(Transform root, bool steeringOnly)
+        {
+            List<Transform> result = new List<Transform>();
+            foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
+            {
+                string key = item.name.ToLowerInvariant();
+                if (ContainsAny(key, "_mesh", "_fittings")) continue;
+                bool steering = ContainsAny(key, "steering", "steer");
+                bool hydraulic = ContainsAny(key, "hydraulic", "hoist", "cylinder", "ram", "piston");
+                if (steeringOnly ? steering : hydraulic)
+                    result.Add(item);
+            }
+            return result;
+        }
+
+        private static List<AxleGroupData> BuildAxleGroups(List<Transform> wheels, int modelIndex)
+        {
+            List<AxleGroupData> result = new List<AxleGroupData>();
+            string[] ids = modelIndex == 0
+                ? new[] { "front", "middle", "rear" }
+                : new[] { "axle-1", "axle-2", "axle-3", "axle-4" };
+
+            foreach (string id in ids)
+            {
+                AxleGroupData group = new AxleGroupData
+                {
+                    id = id,
+                    roleHint = modelIndex == 0
+                        ? (id == "front" ? "Steering axle candidate; verify steering hardware." : "Drive/free-rolling role not confirmed.")
+                        : (id == "axle-1" || id == "axle-2"
+                            ? "Front steering role expected for 8x4 layout; verify exact chassis."
+                            : "Rear drive tandem expected for 8x4 layout; verify exact chassis.")
+                };
+
+                foreach (Transform wheel in wheels)
+                {
+                    string key = wheel.name.ToLowerInvariant();
+                    bool match = modelIndex == 0
+                        ? (id == "front" ? ContainsAny(key, "wheel_fl", "wheel_fr")
+                            : id == "middle" ? ContainsAny(key, "wheel_ml", "wheel_mr")
+                            : ContainsAny(key, "wheel_rl", "wheel_rr"))
+                        : key.Contains(id.Replace("axle-", "wheel_") + "_");
+                    if (match) group.wheels.Add(wheel);
+                }
+
+                if (group.wheels.Count != 2)
+                    throw new InvalidOperationException("Axle group " + id + " does not contain exactly two wheel ends.");
+                result.Add(group);
+            }
+            return result;
+        }
+
+        private static Bounds GetRendererBounds(Transform root)
+        {
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0)
+                throw new InvalidOperationException("No renderer bounds found under " + root.name + ".");
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+            return bounds;
+        }
+
+        private static void SetWheelColliderArray(
+            SerializedProperty property, List<Transform> wheels, Dictionary<Transform, WheelCollider> collidersByWheel)
+        {
+            property.arraySize = wheels.Count;
+            for (int i = 0; i < wheels.Count; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = collidersByWheel[wheels[i]];
         }
 
         private static void SetTransformArray(SerializedProperty property, List<Transform> values)
