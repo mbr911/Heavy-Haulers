@@ -43,3 +43,8 @@ This catalog is for named point features and site anchors. It does not replace r
 ## Current boundary
 
 These files establish coordinate conversion and point-feature data foundations. They do not automatically import the GIS handoff, create production terrain, author roads or build the gameplay scene. Those remain part of the consolidated Unity/GIS integration session.
+
+
+## Cross-layer consistency
+
+WorldContentValidationProfile provides one editor validation entry point for the geographic reference, chunk/region catalogs, source-backed feature catalog and road network. RoadNetworkCatalog can validate that each route's start and end region IDs exist in the selected WorldRegionCatalog. This catches disconnected data references before the scene is wired; it does not prove that the physical road geometry reaches the named region boundary.
