@@ -57,6 +57,7 @@ namespace HeavyHaulers.Editor
             CreateLightingAndCamera();
 
             AddSceneToBuildSettings(ScenePath);
+            AtbaraMvpRuntimeAuthoring.BuildCurrentScene();
             GenerateCompleteCareerUiInCurrentScene();
 
             // Save after screen generation so every career panel and router binding is persisted.
