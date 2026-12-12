@@ -540,14 +540,15 @@ namespace HeavyHaulers.Tests
         public void VersionFiveCareerSaveMigratesToEmptyMaintenanceHistory()
         {
             Directory.CreateDirectory(directory);
-            string legacyJson = "{\\n" +
-                "  \\"schemaVersion\\": 5,\\n" +
-                "  \\"companyFunds\\": 5000,\\n" +
-                "  \\"activeTruckOwnershipId\\": \\"legacy-truck-001\\",\\n" +
-                "  \\"ownedTrucks\\": [{\\"ownershipId\\":\\"legacy-truck-001\\",\\"truckId\\":\\"daf-1600-f218\\",\\"acquisitionCost\\":0}],\\n" +
-                "  \\"completedContractIds\\": [],\\n" +
-                "  \\"materialStockpiles\\": []\\n" +
-                "}";
+            char quote = (char)34;
+            string legacyJson = "{" + quote + "schemaVersion" + quote + ":5,"
+                + quote + "companyFunds" + quote + ":5000,"
+                + quote + "activeTruckOwnershipId" + quote + ":" + quote + "legacy-truck-001" + quote + ","
+                + quote + "ownedTrucks" + quote + ":[{" + quote + "ownershipId" + quote + ":" + quote + "legacy-truck-001" + quote + ","
+                + quote + "truckId" + quote + ":" + quote + "daf-1600-f218" + quote + ","
+                + quote + "acquisitionCost" + quote + ":0}],"
+                + quote + "completedContractIds" + quote + ":[],"
+                + quote + "materialStockpiles" + quote + ":[]}";
             File.WriteAllText(savePath, legacyJson);
 
             Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error), Is.True, error);
