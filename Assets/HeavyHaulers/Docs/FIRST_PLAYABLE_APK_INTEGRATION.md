@@ -60,7 +60,9 @@ After the GIS handoff is complete:
 - Inspect the provenance manifest and attribution files before converting source data.
 - Derive the verified connected playable polygon from mapped roads, settlements and industrial catchments; the acquisition rectangle is not the final game boundary.
 - Preserve Arabic/English names, source IDs, original tags, coordinates, source URLs, dates, licences and confidence.
-- Convert the FABDEM surface to Unity terrain chunks using a documented geographic-to-Unity transform and preserve the real relative positions and distances.
+- Create the production WorldGeographicReference from the exact GIS manifest origin, horizontal CRS and EGM2008 vertical datum; use UTM 36N for the approved Atbara envelope.
+- Convert named point/site anchors into WorldMapFeatureCatalog records while retaining Arabic/English names, original tags, IDs, provenance and confidence.
+- Convert the FABDEM surface to Unity terrain chunks using the same geographic reference and preserve real relative positions and distances.
 - Populate the production region/chunk catalogs and connect roads, waterways, settlements and verified industrial anchors.
 - Keep broad rural terrain lighter than town, quarry, factory and construction-site areas.
 - The 30 m DEM is regional terrain, not a source for potholes, road camber or small quarry benches. Do not fabricate those details.
