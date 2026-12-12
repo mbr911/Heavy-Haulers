@@ -1,4 +1,4 @@
-using UnityEngine;
+using System.Collections.Generic;\nusing UnityEngine;
 
 namespace HeavyHaulers.World
 {
@@ -31,9 +31,15 @@ namespace HeavyHaulers.World
                 error = "No world map definition is assigned.";
                 return false;
             }
-            if (definition.ContentProfile == null)
+            List<string> mapIssues = definition.Validate();
+            if (mapIssues.Count > 0)
             {
-                error = "Map '" + definition.MapId + "' has no content profile.";
+                error = "Map '" + definition.MapId + "' is not ready: " + string.Join(" | ", mapIssues);
+                return false;
+            }
+            if (playerFocus == null)
+            {
+                error = "A player focus transform is required before world streaming can start.";
                 return false;
             }
 
