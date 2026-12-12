@@ -132,6 +132,8 @@ def validate_source_wiring() -> None:
             "Candidate rig validator does not require all three wheel visual LODs.")
     require("hydraulicVisual.BarrelAnchor" in validator and "actuator.BarrelVisual" in validator,
             "Candidate rig validator does not verify Tevy and Vinish moving-part references.")
+    require("IsChildOf(rig.ArticulationPivot)" in validator and "IsChildOf(rig.DumpBodyPivot)" in validator,
+            "Candidate rig validator does not verify moving hydraulic anchors follow their intended parent pivots.")
 
 
 def main() -> int:
