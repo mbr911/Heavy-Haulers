@@ -24,6 +24,11 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private RoadNetworkCatalog deliveryNavigationCatalog;
         [SerializeField] private string deliveryRouteId = "atbara-delivery-target";
 
+        [Header("Loading audio")]
+        [SerializeField] private AudioSource loadingAudioSource;
+        [SerializeField] private AudioClip loadingLoopClip;
+        [SerializeField] private AudioClip loadingCompleteClip;
+
         private static readonly Color LimitingCapacityColor = new Color(0.94f, 0.66f, 0.18f, 1f);
         private static readonly Color MutedCapacityColor = new Color(0.68f, 0.63f, 0.55f, 1f);
 
@@ -32,6 +37,39 @@ namespace HeavyHaulers.Vehicle
         private bool isLoading;
         private Coroutine loadingRoutine;
         private bool hasSwitchedToDelivery;
+
+        private void Awake()
+        {
+            if (loadingAudioSource == null)
+                loadingAudioSource = GetComponent<AudioSource>();
+            if (loadingAudioSource == null)
+                loadingAudioSource = gameObject.AddComponent<AudioSource>();
+            loadingAudioSource.playOnAwake = false;
+            loadingAudioSource.loop = false;
+            loadingAudioSource.spatialBlend = 0.8f;
+            loadingAudioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            loadingAudioSource.minDistance = 4f;
+            loadingAudioSource.maxDistance = 45f;
+        }
+
+        private void StartLoadingAudio()
+        {
+            if (loadingAudioSource == null || loadingLoopClip == null) return;
+            loadingAudioSource.Stop();
+            loadingAudioSource.clip = loadingLoopClip;
+            loadingAudioSource.loop = true;
+            loadingAudioSource.Play();
+        }
+
+        private void StopLoadingAudio(bool completed)
+        {
+            if (loadingAudioSource == null) return;
+            loadingAudioSource.Stop();
+            loadingAudioSource.loop = false;
+            loadingAudioSource.clip = null;
+            if (completed && loadingCompleteClip != null)
+                loadingAudioSource.PlayOneShot(loadingCompleteClip, 0.9f);
+        }
 
         private void OnEnable()
         {
@@ -52,6 +90,7 @@ namespace HeavyHaulers.Vehicle
                 StopCoroutine(loadingRoutine);
             loadingRoutine = null;
             isLoading = false;
+            StopLoadingAudio(false);
         }
 
         public void Configure(MaterialLoadingStation station, TruckVehicleController truck)
@@ -187,6 +226,7 @@ namespace HeavyHaulers.Vehicle
         private IEnumerator LoadMaterialRoutine(float requestedVolume)
         {
             isLoading = true;
+            StartLoadingAudio();
             if (requestedVolumeSlider != null) requestedVolumeSlider.interactable = false;
             if (loadButton != null) loadButton.interactable = false;
 
@@ -199,6 +239,7 @@ namespace HeavyHaulers.Vehicle
                 if (!CanContinueLoading())
                 {
                     isLoading = false;
+                    StopLoadingAudio(false);
                     loadingRoutine = null;
                     SetText(feedbackText, "Loading cancelled. Keep the truck stopped inside the loading bay.");
                     Refresh();
@@ -230,6 +271,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             isLoading = false;
+            StopLoadingAudio(canLoadNow && string.IsNullOrEmpty(error));
             loadingRoutine = null;
             Refresh();
         }
