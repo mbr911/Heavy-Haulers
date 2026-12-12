@@ -1,6 +1,6 @@
 # Owner Decisions
 
-**Date:** 2026-12-10  
+**Date:** 2026-12-12  
 **Authority:** Decisions explicitly approved by the project owner. These decisions are fixed unless the owner replaces them in a later instruction. Do not reinterpret or reopen them.
 
 ## Approved decisions
@@ -22,11 +22,14 @@
 - Do not decide the interface reading direction (RTL or LTR), and do not rearrange any Canvas before an explicit decision.
 - Do not select or install an Arabic shaping / bidirectional-text solution before it has been checked inside the actual Unity 6 project.
 
-### 3. First region design reference
+### 3. First-release real-world map
 
-- The first region is **inspired by Khartoum as a design reference only**.
-- Khartoum is not thereby made into a world boundary, a geographic scale, a travel-distance specification, or a fixed city list.
-- All other map, region, geographic coverage and scale decisions remain open exactly as recorded in `WORLD_REGIONS_AND_SCALE.md`.
+- The first launch world is the real geographic region connecting **Atbara, Ad-Damar and Abu Saffar**, River Nile State, Sudan.
+- The owner approved the full connected region, not only the built-up centres.
+- Use the geographic acquisition envelope and GIS rules recorded in `Assets/HeavyHaulers/Docs/WORLD_REGIONS_AND_SCALE.md`.
+- Preserve the real relative positions and distances of towns, roads, industrial facilities, quarries and other verified sites. Do not substitute a fictional city or invent facility locations.
+- The initial envelope is a data-acquisition boundary, not a requirement to render every square kilometre at equal detail and not a Unity scale/compression decision.
+- The exact production polygon must be derived from the real connected road, settlement and industrial catchment during GIS acquisition.
 
 ## Arabic rendering options to evaluate later (not verified)
 
@@ -46,10 +49,9 @@ No option may be installed or adopted based only on this list. Verify it in the 
 - Should numeric HUD digits use Western (0–9) or Arabic-Indic (٠–٩) digits?
 - Should the interface direction be RTL or LTR, and should it vary with the selected language?
 - Which Arabic shaping / bidi solution, if any, passes verification in the actual Unity 6 project?
-- What exact geographic coverage and scale should the first region use? The Khartoum reference does not answer this.
 - Which first-release contracts, materials, destinations and sites should be authored? The owner will supply these decisions later.
 - What prices and currency should be used? These must come from the owner; no values are approved here.
 
 ## Change control
 
-Do not create contract definitions, contract/site rosters, material definitions, prices or currency values from these notes. Do not create or generate the world, map or terrain before the owner confirms that Unity has been opened and the project has compiled.
+Do not create contract definitions, contract/site rosters, material definitions, prices or currency values from these notes. Real-world GIS acquisition and source reconciliation may proceed using the approved map region. Do not generate or connect production Unity world assets until the geographic source layers, coordinate transform and site-confidence records are ready and the project is opened for the required Unity authoring and validation pass.
