@@ -128,6 +128,7 @@ namespace HeavyHaulers.Vehicle
                     contractBoard.UnregisterTruckAtDeliverySite(truck);
             }
             trucksInZone.Clear();
+            completedTrucks.Clear();
         }
 
         private void RegisterAndTryComplete(TruckVehicleController truck)
