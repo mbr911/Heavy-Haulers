@@ -99,7 +99,7 @@ These are runtime foundations only. The repository does not yet contain the prod
 ### Terrain fidelity
 
 - Build terrain from georeferenced elevation data, not from a flat plane or hand-invented generic hills.
-- Use FABDEM V1-2 as the first bare-earth DEM candidate for the regional terrain because it removes estimated building/tree height bias from Copernicus GLO-30. Its native grid is approximately 30 m, so it captures broad valleys, wadis, ridges, escarpments and mountain forms but cannot reproduce every small pit, road ditch, embankment or quarry face. Its published licence is CC BY-NC-SA 4.0; **commercial-use permission must be resolved before shipping it in the game**.
+- Use FABDEM V1-2 as the primary bare-earth DEM for the private, non-commercial game because it removes estimated building/tree height bias from Copernicus GLO-30. Its native grid is approximately 30 m, so it captures broad valleys, wadis, ridges, escarpments and mountain forms but cannot reproduce every small pit, road ditch, embankment or quarry face. The owner has confirmed the game is personal and will not be used commercially; the published CC BY-NC-SA 4.0 licence is therefore the intended basis for this private use. Preserve attribution and the ShareAlike condition for any distributed adaptations; do not represent the source as public-domain data.
 - Cross-check the elevation surface against Copernicus DEM GLO-30 and available Sentinel imagery / authoritative topographic references. Copernicus GLO-30 is a digital surface model and can include buildings and vegetation; do not blindly treat it as bare earth.
 - Preserve real drainage patterns and landform continuity: wadis remain depressions and channels, hills/ridges retain their real positions, slopes and relative heights, and known quarries retain their excavated footprints and benches when source imagery supports them.
 - Do not exaggerate vertical relief or invent mountains to make the game look dramatic. Any visual enhancement must be measured, documented and must not change the real identity or relative geometry of the place.
@@ -116,7 +116,7 @@ These are runtime foundations only. The repository does not yet contain the prod
 
 ### Source limitations and shipping gate
 
-- FABDEM V1-2: approximately 30 m bare-earth terrain candidate; CC BY-NC-SA 4.0 is non-commercial/share-alike, so it is **not approved for commercial game redistribution** without a separate licence/permission. See University of Bristol dataset record and paper.
+- FABDEM V1-2: approximately 30 m bare-earth terrain source selected for this private, non-commercial project under CC BY-NC-SA 4.0. Preserve required attribution and ShareAlike terms for adaptations if any are ever shared. Source: https://research-information.bris.ac.uk/en/datasets/fabdem-v1-2/ and https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b4ew3sn/.
 - Copernicus DEM GLO-30: approximately 30 m global DSM; access conditions and redistribution terms must be checked for the exact downloaded product before packaging.
 - OpenStreetMap: use the Sudan extract for roads, named places, buildings, boundaries and feature tags; comply with ODbL attribution/share-alike obligations and review derivative database obligations before release.
 - Sentinel imagery is a reference/interpretation source only unless its exact product licence and derivative-texture use are cleared.
@@ -125,3 +125,34 @@ These are runtime foundations only. The repository does not yet contain the prod
 ## Scale and realism
 
 Do not select a world size or travel compression from prototype chunk dimensions. Preserve real relative distances and the real layout of settlements, roads and industrial sites. The 256 m chunk size is an internal prototype value, not a statement about final map scale or geographic accuracy.
+
+
+## Owner clarification: personal non-commercial use
+
+**Owner decision (2026-12-12):** Heavy Haulers is a private personal game and will not be used commercially. Do not block the terrain pipeline on commercial licensing. Use FABDEM V1-2 under its published CC BY-NC-SA 4.0 terms, retain attribution and observe ShareAlike if an adapted dataset is ever shared. This clarification does not remove the need to preserve source provenance or respect third-party data terms.
+
+## First GIS acquisition package
+
+The first elevation bundle is **N10E030-N20E040_FABDEM_V1-2.zip** from the University of Bristol FABDEM V1-2 repository. It is the 10° × 10° bundle containing the four one-degree tiles needed by the approved acquisition envelope:
+
+- `N17E033_FABDEM_V1-2.tif`
+- `N17E034_FABDEM_V1-2.tif`
+- `N18E033_FABDEM_V1-2.tif`
+- `N18E034_FABDEM_V1-2.tif`
+
+The bundle is large (approximately 1.76 GB); extract only these four GeoTIFF members, mosaic them without changing their native grid, then crop to 33.65–34.15° E and 17.45–18.02° N. Do not resample or vertically exaggerate the source DEM during acquisition. Record the actual raster metadata and nodata handling in the generated provenance file.
+
+For vector data, use the public Geofabrik Sudan PBF extract (not the internal contributor-metadata extract). Clip the extract to the acquisition envelope while retaining complete ways/relations, then convert the clipped PBF to GeoPackage with the GDAL OSM driver. Preserve the OSM feature IDs and name/tag fields, including Arabic and English variants. The public Geofabrik extract is updated frequently; record its exact retrieval date and checksum in the provenance output rather than hardcoding a snapshot date.
+
+Reproducible acquisition entry point:
+- Script: `Tools/GIS/prepare_atbara_region.py`
+- Working/download/output directory: `Temp/AtbaraGIS/` (ignored by Git; source rasters and extracts are not committed to the Unity repository).
+- Required command-line tools: `osmium` (for complete-way PBF extraction) and GDAL utilities `ogr2ogr`, `gdalbuildvrt`, `gdal_translate`.
+- Outputs: clipped OSM GeoPackage, cropped FABDEM GeoTIFF, and a JSON provenance manifest.
+- The rectangular crop remains an acquisition boundary only. Derive the final connected gameplay polygon later from verified roads, settlements and industrial catchments; do not treat the crop rectangle as the final playable-region boundary.
+
+Sources:
+- FABDEM V1-2 data and tile bundle index: https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b4ew3sn/
+- FABDEM V1-2 dataset record and licence: https://research-information.bris.ac.uk/en/datasets/fabdem-v1-2/
+- Public Geofabrik Sudan extract: https://download.geofabrik.de/africa/sudan.html
+- Geofabrik OSM data and ODbL terms: https://www.geofabrik.de/en/data/download.html
