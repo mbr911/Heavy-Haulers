@@ -95,6 +95,15 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void FuelRequestAndCareerServiceErrorsHaveArabicTranslations()
+        {
+            Assert.IsTrue(PlayerTextLocalization.SetLanguage(PlayerInterfaceLanguage.Arabic, out string error), error);
+            Assert.AreEqual("المطلوب: 18.5 لتر", PlayerTextLocalization.Resolve("Requested: {0} L", "18.5"));
+            Assert.AreEqual("تعذر تحميل المسيرة: نظام حفظ المسيرة غير متاح.",
+                PlayerTextLocalization.Resolve("Could not load career: {0}", "CompanySaveSystem is unavailable."));
+        }
+
+        [Test]
         public void GarageRowsTranslateStateLabelsWithoutTranslatingTruckNames()
         {
             Assert.IsTrue(PlayerTextLocalization.SetLanguage(PlayerInterfaceLanguage.Arabic, out string error), error);
