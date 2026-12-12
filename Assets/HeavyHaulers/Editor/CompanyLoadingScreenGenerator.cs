@@ -94,6 +94,8 @@ namespace HeavyHaulers.Editor
                 FindObjectsInactive.Include));
             Set(instanceData, "garageSpawnService", Object.FindAnyObjectByType<TruckGarageSpawnService>(
                 FindObjectsInactive.Include));
+            Set(instanceData, "screenRouter", Object.FindAnyObjectByType<CompanyCareerScreenRouter>(
+                FindObjectsInactive.Include));
             instanceData.ApplyModifiedProperties();
 
             instance.transform.SetAsLastSibling();
