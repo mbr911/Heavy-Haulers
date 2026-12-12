@@ -47,7 +47,9 @@ Create one persistent first-playable scene containing:
 - `CompanyCareerBootstrap` with explicit new-career configuration and save loading.
 - `CompanySaveSystem` and the company/business runtime bootstrap services.
 - The active owned-truck spawn service and a selected production truck prefab.
-- The world region/chunk catalog and `WorldChunkStreamer`, focused on the active truck.
+- A `WorldMapCatalog` containing the Atbara launch `WorldMapDefinition`, backed by a complete `WorldContentValidationProfile`.
+- A `WorldMapRuntimeLoader` configured with the active truck transform; it configures the existing `WorldChunkStreamer` with the selected map's chunk/region catalogs and local origin.
+- The `WorldChunkStreamer`, focused on the active truck and using the same map coordinate origin.
 - The navigation/road-network services and the driving HUD/minimap binders.
 - The company career screen router and the generated UI roots.
 
