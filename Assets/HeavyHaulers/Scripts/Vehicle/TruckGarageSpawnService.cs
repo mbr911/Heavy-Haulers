@@ -56,12 +56,16 @@ namespace HeavyHaulers.Vehicle
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && !SaveCareerStateNow(out string error) && !string.IsNullOrEmpty(error))
+            if (!paused || companySave == null || !companySave.IsInitialized)
+                return;
+            if (!SaveCareerStateNow(out string error) && !string.IsNullOrEmpty(error))
                 Debug.LogError("[Garage] Could not persist the active truck while pausing: " + error, this);
         }
 
         private void OnApplicationQuit()
         {
+            if (companySave == null || !companySave.IsInitialized)
+                return;
             if (!SaveCareerStateNow(out string error) && !string.IsNullOrEmpty(error))
                 Debug.LogError("[Garage] Could not persist the active truck on quit: " + error, this);
         }
