@@ -29,6 +29,12 @@ Additional cities and fleets, advanced company staffing/accounting, rescue/winch
 - The first player journey is authored as: new/continue career → hub → contracts → loading zone and 3 m3 sand load → drive to the assigned delivery zone → tip payload → reward and receipt. It still requires a Unity Editor generation pass and a single end-to-end verification before it can be called playable or release-ready.
 - The MVP navigation authoring starts with a sand-supplier destination and switches to the delivery-site destination once the accepted contract load is complete. It uses terrain-aware off-road route planning rather than a complete connected Atbara road graph, and still needs in-editor and device verification.
 
+## Mobile driving HUD
+
+The generated MVP driving HUD now uses a finger-rotated virtual steering wheel rather than a narrow horizontal steering slider. The wheel binds to whichever truck is active and clears stale touch state when the active truck changes or the app loses focus. Throttle, service brake, and manual-only clutch remain separate touch pedals; gearbox, camera, parking brake, dump-body controls, telemetry, and minimap remain part of the same driving HUD.
+
+The driving HUD also registers its controls with the persistent layout customizer. The Settings screen creates the layout editor when the generated HUD profile is present, allowing the player to move, resize, adjust opacity where supported, save, and reset the touch layout. Layout values are stored locally with PlayerPrefs and do not alter truck physics or vehicle specifications.
+
 ## First PC session — exact handoff
 
 Use the repository's pinned Unity Editor version from `ProjectSettings/ProjectVersion.txt` (Unity 6000.6.0f1). The first session should be limited to generating the one MVP scene; do not run the individual screen-generation menu items because the release generator already creates and connects the complete UI set.
