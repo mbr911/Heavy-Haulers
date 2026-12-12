@@ -65,9 +65,12 @@ def inspect_dem(path: Path, manifest: dict) -> dict:
     origin_x, origin_y, _ = transform_srs.TransformPoint(
         origin["longitude"], origin["latitude"]
     )
-    inverse = gdal.InvGeoTransform(transform)
-    pixel = gdal.ApplyGeoTransform(inverse, origin_x, origin_y)
-    sample_x, sample_y = int(pixel[0]), int(pixel[1])
+    if abs(transform[2]) > 1e-12 or abs(transform[4]) > 1e-12:
+        raise RuntimeError("Rotated DEM grids are not supported by this origin sampler.")
+    if transform[1] == 0 or transform[5] == 0:
+        raise RuntimeError("The DEM geotransform has an invalid pixel size.")
+    sample_x = int((origin_x - transform[0]) / transform[1])
+    sample_y = int((origin_y - transform[3]) / transform[5])
     if not (0 <= sample_x < dataset.RasterXSize and 0 <= sample_y < dataset.RasterYSize):
         raise RuntimeError("The provisional geographic origin falls outside the DEM.")
     sample = band.ReadAsArray(sample_x, sample_y, 1, 1)
