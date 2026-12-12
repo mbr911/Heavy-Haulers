@@ -19,6 +19,8 @@ namespace HeavyHaulers.Vehicle
         private readonly Dictionary<TruckVehicleController, int> trucksInZone =
             new Dictionary<TruckVehicleController, int>();
 
+        public CompanySaveSystem CompanySave => companySave;
+
         public long EngineRepairCostPerFullWearFundUnits
         {
             get
@@ -219,6 +221,18 @@ namespace HeavyHaulers.Vehicle
                         error += " Vehicle-state rollback warning: " + rollbackError;
                     return false;
                 }
+            }
+
+            if (!companySave.TryRecordTruckMaintenance(
+                companySave.ActiveTruckOwnershipId,
+                repairEngine,
+                repairClutch,
+                previousEngineWear,
+                previousClutchWear,
+                payment,
+                out string historyError))
+            {
+                Debug.LogWarning("[Maintenance] Service completed, but its history could not be saved: " + historyError, this);
             }
 
             totalCostFundUnits = payment;
