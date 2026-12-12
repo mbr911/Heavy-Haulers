@@ -123,6 +123,8 @@ def validate_source_wiring() -> None:
             "WheelVisualSync does not contain multi-LOD binding support.")
     require("wheelVisualRootsByLod" in installer and 'FindProperty("wheelBindings")' in installer,
             "Candidate installer does not cache and bind wheel visuals across LODs.")
+    require("tevyBarrelAnchorsByPair" in installer and "tevyRodAnchorsByPair" in installer,
+            "Candidate installer does not cache Tevy hydraulic anchors before shared LOD reparenting.")
     require("WheelVisualBinding[] bindings" in validator and "visualRoots.Length != 3" in validator,
             "Candidate rig validator does not require all three wheel visual LODs.")
 
