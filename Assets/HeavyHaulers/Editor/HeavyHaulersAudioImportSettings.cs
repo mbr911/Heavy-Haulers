@@ -1,0 +1,35 @@
+#if UNITY_EDITOR
+using UnityEditor;
+
+namespace HeavyHaulers.Editor
+{
+    /// <summary>
+    /// Applies mobile-friendly compression only to curated runtime audio.
+    /// Original source recordings are kept untouched in the Source folder.
+    /// </summary>
+    public sealed class HeavyHaulersAudioImportSettings : AssetPostprocessor
+    {
+        private void OnPreprocessAudio()
+        {
+            if (assetPath == null ||
+                !assetPath.Replace('\\\\', '/').Contains("/HeavyHaulers/Audio/Runtime/"))
+                return;
+
+            AudioImporter importer = (AudioImporter)assetImporter;
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            settings.loadType = AudioClipLoadType.CompressedInMemory;
+            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.quality = 0.68f;
+            settings.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
+            settings.sampleRateOverride = 32000;
+            importer.defaultSampleSettings = settings;
+            importer.loadInBackground = true;
+            importer.preloadAudioData = true;
+
+            string normalizedPath = assetPath.Replace('\\\\', '/');
+            if (normalizedPath.Contains("/Spatial/") || normalizedPath.Contains("/OneShots/"))
+                importer.forceToMono = true;
+        }
+    }
+}
+#endif
