@@ -9,7 +9,7 @@ Atbara world data is split into geographic reference, terrain chunks, regions, n
 - Use one WorldGeographicReference for the whole Atbara world.
 - The horizontal CRS is WGS84 / UTM zone 36N (EPSG:32636).
 - Unity X is easting, Y is elevation relative to the configured origin, and Z is northing.
-- Set the production origin and vertical elevation from the completed GIS manifest. The current geographic-reference defaults are placeholders only.
+- The GIS manifest records EPSG:4326 source coordinates, EPSG:32636 runtime projection and a provisional centre point. Confirm the final polygon, document the chosen origin, and sample its vertical elevation from the cropped FABDEM raster; never assume zero elevation. The current geographic-reference defaults are placeholders only.
 - FABDEM elevation data uses EGM2008. Do not combine elevations from other vertical datums without an explicit conversion.
 
 ## Catalog responsibilities
