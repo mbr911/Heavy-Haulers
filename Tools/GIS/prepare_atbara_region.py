@@ -193,6 +193,26 @@ def main() -> int:
         "region": "Atbara–Ad-Damar–Abu Saffar, River Nile State, Sudan",
         "acquisition_bounds_wgs84": BOUNDS,
         "bounds_are_final_playable_polygon": False,
+        "coordinate_reference": {
+            "source_horizontal_crs": "EPSG:4326",
+            "runtime_horizontal_crs": "EPSG:32636",
+            "runtime_projection": "WGS 84 / UTM zone 36N",
+            "utm_zone": 36,
+            "hemisphere": "north",
+            "unity_axis_mapping": {
+                "x": "projected easting metres",
+                "y": "elevation metres relative to the production origin",
+                "z": "projected northing metres",
+            },
+            "recommended_origin_wgs84": {
+                "latitude": 17.735,
+                "longitude": 33.9,
+                "status": "provisional acquisition-envelope centre; replace only if the final connected playable polygon requires a better documented origin",
+            },
+            "origin_elevation_metres": None,
+            "origin_elevation_status": "must be sampled from the cropped FABDEM raster at the selected origin during GIS import; do not assume zero elevation",
+            "vertical_datum": "EGM2008 (EPSG:3855)",
+        },
         "osm": {
             "source": OSM_URL,
             "source_license": "Open Database License 1.0 (ODbL)",
