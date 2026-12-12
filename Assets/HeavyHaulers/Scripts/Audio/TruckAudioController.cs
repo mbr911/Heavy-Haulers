@@ -65,6 +65,7 @@ namespace HeavyHaulers.Audio
             previousGear = truck.CurrentGear;
             EnsureSource(ref engineSource, "Engine Audio");
             EnsureSource(ref engineLoadSource, "Engine Load Audio");
+            engineLoadSource.volume = 0f;
             EnsureSource(ref rollingSource, "Tyre Audio");
             EnsureSource(ref effectsSource, "Truck Effects Audio");
             EnsureSource(ref hydraulicSource, "Hydraulic Audio");
@@ -148,8 +149,10 @@ namespace HeavyHaulers.Audio
                 rollingSource.clip = selected;
                 if (selected != null) rollingSource.Play();
             }
+            float rollingSpeed = Mathf.Clamp01(truck.SpeedKph / 35f);
+            rollingSource.pitch = Mathf.Lerp(0.88f, 1.24f, rollingSpeed);
             rollingSource.volume = selected == null ? 0f :
-                Mathf.Clamp01(truck.SpeedKph / 35f) * 0.65f * AudioCategoryPreferences.GetVolume(AudioCategory.Effects);
+                rollingSpeed * 0.65f * AudioCategoryPreferences.GetVolume(AudioCategory.Effects);
             if (selected != null && !rollingSource.isPlaying) rollingSource.Play();
         }
 

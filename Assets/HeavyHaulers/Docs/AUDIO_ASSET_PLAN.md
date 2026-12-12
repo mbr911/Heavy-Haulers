@@ -18,23 +18,23 @@ The Atbara opening release must not ship as a silent driving simulator. Audio is
 | Material handling | Sand loading, aggregate loading and granular unloading | Triggered by station and discharge events |
 | Horn | Heavy truck horn | Driver input |
 
-## Implemented runtime hooks (code committed; clips still unassigned)
+## Implemented runtime audio wiring (source files and authoring code committed; Unity scene generation pending)
 
-- Truck engine loop and RPM pitch / speed-linked gain.
+- Recorded heavy-diesel idle and loaded-engine loops crossfade using live RPM, throttle and road-speed telemetry; a recorded truck-diesel start cue plays when the truck instance starts.
 - Rolling loop selection from the dominant contacted wheel surface: asphalt, compacted dirt, loose sand, gravel and mud (with dirt fallback clips).
-- Gear-shift, pneumatic brake application transition, handbrake and horn one-shot hooks.
+- Pneumatic air-brake release / stop burst, handbrake and horn one-shot hooks. A matching recorded gearbox/clutch cue is still missing.
 - Dump-body hydraulic loop follows actual pivot movement while raising or lowering.
 - Material-discharge one-shots are selected by sand, aggregate, concrete or mortar and rate-limited so the fixed-step payload event cannot spam dozens of sounds per second.
-- Loading loop and loading-complete one-shot hooks; delivery-complete confirmation hook.
+- Material-loading machine loop and loading-complete / delivery-complete event hooks; the loading loop is currently a generic machine recording.
 - Persistent independent engine, effects and ambience volume preferences; settings generator creates separate sliders.
 - World ambience layers can now be placed at local world emitters rather than all originating at the service object's origin.
 - `HeavyHaulersAudioImportSettings` applies 32 kHz Vorbis compressed-in-memory import defaults to curated files under `Audio/Runtime`, with mono conversion for `Spatial` and `OneShots` folders; source recordings remain untouched.
 
-These are code hooks only. No imported audio clip is assigned or shipped yet; the first Unity authoring pass must assign the acquired clips and configure emitter positions.
+Recorded MP3/OGG files are committed and the Atbara authoring generator assigns them to the starter truck, loading station and five world ambience emitters. The Unity scene has not been generated and no build, audio import validation or device playback test has been run yet.
 
 ## Atbara world ambience
 
-- Town bed: distant Sudanese town traffic, diffuse human activity and occasional distant horns.
+- Town bed: current low-volume traffic and human ambience placeholders are sourced from Delhi recordings; replace with Sudan/Atbara recordings when suitable CC0 material is acquired.
 - Road traffic: individual vehicles passing with spatial movement, not a constant loud loop.
 - Construction site: workers at a distance, tools, metal impacts, reversing warning beeps and machinery.
 - Quarry / stockpile: loader or conveyor motor, aggregate movement and falling sand/gravel.

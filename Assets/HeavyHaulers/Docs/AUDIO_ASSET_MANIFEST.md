@@ -2,7 +2,7 @@
 
 ## Shipping status
 
-No external audio recordings have been imported into this repository yet. Runtime audio controllers and event hooks are committed, but all clip references remain unassigned until licensed source files are acquired and imported through Unity.
+Licensed audio files are committed under `Assets/HeavyHaulers/Audio/Runtime/`, and the Atbara editor authoring generator assigns the acquired clips to the starter truck, loading station and world ambience emitters. Unity has not yet run the generator or imported/played the clips in a scene, so runtime playback remains unverified.
 
 Do not mark an audio layer complete merely because its controller exists.
 
@@ -38,15 +38,16 @@ Upstream catalogue: https://github.com/Robj1925/free-sfx-library/blob/main/CATAL
 License notes: https://github.com/Robj1925/free-sfx-library/blob/main/LICENSE-NOTES.md  
 License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
 
-The runtime authoring now assigns the engine loop/start/rev/horn clips, the material-loading machine loop, and the construction/wind ambience emitters. Unity import metadata is generated when the authoring workflow refreshes the AssetDatabase; the existing audio import postprocessor applies mobile compression defaults.
+The initial generic OGG engine and wind clips remain in the repository as unused alternatives. The current authoring mapping instead uses the recorded heavy-diesel idle/load/start clips, pneumatic brake cues, dirt/gravel/mud driving beds, and five world ambience layers. The material-loading station uses the generic machine loop. Unity import metadata is generated when the authoring workflow refreshes the AssetDatabase; the audio import postprocessor applies 32 kHz Vorbis compressed-in-memory settings and mono conversion for spatial vehicle/effect files.
 
 ## Remaining production audio gaps
 
-These imported clips establish a functioning first audio pass, but do not complete the target soundscape. Continue sourcing genuine recordings for:
-- Heavy diesel truck idle, starter, RPM/load acceleration and exhaust under load.
-- Pneumatic air-brake release, transmission/clutch, suspension and tyre/road surface loops.
-- Dump-body hydraulics and distinct sand/gravel/concrete discharge.
-- Atbara-like street traffic, people/workers, birds and distant site activity.
+These recordings establish a functioning first audio pass, but do not complete the target soundscape. Continue sourcing and wiring:
+- Engine shutdown, more RPM/load bands and a matching DAF-era gearbox/clutch recording.
+- Asphalt rolling, suspension/chassis impacts and more accurate pneumatic compressor / parking-brake recordings.
+- Dump-body hydraulic pump/cylinder movement and distinct sand/gravel/concrete discharge.
+- Atbara/Sudan-specific traffic and Arabic worker voices. Current distant traffic is a Delhi street recording and the low-level people bed contains Hindi speech; both are temporary ambience placeholders, not local recordings.
+- Birds and site-specific quarry / workshop machinery.
 
 Do not describe generic game SFX as recorded DAF / heavy-truck audio.
 
