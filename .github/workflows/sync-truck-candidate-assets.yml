@@ -61,6 +61,58 @@ jobs:
           cp conversion-report.json model-manifest.json SHA256SUMS.txt "${GITHUB_WORKSPACE}/${ROOT}/Shared/"
 
           cd "${GITHUB_WORKSPACE}"
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          root = Path("Assets/HeavyHaulers/Vehicles/ExternalCandidates")
+          folders = [root, root / "Tevy", root / "Tevy" / "Models", root / "Vinish", root / "Vinish" / "Models", root / "Shared"]
+
+          def stable_guid(path):
+              return hashlib.sha256(("HeavyHaulers:" + path.as_posix()).encode("utf-8")).hexdigest()[:32]
+
+          folder_template = """fileFormatVersion: 2
+          guid: {guid}
+          folderAsset: yes
+          DefaultImporter:
+            externalObjects: {}
+            userData:
+            assetBundleName:
+            assetBundleVariant:
+          """
+          model_template = """fileFormatVersion: 2
+          guid: {guid}
+          ModelImporter:
+            serializedVersion: 22200
+            useFileScale: 1
+            fileScale: 1
+            materialImportMode: 1
+            materialSearch: 1
+            materialLocation: 1
+          """
+          text_template = """fileFormatVersion: 2
+          guid: {guid}
+          TextScriptImporter:
+            externalObjects: {}
+            userData:
+            assetBundleName:
+            assetBundleVariant:
+          """
+
+          for folder in folders:
+              meta = Path(str(folder) + ".meta")
+              if not meta.exists():
+                  meta.write_text(folder_template.format(guid=stable_guid(folder)), encoding="utf-8")
+
+          for asset in sorted(root.rglob("*")):
+              if not asset.is_file() or asset.name.endswith(".meta"):
+                  continue
+              meta = Path(str(asset) + ".meta")
+              if meta.exists():
+                  continue
+              template = model_template if asset.suffix.lower() == ".fbx" else text_template
+              meta.write_text(template.format(guid=stable_guid(asset)), encoding="utf-8")
+          PY
           find "${ROOT}" -type f -printf "%p %s bytes\n" | sort
 
       - name: Commit candidate assets to chatgpt-edits
