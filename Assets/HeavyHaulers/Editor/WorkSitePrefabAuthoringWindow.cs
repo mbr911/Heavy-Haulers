@@ -137,6 +137,7 @@ namespace HeavyHaulers.Editor
 
             if (acceptsDeliveries)
             {
+                root.AddComponent<WorkSiteConstructionProgress>();
                 ContractDeliveryZone zone = root.AddComponent<ContractDeliveryZone>();
                 SetSerializedValue(zone, "deliverySiteId", siteId);
                 SetSerializedValue(zone, "workSiteIdentity", identity);
