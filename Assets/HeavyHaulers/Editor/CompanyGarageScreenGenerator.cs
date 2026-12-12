@@ -106,8 +106,7 @@ namespace HeavyHaulers.Editor
             Set(boundGarage, "offerCatalog", FindGarageOfferCatalog());
             Set(boundGarage, "marketPriceFeed", Object.FindAnyObjectByType<MarketPriceFeedClient>(
                 FindObjectsInactive.Include));
-            Set(boundGarage, "prefabCatalog", Object.FindAnyObjectByType<TruckPrefabCatalog>(
-                FindObjectsInactive.Include));
+            Set(boundGarage, "prefabCatalog", FindTruckPrefabCatalog());
             GameObject spawnPoint = GameObject.Find("GarageSpawnPoint");
             Set(boundGarage, "spawnPoint", spawnPoint != null ? spawnPoint.transform : null);
             boundGarage.ApplyModifiedProperties();
@@ -158,6 +157,15 @@ namespace HeavyHaulers.Editor
                 Debug.LogWarning("[Heavy Haulers] Garage UI is connected, but no GarageSpawnPoint exists. Truck switching and purchases remain unavailable until a valid garage spawn point is assigned.", instance);
             else
                 Debug.Log("[Heavy Haulers] Garage screen generated and connected at " + PrefabPath, instance);
+        }
+
+        private static TruckPrefabCatalog FindTruckPrefabCatalog()
+        {
+            string[] matches = AssetDatabase.FindAssets("t:TruckPrefabCatalog");
+            return matches.Length == 0
+                ? null
+                : AssetDatabase.LoadAssetAtPath<TruckPrefabCatalog>(
+                    AssetDatabase.GUIDToAssetPath(matches[0]));
         }
 
         private static TruckGarageOfferCatalog FindGarageOfferCatalog()
