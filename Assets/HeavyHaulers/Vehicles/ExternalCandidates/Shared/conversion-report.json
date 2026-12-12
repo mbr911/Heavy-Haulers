@@ -12,16 +12,18 @@
       {
         "name": "LOD1",
         "fbx": "dump-truck-v1-lod0_LOD1.fbx",
-        "fbx_bytes": 1009196,
-        "triangles": 23706,
-        "decimate_ratio": 0.5
+        "fbx_bytes": 607836,
+        "triangles": 29436,
+        "source": "official",
+        "textures_transcoded": 4
       },
       {
         "name": "LOD2",
         "fbx": "dump-truck-v1-lod0_LOD2.fbx",
-        "fbx_bytes": 579164,
-        "triangles": 9490,
-        "decimate_ratio": 0.2
+        "fbx_bytes": 233404,
+        "triangles": 6286,
+        "source": "official",
+        "textures_transcoded": 3
       }
     ],
     "status": "converted"
@@ -41,14 +43,16 @@
         "fbx": "tipper-truck_LOD1.fbx",
         "fbx_bytes": 2831068,
         "triangles": 79636,
-        "decimate_ratio": 0.5
+        "decimate_ratio": 0.5,
+        "source": "generated"
       },
       {
         "name": "LOD2",
         "fbx": "tipper-truck_LOD2.fbx",
         "fbx_bytes": 1501948,
         "triangles": 31849,
-        "decimate_ratio": 0.2
+        "decimate_ratio": 0.2,
+        "source": "generated"
       }
     ],
     "status": "converted"
