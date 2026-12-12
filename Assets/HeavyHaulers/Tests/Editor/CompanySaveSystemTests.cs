@@ -556,9 +556,86 @@ namespace HeavyHaulers.Tests
             File.WriteAllText(savePath, legacyJson);
 
             Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error), Is.True, error);
-            Assert.That(loaded.schemaVersion, Is.EqualTo(6));
+            Assert.That(loaded.schemaVersion, Is.EqualTo(7));
             Assert.That(loaded.truckMaintenanceRecords, Is.Empty);
             Assert.That(loaded.ownedTrucks[0].ownershipId, Is.EqualTo("legacy-truck-001"));
+        }
+
+        [Test]
+        public void CompletedContractAtomicallyAddsMaterialToWorkSiteLedgerAndRejectsDuplicateDelivery()
+        {
+            GameObject saveObject = new GameObject("WorkSiteDeliveryLedgerTest");
+            try
+            {
+                CompanySaveSystem save = saveObject.AddComponent<CompanySaveSystem>();
+                SetSaveDirectory(save);
+                Assert.That(save.CreateNewCareer(10000L, "daf-1600-f218", out string createError), Is.True, createError);
+                Assert.That(save.TryAcceptContract("site-sand-001", out string acceptError), Is.True, acceptError);
+                string ownershipId = save.ActiveTruckOwnershipId;
+                Assert.That(save.TrySetOwnedTruckVehicleStateJson(ownershipId, "{}", out string stateError), Is.False,
+                    "Invalid vehicle state must not be used to complete a contract.");
+
+                Assert.That(save.TryRecordActiveContractDelivery(PayloadMaterialType.Sand, 12.5f, out string deliveryError), Is.True, deliveryError);
+                Assert.That(save.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+                    2500L, ownershipId, string.Empty, "atbara-site-01", PayloadMaterialType.Sand, 12.5f,
+                    out string completionError), Is.True, completionError);
+
+                Assert.That(save.TryGetWorkSiteMaterialDelivery(
+                    "atbara-site-01", PayloadMaterialType.Sand, out WorkSiteMaterialDeliverySaveData ledger), Is.True);
+                Assert.That(ledger.deliveredVolumeCubicMetres, Is.EqualTo(12.5f).Within(0.0001f));
+                Assert.That(ledger.completedDeliveryCount, Is.EqualTo(1));
+                Assert.That(save.CompanyFunds, Is.EqualTo(12500L));
+                Assert.That(save.TryAcceptContract("site-sand-002", out string nextAcceptError), Is.True, nextAcceptError);
+                Assert.That(save.TryRecordActiveContractDelivery(PayloadMaterialType.Sand, 7.5f, out string nextDeliveryError), Is.True, nextDeliveryError);
+                Assert.That(save.TryCompleteActiveContractAndSetOwnedTruckVehicleState(
+                    1000L, ownershipId, string.Empty, "atbara-site-01", PayloadMaterialType.Sand, 7.5f,
+                    out string nextCompletionError), Is.True, nextCompletionError);
+                Assert.That(save.TryGetWorkSiteMaterialDelivery(
+                    "atbara-site-01", PayloadMaterialType.Sand, out ledger), Is.True);
+                Assert.That(ledger.deliveredVolumeCubicMetres, Is.EqualTo(20f).Within(0.0001f));
+                Assert.That(ledger.completedDeliveryCount, Is.EqualTo(2));
+
+                CompanySaveSystem reloaded = new GameObject("WorkSiteDeliveryLedgerReload").AddComponent<CompanySaveSystem>();
+                try
+                {
+                    SetSaveDirectory(reloaded);
+                    Assert.That(reloaded.Load(out string loadError), Is.True, loadError);
+                    Assert.That(reloaded.TryGetWorkSiteMaterialDelivery(
+                        "atbara-site-01", PayloadMaterialType.Sand, out ledger), Is.True);
+                    Assert.That(ledger.deliveredVolumeCubicMetres, Is.EqualTo(20f).Within(0.0001f));
+                    Assert.That(ledger.completedDeliveryCount, Is.EqualTo(2));
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(reloaded.gameObject);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(saveObject);
+            }
+        }
+
+        [Test]
+        public void VersionSixCareerSaveMigratesToEmptyWorkSiteDeliveryLedger()
+        {
+            Directory.CreateDirectory(directory);
+            char quote = (char)34;
+            string legacyJson = "{" + quote + "schemaVersion" + quote + ":6,"
+                + quote + "companyFunds" + quote + ":5000,"
+                + quote + "activeTruckOwnershipId" + quote + ":" + quote + "legacy-truck-001" + quote + ","
+                + quote + "ownedTrucks" + quote + ":[{" + quote + "ownershipId" + quote + ":" + quote + "legacy-truck-001" + quote + ","
+                + quote + "truckId" + quote + ":" + quote + "daf-1600-f218" + quote + ","
+                + quote + "acquisitionCost" + quote + ":0}],"
+                + quote + "completedContractIds" + quote + ":[],"
+                + quote + "materialStockpiles" + quote + ":[],"
+                + quote + "truckMaintenanceRecords" + quote + ":[]}";
+            File.WriteAllText(savePath, legacyJson);
+
+            Assert.That(CompanySaveFile.TryLoad(savePath, out CompanyCareerSaveData loaded, out string error), Is.True, error);
+            Assert.That(loaded.schemaVersion, Is.EqualTo(7));
+            Assert.That(loaded.workSiteMaterialDeliveries, Is.Empty);
+            Assert.That(loaded.completedSiteDeliveryContractIds, Is.Empty);
         }
 
         [Test]
