@@ -42,13 +42,13 @@ namespace HeavyHaulers.Editor
             Image pauseBackdrop = pausePanel.gameObject.AddComponent<Image>();
             pauseBackdrop.color = new Color(0.055f, 0.06f, 0.065f, 0.97f);
             Text pauseTitle = CreateText(pausePanel, "PauseTitle", "PAUSED", 38,
-                TextAnchor.MiddleCenter, Accent, new Vector2(0.08f, 0.72f), new Vector2(0.92f, 0.94f));
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.84f), new Vector2(560f, 76f));
             Button resumeButton = CreateButton(pausePanel, "ResumeButton", "RESUME",
-                new Vector2(0.15f, 0.47f), new Vector2(0.85f, 0.64f));
+                new Vector2(0.5f, 0.56f), new Vector2(500f, 100f));
             Button returnButton = CreateButton(pausePanel, "ReturnToHubButton", "RETURN TO COMPANY",
-                new Vector2(0.15f, 0.23f), new Vector2(0.85f, 0.40f));
+                new Vector2(0.5f, 0.32f), new Vector2(500f, 100f));
             Text pauseSaveStatus = CreateText(pausePanel, "SaveStatus", "", 16,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.18f));
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.13f), new Vector2(520f, 40f));
             pausePanel.gameObject.SetActive(false);
             DrivingPauseMenuController pauseController = root.AddComponent<DrivingPauseMenuController>();
             SetObject(pauseController, "pausePanel", pausePanel.gameObject);
