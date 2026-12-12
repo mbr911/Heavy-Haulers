@@ -93,8 +93,11 @@ namespace HeavyHaulers.Audio
 
             float rpm01 = Mathf.InverseLerp(550f, enginePitchRpmRange, truck.EngineRpm);
             engineSource.pitch = Mathf.Lerp(enginePitchRange.x, enginePitchRange.y, rpm01);
-            float speedLoad = Mathf.InverseLerp(0f, 1f, Mathf.Clamp01(truck.SpeedKph / 45f));
-            engineSource.volume = engineLoop == null ? 0f : engineVolume * AudioCategoryPreferences.GetVolume(AudioCategory.Engine) * Mathf.Lerp(0.72f, 1f, speedLoad);
+            float speedLoad = Mathf.Clamp01(truck.SpeedKph / 45f);
+            float engineLoad = Mathf.Clamp01(truck.ThrottleInput * 0.75f + speedLoad * 0.25f);
+            engineSource.volume = engineLoop == null ? 0f : engineVolume *
+                AudioCategoryPreferences.GetVolume(AudioCategory.Engine) *
+                Mathf.Lerp(0.68f, 1f, engineLoad);
             if (engineLoop != null && !engineSource.isPlaying) engineSource.Play();
             if (engineLoop == null && engineSource.isPlaying) engineSource.Stop();
         }
