@@ -75,6 +75,12 @@ namespace HeavyHaulers.World
             EvaluateNow();
         }
 
+        public void SetNetworkAndDestination(RoadNetworkCatalog network, string routeId)
+        {
+            catalog = network;
+            SetDestination(routeId);
+        }
+
         public void SetTruck(Transform truckTransform)
         {
             truck = truckTransform;
