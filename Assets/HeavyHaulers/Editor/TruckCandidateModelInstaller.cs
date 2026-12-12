@@ -186,6 +186,7 @@ namespace HeavyHaulers.Editor
                 throw new FileNotFoundException("The model package checksum manifest is missing.", checksumPath);
 
             string[] lines = File.ReadAllLines(checksumPath);
+            HashSet<string> verifiedFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string line in lines)
             {
                 if (string.IsNullOrWhiteSpace(line)) continue;
@@ -208,7 +209,12 @@ namespace HeavyHaulers.Editor
                 string actualHex = BitConverter.ToString(actual).Replace("-", "").ToLowerInvariant();
                 if (!string.Equals(actualHex, fields[0], StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("SHA-256 verification failed for " + fileName + ".");
+                if (!verifiedFiles.Add(fileName))
+                    throw new InvalidDataException("Duplicate checksum entry for " + fileName + ".");
             }
+
+            if (verifiedFiles.Count != Package.Length - 1)
+                throw new InvalidDataException("The checksum manifest did not verify every required model package file.");
         }
 
         private static void ConfigureModelImporter(string assetPath)
