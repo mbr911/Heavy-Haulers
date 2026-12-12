@@ -255,6 +255,11 @@ namespace HeavyHaulers.Editor
             CompanyLoadingScreenGenerator.Generate();
             CompanyDrivingHudScreenGenerator.Generate();
             SettingsScreenGenerator.Generate();
+
+            // All generated canvases start enabled; normalize the scene to the main menu before saving.
+            var router = Object.FindAnyObjectByType<HeavyHaulers.Vehicle.CompanyCareerScreenRouter>();
+            if (router != null)
+                router.ShowMainMenu();
         }
 
         private static void AddSceneToBuildSettings(string path)
