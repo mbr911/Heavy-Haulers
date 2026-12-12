@@ -78,6 +78,48 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void CareerSaveReassignmentClearsOldDeliverySessionsAndRetryState()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            GameObject truckObject = CreateDeliveryTruck("CareerReassignmentTruck");
+            GameObject nextSaveObject = new GameObject("NextCareerSave");
+            string nextDirectory = Path.Combine(saveDirectory, "next-career");
+            try
+            {
+                CompanySaveSystem currentSave = saveObject.GetComponent<CompanySaveSystem>();
+                CompanySaveSystem nextSave = nextSaveObject.AddComponent<CompanySaveSystem>();
+                SetPrivateField(nextSave, "saveDirectoryOverride", nextDirectory);
+                Assert.IsTrue(nextSave.CreateNewCareer(0L, string.Empty, out string nextSaveError), nextSaveError);
+
+                TruckVehicleController truck = truckObject.GetComponent<TruckVehicleController>();
+                truckObject.GetComponent<TruckWorkshopSystem>().ConfigureCareerSaveSystem(currentSave);
+                Assert.IsTrue(board.RegisterTruckAtDeliverySite(
+                    truck, first.DeliverySiteId, out string registerError), registerError);
+                SetPrivateField(board, "completionRetryRequired", true);
+                SetPrivateField(board, "failedCompletionTruck", truck);
+                SetPrivateField(board, "failedCompletionSiteId", first.DeliverySiteId);
+
+                board.ConfigureCareerSaveSystem(nextSave);
+
+                Assert.IsFalse((bool)typeof(CompanyContractBoard).GetField(
+                    "completionRetryRequired", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board));
+                Assert.IsNull(typeof(CompanyContractBoard).GetField(
+                    "failedCompletionTruck", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board));
+                var sessions = (System.Collections.IDictionary)typeof(CompanyContractBoard).GetField(
+                    "deliverySessions", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board);
+                Assert.AreEqual(0, sessions.Count);
+                Assert.IsNull(board.ActiveContract);
+            }
+            finally
+            {
+                Object.DestroyImmediate(truckObject);
+                Object.DestroyImmediate(nextSaveObject);
+                if (Directory.Exists(nextDirectory))
+                    Directory.Delete(nextDirectory, true);
+            }
+        }
+
+        [Test]
         public void BoardCanCancelSavedContractWhenItsCatalogEntryIsMissing()
         {
             Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
