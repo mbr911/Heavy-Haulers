@@ -100,8 +100,8 @@ These are source-level foundations. They are not evidence of a finished producti
 - [x] Add configurable engine wear, engine torque degradation, clutch wear persistence and a priced engine/clutch maintenance bay.
 - [x] Add a powertrain maintenance UI controller for selecting and pricing engine/clutch wear repair; production Canvas wiring remains pending.
 - [ ] Add tyre/brake/gearbox wear, component faults, scheduled service intervals and full subsystem repair.
-- [ ] Implement employee wages, operating costs and offline job simulation.
-- [ ] Implement employees/AI drivers and offline job simulation with save-safe time progression.
+- [x] Implement employee hiring, active/inactive employment state and daily wage accrual/payment from the gameplay business calendar at source level; Unity validation and persisted calendar/offline progression remain pending.
+- [ ] Implement additional operating costs and employees/AI drivers with save-safe offline job simulation.
 
 ## 4. Physical and content validation
 - [ ] Validate engine torque, gear ratios, shift behaviour, clutch, braking, suspension, tyre grip and fuel consumption per truck.
@@ -124,6 +124,7 @@ These are source-level foundations. They are not evidence of a finished producti
 - Company career/ownership persistence now saves on Android pause, focus loss, low-memory notification and quit (with a short successful-save debounce); ownership-aware prefab spawning exists as source code, but no production prefabs/catalog asset or garage scene is present. Delivery contracts have destination-bound physical unloading and persisted progress in career schema v5, including deferred session retention when a progress flush fails; material stockpiles persist in schema v3; workshop state v6 persists fuel, powertrain wear and payload identity. Unity tests have not been run.
 - Atomic material restock purchasing now updates company funds and stockpile inventory in one save transaction; supplier pricing remains explicit configuration and has no invented default. Contract delivery rejects PlayerPrefs-only preview trucks and requires shared career-save transactions for cargo discharge/progress and completion.
 - A reusable HUD layout customization/persistence controller and editor UI controller now exist at source level; production Canvas event wiring and Android validation are still pending.
+- Company management UI source now includes editable company name, logo key and primary/secondary brand colors with validated backup-backed persistence, plus employee activate/deactivate controls; the actual identity screen, visual brand application and production Canvas wiring remain pending.
 - A garage offer catalog, owned-truck garage UI, contract-board UI, driver telemetry HUD and material supplier restock UI source controllers now exist; their production Canvas/prefab wiring remains pending.
 - The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 now has a verified mobile geometry kit outside the Unity Assets tree: 24 separate parts in each of three LODs (92,071 / 55,349 / 24,796 triangles), 72 OBJ parts, GLB previews, a per-part geometry report and visual part-review sheets. The Unity Editor setup wizard is in the repository and requires a measured overall length; the model is not yet imported or built as a production prefab, and physical scale remains unverified.
