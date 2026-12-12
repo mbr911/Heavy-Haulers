@@ -114,12 +114,25 @@ namespace HeavyHaulers.World
                     double.IsNaN(feature.Latitude) || double.IsInfinity(feature.Latitude) ||
                     double.IsNaN(feature.Longitude) || double.IsInfinity(feature.Longitude))
                     errors.Add("Feature at index " + i + " has invalid coordinates.");
+                if (!double.IsNaN(feature.ElevationMetres) && !double.IsInfinity(feature.ElevationMetres))
+                {
+                    // Elevation may be negative; only non-finite values are invalid.
+                }
+                else
+                    errors.Add("Feature at index " + i + " has invalid elevation.");
+
+                if (!Enum.IsDefined(typeof(WorldFeatureKind), feature.Kind))
+                    errors.Add("Feature at index " + i + " has an unknown feature kind.");
+                if (!Enum.IsDefined(typeof(WorldFeatureConfidence), feature.Confidence))
+                    errors.Add("Feature at index " + i + " has an unknown confidence value.");
                 if (string.IsNullOrWhiteSpace(feature.SourceLicence))
                     errors.Add("Feature at index " + i + " has no source licence.");
                 if (string.IsNullOrWhiteSpace(feature.SourceUrl))
                     errors.Add("Feature at index " + i + " has no source URL.");
+                if (string.IsNullOrWhiteSpace(feature.RetrievalDateIso))
+                    errors.Add("Feature at index " + i + " has no retrieval date.");
 
-                string key = feature.SourceDataset + ":" + feature.SourceId;
+                string key = feature.SourceDataset + "\\u001f" + feature.SourceId;
                 if (!sourceKeys.Add(key))
                     errors.Add("Duplicate source feature key: " + key + ".");
             }
