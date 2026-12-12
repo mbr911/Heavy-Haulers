@@ -453,6 +453,8 @@ namespace HeavyHaulers.Editor
                 TruckDumpBodyController dumpController = root.AddComponent<TruckDumpBodyController>();
                 SerializedObject dumpControllerSerialized = new SerializedObject(dumpController);
                 dumpControllerSerialized.FindProperty("dumpBodyPivot").objectReferenceValue = dumpPivot;
+                // Both imported models face Unity +Z; the body front must rotate upward around negative X.
+                dumpControllerSerialized.FindProperty("localRotationAxis").vector3Value = Vector3.left;
                 dumpControllerSerialized.ApplyModifiedPropertiesWithoutUndo();
 
                 if (index == 0)
