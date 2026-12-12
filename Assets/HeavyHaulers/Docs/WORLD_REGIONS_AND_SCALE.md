@@ -145,6 +145,8 @@ The bundle is large (approximately 1.76 GB); extract only these four GeoTIFF mem
 For vector data, use the public Geofabrik Sudan PBF extract (not the internal contributor-metadata extract). Clip the extract to the acquisition envelope while retaining complete ways/relations, then convert the clipped PBF to GeoPackage with the GDAL OSM driver. Preserve the OSM feature IDs and name/tag fields, including Arabic and English variants. The public Geofabrik extract is updated frequently; record its exact retrieval date and checksum in the provenance output rather than hardcoding a snapshot date.
 
 Reproducible acquisition entry point:
+- One-session Windows handoff: `Tools/GIS/ATBARA_GIS_WINDOWS_HANDOFF.md`
+- One-click launcher: `Tools/GIS/Run_Atbara_GIS_Acquisition.bat`
 - Script: `Tools/GIS/prepare_atbara_region.py`
 - Working/download/output directory: `Temp/AtbaraGIS/` (ignored by Git; source rasters and extracts are not committed to the Unity repository).
 - Required command-line tools: `osmium` (for complete-way PBF extraction) and GDAL utilities `ogr2ogr`, `gdalbuildvrt`, `gdal_translate`.
