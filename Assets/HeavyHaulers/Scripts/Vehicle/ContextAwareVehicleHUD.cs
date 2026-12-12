@@ -93,31 +93,27 @@ namespace HeavyHaulers.Vehicle
             bool relevant = configured &&
                 (dumpBody.IsRaisedOrRaising || dumpBody.RemainingPayloadVolumeCubicMetres > 0.001f);
 
-            string reason = string.Empty;
-            bool canRaise = relevant && dumpBody.IsLowered &&
-                dumpBody.CanBeginRaise(out reason);
-            // Hide dump-body controls while the vehicle exceeds the existing stationary-speed threshold.
             bool stopped = vehicle.SpeedKph <= Mathf.Max(0f, stationarySpeedKph);
-            bool showRaise = relevant && stopped && dumpBody.IsLowered;
-            bool showLower = relevant && stopped && !dumpBody.IsLowered;
+            bool showRaise = relevant && dumpBody.IsLowered;
+            bool showLower = relevant && !dumpBody.IsLowered;
+            string reason = string.Empty;
             string lowerReason = string.Empty;
-            bool canLower = showLower && dumpBody.CanBeginLower(out lowerReason);
+            bool canRaise = showRaise && stopped && dumpBody.CanBeginRaise(out reason);
+            bool canLower = showLower && stopped && dumpBody.CanBeginLower(out lowerReason);
 
             SetButton(raiseDumpBodyButton, showRaise, canRaise);
             SetButton(lowerDumpBodyButton, showLower, canLower);
 
-            if (!showRaise)
+            if (!showRaise && !showLower)
                 SetText(dumpBodyAvailabilityText, string.Empty);
-            else if (canRaise)
-                SetText(dumpBodyAvailabilityText, string.Empty);
-            else
-            {
-                dumpBody.CanBeginRaise(out reason);
+            else if (!stopped)
+                SetText(dumpBodyAvailabilityText, "Stop the truck before operating the dump body.");
+            else if (showRaise && !canRaise)
                 SetText(dumpBodyAvailabilityText, reason);
-            }
-
-            if (showLower && !canLower)
+            else if (showLower && !canLower)
                 SetText(dumpBodyAvailabilityText, lowerReason);
+            else
+                SetText(dumpBodyAvailabilityText, string.Empty);
         }
 
         private void RefreshParkingBrakeControl()
