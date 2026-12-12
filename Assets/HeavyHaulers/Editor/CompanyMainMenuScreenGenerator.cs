@@ -139,6 +139,7 @@ namespace HeavyHaulers.Editor
             {
                 SerializedObject menuData = new SerializedObject(menuController);
                 Set(menuData, "companySave", careerSave);
+                Set(menuData, "careerBootstrap", Object.FindAnyObjectByType<CompanyCareerBootstrap>());
                 menuData.ApplyModifiedProperties();
             }
 
@@ -174,6 +175,9 @@ namespace HeavyHaulers.Editor
                 }
             }
             routerData.ApplyModifiedProperties();
+            SerializedObject finalMenuData = new SerializedObject(menuController);
+            Set(finalMenuData, "screenRouter", router);
+            finalMenuData.ApplyModifiedProperties();
             if (createdRouter)
                 router.gameObject.SetActive(true);
 
