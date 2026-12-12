@@ -635,3 +635,5 @@ Key,Arabic,English
 "The selected HUD control is not configured.","الزر المحدد ما متجهّز.","The selected HUD control is not configured."
 "HUD layout saved.","تم حفظ تخطيط الأزرار.","HUD layout saved."
 "Saved HUD layout cleared. Default scene positions restored.","تمت استعادة مواضع الأزرار الافتراضية.","Saved HUD layout cleared. Default scene positions restored."
+"settings.feedback.frame_rate_saved","تم حفظ معدل الإطارات.","Frame-rate limit saved."
+"settings.feedback.frame_rate_unavailable","إعداد معدل الإطارات غير متاح حالياً.","Frame-rate control is currently unavailable."
