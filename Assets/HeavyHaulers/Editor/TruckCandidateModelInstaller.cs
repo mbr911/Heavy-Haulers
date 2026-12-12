@@ -335,6 +335,22 @@ namespace HeavyHaulers.Editor
                 if (frontAxleCenter.z <= rearAxleCenter.z)
                     throw new InvalidOperationException("The normalized model does not place its front axle ahead of its rear axle on +Z.");
 
+                // Cache all LOD wheel transforms before moving shared articulation/tailgate parts between LOD roots.
+                Transform[][] wheelVisualRootsByLod = new Transform[wheels.Count][];
+                for (int wheelIndex = 0; wheelIndex < wheels.Count; wheelIndex++)
+                {
+                    wheelVisualRootsByLod[wheelIndex] = new Transform[modelInstances.Length];
+                    wheelVisualRootsByLod[wheelIndex][0] = wheels[wheelIndex];
+                    for (int lod = 1; lod < modelInstances.Length; lod++)
+                    {
+                        Transform lodWheel = FindNamedTransform(modelInstances[lod].transform, wheels[wheelIndex].name);
+                        if (lodWheel == null)
+                            throw new InvalidOperationException(
+                                "Wheel visual " + wheels[wheelIndex].name + " is missing from LOD" + lod + ".");
+                        wheelVisualRootsByLod[wheelIndex][lod] = lodWheel;
+                    }
+                }
+
                 Transform dumpBody = FindDumpBodyRoot(modelInstance.transform);
                 if (dumpBody == null)
                     throw new InvalidOperationException("No named dump-body root (Bed/bed/tipper) was found.");
@@ -451,13 +467,8 @@ namespace HeavyHaulers.Editor
                     SerializedProperty visualRoots = binding.FindPropertyRelative("visualRoots");
                     visualRoots.arraySize = modelInstances.Length;
                     for (int lod = 0; lod < modelInstances.Length; lod++)
-                    {
-                        Transform lodWheel = FindNamedTransform(modelInstances[lod].transform, wheels[wheelIndex].name);
-                        if (lodWheel == null)
-                            throw new InvalidOperationException(
-                                "Wheel visual " + wheels[wheelIndex].name + " is missing from LOD" + lod + ".");
-                        visualRoots.GetArrayElementAtIndex(lod).objectReferenceValue = lodWheel;
-                    }
+                        visualRoots.GetArrayElementAtIndex(lod).objectReferenceValue =
+                            wheelVisualRootsByLod[wheelIndex][lod];
                 }
                 wheelSyncSerialized.ApplyModifiedPropertiesWithoutUndo();
 
