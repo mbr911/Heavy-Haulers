@@ -24,6 +24,7 @@ The clean conversion artifact contains only the two FBX files and conversion rep
    - `Vinish/Prefabs/Vinish_Visual.prefab`
 8. It normalizes the source front direction to Unity +Z using the named front/rear wheel pairs.
 9. It creates one disabled `WheelCollider` anchor per wheel end, groups wheel transforms into three Tevy or four Vinish axles, and stores named dump-body/hydraulic/steering references in `TruckCandidateModelMarker` and `TruckCandidateRigDescriptor`.
+10. Run **Heavy Haulers → Assets → Validate Tevy and Vinish Rig Scaffolds** to generate a structural report after import.
 
 The permanent release is hosted in the public model-review repository. The importer does not require the owner to manually download, rename or copy model files.
 
@@ -54,7 +55,7 @@ Coordinates below are from the source GLB scene before FBX axis conversion. The 
 - FBX conversion and successful non-empty output checks.
 - A clean, FBX-only conversion artifact.
 - A Blender-generated model manifest for source hierarchy, transforms, dimensions, mesh counts and material slots.
-- Unity Editor installer source and candidate metadata/rig descriptor components.
+- Unity Editor installer, candidate metadata/rig descriptor components and a candidate scaffold validator.
 - Automatic candidate prefab creation, forward-axis normalization, wheel-anchor generation, axle grouping and dump-body pivot setup.
 
 ## What is intentionally not fabricated
