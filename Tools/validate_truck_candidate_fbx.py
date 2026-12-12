@@ -76,6 +76,7 @@ def mesh_triangles(objects):
 
 def validate_candidate(name, config):
     results = []
+    base_mesh_layout = None
     report_entry = next(
         entry for entry in REPORT
         if entry["fbx"] == Path(config["files"][0]).name
@@ -130,6 +131,19 @@ def validate_candidate(name, config):
 
         require(not bpy.data.actions and not any(obj.animation_data for obj in objects),
                 f"{name} LOD{lod_index}: unexpected baked animation data.")
+
+        mesh_layout = {
+            canonical(obj.name): len(obj.material_slots)
+            for obj in objects if obj.type == "MESH"
+        }
+        if base_mesh_layout is None:
+            base_mesh_layout = mesh_layout
+        else:
+            require(set(mesh_layout) == set(base_mesh_layout),
+                    f"{name} LOD{lod_index}: mesh object names differ from LOD0; LOD material remapping would be incomplete.")
+            for mesh_name, slot_count in base_mesh_layout.items():
+                require(mesh_layout[mesh_name] == slot_count,
+                        f"{name} LOD{lod_index}: material slot count differs for {mesh_name}.")
 
         triangles = mesh_triangles(objects)
         expected_triangles = None
