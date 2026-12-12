@@ -410,9 +410,10 @@ namespace HeavyHaulers.Editor
             {
                 string key = item.name.ToLowerInvariant();
                 if (ContainsAny(key, "_mesh", "_fittings")) continue;
-                bool steering = ContainsAny(key, "steering", "steer");
+                bool steeringActuator = ContainsAny(key, "steer_ram", "steering_linkage",
+                    "steering_cylinder", "tie_rod");
                 bool hydraulic = ContainsAny(key, "hydraulic", "hoist", "cylinder", "ram", "piston");
-                if (steeringOnly ? steering : hydraulic)
+                if (steeringOnly ? steeringActuator : hydraulic)
                     result.Add(item);
             }
             return result;
