@@ -13,6 +13,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button returnToHubButton;
+        [SerializeField] private Text saveStatusText;
         [SerializeField] private CompanyCareerScreenRouter screenRouter;
 
         private void Awake()
@@ -43,9 +44,23 @@ namespace HeavyHaulers.Vehicle
 
         public void Pause()
         {
+            CompanySaveSystem save = FindFirstObjectByType<CompanySaveSystem>();
+            if (save != null && save.IsInitialized && save.Save(out string error))
+                SetSaveStatus("Progress saved.");
+            else
+                SetSaveStatus(save == null || !save.IsInitialized
+                    ? "Career save is not ready."
+                    : "Save failed: " + error);
+
             Time.timeScale = 0f;
             if (pausePanel != null)
                 pausePanel.SetActive(true);
+        }
+
+        private void SetSaveStatus(string message)
+        {
+            if (saveStatusText != null)
+                saveStatusText.text = message;
         }
 
         public void Resume()
