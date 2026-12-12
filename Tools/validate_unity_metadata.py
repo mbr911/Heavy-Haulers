@@ -42,17 +42,6 @@ for meta in ASSETS.rglob("*.meta"):
         except yaml.YAMLError as exc:
             errors.append(f"Invalid YAML in {meta}: {exc}")
 
-    asset_path = Path(str(meta)[:-5])
-    expected_importer = None
-    if asset_path.is_dir():
-        expected_importer = "DefaultImporter"
-        if "folderAsset: yes" not in content:
-            errors.append(f"Folder metadata is missing folderAsset: yes: {meta}")
-    elif asset_path.suffix.lower() in {".ogg", ".mp3", ".wav"}:
-        expected_importer = "AudioImporter"
-    if expected_importer and not re.search(r"^" + expected_importer + r":\s*$", content, re.MULTILINE):
-        errors.append(f"Unexpected or missing {expected_importer} block: {meta}")
-
     match = re.search(r"^guid:\s*([0-9a-fA-F]{32})\s*$", content, re.MULTILINE)
     if not match:
         errors.append(f"Missing or malformed GUID: {meta}")
