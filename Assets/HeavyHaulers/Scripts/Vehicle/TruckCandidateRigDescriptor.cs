@@ -34,5 +34,8 @@ namespace HeavyHaulers.Vehicle
         public Transform DumpBodyPivot => dumpBodyPivot;
         public float EstimatedWheelRadiusMetres => estimatedWheelRadiusMetres;
         public int EstimatedAxleCount => estimatedAxleCount;
+        public Transform[] HydraulicActuators => hydraulicActuators;
+        public Transform[] SteeringActuators => steeringActuators;
+        public string CalibrationStatus => calibrationStatus;
     }
 }
