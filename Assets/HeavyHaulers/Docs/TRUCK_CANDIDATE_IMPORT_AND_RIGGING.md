@@ -66,6 +66,7 @@ Tevy's LOD1 stays close to LOD0 because most of its source parts are already sma
 - FBX conversion and successful non-empty output checks.
 - A clean FBX package with three geometry LODs per candidate, conversion report, hierarchy manifest, SHA-256 checksums and stable Unity .meta files.
 - A Blender-generated model manifest for source hierarchy, transforms, dimensions, mesh counts and material slots.
+- A standalone GitHub Actions candidate-package validator that verifies all six FBX files, SHA-256 coverage, conversion/LOD report consistency, required source nodes and multi-LOD wheel-sync source wiring; latest run passed without Unity.
 - Unity Editor installer, candidate metadata/rig descriptor components and a candidate scaffold validator.
 - Automatic candidate prefab creation, forward-axis normalization, three-level LODGroup setup with shared materials, wheel-anchor generation, one collider-to-visual binding per wheel end across all three LODs, axle-role mapping, Tevy articulation and hydraulic visuals, Vinish tailgate and procedural ram, and shared moving-part pivots.
 
