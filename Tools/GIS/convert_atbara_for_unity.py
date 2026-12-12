@@ -99,7 +99,7 @@ def main() -> int:
     heightmap_band = (heightmap_info.get("bands") or [{}])[0]
     heightmap_metadata = {
         "file": str(heightmap_raw.relative_to(ROOT)).replace("\\", "/"),
-        "header_file": str(heightmap_raw.with_suffix(".hdr").relative_to(ROOT)).replace("\\\\", "/"),
+        "header_file": str(heightmap_raw.with_suffix(".hdr").relative_to(ROOT)).replace("\\", "/"),
         "width": heightmap_info.get("size", [None, None])[0],
         "height": heightmap_info.get("size", [None, None])[1],
         "geotransform": heightmap_info.get("geoTransform"),
