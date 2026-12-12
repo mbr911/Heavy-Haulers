@@ -638,3 +638,5 @@ Key,Arabic,English
 "settings.feedback.frame_rate_saved","تم حفظ معدل الإطارات.","Frame-rate limit saved."
 "settings.feedback.frame_rate_unavailable","إعداد معدل الإطارات غير متاح حالياً.","Frame-rate control is currently unavailable."
 "Stop the truck before operating the dump body.","أوقف الشاحنة قبل تشغيل صندوق القلاب.","Stop the truck before operating the dump body."
+"garage.owned.row","{0} | مملوكة | {1}","{0} | OWNED | {1}"
+"garage.offer.row","{0} | {1} | {2}","{0} | {1} | {2}"
