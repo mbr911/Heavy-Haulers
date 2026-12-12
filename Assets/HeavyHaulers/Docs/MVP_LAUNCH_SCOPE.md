@@ -18,14 +18,16 @@ Ship one coherent Android opening release set in Atbara. The first release is in
 
 Additional cities and fleets, advanced company staffing/accounting, rescue/winch systems, deep truck customization breadth, cosmetic variety, night/weather cycles, and nonessential world simulation.
 
-## Current repository state — do not mistake authoring scripts for generated assets
+## Current repository state — authoring source versus generated Unity assets
 
-- Runtime systems already exist for vehicle physics/input, career saves, contract acceptance/delivery, loading stations, garage spawning, HUD telemetry, and navigation.
-- Editor generators exist for the menu, hub, garage, workshop, contracts, material loading, driving HUD, and settings.
-- The Atbara visual-slice generator now creates the full set of career UI panels in one scene and saves the scene after panel generation. It no longer creates isolated menu/HUD preview scenes or an unrelated placeholder HUD overlay.
-- The Atbara geometry is still a procedural visual blockout. It is not GIS-derived production terrain.
-- The repository still needs a scene-level MVP bootstrap that supplies the required career services, a configured owned-truck prefab/catalog, loading and delivery station references, and a valid truck spawn point.
-- The visual blockout is not yet a playable driving scene. Do not describe the game as playable or release-ready until those scene references and the complete contract loop are wired and then verified in Unity on target Android hardware.
+- Runtime systems exist for vehicle physics/input, career saves, contract acceptance/delivery, material loading, garage spawning, HUD telemetry, and navigation.
+- The editor generator now authors a one-truck DAF 1600 F218 prototype prefab, a prefab catalog, sand material definition, a 3 m3 delivery contract, a supplier stockpile, a delivery trigger, a career bootstrap, and the starter spawn point.
+- The generated starter truck uses a deliberately provisional rear-drive 4x2 setup and prototype powertrain calibration. The exact DAF F218 engine/chassis variant is not established; these values are gameplay calibration and must not be represented as confirmed factory specifications. A 120 L tank is selected as a provisional documented DAF F1600 option.
+- The Atbara MVP scene generator creates the complete career UI set, normalizes the scene to the main menu, adds an in-scene driving HUD and pause flow, and saves the scene as `Atbara_MVP.unity`.
+- The Atbara environment and starter truck geometry remain procedural blockouts, not production-grade meshes or GIS-derived terrain.
+- These are Unity authoring scripts committed to the repository. Unity has not been run in this work session, so the prefab, ScriptableObject assets, UI prefabs, and scene have not yet been generated or verified in the editor.
+- The first player journey is authored as: new/continue career → hub → contracts → loading zone and 3 m3 sand load → drive to the assigned delivery zone → tip payload → reward and receipt. It still requires a Unity Editor generation pass and a single end-to-end verification before it can be called playable or release-ready.
+- Navigation currently has no authored road network data for this MVP scene; the visible map/navigation UI may remain unavailable until a compact Atbara route dataset is authored.
 
 ## Working rule
 
