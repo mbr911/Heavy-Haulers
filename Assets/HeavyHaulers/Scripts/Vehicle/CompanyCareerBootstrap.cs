@@ -34,6 +34,8 @@ namespace HeavyHaulers.Vehicle
         public bool ReinitializeAfterNewCareer(out string error)
         {
             IsInitialized = false;
+            if (contractBoard != null)
+                contractBoard.ResetForNewCareer();
             if (garageSpawnService != null)
                 garageSpawnService.DiscardActiveTruckForNewCareer();
             return InitializeCareer(out error);
