@@ -30,11 +30,11 @@ The Atbara opening release must not ship as a silent driving simulator. Audio is
 - World ambience layers can now be placed at local world emitters rather than all originating at the service object's origin.
 - `HeavyHaulersAudioImportSettings` applies 32 kHz Vorbis compressed-in-memory import defaults to curated files under `Audio/Runtime`, with mono conversion for `Spatial` and `OneShots` folders; source recordings remain untouched.
 
-Recorded MP3/OGG files are committed and the Atbara authoring generator assigns them to the starter truck, loading station and five world ambience emitters. The Unity scene has not been generated and no build, audio import validation or device playback test has been run yet.
+Recorded MP3/OGG files are committed and the Atbara authoring generator assigns them to the starter truck, loading station and six world ambience emitters. The former Delhi traffic and Hindi crowd placeholders are no longer assigned by the MVP generator: African street traffic, people ambience and market activity clips are used instead. Their exact source-page, recordist and licence metadata still need to be added to the manifest before distribution; they are not verified as Sudanese/Atbara recordings. The Unity scene has not been generated and no build, audio import validation or device playback test has been run yet.
 
 ## Atbara world ambience
 
-- Town bed: current low-volume traffic and human ambience placeholders are sourced from Delhi recordings; replace with Sudan/Atbara recordings when suitable CC0 material is acquired.
+- Town bed: the MVP authoring now uses African street-traffic and people-ambience clips, plus a separate low-volume market-activity emitter. These are regional texture placeholders, not verified Sudanese/Atbara field recordings; retain diffuse levels and verify each file's commercial-use rights and provenance before shipping.
 - Road traffic: individual vehicles passing with spatial movement, not a constant loud loop.
 - Construction site: workers at a distance, tools, metal impacts, reversing warning beeps and machinery.
 - Quarry / stockpile: loader or conveyor motor, aggregate movement and falling sand/gravel.
