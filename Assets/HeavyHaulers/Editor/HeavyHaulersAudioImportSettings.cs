@@ -12,7 +12,7 @@ namespace HeavyHaulers.Editor
         private void OnPreprocessAudio()
         {
             if (assetPath == null ||
-                !assetPath.Replace('\\\\', '/').Contains("/HeavyHaulers/Audio/Runtime/"))
+                !assetPath.Replace('\\', '/').Contains("/HeavyHaulers/Audio/Runtime/"))
                 return;
 
             AudioImporter importer = (AudioImporter)assetImporter;
@@ -26,7 +26,7 @@ namespace HeavyHaulers.Editor
             importer.loadInBackground = true;
             importer.preloadAudioData = true;
 
-            string normalizedPath = assetPath.Replace('\\\\', '/');
+            string normalizedPath = assetPath.Replace('\\', '/');
             if (normalizedPath.Contains("/Spatial/") || normalizedPath.Contains("/OneShots/"))
                 importer.forceToMono = true;
         }
