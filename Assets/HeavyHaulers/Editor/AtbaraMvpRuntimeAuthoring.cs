@@ -119,6 +119,9 @@ namespace HeavyHaulers.Editor
             SetObjectArray(bootstrapData, "materialLoadingStations",
                 new UnityEngine.Object[] { station });
             SetObject(bootstrapData, "initialTruckSpawnPoint", spawnObject.transform);
+            SetObject(bootstrapData, "deliveryNavigationCatalog",
+                AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(DeliveryRoadCatalogPath));
+            SetString(bootstrapData, "deliveryRouteId", "atbara-delivery-target");
             SetBool(bootstrapData, "initializeOnStart", false);
             SetBool(bootstrapData, "createCareerWhenNoSaveExists", false);
             SetLong(bootstrapData, "startingFunds", 250000L);
