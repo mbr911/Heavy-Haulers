@@ -199,9 +199,12 @@ namespace HeavyHaulers.Vehicle
                 yield return null;
             }
 
-            if (CanContinueLoading() && loadingStation.TryLoad(
+            float loadedVolume;
+            string error = string.Empty;
+            bool canLoadNow = CanContinueLoading();
+            if (canLoadNow && loadingStation.TryLoad(
                 activeTruck, dumpBody, requestedVolume,
-                out float loadedVolume, out string error))
+                out loadedVolume, out error))
             {
                 PlayerTextLocalization.Set(feedbackText, "Loaded {0} m3 of {1}.",
                     loadedVolume.ToString("0.00"), loadingStation.Material.MaterialType.ToString());
