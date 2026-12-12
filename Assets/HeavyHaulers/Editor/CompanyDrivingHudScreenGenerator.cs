@@ -47,12 +47,15 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.15f, 0.47f), new Vector2(0.85f, 0.64f));
             Button returnButton = CreateButton(pausePanel, "ReturnToHubButton", "RETURN TO COMPANY",
                 new Vector2(0.15f, 0.23f), new Vector2(0.85f, 0.40f));
+            Text pauseSaveStatus = CreateText(pausePanel, "SaveStatus", "", 16,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.18f));
             pausePanel.gameObject.SetActive(false);
             DrivingPauseMenuController pauseController = root.AddComponent<DrivingPauseMenuController>();
             SetObject(pauseController, "pausePanel", pausePanel.gameObject);
             SetObject(pauseController, "pauseButton", pauseButton);
             SetObject(pauseController, "resumeButton", resumeButton);
             SetObject(pauseController, "returnToHubButton", returnButton);
+            SetObject(pauseController, "saveStatusText", pauseSaveStatus);
 
             Text speed = CreateText(root.transform, "Speed", "HUD speed unavailable", 38,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.94f), new Vector2(330f, 72f));
