@@ -213,9 +213,10 @@ namespace HeavyHaulers.Audio
             }
 
             if (clip == null)
-                clip = sandDischargeClip != null ? sandDischargeClip : aggregateDischargeClip;
+                return;
+
             PlayOneShot(clip);
-            nextDischargeSoundTime = Time.time + 0.45f;
+            nextDischargeSoundTime = Time.time + Mathf.Clamp(clip.length * 0.88f, 1.25f, 8.5f);
         }
 
         public void PlayAirBrakeRelease()

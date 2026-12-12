@@ -29,7 +29,8 @@ namespace HeavyHaulers.Editor
             string normalizedPath = assetPath.Replace('\\', '/');
             if (normalizedPath.Contains("/Spatial/") || normalizedPath.Contains("/OneShots/") ||
                 normalizedPath.Contains("/Engine/") || normalizedPath.Contains("/Road/") ||
-                normalizedPath.Contains("/Effects/") || normalizedPath.Contains("/Mechanical/"))
+                normalizedPath.Contains("/Effects/") || normalizedPath.Contains("/Mechanical/") ||
+                normalizedPath.Contains("/Materials/"))
                 importer.forceToMono = true;
         }
     }

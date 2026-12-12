@@ -78,6 +78,16 @@ All listed Freesound recordings are marked CC0 1.0 in their source metadata. The
 
 The authoring now wires the genuine heavy-diesel idle/load/start, pneumatic brake cues, gravel/dirt/mud road beds, construction ambience, desert wind, insects, distant traffic and a low-volume people bed. The DAF runtime uses two engine sources so the idle and loaded engine recordings crossfade with throttle and road speed.
 
+
+## Material discharge recordings added
+
+| Runtime file | Recording / creator | Source page | License | Use |
+|---|---|---|---|---|
+| `Materials/flowing_sand_discharge.ogg` | Flowing Sand — SteveMeli | https://freesound.org/people/SteveMeli/sounds/215006/ | CC BY 3.0 | Recorded sand pouring; attribution retained. |
+| `Materials/gravel_shovel_discharge.ogg` | Shovel stones — monotraum | https://freesound.org/people/monotraum/sounds/212039/ | CC0 1.0 | Stone / aggregate movement cue; a shovel-scale recording, not a full dump-body load. |
+
+The DAF authoring maps these to sand and crushed-aggregate discharge events. The event rate limiter now waits for most of the clip duration before replaying, preventing the fixed-step material event from stacking many overlapping copies. Concrete and mortar discharge clips remain unassigned rather than playing a mismatched sand sound.
+
 ## Reviewed candidates (not downloaded / not bundled)
 
 | Candidate | Intended use | Rights stated by source | Limitations |
