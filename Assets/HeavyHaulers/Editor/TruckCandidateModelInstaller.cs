@@ -238,13 +238,16 @@ namespace HeavyHaulers.Editor
                 foreach (Transform item in descendants)
                 {
                     string key = item.name.ToLowerInvariant();
-                    if (ContainsAny(key, "wheel", "tyre", "tire", "reifen"))
+                    bool isSteeringPart = ContainsAny(key, "steering", "steer");
+                    bool isMeshLeaf = ContainsAny(key, "_mesh", "_fittings");
+                    if (!isSteeringPart && !isMeshLeaf && ContainsAny(key, "wheel", "tyre", "tire", "reifen"))
                         wheels.Add(item);
-                    if (ContainsAny(key, "bed", "tipper", "dump", "cargo_box", "body"))
+                    if (key == "bed" || key == "tipper" || key == "dump_body" ||
+                        key == "dumpbody" || key == "cargo_box")
                         beds.Add(item);
-                    if (ContainsAny(key, "hydraulic", "hoist", "cylinder", "ram", "piston"))
+                    if (!isMeshLeaf && ContainsAny(key, "hydraulic", "hoist", "cylinder", "ram", "piston"))
                         hydraulics.Add(item);
-                    if (ContainsAny(key, "steering", "steer"))
+                    if (isSteeringPart && !isMeshLeaf)
                         steering.Add(item);
                 }
 
@@ -261,6 +264,15 @@ namespace HeavyHaulers.Editor
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(instance, PrefabPaths[index]);
+                GameObject savedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[index]);
+                TruckCandidateModelMarker savedMarker = savedPrefab == null
+                    ? null : savedPrefab.GetComponent<TruckCandidateModelMarker>();
+                int expectedWheelCount = index == 0 ? 6 : 8;
+                if (savedMarker == null || savedMarker.WheelMeshes.Length != expectedWheelCount)
+                    Debug.LogWarning("[Heavy Haulers] " + CandidateNames[index] +
+                        " expected " + expectedWheelCount + " wheel root(s), found " +
+                        (savedMarker == null ? 0 : savedMarker.WheelMeshes.Length) +
+                        ". Review the model manifest before creating wheel physics.");
             }
             finally
             {
