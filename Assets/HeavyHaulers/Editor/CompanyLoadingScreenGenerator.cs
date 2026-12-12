@@ -71,10 +71,6 @@ namespace HeavyHaulers.Editor
             MaterialLoadingScreenRuntimeBinder binder =
                 root.AddComponent<MaterialLoadingScreenRuntimeBinder>();
             SerializedObject binderData = new SerializedObject(binder);
-            Set(binderData, "station", Object.FindAnyObjectByType<MaterialLoadingStation>(
-                FindObjectsInactive.Include));
-            Set(binderData, "garageSpawnService", Object.FindAnyObjectByType<TruckGarageSpawnService>(
-                FindObjectsInactive.Include));
             Set(binderData, "loadingUI", loadingUI);
             Set(binderData, "loadingPanel", panel.gameObject);
             binderData.ApplyModifiedPropertiesWithoutUndo();
