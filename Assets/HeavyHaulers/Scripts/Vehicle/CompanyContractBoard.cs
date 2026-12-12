@@ -49,6 +49,22 @@ namespace HeavyHaulers.Vehicle
         public IReadOnlyList<DeliveryContractDefinition> AvailableContracts => availableContracts;
         public CompanySaveSystem CareerSave => companySave;
 
+        public void ResetForNewCareer()
+        {
+            // The old save is archived before this method is called, so its committed state is already preserved.
+            UnregisterAllDeliverySessions();
+            RemoveOrphanedDeliverySessions();
+            deliverySessions.Clear();
+            activeContract = null;
+            deliveryProgressSaveTimer = 0f;
+            pendingDeliveryVolume = 0f;
+            hasPendingDeliveryMaterial = false;
+            flushingPendingDeliveryProgress = false;
+            completionRetryRequired = false;
+            failedCompletionTruck = null;
+            failedCompletionSiteId = null;
+        }
+
         public void ConfigureCareerSaveSystem(CompanySaveSystem saveSystem)
         {
             if (ReferenceEquals(companySave, saveSystem))
