@@ -49,11 +49,20 @@ namespace HeavyHaulers.Editor
                     int expectedAxles = i == 0 ? 3 : 4;
                     TruckCandidateModelMarker marker = prefab.GetComponent<TruckCandidateModelMarker>();
                     TruckCandidateRigDescriptor rig = prefab.GetComponent<TruckCandidateRigDescriptor>();
+                    LODGroup lodGroup = prefab.GetComponent<LODGroup>();
                     WheelCollider[] colliders = prefab.GetComponentsInChildren<WheelCollider>(true);
                     Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
 
                     if (marker == null) issues.Add("Missing TruckCandidateModelMarker.");
                     if (rig == null) issues.Add("Missing TruckCandidateRigDescriptor.");
+                    if (lodGroup == null)
+                        issues.Add("Missing LODGroup.");
+                    else
+                    {
+                        LOD[] lods = lodGroup.GetLODs();
+                        if (lods.Length != 3 || lods.Any(lod => lod.renderers == null || lod.renderers.Length == 0))
+                            issues.Add("Expected three populated LOD levels.");
+                    }
                     if (marker != null && marker.WheelMeshes.Length != expectedWheels)
                         issues.Add("Expected " + expectedWheels + " wheel mesh roots; found " + marker.WheelMeshes.Length + ".");
                     if (colliders.Length != expectedWheels)
@@ -112,6 +121,7 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- Prefab: " + path);
                     report.AppendLine("- Wheel meshes: " + (marker == null ? 0 : marker.WheelMeshes.Length));
                     report.AppendLine("- WheelCollider anchors: " + colliders.Length + " (all disabled: " + colliders.All(w => !w.enabled) + ")");
+                    report.AppendLine("- LOD levels: " + (lodGroup == null ? 0 : lodGroup.GetLODs().Length));
                     report.AppendLine("- Axle groups: " + (rig == null || rig.AxleGroups == null ? 0 : rig.AxleGroups.Length));
                     int hydraulicCount = rig == null || rig.HydraulicActuators == null ? 0 : rig.HydraulicActuators.Length;
                     report.AppendLine("- Hydraulic actuator transforms: " + hydraulicCount);
