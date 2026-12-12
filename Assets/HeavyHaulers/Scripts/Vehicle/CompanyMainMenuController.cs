@@ -155,8 +155,9 @@ namespace HeavyHaulers.Vehicle
             if (companySave != null && companySave.IsInitialized)
             {
                 TruckGarageSpawnService garage = FindAnyObjectByType<TruckGarageSpawnService>();
+                string saveError = string.Empty;
                 bool saved = garage != null
-                    ? garage.SaveCareerStateNow(out string saveError)
+                    ? garage.SaveCareerStateNow(out saveError)
                     : companySave.Save(out saveError);
                 if (!saved)
                 {
