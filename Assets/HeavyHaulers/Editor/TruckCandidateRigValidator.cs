@@ -106,7 +106,25 @@ namespace HeavyHaulers.Editor
                                 }
                                 if (binding.visualRoots == null || binding.visualRoots.Length != 3 ||
                                     binding.visualRoots.Any(visual => visual == null))
+                                {
                                     issues.Add("Each wheel collider must drive a matching wheel visual in all three LOD levels.");
+                                    continue;
+                                }
+                                if (lodGroup != null)
+                                {
+                                    LOD[] wheelLods = lodGroup.GetLODs();
+                                    if (wheelLods.Length == 3)
+                                    {
+                                        for (int lodIndex = 0; lodIndex < 3; lodIndex++)
+                                        {
+                                            Renderer[] wheelRenderers =
+                                                binding.visualRoots[lodIndex].GetComponentsInChildren<Renderer>(true);
+                                            if (wheelRenderers.Length == 0 ||
+                                                wheelRenderers.Any(renderer => !wheelLods[lodIndex].renderers.Contains(renderer)))
+                                                issues.Add("A wheel visual binding points outside its matching LOD" + lodIndex + " renderer set.");
+                                        }
+                                    }
+                                }
                             }
                             if (bindings.Select(binding => binding == null ? null : binding.wheelCollider)
                                 .Where(collider => collider != null).Distinct().Count() != expectedWheels)
