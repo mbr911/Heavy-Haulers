@@ -270,7 +270,7 @@ Only rely on a listed document after confirming that it exists on the current br
 ## 13. Current checkpoint and update ledger
 
 - **Branch:** `chatgpt-edits`.
-- **Latest confirmed source checkpoint before this update:** `e2e0de7bc2be01ffd1ed4070b25c1c718c620d36` — Atbara ambience wiring and audio-plan documentation aligned to the three newer African ambience clips. The current handoff update is committed immediately after this checkpoint.
+- **Latest confirmed source checkpoint before this update:** `37aaa958f9c7e1b3d4e1e26e3851a7b56b34d0ae` — audio-plan integration recorded in the continuity ledger. The current handoff update refreshes the remaining audio provenance note.
 - **State represented by that commit:** committed source, assets and documentation only. No Unity scene generation, compilation, test execution, Play Mode, Android APK build or target-device verification is claimed.
 - **Next priority while PC remains unavailable:** continue only mobile/GitHub-feasible work that directly closes a first-playable MVP gap; update this file after each coherent batch. Do not start deferred fleet expansion or advanced company simulation.
 - **First PC checkpoint:** only after the owner confirms the PC is available and explicitly authorizes Unity execution. Use Unity 6000.6.0f1 and the single release scene generator described above.
