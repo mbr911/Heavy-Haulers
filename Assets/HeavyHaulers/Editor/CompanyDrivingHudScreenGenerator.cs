@@ -33,6 +33,26 @@ namespace HeavyHaulers.Editor
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
+            Button pauseButton = CreateButton(root.transform, "PauseButton", "PAUSE",
+                new Vector2(0.92f, 0.94f), new Vector2(112f, 58f));
+
+            RectTransform pausePanel = CreateRect("PausePanel", root.transform,
+                new Vector2(0.30f, 0.22f), new Vector2(0.70f, 0.78f));
+            Image pauseBackdrop = pausePanel.gameObject.AddComponent<Image>();
+            pauseBackdrop.color = new Color(0.055f, 0.06f, 0.065f, 0.97f);
+            Text pauseTitle = CreateText(pausePanel, "PauseTitle", "PAUSED", 38,
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.08f, 0.72f), new Vector2(0.92f, 0.94f));
+            Button resumeButton = CreateButton(pausePanel, "ResumeButton", "RESUME",
+                new Vector2(0.15f, 0.47f), new Vector2(0.85f, 0.64f));
+            Button returnButton = CreateButton(pausePanel, "ReturnToHubButton", "RETURN TO COMPANY",
+                new Vector2(0.15f, 0.23f), new Vector2(0.85f, 0.40f));
+            pausePanel.gameObject.SetActive(false);
+            DrivingPauseMenuController pauseController = root.AddComponent<DrivingPauseMenuController>();
+            SetObject(pauseController, "pausePanel", pausePanel.gameObject);
+            SetObject(pauseController, "pauseButton", pauseButton);
+            SetObject(pauseController, "resumeButton", resumeButton);
+            SetObject(pauseController, "returnToHubButton", returnButton);
+
             Text speed = CreateText(root.transform, "Speed", "HUD speed unavailable", 38,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.94f), new Vector2(330f, 72f));
             Text rpm = CreateText(root.transform, "RPM", "HUD RPM unavailable", 22,
@@ -155,6 +175,15 @@ namespace HeavyHaulers.Editor
             RoadNetworkCatalog catalog = Object.FindAnyObjectByType<RoadNetworkCatalog>();
             OffRoadTerrainRoutePlanner offRoad = Object.FindAnyObjectByType<OffRoadTerrainRoutePlanner>();
             SetObject(instance.GetComponent<TruckGameplayHUDBinder>(), "garageSpawnService", garage);
+            CompanyCareerScreenRouter router = Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
+            if (router != null)
+            {
+                router.ConfigureDrivingHud(instance);
+                SetObject(instance.GetComponent<DrivingPauseMenuController>(), "screenRouter", router);
+            }
+            TruckFollowCamera followCamera = Object.FindAnyObjectByType<TruckFollowCamera>();
+            if (followCamera != null)
+                followCamera.Configure(garage);
             NavigationMinimapHUD generatedMinimap = instance.GetComponent<NavigationMinimapHUD>();
             SetObject(generatedMinimap, "tracker", tracker);
             SetObject(generatedMinimap, "catalog", catalog);
