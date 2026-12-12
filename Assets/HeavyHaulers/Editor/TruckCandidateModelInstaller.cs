@@ -14,12 +14,16 @@ namespace HeavyHaulers.Editor
     public sealed class TruckCandidateModelInstaller : EditorWindow
     {
         private const string ReleaseBase =
-            "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v2/";
+            "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v3/";
         private const string Root = "Assets/HeavyHaulers/Vehicles/ExternalCandidates";
         private static readonly DownloadItem[] Package =
         {
             new DownloadItem("dump-truck-v1-lod0.fbx", "Tevy/Models/dump-truck-v1-lod0.fbx"),
+            new DownloadItem("dump-truck-v1-lod0_LOD1.fbx", "Tevy/Models/dump-truck-v1-lod0_LOD1.fbx"),
+            new DownloadItem("dump-truck-v1-lod0_LOD2.fbx", "Tevy/Models/dump-truck-v1-lod0_LOD2.fbx"),
             new DownloadItem("tipper-truck.fbx", "Vinish/Models/tipper-truck.fbx"),
+            new DownloadItem("tipper-truck_LOD1.fbx", "Vinish/Models/tipper-truck_LOD1.fbx"),
+            new DownloadItem("tipper-truck_LOD2.fbx", "Vinish/Models/tipper-truck_LOD2.fbx"),
             new DownloadItem("conversion-report.json", "Shared/conversion-report.json"),
             new DownloadItem("model-manifest.json", "Shared/model-manifest.json"),
             new DownloadItem("SHA256SUMS.txt", "Shared/SHA256SUMS.txt")
@@ -38,10 +42,20 @@ namespace HeavyHaulers.Editor
 
         private static readonly string[] CandidateIds = { "tevy-offroad-candidate", "vinish-8x4-candidate" };
         private static readonly string[] CandidateNames = { "Tevy — off-road/support candidate", "Vinish — road 8x4 candidate" };
-        private static readonly string[] ModelPaths =
+        private static readonly string[][] ModelPaths =
         {
-            Root + "/Tevy/Models/dump-truck-v1-lod0.fbx",
-            Root + "/Vinish/Models/tipper-truck.fbx"
+            new[]
+            {
+                Root + "/Tevy/Models/dump-truck-v1-lod0.fbx",
+                Root + "/Tevy/Models/dump-truck-v1-lod0_LOD1.fbx",
+                Root + "/Tevy/Models/dump-truck-v1-lod0_LOD2.fbx"
+            },
+            new[]
+            {
+                Root + "/Vinish/Models/tipper-truck.fbx",
+                Root + "/Vinish/Models/tipper-truck_LOD1.fbx",
+                Root + "/Vinish/Models/tipper-truck_LOD2.fbx"
+            }
         };
         private static readonly string[] PrefabPaths =
         {
@@ -153,7 +167,8 @@ namespace HeavyHaulers.Editor
 
                 for (int i = 0; i < ModelPaths.Length; i++)
                 {
-                    ConfigureModelImporter(ModelPaths[i]);
+                    for (int lod = 0; lod < ModelPaths[i].Length; lod++)
+                        ConfigureModelImporter(ModelPaths[i][lod], lod == 0);
                     CreateVisualPrefab(i);
                 }
 
@@ -217,7 +232,7 @@ namespace HeavyHaulers.Editor
                 throw new InvalidDataException("The checksum manifest did not verify every required model package file.");
         }
 
-        private static void ConfigureModelImporter(string assetPath)
+        private static void ConfigureModelImporter(string assetPath, bool importMaterials)
         {
             ModelImporter importer = AssetImporter.GetAtPath(assetPath) as ModelImporter;
             if (importer == null)
@@ -227,7 +242,7 @@ namespace HeavyHaulers.Editor
             importer.importAnimation = false;
             importer.importCameras = false;
             importer.importLights = false;
-            importer.importMaterials = true;
+            importer.importMaterials = importMaterials;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.materialLocation = ModelImporterMaterialLocation.External;
             importer.materialName = ModelImporterMaterialName.BasedOnMaterialName;
