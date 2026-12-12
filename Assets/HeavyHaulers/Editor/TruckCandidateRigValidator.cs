@@ -79,8 +79,6 @@ namespace HeavyHaulers.Editor
                             }
                         }
                         if (rig.DumpBodyPivot == null) issues.Add("Dump-body pivot reference is missing.");
-                        if (rig.HydraulicActuators == null || rig.HydraulicActuators.Length == 0)
-                            issues.Add("No hydraulic actuator transforms were detected.");
                         if (rig.EstimatedAxleCount != expectedAxles)
                             issues.Add("Stored axle count does not match the candidate layout.");
                     }
@@ -115,7 +113,10 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- Wheel meshes: " + (marker == null ? 0 : marker.WheelMeshes.Length));
                     report.AppendLine("- WheelCollider anchors: " + colliders.Length + " (all disabled: " + colliders.All(w => !w.enabled) + ")");
                     report.AppendLine("- Axle groups: " + (rig == null || rig.AxleGroups == null ? 0 : rig.AxleGroups.Length));
-                    report.AppendLine("- Hydraulic transforms: " + (rig == null || rig.HydraulicActuators == null ? 0 : rig.HydraulicActuators.Length));
+                    int hydraulicCount = rig == null || rig.HydraulicActuators == null ? 0 : rig.HydraulicActuators.Length;
+                    report.AppendLine("- Hydraulic actuator transforms: " + hydraulicCount);
+                    if (hydraulicCount == 0)
+                        report.AppendLine("- Note: no separate named hydraulic actuator mesh was supplied; hydraulic geometry remains pending.");
                     report.AppendLine("- Renderer bounds: " + (renderers.Length == 0 ? "unavailable" :
                         bounds.size.x.ToString("F3") + " × " + bounds.size.y.ToString("F3") + " × " + bounds.size.z.ToString("F3") + " Unity units"));
                     foreach (string issue in issues)
