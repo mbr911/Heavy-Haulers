@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using HeavyHaulers.Vehicle;
+using HeavyHaulers.Audio;
 using HeavyHaulers.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -48,6 +49,7 @@ namespace HeavyHaulers.Editor
 
             GameObject services = new GameObject("Atbara MVP Career Services");
             Undo.RegisterCreatedObjectUndo(services, "Create Atbara MVP Career Services");
+            services.AddComponent<WorldAudioAmbience>();
             CompanySaveSystem save = services.AddComponent<CompanySaveSystem>();
             TruckGarageSpawnService garage = services.AddComponent<TruckGarageSpawnService>();
             CompanyContractBoard board = services.AddComponent<CompanyContractBoard>();
@@ -220,6 +222,7 @@ namespace HeavyHaulers.Editor
             fuelData.ApplyModifiedPropertiesWithoutUndo();
 
             TruckPowertrainConditionSystem conditionSystem = root.AddComponent<TruckPowertrainConditionSystem>();
+            root.AddComponent<TruckAudioController>();
             SerializedObject conditionData = new SerializedObject(conditionSystem);
             SetFloat(conditionData, "engineTemperatureC", 85f);
             SetFloat(conditionData, "clutchTemperatureC", 45f);
