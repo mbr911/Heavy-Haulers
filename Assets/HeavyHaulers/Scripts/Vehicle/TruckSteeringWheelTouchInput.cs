@@ -26,11 +26,18 @@ namespace HeavyHaulers.Vehicle
 
         public void Configure(TruckVehicleController target, RectTransform area, RectTransform visual)
         {
+            if (vehicle != null && vehicle != target)
+                vehicle.SetSteering(0f);
+
+            activePointerId = int.MinValue;
             vehicle = target;
             touchArea = area;
             wheelVisual = visual;
             steeringValue = 0f;
             accumulatedWheelAngle = 0f;
+
+            if (vehicle != null)
+                vehicle.SetSteering(0f);
             RefreshWheelVisual();
         }
 
