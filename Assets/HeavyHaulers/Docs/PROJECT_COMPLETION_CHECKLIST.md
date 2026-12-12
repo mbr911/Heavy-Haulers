@@ -52,7 +52,7 @@ These are source-level foundations. They are not evidence of a finished producti
 ### Mobile graphics options
 - [x] Add Low/Medium/High/Ultra mobile graphics presets with explicit frame-rate, shadow, LOD, anti-aliasing, texture mip limit, anisotropic filtering, soft-particle and reflection-probe controls.
 - [x] Add validated manual overrides and persistent settings storage at source level.
-- [ ] Wire the graphics controller to the production options Canvas and expose device-appropriate frame-rate choices.
+- [ ] Generate/regenerate the Settings screen prefab and connect it to the production options Canvas; source generator now exposes all four presets and 30/45/60/90/120 FPS choices.
 - [ ] Validate actual GPU cost and visual quality on the target Android phone and a weaker supported device; tune preset budgets from profiling rather than assumptions.
 
 ### Vehicle interaction and HUD
@@ -68,7 +68,7 @@ These are source-level foundations. They are not evidence of a finished producti
 
 ### Garage, ownership and persistence
 - [x] Add a versioned company career save, owned-truck registry, funds balance, active-truck selection, purchase/sale transactions and backup recovery at source level.
-- [x] Add a validated five-truck launch prefab catalog and ownership-aware runtime spawn service that injects stable IDs before the first runtime frame.
+- [x] Add a validated six-truck launch prefab catalog and ownership-aware runtime spawn service that injects stable IDs before the first runtime frame.
 - [ ] Import/build the six production prefabs and populate the catalog asset.
 - [x] Add source-level garage offer catalog validation and owned-truck garage UI for selecting, purchasing and spawning trucks; production Canvas, approved prices and prefab assets remain pending.
 - [ ] Wire the contract board UI into the production Canvas with authored button prefabs and validate touch layout.
@@ -84,7 +84,7 @@ These are source-level foundations. They are not evidence of a finished producti
 ### Contracts and company economy
 - [x] Add configurable destination-bound delivery contracts, one-active-contract lifecycle, material-aware delivery checks and trigger delivery zones.
 - [x] Add a reusable contract-board UI source controller for listing, accepting, cancelling and displaying persisted physical-delivery progress; production Canvas/prefab wiring remains pending.
-- [x] Persist contract acceptance, physical discharge progress and completion in career save schema v4; migrate schema v1–3 and commit reward plus completion history in one save transaction.
+- [x] Persist contract acceptance, physical discharge progress and completion in career save schema v5; migrate schema v1–4 and commit reward plus completion history in one save transaction.
 - [ ] Run Unity tests for schema-v1–3 migration, physical dump-body discharge events, destination triggers and payment rollback.
 - [x] Add persistent material stockpiles in career schema v3 and trigger-bound loading stations with payload mass/volume validation and partial loading.
 - [x] Add a material loading station UI for stock visibility, safe load-volume limits and partial loading; production Canvas wiring remains pending.
@@ -128,9 +128,9 @@ These are source-level foundations. They are not evidence of a finished producti
 - The repository has no imported production truck model files or production truck prefabs.
 - The DAF 1600 F218 now has a verified mobile geometry kit outside the Unity Assets tree: 24 separate parts in each of three LODs (92,071 / 55,349 / 24,796 triangles), 72 OBJ parts, GLB previews, a per-part geometry report and visual part-review sheets. The Unity Editor setup wizard is in the repository and requires a measured overall length; the model is not yet imported or built as a production prefab, and physical scale remains unverified.
 - The terrain generator and minimap setup wizard are source code; neither has been run in Unity here.
-- Mobile graphics preset/manual settings source and focused Edit Mode test source have been added; actual frame pacing, GPU cost, visual quality and Android compatibility remain unverified until Unity/device profiling.
+- Mobile graphics presets and manual-setting APIs exist; the generated settings-screen source now exposes Low/Medium/High/Ultra plus 30/45/60/90/120 FPS choices. The generated prefab must be regenerated in Unity, then actual frame pacing, GPU cost, visual quality and Android compatibility must be profiled on devices.
 - Unity compilation, Edit Mode tests, Play Mode, Android build and target-device profiling have not been run in this environment.
 
 ## Definition of project completion
 
-The project is complete only after the production scenes and five approved launch-truck prefabs are integrated, the approved gameplay systems and world content are present, all Unity tests and Play Mode acceptance checks pass, and an Android release build has been profiled and tested on the target device. Source-code milestones alone do not satisfy this gate.
+The project is complete only after the production scenes and six approved launch-truck prefabs are integrated, the approved gameplay systems and world content are present, all Unity tests and Play Mode acceptance checks pass, and an Android release build has been profiled and tested on the target device. Source-code milestones alone do not satisfy this gate.
