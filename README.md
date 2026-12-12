@@ -2,6 +2,10 @@
 
 A Sudan-inspired heavy dump-truck simulation for Android, built with Unity 6.6.
 
+## Project continuity / recovery
+
+If a ChatGPT conversation is interrupted or a new assistant/session must continue this project, read [`PROJECT_CONTINUITY_HANDOFF.md`](Assets/HeavyHaulers/Docs/PROJECT_CONTINUITY_HANDOFF.md) first. It records the approved scope, verified repository state, operating constraints, next actions, and update rules. Treat the current Git branch and its files as the source of truth; do not rely on chat summaries alone.
+
 ## Current milestone
 
 The repository contains an early Unity foundation and a generated vehicle physics test-scene workflow. This remains a prototype, not a validated heavy-truck simulator.
