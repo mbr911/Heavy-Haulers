@@ -330,6 +330,11 @@ namespace HeavyHaulers.Editor
                     throw new InvalidOperationException("One or more LOD models have no renderers.");
 
                 wheels = FindWheelRoots(modelInstance.transform);
+                Vector3 frontAxleCenter = GetAxleCenter(wheels, index, true);
+                Vector3 rearAxleCenter = GetAxleCenter(wheels, index, false);
+                if (frontAxleCenter.z <= rearAxleCenter.z)
+                    throw new InvalidOperationException("The normalized model does not place its front axle ahead of its rear axle on +Z.");
+
                 Transform dumpBody = FindDumpBodyRoot(modelInstance.transform);
                 if (dumpBody == null)
                     throw new InvalidOperationException("No named dump-body root (Bed/bed/tipper) was found.");
@@ -338,13 +343,23 @@ namespace HeavyHaulers.Editor
                 Transform dumpPivot;
                 if (index == 0 && dumpBody.name.Equals("bed", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Tevy supplies a separate bed transform at the rear hinge.
+                    // Tevy supplies the source-authored rear hinge transform; preserve it.
                     dumpPivot = dumpBody;
                 }
                 else
                 {
-                    Vector3 hingePosition = new Vector3(dumpBodyBounds.center.x, dumpBodyBounds.min.y, dumpBodyBounds.min.z);
-                    GameObject pivotObject = new GameObject("DumpBodyPivot");
+                    // The Vinish bed must hinge over the rear axle, not at the rear-most mesh corner.
+                    // Keep the pivot at the bed underside height and align its longitudinal position to the rear axle.
+                    Vector3 hingePosition = new Vector3(
+                        rearAxleCenter.x,
+                        dumpBodyBounds.min.y,
+                        rearAxleCenter.z);
+                    if (rearAxleCenter.z < dumpBodyBounds.min.z - 0.25f ||
+                        rearAxleCenter.z > dumpBodyBounds.max.z - 0.5f)
+                        throw new InvalidOperationException(
+                            "The rear axle does not align with the rear half of the dump body; refusing to create an unsafe hinge pivot.");
+
+                    GameObject pivotObject = new GameObject("DumpBodyPivot_RearAxle");
                     pivotObject.transform.SetParent(root.transform, false);
                     pivotObject.transform.SetPositionAndRotation(hingePosition, Quaternion.identity);
                     dumpBody.SetParent(pivotObject.transform, true);
@@ -454,7 +469,10 @@ namespace HeavyHaulers.Editor
                 TruckDumpBodyController dumpController = root.AddComponent<TruckDumpBodyController>();
                 SerializedObject dumpControllerSerialized = new SerializedObject(dumpController);
                 dumpControllerSerialized.FindProperty("dumpBodyPivot").objectReferenceValue = dumpPivot;
-                // Both imported models face Unity +Z; the body front must rotate upward around negative X.
+                // Positive +Z is the truck front. Rotating around -X raises that front while the rear hinge stays fixed.
+                Vector3 liftTestDirection = Quaternion.AngleAxis(5f, Vector3.left) * Vector3.forward;
+                if (Vector3.Dot(liftTestDirection, Vector3.up) <= 0f)
+                    throw new InvalidOperationException("Dump-body lift axis would lower the front instead of raising it.");
                 dumpControllerSerialized.FindProperty("localRotationAxis").vector3Value = Vector3.left;
                 dumpControllerSerialized.ApplyModifiedPropertiesWithoutUndo();
 
