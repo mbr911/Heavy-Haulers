@@ -236,6 +236,14 @@ namespace HeavyHaulers.Editor
             SetFloat(profile, "engineDisplacementLitres", 6f);
             SetFloat(profile, "ratedPowerHp", 130f);
             SetFloat(profile, "peakTorqueNm", 400f);
+            SetTorqueCurve(profile, new[]
+            {
+                new Vector2(650f, 260f),
+                new Vector2(900f, 350f),
+                new Vector2(1350f, 400f),
+                new Vector2(1800f, 390f),
+                new Vector2(2500f, 370f)
+            });
             SetFloat(profile, "idleRpm", 650f);
             SetFloat(profile, "peakTorqueRpm", 1350f);
             SetFloat(profile, "redlineRpm", 2500f);
@@ -734,6 +742,17 @@ namespace HeavyHaulers.Editor
         {
             SerializedProperty property = data.FindPropertyRelative(name);
             if (property != null) property.enumValueIndex = value;
+        }
+        private static void SetTorqueCurve(SerializedProperty data, Vector2[] values)
+        {
+            SerializedProperty property = data.FindPropertyRelative("engineTorqueCurve");
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                SerializedProperty point = property.GetArrayElementAtIndex(i);
+                point.FindPropertyRelative("rpm").floatValue = values[i].x;
+                point.FindPropertyRelative("torqueNm").floatValue = values[i].y;
+            }
         }
         private static void SetFloatArray(SerializedProperty data, string name, float[] values)
         {
