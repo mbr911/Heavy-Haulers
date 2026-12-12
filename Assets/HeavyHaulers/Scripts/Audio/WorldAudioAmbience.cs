@@ -36,6 +36,7 @@ namespace HeavyHaulers.Audio
                 GameObject sourceObject = new GameObject(string.IsNullOrWhiteSpace(layer.layerName)
                     ? "World Ambience" : layer.layerName);
                 sourceObject.transform.SetParent(transform, false);
+                sourceObject.transform.localPosition = layer.localPosition;
                 layer.source = sourceObject.AddComponent<AudioSource>();
                 layer.source.clip = layer.clip;
                 layer.source.loop = true;
