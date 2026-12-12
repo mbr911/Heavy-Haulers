@@ -10,14 +10,14 @@ namespace HeavyHaulers.Editor
         [MenuItem("Heavy Haulers/World/Validate Assigned World Content")]
         public static void ValidateAssignedWorldContent()
         {
+            int errorCount = 0;
             string[] guids = AssetDatabase.FindAssets("t:WorldContentValidationProfile");
             if (guids.Length == 0)
             {
+                errorCount++;
                 Debug.LogError("[Heavy Haulers] No WorldContentValidationProfile asset exists. Create one from Assets > Create > Heavy Haulers > World > Content Validation Profile and assign the Atbara catalogs.");
-                return;
             }
 
-            int errorCount = 0;
             for (int i = 0; i < guids.Length; i++)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guids[i]);
