@@ -1,4 +1,5 @@
 using UnityEngine;
+using HeavyHaulers.World;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -10,6 +11,7 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private TruckGarageSpawnService garageSpawnService;
         [SerializeField] private TruckTelemetryHUD telemetryHUD;
+        [SerializeField] private NavigationMinimapHUD navigationMinimapHUD;
         [SerializeField] private ContextAwareVehicleHUD contextualHUD;
         [SerializeField] private TruckTouchDrivingInput touchDrivingInput;
         [SerializeField] private TruckPedalInput pedalInput;
@@ -68,6 +70,8 @@ namespace HeavyHaulers.Vehicle
             hasBoundVehicle = true;
             if (telemetryHUD != null)
                 telemetryHUD.Configure(vehicle);
+            if (navigationMinimapHUD != null)
+                navigationMinimapHUD.ConfigureTruck(vehicle == null ? null : vehicle.transform);
             if (contextualHUD != null)
                 contextualHUD.Configure(vehicle);
             if (touchDrivingInput != null)
