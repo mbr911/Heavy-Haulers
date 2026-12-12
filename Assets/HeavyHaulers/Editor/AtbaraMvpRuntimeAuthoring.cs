@@ -825,18 +825,20 @@ namespace HeavyHaulers.Editor
         {
             SerializedObject data = new SerializedObject(ambience);
             SerializedProperty layers = data.FindProperty("layers");
-            layers.arraySize = 5;
+            layers.arraySize = 6;
 
             SetAmbienceLayer(layers.GetArrayElementAtIndex(0), "Atbara Construction Site Audio",
                 "World/construction_site_loop.ogg", 0.28f, 150f, 0.72f, new Vector3(42f, 1f, 69f));
             SetAmbienceLayer(layers.GetArrayElementAtIndex(1), "Atbara Desert Wind",
                 "World/desert_wind.mp3", 0.13f, 240f, 0.14f, Vector3.zero);
-            SetAmbienceLayer(layers.GetArrayElementAtIndex(2), "Distant Street Traffic",
-                "World/distant_urban_traffic.mp3", 0.10f, 220f, 0.22f, new Vector3(15f, 1f, 50f));
-            SetAmbienceLayer(layers.GetArrayElementAtIndex(3), "Distant People Chatter",
-                "World/distant_people_chatter.mp3", 0.045f, 95f, 0.82f, new Vector3(42f, 1f, 69f));
+            SetAmbienceLayer(layers.GetArrayElementAtIndex(2), "African Street Traffic",
+                "World/african_street_traffic.mp3", 0.10f, 220f, 0.22f, new Vector3(15f, 1f, 50f));
+            SetAmbienceLayer(layers.GetArrayElementAtIndex(3), "African People Ambience",
+                "World/african_people_ambience.mp3", 0.045f, 95f, 0.82f, new Vector3(42f, 1f, 69f));
             SetAmbienceLayer(layers.GetArrayElementAtIndex(4), "Atbara Day Insects",
                 "World/day_insects.mp3", 0.035f, 150f, 0.10f, new Vector3(5f, 0f, 25f));
+            SetAmbienceLayer(layers.GetArrayElementAtIndex(5), "African Market Activity",
+                "World/african_market_hawkers.mp3", 0.035f, 90f, 0.88f, new Vector3(42f, 1f, 69f));
 
             SerializedProperty trafficEvents = data.FindProperty("distantTrafficEventClips");
             trafficEvents.arraySize = 3;
