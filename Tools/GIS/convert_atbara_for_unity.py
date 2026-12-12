@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Convert the local Atbara GIS handoff into Unity-friendly projected vector data and DEM metadata."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+WORK = ROOT / "Temp" / "AtbaraGIS"
+INPUT = WORK / "processed"
+OUTPUT = WORK / "unity_import"
+GPKG = INPUT / "atbara_ad_damar_abu_saffar.gpkg"
+DEM = INPUT / "atbara_ad_damar_abu_saffar_fabdem_v1-2.tif"
+MANIFEST = INPUT / "acquisition_manifest.json"
+ORIGIN_LAT = 17.735
+ORIGIN_LON = 33.9
+
+
+def tool(name: str) -> str:
+    path = shutil.which(name)
+    if not path:
+        raise RuntimeError(f"Required GDAL tool not found: {name}")
+    return path
+
+
+def run(args: list[str]) -> str:
+    print("+ " + " ".join(args), flush=True)
+    result = subprocess.run(args, check=True, capture_output=True, text=True)
+    return result.stdout
+
+
+def main() -> int:
+    ogrinfo = tool("ogrinfo")
+    ogr2ogr = tool("ogr2ogr")
+    gdalinfo = tool("gdalinfo")
+    gdallocationinfo = tool("gdallocationinfo")
+
+    for path in (GPKG, DEM, MANIFEST):
+        if not path.is_file():
+            raise RuntimeError(f"Required imported GIS file is missing: {path}")
+
+    source_manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    vector_dir = OUTPUT / "vectors"
+    vector_dir.mkdir(parents=True, exist_ok=True)
+
+    listing = run([ogrinfo, "-ro", "-q", str(GPKG)])
+    layers = []
+    for line in listing.splitlines():
+        match = re.match(r"\s*\d+\s*:\s*(.+?)\s*(?:\(.*\))?\s*$", line)
+        if match:
+            name = match.group(1).strip()
+            if name and name not in layers:
+                layers.append(name)
+    if not layers:
+        raise RuntimeError("No vector layers were found in the Atbara GeoPackage.")
+
+    exported = []
+    for index, layer in enumerate(layers):
+        safe_name = re.sub(r"[^A-Za-z0-9_-]+", "_", layer).strip("_") or f"layer_{index}"
+        destination = vector_dir / f"{index:02d}_{safe_name}.geojson"
+        run([
+            ogr2ogr, "-f", "GeoJSON", str(destination), str(GPKG), layer,
+            "-t_srs", "EPSG:4326", "-lco", "RFC7946=YES",
+        ])
+        exported.append({
+            "source_layer": layer,
+            "file": str(destination.relative_to(ROOT)).replace("\\", "/"),
+            "coordinate_reference": "EPSG:4326",
+        })
+
+    raster_info = json.loads(run([gdalinfo, "-json", str(DEM)]))
+    origin_sample = run([
+        gdallocationinfo, "-valonly", "-wgs84", str(DEM),
+        str(ORIGIN_LON), str(ORIGIN_LAT),
+    ]).strip()
+    try:
+        origin_elevation = float(origin_sample.splitlines()[-1])
+    except (ValueError, IndexError):
+        raise RuntimeError(f"Could not sample DEM elevation at the documented origin: {origin_sample!r}")
+    if not (origin_elevation == origin_elevation and abs(origin_elevation) != float("inf")):
+        raise RuntimeError("DEM origin sample is not a finite elevation value.")
+
+    result = {
+        "region": source_manifest.get("region"),
+        "coordinate_reference": {
+            "source_vectors": "EPSG:4326",
+            "runtime_horizontal": "EPSG:32636",
+            "vertical_datum": source_manifest.get("elevation", {}).get("vertical_datum", "EGM2008 (EPSG:3855)"),
+            "unity_axes": {"x": "UTM easting metres", "y": "elevation metres relative to origin", "z": "UTM northing metres"},
+        },
+        "origin": {
+            "latitude": ORIGIN_LAT,
+            "longitude": ORIGIN_LON,
+            "elevation_metres": origin_elevation,
+            "elevation_sampled_from": str(DEM.relative_to(ROOT)).replace("\\", "/"),
+            "confirmation_required_before_production": True,
+        },
+        "elevation_raster": {
+            "file": str(DEM.relative_to(ROOT)).replace("\\", "/"),
+            "width": raster_info.get("size", [None, None])[0],
+            "height": raster_info.get("size", [None, None])[1],
+            "bands": len(raster_info.get("bands", [])),
+            "coordinate_system": raster_info.get("coordinateSystem", {}).get("wkt"),
+            "processing_note": "Source DEM retained unchanged; terrain chunk generation is a separate Unity import step.",
+        },
+        "vector_layers": exported,
+        "attribution_file": str((INPUT / "ATTRIBUTION.txt").relative_to(ROOT)).replace("\\", "/"),
+        "source_licences": {
+            "OpenStreetMap": "ODbL 1.0",
+            "FABDEM": "CC BY-NC-SA 4.0",
+        },
+    }
+    output_manifest = OUTPUT / "unity_gis_manifest.json"
+    output_manifest.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Unity GIS data prepared: {OUTPUT}", flush=True)
+    print(f"Vector layers exported: {len(exported)}", flush=True)
+    print(f"DEM origin sample: {origin_elevation:.3f} metres (requires production confirmation)", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, RuntimeError, subprocess.CalledProcessError, json.JSONDecodeError) as error:
+        print(f"Atbara Unity GIS conversion failed: {error}", file=sys.stderr)
+        raise SystemExit(1)
