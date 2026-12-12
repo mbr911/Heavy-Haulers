@@ -181,7 +181,7 @@ namespace HeavyHaulers.Editor
 
             TruckGarageSpawnService garage = Object.FindAnyObjectByType<TruckGarageSpawnService>();
             RoadNavigationTracker tracker = Object.FindAnyObjectByType<RoadNavigationTracker>();
-            RoadNetworkCatalog catalog = FindRoadNetworkCatalog();
+            RoadNetworkCatalog catalog = FindRoadNetworkCatalog(tracker);
             OffRoadTerrainRoutePlanner offRoad = Object.FindAnyObjectByType<OffRoadTerrainRoutePlanner>();
             SetObject(instance.GetComponent<TruckGameplayHUDBinder>(), "garageSpawnService", garage);
             CompanyCareerScreenRouter router = Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
@@ -213,8 +213,17 @@ namespace HeavyHaulers.Editor
             Debug.Log("[Heavy Haulers] Screen 8 driving HUD generated. Assign missing scene navigation services if this scene does not contain them.");
         }
 
-        private static RoadNetworkCatalog FindRoadNetworkCatalog()
+        private static RoadNetworkCatalog FindRoadNetworkCatalog(RoadNavigationTracker tracker)
         {
+            if (tracker != null)
+            {
+                SerializedObject trackerData = new SerializedObject(tracker);
+                SerializedProperty catalogProperty = trackerData.FindProperty("catalog");
+                if (catalogProperty != null &&
+                    catalogProperty.objectReferenceValue is RoadNetworkCatalog assignedCatalog)
+                    return assignedCatalog;
+            }
+
             string[] matches = AssetDatabase.FindAssets("t:RoadNetworkCatalog");
             return matches.Length == 0
                 ? null
