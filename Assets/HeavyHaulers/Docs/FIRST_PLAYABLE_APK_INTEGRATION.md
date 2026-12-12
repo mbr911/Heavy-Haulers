@@ -62,7 +62,8 @@ After the GIS handoff is complete:
 - Inspect the provenance manifest and attribution files before converting source data.
 - Derive the verified connected playable polygon from mapped roads, settlements and industrial catchments; the acquisition rectangle is not the final game boundary.
 - Preserve Arabic/English names, source IDs, original tags, coordinates, source URLs, dates, licences and confidence.
-- Create the production WorldGeographicReference from the exact GIS manifest origin, horizontal CRS and EGM2008 vertical datum; use UTM 36N for the approved Atbara envelope.
+- Run **Heavy Haulers → World → Create Atbara Asset Shells** once to create and wire the Atbara geographic reference, empty world catalogs, validation profile, launch-map definition and map catalog. The command refuses to overwrite existing assets.
+- Set the production WorldGeographicReference from the confirmed GIS origin, horizontal CRS and EGM2008 vertical datum; use UTM 36N for the approved Atbara envelope and confirm the origin elevation sampled from FABDEM.
 - Convert named point/site anchors into WorldMapFeatureCatalog records while retaining Arabic/English names, original tags, IDs, provenance and confidence.
 - Convert the FABDEM surface to Unity terrain chunks using the same geographic reference and preserve real relative positions and distances.
 - Populate the production region/chunk catalogs and connect roads, waterways, settlements and verified industrial anchors.
