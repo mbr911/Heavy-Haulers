@@ -440,7 +440,8 @@ namespace HeavyHaulers.Vehicle
 
             DeliveryContractDefinition completed = activeContract;
             float deliveredVolume = companySave.ActiveContractDeliveredVolumeCubicMetres;
-            if (!workshop.TryCommitContractCompletion(completed.RewardFunds, out error))
+            if (!workshop.TryCommitContractCompletion(
+                completed.RewardFunds, completed.DeliverySiteId, completed.RequiredMaterial, deliveredVolume, out error))
             {
                 completionRetryRequired = true;
                 failedCompletionTruck = truck;
