@@ -135,8 +135,16 @@ namespace HeavyHaulers.Editor
                                 issues.Add("Vinish must have one generated front hydraulic ram visual.");
                         }
 
-                        if (prefab.GetComponent<TruckDumpBodyController>() == null)
+                        TruckDumpBodyController dumpController = prefab.GetComponent<TruckDumpBodyController>();
+                        if (dumpController == null)
                             issues.Add("TruckDumpBodyController is missing.");
+                        else
+                        {
+                            if (dumpController.DumpBodyPivot != rig.DumpBodyPivot)
+                                issues.Add("Dump-body controller and rig descriptor use different pivots.");
+                            if (Vector3.Dot(dumpController.LocalRotationAxis.normalized, Vector3.left) < 0.99f)
+                                issues.Add("Dump-body lift axis is not set to negative X for the normalized +Z model.");
+                        }
                     }
 
                     if (marker != null && marker.DumpBodyMeshes.Length == 0)
