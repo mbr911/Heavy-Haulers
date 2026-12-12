@@ -14,6 +14,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private NavigationMinimapHUD navigationMinimapHUD;
         [SerializeField] private ContextAwareVehicleHUD contextualHUD;
         [SerializeField] private TruckTouchDrivingInput touchDrivingInput;
+        [SerializeField] private TruckSteeringWheelTouchInput steeringWheelTouchInput;
         [SerializeField] private TruckPedalInput pedalInput;
         [SerializeField] private TruckFuelStationUI fuelStationUI;
         [SerializeField] private TruckMaintenanceStationUI maintenanceStationUI;
@@ -76,6 +77,10 @@ namespace HeavyHaulers.Vehicle
                 contextualHUD.Configure(vehicle);
             if (touchDrivingInput != null)
                 touchDrivingInput.Configure(vehicle);
+            if (steeringWheelTouchInput != null)
+                steeringWheelTouchInput.Configure(vehicle,
+                    steeringWheelTouchInput.GetComponent<RectTransform>(),
+                    steeringWheelTouchInput.transform.Find("WheelVisual") as RectTransform);
             if (pedalInput != null)
                 pedalInput.Configure(vehicle);
             if (fuelStationUI != null)
