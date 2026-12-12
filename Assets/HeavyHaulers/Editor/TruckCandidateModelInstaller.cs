@@ -438,6 +438,29 @@ namespace HeavyHaulers.Editor
                     radiusTotal += radius;
                 }
 
+                WheelVisualSync wheelVisualSync = root.AddComponent<WheelVisualSync>();
+                SerializedObject wheelSyncSerialized = new SerializedObject(wheelVisualSync);
+                wheelSyncSerialized.FindProperty("visualRotationOffsetEuler").vector3Value = Vector3.zero;
+                SerializedProperty wheelBindings = wheelSyncSerialized.FindProperty("wheelBindings");
+                wheelBindings.arraySize = wheels.Count;
+                for (int wheelIndex = 0; wheelIndex < wheels.Count; wheelIndex++)
+                {
+                    SerializedProperty binding = wheelBindings.GetArrayElementAtIndex(wheelIndex);
+                    binding.FindPropertyRelative("wheelCollider").objectReferenceValue =
+                        collidersByWheel[wheels[wheelIndex]];
+                    SerializedProperty visualRoots = binding.FindPropertyRelative("visualRoots");
+                    visualRoots.arraySize = modelInstances.Length;
+                    for (int lod = 0; lod < modelInstances.Length; lod++)
+                    {
+                        Transform lodWheel = FindNamedTransform(modelInstances[lod].transform, wheels[wheelIndex].name);
+                        if (lodWheel == null)
+                            throw new InvalidOperationException(
+                                "Wheel visual " + wheels[wheelIndex].name + " is missing from LOD" + lod + ".");
+                        visualRoots.GetArrayElementAtIndex(lod).objectReferenceValue = lodWheel;
+                    }
+                }
+                wheelSyncSerialized.ApplyModifiedPropertiesWithoutUndo();
+
                 ApplyLodMaterials(modelInstances, lodRenderers);
 
                 LODGroup lodGroup = root.AddComponent<LODGroup>();
@@ -549,13 +572,21 @@ namespace HeavyHaulers.Editor
                 LODGroup savedLodGroup = savedPrefab == null ? null : savedPrefab.GetComponent<LODGroup>();
                 TruckDumpBodyController savedDumpController = savedPrefab == null
                     ? null : savedPrefab.GetComponent<TruckDumpBodyController>();
+                WheelVisualSync savedWheelVisualSync = savedPrefab == null
+                    ? null : savedPrefab.GetComponent<WheelVisualSync>();
+                bool wheelVisualRigPresent = savedWheelVisualSync != null &&
+                    savedWheelVisualSync.WheelBindings.Length == expectedWheelCount &&
+                    savedWheelVisualSync.WheelBindings.All(binding =>
+                        binding != null && binding.wheelCollider != null &&
+                        binding.visualRoots != null && binding.visualRoots.Length == 3 &&
+                        binding.visualRoots.All(visual => visual != null));
                 bool steeringRigPresent = savedPrefab != null && (index == 0
                     ? savedPrefab.GetComponent<TruckArticulatedSteeringController>() != null &&
                       savedPrefab.GetComponents<TruckHydraulicActuatorVisual>().Length == 12
                     : savedPrefab.GetComponent<TruckTipperTailgateController>() != null &&
                       savedPrefab.GetComponent<TruckProceduralHydraulicActuator>() != null);
                 if (savedMarker == null || savedRig == null || savedLodGroup == null ||
-                    savedDumpController == null || !steeringRigPresent ||
+                    savedDumpController == null || !wheelVisualRigPresent || !steeringRigPresent ||
                     savedMarker.WheelMeshes.Length != expectedWheelCount ||
                     savedRig.AxleGroups.Length != (index == 0 ? 3 : 4) ||
                     savedLodGroup.GetLODs().Length != 3 ||
