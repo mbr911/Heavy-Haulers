@@ -1,0 +1,511 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using HeavyHaulers.Vehicle;
+using HeavyHaulers.World;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace HeavyHaulers.Editor
+{
+    /// <summary>
+    /// Authors the minimum real runtime services and one playable starter truck for the Atbara opening release.
+    /// Truck powertrain and axle fitment values marked provisional are gameplay calibration, not factory claims.
+    /// </summary>
+    public static class AtbaraMvpRuntimeAuthoring
+    {
+        private const string RootFolder = "Assets/HeavyHaulers/Generated/MVP";
+        private const string TruckPrefabPath = RootFolder + "/Vehicles/DAF1600F218_Prototype.prefab";
+        private const string CatalogPath = RootFolder + "/TruckPrefabCatalog.asset";
+        private const string SandPath = RootFolder + "/Materials/Sand.asset";
+        private const string ContractPath = RootFolder + "/Contracts/AtbaraSandDelivery.asset";
+        private const string TruckId = "daf-1600-f218";
+        private const string DeliverySiteId = "atbara-site-east-01";
+        private const string SupplierSiteId = "atbara-quarry-west-01";
+
+        public static void BuildCurrentScene()
+        {
+            EnsureFolder("Assets/HeavyHaulers/Generated");
+            EnsureFolder(RootFolder);
+            EnsureFolder(RootFolder + "/Vehicles");
+            EnsureFolder(RootFolder + "/Materials");
+            EnsureFolder(RootFolder + "/Contracts");
+
+            GameObject truckPrefab = CreateStarterTruckPrefab();
+            TruckPrefabCatalog catalog = CreateTruckCatalog(truckPrefab);
+            PayloadMaterialDefinition sand = CreateSandDefinition();
+            DeliveryContractDefinition contract = CreateStarterContract();
+
+            GameObject services = new GameObject("Atbara MVP Career Services");
+            Undo.RegisterCreatedObjectUndo(services, "Create Atbara MVP Career Services");
+            CompanySaveSystem save = services.AddComponent<CompanySaveSystem>();
+            TruckGarageSpawnService garage = services.AddComponent<TruckGarageSpawnService>();
+            CompanyContractBoard board = services.AddComponent<CompanyContractBoard>();
+
+            GameObject spawnObject = new GameObject("DAF Starter Spawn");
+            spawnObject.transform.SetParent(services.transform, false);
+            spawnObject.transform.position = new Vector3(-20f, 1.15f, -30f);
+            spawnObject.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+
+            GameObject truckParent = new GameObject("Active Truck Runtime");
+            truckParent.transform.SetParent(services.transform, false);
+
+            SerializedObject garageData = new SerializedObject(garage);
+            SetObject(garageData, "companySave", save);
+            SetObject(garageData, "prefabCatalog", catalog);
+            SetObject(garageData, "spawnedTruckParent", truckParent.transform);
+            garageData.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject boardData = new SerializedObject(board);
+            SetObjectArray(boardData, "availableContracts", new UnityEngine.Object[] { contract });
+            boardData.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject supplier = CreateWorkSite("Atbara Sand Supplier", SupplierSiteId,
+                WorldWorkSiteKind.Quarry, false, new Vector3(12f, 0f, 96f));
+            BoxCollider loadingTrigger = supplier.AddComponent<BoxCollider>();
+            loadingTrigger.isTrigger = true;
+            loadingTrigger.size = new Vector3(27f, 4f, 16f);
+            MaterialLoadingStation station = supplier.AddComponent<MaterialLoadingStation>();
+            SerializedObject stationData = new SerializedObject(station);
+            SetObject(stationData, "material", sand);
+            SetString(stationData, "stockpileId", "atbara-sand-stockpile-01");
+            SetObject(stationData, "workSiteIdentity", supplier.GetComponent<WorldWorkSiteIdentity>());
+            SetFloat(stationData, "startingStockVolumeCubicMetres", 120f);
+            SetLong(stationData, "restockPricePerCubicMetreFundUnits", 0L);
+            SetFloat(stationData, "maximumLoadingSpeedKph", 0.5f);
+            SetFloat(stationData, "loadedMaterialVerticalCenterMetres", 0.75f);
+            stationData.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject deliverySite = CreateWorkSite("Atbara East Construction Delivery Site",
+                DeliverySiteId, WorldWorkSiteKind.ConstructionSite, true, new Vector3(42f, 0f, 69f));
+            BoxCollider deliveryTrigger = deliverySite.AddComponent<BoxCollider>();
+            deliveryTrigger.isTrigger = true;
+            deliveryTrigger.size = new Vector3(28f, 4f, 24f);
+            ContractDeliveryZone deliveryZone = deliverySite.AddComponent<ContractDeliveryZone>();
+            SerializedObject deliveryData = new SerializedObject(deliveryZone);
+            SetObject(deliveryData, "contractBoard", board);
+            SetString(deliveryData, "deliverySiteId", DeliverySiteId);
+            SetObject(deliveryData, "workSiteIdentity", deliverySite.GetComponent<WorldWorkSiteIdentity>());
+            deliveryData.ApplyModifiedPropertiesWithoutUndo();
+
+            CompanyCareerBootstrap bootstrap = services.AddComponent<CompanyCareerBootstrap>();
+            SerializedObject bootstrapData = new SerializedObject(bootstrap);
+            SetObject(bootstrapData, "companySave", save);
+            SetObject(bootstrapData, "garageSpawnService", garage);
+            SetObject(bootstrapData, "contractBoard", board);
+            SetObjectArray(bootstrapData, "materialLoadingStations",
+                new UnityEngine.Object[] { station });
+            SetObject(bootstrapData, "initialTruckSpawnPoint", spawnObject.transform);
+            SetBool(bootstrapData, "createCareerWhenNoSaveExists", true);
+            SetLong(bootstrapData, "startingFunds", 250000L);
+            SetString(bootstrapData, "starterTruckId", TruckId);
+            SetBool(bootstrapData, "initializeMaterialStockpiles", true);
+            SetBool(bootstrapData, "spawnActiveTruck", true);
+            bootstrapData.ApplyModifiedPropertiesWithoutUndo();
+
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null)
+            {
+                TruckFollowCamera follow = mainCamera.GetComponent<TruckFollowCamera>();
+                if (follow == null)
+                    follow = mainCamera.gameObject.AddComponent<TruckFollowCamera>();
+                follow.Configure(garage);
+            }
+
+            CreateSupplierAndDeliveryApproach();
+            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+            AssetDatabase.SaveAssets();
+        }
+
+        private static GameObject CreateStarterTruckPrefab()
+        {
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(TruckPrefabPath);
+            if (existing != null)
+                AssetDatabase.DeleteAsset(TruckPrefabPath);
+
+            Material chassis = MakeMaterial("DAFPrototypeChassis", new Color(0.76f, 0.77f, 0.74f));
+            Material dark = MakeMaterial("DAFPrototypeDark", new Color(0.10f, 0.11f, 0.11f));
+            Material glass = MakeMaterial("DAFPrototypeGlass", new Color(0.12f, 0.20f, 0.23f));
+            Material amber = MakeMaterial("DAFPrototypeAmber", new Color(0.93f, 0.55f, 0.12f));
+
+            GameObject root = new GameObject("DAF 1600 F218 - Playable Prototype");
+            root.AddComponent<Rigidbody>().mass = 7500f;
+            BoxCollider chassisCollider = root.AddComponent<BoxCollider>();
+            chassisCollider.center = new Vector3(0f, 0.05f, -0.05f);
+            chassisCollider.size = new Vector3(2.05f, 1.0f, 4.95f);
+
+            CreateBoxVisual(root.transform, "Chassis", new Vector3(0f, -0.12f, -0.05f),
+                new Vector3(2.05f, 0.48f, 5.0f), dark);
+            CreateBoxVisual(root.transform, "Cab", new Vector3(0f, 0.63f, 1.38f),
+                new Vector3(2.02f, 1.62f, 1.62f), chassis);
+            CreateBoxVisual(root.transform, "Windshield", new Vector3(0f, 1.02f, 2.205f),
+                new Vector3(1.68f, 0.82f, 0.035f), glass);
+            CreateBoxVisual(root.transform, "Front Grille", new Vector3(0f, 0.37f, 2.205f),
+                new Vector3(0.88f, 0.55f, 0.045f), dark);
+            CreateBoxVisual(root.transform, "Front Bumper", new Vector3(0f, -0.10f, 2.42f),
+                new Vector3(2.12f, 0.25f, 0.22f), dark);
+            CreateBoxVisual(root.transform, "Left Headlamp", new Vector3(-0.76f, 0.38f, 2.23f),
+                new Vector3(0.35f, 0.25f, 0.08f), amber);
+            CreateBoxVisual(root.transform, "Right Headlamp", new Vector3(0.76f, 0.38f, 2.23f),
+                new Vector3(0.35f, 0.25f, 0.08f), amber);
+            CreateBoxVisual(root.transform, "Left Mirror", new Vector3(-1.12f, 0.72f, 1.52f),
+                new Vector3(0.18f, 0.42f, 0.16f), dark);
+            CreateBoxVisual(root.transform, "Right Mirror", new Vector3(1.12f, 0.72f, 1.52f),
+                new Vector3(0.18f, 0.42f, 0.16f), dark);
+
+            GameObject dumpPivot = new GameObject("Dump Body Pivot");
+            dumpPivot.transform.SetParent(root.transform, false);
+            dumpPivot.transform.localPosition = new Vector3(0f, 0.22f, -0.45f);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Floor", new Vector3(0f, 0.38f, -0.82f),
+                new Vector3(1.94f, 0.12f, 2.85f), dark);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Left Side", new Vector3(-0.94f, 0.77f, -0.82f),
+                new Vector3(0.10f, 0.72f, 2.85f), chassis);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Right Side", new Vector3(0.94f, 0.77f, -0.82f),
+                new Vector3(0.10f, 0.72f, 2.85f), chassis);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Front", new Vector3(0f, 0.77f, 0.58f),
+                new Vector3(1.94f, 0.72f, 0.10f), chassis);
+            CreateBoxVisual(dumpPivot.transform, "Dump Box Tailgate", new Vector3(0f, 0.77f, -2.22f),
+                new Vector3(1.94f, 0.72f, 0.10f), chassis);
+
+            var allWheels = new List<WheelCollider>();
+            var drivenWheels = new List<WheelCollider>();
+            var steerableWheels = new List<WheelCollider>();
+            var wheelMeshes = new List<Transform>();
+            WheelCollider[] front = new WheelCollider[2];
+            WheelCollider[] rear = new WheelCollider[2];
+            CreateWheel(root.transform, "Front Left", -0.96f, 1.52f, dark, allWheels, steerableWheels, wheelMeshes, front, 0);
+            CreateWheel(root.transform, "Front Right", 0.96f, 1.52f, dark, allWheels, steerableWheels, wheelMeshes, front, 1);
+            CreateWheel(root.transform, "Rear Left", -0.96f, -1.48f, dark, allWheels, drivenWheels, wheelMeshes, rear, 0);
+            CreateWheel(root.transform, "Rear Right", 0.96f, -1.48f, dark, allWheels, drivenWheels, wheelMeshes, rear, 1);
+
+            TruckVehicleController vehicle = root.AddComponent<TruckVehicleController>();
+            TruckInstanceIdentity identity = root.AddComponent<TruckInstanceIdentity>();
+            TruckWorkshopSystem workshop = root.AddComponent<TruckWorkshopSystem>();
+            TruckDumpBodyController dumpBody = root.AddComponent<TruckDumpBodyController>();
+            WheelVisualSync wheelSync = root.AddComponent<WheelVisualSync>();
+
+            SerializedObject vehicleData = new SerializedObject(vehicle);
+            SerializedProperty profile = vehicleData.FindProperty("profile");
+            SetString(profile, "truckId", TruckId);
+            SetString(profile, "displayName", "DAF 1600 F218 - MVP prototype calibration");
+            SetFloat(profile, "engineDisplacementLitres", 6f);
+            SetFloat(profile, "ratedPowerHp", 130f);
+            SetFloat(profile, "peakTorqueNm", 400f);
+            SetFloat(profile, "idleRpm", 650f);
+            SetFloat(profile, "peakTorqueRpm", 1350f);
+            SetFloat(profile, "redlineRpm", 2500f);
+            SetInt(profile, "forwardGears", 5);
+            SetFloat(profile, "finalDriveRatio", 5.72f);
+            SetFloat(profile, "reverseGearRatio", 4.0f);
+            SetFloatArray(profile, "forwardGearRatios", new[] { 6.5f, 3.5f, 2.1f, 1.35f, 1.0f });
+            SetFloat(profile, "kerbMassKg", 7500f);
+            SetFloat(profile, "maxPayloadMassKg", 5000f);
+            SetFloat(profile, "bodyCapacityCubicMetres", 6f);
+            SetFloat(profile, "bodyFillFactor", 1f);
+            SetFloat(profile, "wheelRadiusMetres", 0.45f);
+            SetFloat(profile, "wheelbaseMetres", 3.0f);
+            SetFloat(profile, "trackWidthMetres", 1.92f);
+            SetFloat(profile, "centerOfMassHeightMetres", 0.8f);
+            SetFloat(profile, "aerodynamicDragCoefficient", 0.85f);
+            SetFloat(profile, "frontalAreaSquareMetres", 5.2f);
+            SetInt(profile, "drivenAxles", 1);
+            SetInt(profile, "totalAxles", 2);
+            SetObjectArray(vehicleData, "allWheels", allWheels.ToArray());
+            SetObjectArray(vehicleData, "drivenWheels", drivenWheels.ToArray());
+            SetObjectArray(vehicleData, "steerableWheels", steerableWheels.ToArray());
+            SerializedProperty axles = vehicleData.FindProperty("axleGroups");
+            axles.arraySize = 2;
+            ConfigureAxle(axles.GetArrayElementAtIndex(0), "front", 2, front, 0.11f, 1f, 0.72f);
+            ConfigureAxle(axles.GetArrayElementAtIndex(1), "rear", 1, rear, 0.13f, 1.12f, 0.78f);
+            vehicleData.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject dumpData = new SerializedObject(dumpBody);
+            SetObject(dumpData, "truck", vehicle);
+            SetObject(dumpData, "dumpBodyPivot", dumpPivot.transform);
+            SetFloat(dumpData, "raiseDegreesPerSecond", 7f);
+            SetFloat(dumpData, "lowerDegreesPerSecond", 10f);
+            SetFloat(dumpData, "maximumDumpAngleDegrees", 48f);
+            SetFloat(dumpData, "dischargeStartAngleDegrees", 22f);
+            SetFloat(dumpData, "maximumDumpOperatingSpeedKph", 0.5f);
+            SetFloat(dumpData, "dischargeRateCubicMetresPerSecond", 0.3f);
+            dumpData.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject workshopData = new SerializedObject(workshop);
+            SetObject(workshopData, "vehicle", vehicle);
+            workshopData.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject identityData = new SerializedObject(identity);
+            SetString(identityData, "persistentId", "mvp-starter-daf");
+            SetBool(identityData, "runtimeOnlyIdentity", false);
+            identityData.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject syncData = new SerializedObject(wheelSync);
+            SetObjectArray(syncData, "wheelColliders", allWheels.ToArray());
+            SetTransformArray(syncData, "wheelMeshes", wheelMeshes.ToArray());
+            syncData.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, TruckPrefabPath);
+            UnityEngine.Object.DestroyImmediate(root);
+            AssetDatabase.SaveAssets();
+            return prefab;
+        }
+
+        private static void CreateWheel(Transform parent, string label, float x, float z, Material material,
+            List<WheelCollider> all, List<WheelCollider> controlGroup, List<Transform> meshes,
+            WheelCollider[] axle, int index)
+        {
+            GameObject colliderObject = new GameObject(label + " WheelCollider");
+            colliderObject.transform.SetParent(parent, false);
+            colliderObject.transform.localPosition = new Vector3(x, -0.65f, z);
+            WheelCollider wheel = colliderObject.AddComponent<WheelCollider>();
+            wheel.radius = 0.45f;
+            wheel.mass = 55f;
+            wheel.suspensionDistance = 0.24f;
+            JointSpring spring = wheel.suspensionSpring;
+            spring.spring = 175000f;
+            spring.damper = 24000f;
+            spring.targetPosition = 0.48f;
+            wheel.suspensionSpring = spring;
+            WheelFrictionCurve forward = wheel.forwardFriction;
+            forward.stiffness = 1.0f;
+            wheel.forwardFriction = forward;
+            WheelFrictionCurve sideways = wheel.sidewaysFriction;
+            sideways.stiffness = 1.05f;
+            wheel.sidewaysFriction = sideways;
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            visual.name = label + " Tyre";
+            visual.transform.SetParent(parent, false);
+            visual.transform.localPosition = colliderObject.transform.localPosition;
+            visual.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            visual.transform.localScale = new Vector3(0.88f, 0.20f, 0.88f);
+            visual.GetComponent<Renderer>().sharedMaterial = material;
+            Collider visualCollider = visual.GetComponent<Collider>();
+            if (visualCollider != null) UnityEngine.Object.DestroyImmediate(visualCollider);
+
+            all.Add(wheel);
+            controlGroup.Add(wheel);
+            meshes.Add(visual.transform);
+            axle[index] = wheel;
+        }
+
+        private static GameObject CreateWorkSite(string name, string siteId, WorldWorkSiteKind kind,
+            bool acceptsDeliveries, Vector3 position)
+        {
+            GameObject site = new GameObject(name);
+            site.transform.position = position;
+            WorldWorkSiteIdentity identity = site.AddComponent<WorldWorkSiteIdentity>();
+            SerializedObject data = new SerializedObject(identity);
+            SetString(data, "siteId", siteId);
+            SetString(data, "regionId", "atbara");
+            SetEnum(data, "kind", (int)kind);
+            SetBool(data, "acceptsContractDeliveries", acceptsDeliveries);
+            data.ApplyModifiedPropertiesWithoutUndo();
+            return site;
+        }
+
+        private static TruckPrefabCatalog CreateTruckCatalog(GameObject truckPrefab)
+        {
+            TruckPrefabCatalog catalog = AssetDatabase.LoadAssetAtPath<TruckPrefabCatalog>(CatalogPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
+                AssetDatabase.CreateAsset(catalog, CatalogPath);
+            }
+            SerializedObject data = new SerializedObject(catalog);
+            SerializedProperty entries = data.FindProperty("entries");
+            entries.arraySize = 1;
+            SerializedProperty entry = entries.GetArrayElementAtIndex(0);
+            SetString(entry, "truckId", TruckId);
+            SetObject(entry, "prefab", truckPrefab);
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(catalog);
+            return catalog;
+        }
+
+        private static PayloadMaterialDefinition CreateSandDefinition()
+        {
+            PayloadMaterialDefinition material = AssetDatabase.LoadAssetAtPath<PayloadMaterialDefinition>(SandPath);
+            if (material == null)
+            {
+                material = ScriptableObject.CreateInstance<PayloadMaterialDefinition>();
+                AssetDatabase.CreateAsset(material, SandPath);
+            }
+            SerializedObject data = new SerializedObject(material);
+            SetEnum(data, "materialType", (int)PayloadMaterialType.Sand);
+            SetFloat(data, "bulkDensityKgPerCubicMetre", 1600f);
+            SetFloat(data, "visualScale", 1f);
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static DeliveryContractDefinition CreateStarterContract()
+        {
+            DeliveryContractDefinition contract = AssetDatabase.LoadAssetAtPath<DeliveryContractDefinition>(ContractPath);
+            if (contract == null)
+            {
+                contract = ScriptableObject.CreateInstance<DeliveryContractDefinition>();
+                AssetDatabase.CreateAsset(contract, ContractPath);
+            }
+            SerializedObject data = new SerializedObject(contract);
+            SetString(data, "contractId", "atbara-sand-001");
+            SetString(data, "displayName", "Sand delivery - East Atbara site");
+            SetString(data, "deliverySiteId", DeliverySiteId);
+            SetString(data, "description", "Load 3.0 m3 of sand from the Atbara supplier and deliver it to the east construction site.");
+            SetEnum(data, "requiredMaterial", (int)PayloadMaterialType.Sand);
+            SetFloat(data, "requiredVolumeCubicMetres", 3f);
+            SetLong(data, "rewardFunds", 8500L);
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(contract);
+            return contract;
+        }
+
+        private static void CreateSupplierAndDeliveryApproach()
+        {
+            // The first prototype road links the existing cross-town road to the two active job sites.
+            Material roadMaterial = MakeMaterial("AtbaraMvpRoad", new Color(0.27f, 0.25f, 0.21f));
+            GameObject connector = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            connector.name = "Atbara construction access road";
+            connector.transform.position = new Vector3(12f, -0.10f, 34f);
+            connector.transform.localScale = new Vector3(10f, 0.22f, 112f);
+            connector.GetComponent<Renderer>().sharedMaterial = roadMaterial;
+        }
+
+        private static void ConfigureAxle(SerializedProperty axle, string id, int role,
+            WheelCollider[] wheels, float deflection, float spring, float damping)
+        {
+            axle.FindPropertyRelative("axleId").stringValue = id;
+            axle.FindPropertyRelative("role").enumValueIndex = role;
+            axle.FindPropertyRelative("targetStaticDeflectionMetres").floatValue = deflection;
+            axle.FindPropertyRelative("springRateMultiplier").floatValue = spring;
+            axle.FindPropertyRelative("dampingRatio").floatValue = damping;
+            SerializedProperty wheelArray = axle.FindPropertyRelative("wheelColliders");
+            wheelArray.arraySize = wheels.Length;
+            for (int i = 0; i < wheels.Length; i++)
+                wheelArray.GetArrayElementAtIndex(i).objectReferenceValue = wheels[i];
+        }
+
+        private static GameObject CreateBoxVisual(Transform parent, string name, Vector3 localPosition,
+            Vector3 localScale, Material material)
+        {
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visual.name = name;
+            visual.transform.SetParent(parent, false);
+            visual.transform.localPosition = localPosition;
+            visual.transform.localScale = localScale;
+            visual.GetComponent<Renderer>().sharedMaterial = material;
+            Collider collider = visual.GetComponent<Collider>();
+            if (collider != null) UnityEngine.Object.DestroyImmediate(collider);
+            return visual;
+        }
+
+        private static Material MakeMaterial(string name, Color color)
+        {
+            string folder = RootFolder + "/Materials";
+            EnsureFolder(folder);
+            string path = folder + "/" + name + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                if (shader == null)
+                    throw new InvalidOperationException("No supported render shader was found for the MVP truck.");
+                material = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.color = color;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static void SetObject(SerializedObject data, string name, UnityEngine.Object value)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            if (property != null) property.objectReferenceValue = value;
+        }
+        private static void SetObject(SerializedProperty data, string name, UnityEngine.Object value)
+        {
+            SerializedProperty property = data.FindPropertyRelative(name);
+            if (property != null) property.objectReferenceValue = value;
+        }
+        private static void SetObjectArray(SerializedObject data, string name, UnityEngine.Object[] values)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+        private static void SetTransformArray(SerializedObject data, string name, Transform[] values)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+        private static void SetString(SerializedObject data, string name, string value)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            if (property != null) property.stringValue = value;
+        }
+        private static void SetString(SerializedProperty data, string name, string value)
+        {
+            SerializedProperty property = data.FindPropertyRelative(name);
+            if (property != null) property.stringValue = value;
+        }
+        private static void SetFloat(SerializedObject data, string name, float value)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            if (property != null) property.floatValue = value;
+        }
+        private static void SetFloat(SerializedProperty data, string name, float value)
+        {
+            SerializedProperty property = data.FindPropertyRelative(name);
+            if (property != null) property.floatValue = value;
+        }
+        private static void SetInt(SerializedProperty data, string name, int value)
+        {
+            SerializedProperty property = data.FindPropertyRelative(name);
+            if (property != null) property.intValue = value;
+        }
+        private static void SetLong(SerializedObject data, string name, long value)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            if (property != null) property.longValue = value;
+        }
+        private static void SetBool(SerializedObject data, string name, bool value)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            if (property != null) property.boolValue = value;
+        }
+        private static void SetEnum(SerializedObject data, string name, int value)
+        {
+            SerializedProperty property = data.FindProperty(name);
+            if (property != null) property.enumValueIndex = value;
+        }
+        private static void SetEnum(SerializedProperty data, string name, int value)
+        {
+            SerializedProperty property = data.FindPropertyRelative(name);
+            if (property != null) property.enumValueIndex = value;
+        }
+        private static void SetFloatArray(SerializedProperty data, string name, float[] values)
+        {
+            SerializedProperty property = data.FindPropertyRelative(name);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).floatValue = values[i];
+        }
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            int split = path.LastIndexOf('/');
+            string parent = path.Substring(0, split);
+            if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, path.Substring(split + 1));
+        }
+    }
+}
+#endif
