@@ -144,26 +144,36 @@ namespace HeavyHaulers.Editor
 
         private void FinishInstall()
         {
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-
-            for (int i = 0; i < ModelPaths.Length; i++)
+            try
             {
-                ConfigureModelImporter(ModelPaths[i]);
-                CreateVisualPrefab(i);
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+                for (int i = 0; i < ModelPaths.Length; i++)
+                {
+                    ConfigureModelImporter(ModelPaths[i]);
+                    CreateVisualPrefab(i);
+                }
+
+                ConfigureCandidateTextures(Root + "/Tevy");
+                ConfigureCandidateTextures(Root + "/Vinish");
+                WriteInstallNotes();
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+
+                downloading = false;
+                status = "Imported FBX files and created two visual-only prefabs. Unity runtime verification is still required.";
+                Debug.Log("[Heavy Haulers] Candidate model package installed. Visual prefabs are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
+                EditorUtility.DisplayDialog("Candidate models installed",
+                    "Both FBX models and their manifest were imported. Visual prefabs were created. " +
+                    "They are not yet drivable and are not registered in the launch fleet.", "OK");
             }
-
-            ConfigureCandidateTextures(Root + "/Tevy");
-            ConfigureCandidateTextures(Root + "/Vinish");
-            WriteInstallNotes();
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-
-            downloading = false;
-            status = "Imported FBX files and created two visual-only prefabs. Unity runtime verification is still required.";
-            Debug.Log("[Heavy Haulers] Candidate model package installed. Visual prefabs are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
-            EditorUtility.DisplayDialog("Candidate models installed",
-                "Both FBX models and their manifest were imported. Visual prefabs were created. " +
-                "They are not yet drivable and are not registered in the launch fleet.", "OK");
+            catch (Exception exception)
+            {
+                downloading = false;
+                status = "Import failed: " + exception.Message;
+                Debug.LogException(exception);
+                EditorUtility.DisplayDialog("Candidate import failed", exception.Message, "OK");
+            }
         }
 
         private static void ConfigureModelImporter(string assetPath)
@@ -214,6 +224,7 @@ namespace HeavyHaulers.Editor
             EnsureFolder(prefabFolder);
 
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             try
             {
                 instance.name = index == 0 ? "Tevy_Visual" : "Vinish_Visual";
