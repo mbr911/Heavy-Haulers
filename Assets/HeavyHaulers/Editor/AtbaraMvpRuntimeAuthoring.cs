@@ -218,7 +218,7 @@ namespace HeavyHaulers.Editor
             SetObjectArray(vehicleData, "steerableWheels", steerableWheels.ToArray());
             SerializedProperty axles = vehicleData.FindProperty("axleGroups");
             axles.arraySize = 2;
-            ConfigureAxle(axles.GetArrayElementAtIndex(0), "front", 2, front, 0.11f, 1f, 0.72f);
+            ConfigureAxle(axles.GetArrayElementAtIndex(0), "front", 0, front, 0.11f, 1f, 0.72f);
             ConfigureAxle(axles.GetArrayElementAtIndex(1), "rear", 1, rear, 0.13f, 1.12f, 0.78f);
             vehicleData.ApplyModifiedPropertiesWithoutUndo();
 
@@ -373,6 +373,12 @@ namespace HeavyHaulers.Editor
             connector.transform.position = new Vector3(12f, -0.10f, 34f);
             connector.transform.localScale = new Vector3(10f, 0.22f, 112f);
             connector.GetComponent<Renderer>().sharedMaterial = roadMaterial;
+
+            GameObject deliverySpur = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            deliverySpur.name = "Atbara east delivery access spur";
+            deliverySpur.transform.position = new Vector3(27f, -0.10f, 69f);
+            deliverySpur.transform.localScale = new Vector3(30f, 0.22f, 10f);
+            deliverySpur.GetComponent<Renderer>().sharedMaterial = roadMaterial;
         }
 
         private static void ConfigureAxle(SerializedProperty axle, string id, int role,
