@@ -98,7 +98,7 @@ def main() -> int:
     heightmap_info = json.loads(run([gdalinfo, "-json", str(heightmap_raw)]))
     heightmap_band = (heightmap_info.get("bands") or [{}])[0]
     heightmap_metadata = {
-        "file": str(heightmap_raw.relative_to(ROOT)).replace("\\\\", "/"),
+        "file": str(heightmap_raw.relative_to(ROOT)).replace("\\", "/"),
         "header_file": str(heightmap_raw.with_suffix(".hdr").relative_to(ROOT)).replace("\\\\", "/"),
         "width": heightmap_info.get("size", [None, None])[0],
         "height": heightmap_info.get("size", [None, None])[1],
@@ -135,7 +135,6 @@ def main() -> int:
             "processing_note": "Source DEM retained unchanged; Unity-ready Float32 heightmap is exported separately.",
         },
         "unity_heightmap": heightmap_metadata,
-        "_legacy_raster_close": null,
         "vector_layers": exported,
         "attribution_file": str((INPUT / "ATTRIBUTION.txt").relative_to(ROOT)).replace("\\", "/"),
         "source_licences": {
