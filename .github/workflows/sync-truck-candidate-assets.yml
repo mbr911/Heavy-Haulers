@@ -1,0 +1,80 @@
+name: Sync truck candidate assets into Unity project
+
+on:
+  push:
+    branches: [chatgpt-edits]
+    paths:
+      - ".github/workflows/sync-truck-candidate-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-truck-candidate-assets
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout project branch
+        uses: actions/checkout@v4
+        with:
+          ref: chatgpt-edits
+          fetch-depth: 0
+
+      - name: Download and verify permanent candidate package
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="truck-model-candidates-2026-12-12-v4"
+          BASE="https://github.com/mbr911/heavy-haulers-model-review/releases/download/${TAG}"
+          DOWNLOAD_DIR="$(mktemp -d)"
+          FILES=(
+            "dump-truck-v1-lod0.fbx"
+            "dump-truck-v1-lod0_LOD1.fbx"
+            "dump-truck-v1-lod0_LOD2.fbx"
+            "tipper-truck.fbx"
+            "tipper-truck_LOD1.fbx"
+            "tipper-truck_LOD2.fbx"
+            "conversion-report.json"
+            "model-manifest.json"
+            "SHA256SUMS.txt"
+          )
+
+          for file in "${FILES[@]}"; do
+            curl -fL --retry 3 --retry-all-errors "${BASE}/${file}" -o "${DOWNLOAD_DIR}/${file}"
+          done
+
+          cd "${DOWNLOAD_DIR}"
+          sha256sum -c SHA256SUMS.txt
+
+          ROOT="Assets/HeavyHaulers/Vehicles/ExternalCandidates"
+          mkdir -p "${GITHUB_WORKSPACE}/${ROOT}/Tevy/Models"
+          mkdir -p "${GITHUB_WORKSPACE}/${ROOT}/Vinish/Models"
+          mkdir -p "${GITHUB_WORKSPACE}/${ROOT}/Shared"
+
+          cp dump-truck-v1-lod0*.fbx "${GITHUB_WORKSPACE}/${ROOT}/Tevy/Models/"
+          cp tipper-truck*.fbx "${GITHUB_WORKSPACE}/${ROOT}/Vinish/Models/"
+          cp conversion-report.json model-manifest.json SHA256SUMS.txt "${GITHUB_WORKSPACE}/${ROOT}/Shared/"
+
+          cd "${GITHUB_WORKSPACE}"
+          find "${ROOT}" -type f -printf "%p %s bytes\n" | sort
+
+      - name: Commit candidate assets to chatgpt-edits
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/HeavyHaulers/Vehicles/ExternalCandidates
+
+          if git diff --cached --quiet; then
+            echo "Candidate model assets are already up to date."
+            exit 0
+          fi
+
+          git commit -m "Add Tevy and Vinish mobile LOD model assets"
+          git pull --rebase origin chatgpt-edits
+          git push origin HEAD:chatgpt-edits
