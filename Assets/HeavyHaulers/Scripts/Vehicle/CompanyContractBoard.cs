@@ -286,6 +286,14 @@ namespace HeavyHaulers.Vehicle
             if (!TryRestoreActiveContract(out error))
                 return false;
 
+            // A failed reward save must not permanently lock the contract if its truck was destroyed.
+            RemoveOrphanedDeliverySessions();
+            if (completionRetryRequired && failedCompletionTruck == null)
+            {
+                completionRetryRequired = false;
+                failedCompletionSiteId = null;
+            }
+
             if (activeContract == null)
             {
                 error = "There is no active delivery contract.";
