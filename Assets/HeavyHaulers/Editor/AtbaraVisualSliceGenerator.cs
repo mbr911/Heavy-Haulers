@@ -82,6 +82,7 @@ namespace HeavyHaulers.Editor
             ground.transform.position = new Vector3(0f, -0.35f, 0f);
             ground.transform.localScale = new Vector3(32f, 1f, 32f);
             ground.GetComponent<Renderer>().sharedMaterial = material;
+            GameObjectUtility.SetStaticEditorFlags(ground, StaticEditorFlags.BatchingStatic);
         }
 
         private static void CreateRoad(Material asphalt, Material concrete)
@@ -190,6 +191,7 @@ namespace HeavyHaulers.Editor
             pile.transform.position = position + Vector3.up * scale.y * 0.42f;
             pile.transform.localScale = scale;
             pile.GetComponent<Renderer>().sharedMaterial = material;
+            GameObjectUtility.SetStaticEditorFlags(pile, StaticEditorFlags.BatchingStatic);
         }
 
         private static void CreateStreetDetails(Material metal, Material concrete, Material yellow)
@@ -234,6 +236,7 @@ namespace HeavyHaulers.Editor
             cube.transform.localScale = scale;
             if (parent != null) cube.transform.SetParent(parent, true);
             cube.GetComponent<Renderer>().sharedMaterial = material;
+            GameObjectUtility.SetStaticEditorFlags(cube, StaticEditorFlags.BatchingStatic);
             return cube;
         }
 
