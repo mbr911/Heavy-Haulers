@@ -17,6 +17,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Vector3 cabViewOffset = new Vector3(0f, 1.25f, 2.35f);
         [SerializeField] private Button cameraToggleButton;
         private bool cabView;
+        private bool cameraButtonBound;
 
         private void LateUpdate()
         {
@@ -50,28 +51,39 @@ namespace HeavyHaulers.Vehicle
         public void Configure(TruckGarageSpawnService service, Button toggleButton)
         {
             garage = service;
-            if (cameraToggleButton != null)
-                cameraToggleButton.onClick.RemoveListener(ToggleView);
+            UnbindCameraButton();
             cameraToggleButton = toggleButton;
             if (cameraToggleButton != null)
-            {
-                cameraToggleButton.onClick.AddListener(ToggleView);
                 cameraToggleButton.interactable = true;
-            }
+            BindCameraButton();
             RefreshCameraLabel();
         }
 
         private void Awake()
         {
-            if (cameraToggleButton != null)
-                cameraToggleButton.onClick.AddListener(ToggleView);
+            BindCameraButton();
             RefreshCameraLabel();
         }
 
         private void OnDestroy()
         {
-            if (cameraToggleButton != null)
-                cameraToggleButton.onClick.RemoveListener(ToggleView);
+            UnbindCameraButton();
+        }
+
+        private void BindCameraButton()
+        {
+            if (cameraToggleButton == null || cameraButtonBound)
+                return;
+            cameraToggleButton.onClick.AddListener(ToggleView);
+            cameraButtonBound = true;
+        }
+
+        private void UnbindCameraButton()
+        {
+            if (cameraToggleButton == null || !cameraButtonBound)
+                return;
+            cameraToggleButton.onClick.RemoveListener(ToggleView);
+            cameraButtonBound = false;
         }
 
         public void ToggleView()
