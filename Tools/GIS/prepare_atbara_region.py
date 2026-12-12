@@ -111,7 +111,7 @@ def main() -> int:
     OUTPUT.mkdir(parents=True, exist_ok=True)
 
     osm_source = SOURCE / "sudan-latest.osm.pbf"
-    osm_clipped = OUTPUT / "atbara_ad_damar_abu_saffar.osm.pbf"
+    osm_clipped = OUTPUT / "atbara_ad_damar_abu_saffar_smart.osm.pbf"
     osm_gpkg = OUTPUT / "atbara_ad_damar_abu_saffar.gpkg"
     fabdem_zip = SOURCE / "N10E030-N20E040_FABDEM_V1-2.zip"
     tile_dir = SOURCE / "fabdem_tiles"
@@ -134,7 +134,8 @@ def main() -> int:
             f"{BOUNDS['east']},{BOUNDS['north']}"
         )
         run([
-            osmium, "extract", "--bbox", bbox, "--strategy", "complete_ways",
+            osmium, "extract", "--bbox", bbox, "--strategy", "smart",
+            "--option", "types=multipolygon,route,boundary", "--set-bounds",
             "--output", str(osm_clipped), str(osm_source),
         ])
     if not osm_gpkg.exists():
@@ -186,7 +187,10 @@ def main() -> int:
             "expected_md5": expected_md5,
             "clipped_pbf": str(osm_clipped.relative_to(ROOT)),
             "geopackage": str(osm_gpkg.relative_to(ROOT)),
-            "extraction_strategy": "complete_ways",
+            "source_sha256": sha256_file(osm_source),
+            "clipped_pbf_sha256": sha256_file(osm_clipped),
+            "geopackage_sha256": sha256_file(osm_gpkg),
+            "extraction_strategy": "smart; complete multipolygon, route and boundary relations",
         },
         "elevation": {
             "source": FABDEM_URL,
@@ -198,6 +202,7 @@ def main() -> int:
             "bundle_sha256": sha256_file(fabdem_zip),
             "source_tiles": FABDEM_MEMBERS,
             "cropped_geotiff": str(dem_output.relative_to(ROOT)),
+            "cropped_geotiff_sha256": sha256_file(dem_output),
             "processing": "Native-grid mosaic and geographic crop; no vertical exaggeration.",
         },
         "limitations": [
@@ -211,7 +216,29 @@ def main() -> int:
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"GIS acquisition package prepared: {OUTPUT}", flush=True)
+    manifest["tools"] = {
+        "osmium": subprocess.check_output([osmium, "--version"], text=True).strip(),
+        "gdal": subprocess.check_output([ogr2ogr, "--version"], text=True).strip(),
+    }
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    attribution_path = OUTPUT / "ATTRIBUTION.txt"
+    attribution_path.write_text(
+        "Elevation: FABDEM V1-2, University of Bristol, CC BY-NC-SA 4.0. "
+        "Source: https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn\\n"
+        "Map data: © OpenStreetMap contributors, ODbL 1.0. "
+        "Source: https://www.openstreetmap.org/copyright\\n"
+        "Processing: clipped to the approved Atbara–Ad-Damar–Abu Saffar "
+        "acquisition envelope; see acquisition_manifest.json.\\n",
+        encoding="utf-8",
+    )
+    handoff_zip = OUTPUT / "AtbaraGIS_Handoff.zip"
+    with zipfile.ZipFile(handoff_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as package:
+        for artifact in (osm_clipped, osm_gpkg, dem_output, manifest_path, attribution_path):
+            package.write(artifact, arcname=artifact.name)
+    print(f"GIS acquisition package prepared: {handoff_zip}", flush=True)
     return 0
 
 
