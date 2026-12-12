@@ -17,6 +17,7 @@ namespace HeavyHaulers.Audio
             [Min(1f)] public float maxDistance = 180f;
             [Range(0f, 1f)] public float spatialBlend = 0.75f;
             [Range(0f, 1f)] public float dayNightWeight = 1f;
+            public Vector3 localPosition;
             [HideInInspector] public AudioSource source;
         }
 
