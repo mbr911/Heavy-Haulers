@@ -39,6 +39,12 @@ namespace HeavyHaulers.Vehicle
         [Header("Supplier purchase orders")]
         [SerializeField] private InputField orderIdInput, deliveryReferenceInput, deliveryQuantityInput;
         [SerializeField] private Button placeInventoryOrderButton, receiveInventoryOrderButton, cancelInventoryOrderButton;
+        [Header("Company identity")]
+        [SerializeField] private InputField companyNameInput, companyLogoIdInput;
+        [SerializeField] private InputField companyPrimaryColorInput, companySecondaryColorInput;
+        [SerializeField] private Button saveCompanyIdentityButton;
+        [SerializeField] private Text companyIdentityPreviewText;
+        private CompanyBrandingProfile brandingProfile;
 
         private void Awake()
         {
@@ -54,6 +60,8 @@ namespace HeavyHaulers.Vehicle
             if (placeInventoryOrderButton != null) placeInventoryOrderButton.onClick.AddListener(PlaceInventoryOrder);
             if (receiveInventoryOrderButton != null) receiveInventoryOrderButton.onClick.AddListener(ReceiveInventoryOrder);
             if (cancelInventoryOrderButton != null) cancelInventoryOrderButton.onClick.AddListener(CancelInventoryOrder);
+            if (saveCompanyIdentityButton != null) saveCompanyIdentityButton.onClick.AddListener(SaveCompanyIdentity);
+            LoadCompanyIdentity();
         }
 
         private bool hasRefreshedReadyState;
@@ -107,6 +115,57 @@ namespace HeavyHaulers.Vehicle
             if (placeInventoryOrderButton != null) placeInventoryOrderButton.onClick.RemoveListener(PlaceInventoryOrder);
             if (receiveInventoryOrderButton != null) receiveInventoryOrderButton.onClick.RemoveListener(ReceiveInventoryOrder);
             if (cancelInventoryOrderButton != null) cancelInventoryOrderButton.onClick.RemoveListener(CancelInventoryOrder);
+            if (saveCompanyIdentityButton != null) saveCompanyIdentityButton.onClick.RemoveListener(SaveCompanyIdentity);
+        }
+
+        public void LoadCompanyIdentity()
+        {
+            string path = CompanyBrandingProfileFile.DefaultPath;
+            if (CompanyBrandingProfileFile.TryLoad(path, out brandingProfile, out string loadError))
+            {
+                ApplyBrandingProfileToFields();
+                SetText(companyIdentityPreviewText, "Company identity loaded.");
+                return;
+            }
+
+            brandingProfile = CompanyBrandingProfileFile.CreateDefault();
+            ApplyBrandingProfileToFields();
+            SetText(companyIdentityPreviewText, File.Exists(path)
+                ? "Saved company identity could not be loaded: " + loadError
+                : "Default company identity is ready. Save it to keep your choices.");
+        }
+
+        public void SaveCompanyIdentity()
+        {
+            if (brandingProfile == null)
+                brandingProfile = CompanyBrandingProfileFile.CreateDefault();
+
+            brandingProfile.companyName = Read(companyNameInput);
+            brandingProfile.logoId = Read(companyLogoIdInput);
+            brandingProfile.primaryColorHex = Read(companyPrimaryColorInput);
+            brandingProfile.secondaryColorHex = Read(companySecondaryColorInput);
+
+            if (!CompanyBrandingProfileFile.TrySave(
+                CompanyBrandingProfileFile.DefaultPath, brandingProfile, out string error))
+            {
+                SetText(companyIdentityPreviewText, error);
+                return;
+            }
+
+            SetText(companyIdentityPreviewText,
+                "Company identity saved: " + brandingProfile.companyName +
+                " | Logo " + brandingProfile.logoId +
+                " | " + brandingProfile.primaryColorHex +
+                " / " + brandingProfile.secondaryColorHex);
+        }
+
+        private void ApplyBrandingProfileToFields()
+        {
+            if (brandingProfile == null) return;
+            if (companyNameInput != null) companyNameInput.text = brandingProfile.companyName;
+            if (companyLogoIdInput != null) companyLogoIdInput.text = brandingProfile.logoId;
+            if (companyPrimaryColorInput != null) companyPrimaryColorInput.text = brandingProfile.primaryColorHex;
+            if (companySecondaryColorInput != null) companySecondaryColorInput.text = brandingProfile.secondaryColorHex;
         }
 
         public void Refresh()
