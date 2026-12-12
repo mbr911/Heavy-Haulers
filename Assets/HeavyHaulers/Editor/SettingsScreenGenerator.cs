@@ -70,10 +70,27 @@ namespace HeavyHaulers.Editor
             Button ultra = MakeButton(panel, "Ultra", "Ultra / فائقة", new Vector2(0.78f, 0.40f),
                 new Vector2(0.92f, 0.49f), Color.gray);
 
-            Label(panel, "SoundTitle", "Master volume / مستوى الصوت", 24,
-                new Vector2(0.08f, 0.29f), new Vector2(0.42f, 0.38f), TextAnchor.MiddleCenter);
-            Slider volume = MakeSlider(panel, "MasterVolume", new Vector2(0.45f, 0.31f),
-                new Vector2(0.82f, 0.36f));
+            Label(panel, "SoundTitle", "Volume / الصوت", 19,
+                new Vector2(0.04f, 0.29f), new Vector2(0.20f, 0.38f), TextAnchor.MiddleCenter);
+            Slider volume = MakeSlider(panel, "MasterVolume", new Vector2(0.20f, 0.31f),
+                new Vector2(0.43f, 0.36f));
+            Label(panel, "FrameRateTitle", "FPS", 19,
+                new Vector2(0.45f, 0.29f), new Vector2(0.58f, 0.38f), TextAnchor.MiddleCenter);
+            Button fps30 = MakeButton(panel, "FPS30", "30", new Vector2(0.59f, 0.30f),
+                new Vector2(0.65f, 0.37f), Color.gray);
+            Button fps45 = MakeButton(panel, "FPS45", "45", new Vector2(0.66f, 0.30f),
+                new Vector2(0.72f, 0.37f), Color.gray);
+            Button fps60 = MakeButton(panel, "FPS60", "60", new Vector2(0.73f, 0.30f),
+                new Vector2(0.79f, 0.37f), Accent);
+            Button fps90 = MakeButton(panel, "FPS90", "90", new Vector2(0.80f, 0.30f),
+                new Vector2(0.86f, 0.37f), Color.gray);
+            Button fps120 = MakeButton(panel, "FPS120", "120", new Vector2(0.87f, 0.30f),
+                new Vector2(0.94f, 0.37f), Color.gray);
+            fps30.GetComponentInChildren<Text>().fontSize = 15;
+            fps45.GetComponentInChildren<Text>().fontSize = 15;
+            fps60.GetComponentInChildren<Text>().fontSize = 15;
+            fps90.GetComponentInChildren<Text>().fontSize = 15;
+            fps120.GetComponentInChildren<Text>().fontSize = 15;
 
             Label(panel, "ControlsTitle", "Driving controls / أزرار القيادة", 24,
                 new Vector2(0.08f, 0.19f), new Vector2(0.45f, 0.27f), TextAnchor.MiddleCenter);
@@ -98,6 +115,11 @@ namespace HeavyHaulers.Editor
             Set(settingsData, "mediumGraphicsButton", medium);
             Set(settingsData, "highGraphicsButton", high);
             Set(settingsData, "ultraGraphicsButton", ultra);
+            Set(settingsData, "fps30Button", fps30);
+            Set(settingsData, "fps45Button", fps45);
+            Set(settingsData, "fps60Button", fps60);
+            Set(settingsData, "fps90Button", fps90);
+            Set(settingsData, "fps120Button", fps120);
             Set(settingsData, "masterVolumeSlider", volume);
             Set(settingsData, "editLayoutButton", editLayout);
             Set(settingsData, "resetLayoutButton", resetLayout);
