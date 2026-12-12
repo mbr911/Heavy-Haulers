@@ -54,7 +54,7 @@ for meta in ASSETS.rglob("*.meta"):
         expected_importer = "TextScriptImporter"
     elif asset_path.suffix.lower() in {".ogg", ".mp3", ".wav"}:
         expected_importer = "AudioImporter"
-    if expected_importer and not re.search(r"^" + expected_importer + r":\\s*$", content, re.MULTILINE):
+    if expected_importer and not re.search(r"^" + expected_importer + r":\s*$", content, re.MULTILINE):
         errors.append(f"Unexpected or missing {expected_importer} block: {meta}")
 
     match = re.search(r"^guid:\s*([0-9a-fA-F]{32})\s*$", content, re.MULTILINE)
