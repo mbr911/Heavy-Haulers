@@ -114,11 +114,7 @@ namespace HeavyHaulers.World
                     double.IsNaN(feature.Latitude) || double.IsInfinity(feature.Latitude) ||
                     double.IsNaN(feature.Longitude) || double.IsInfinity(feature.Longitude))
                     errors.Add("Feature at index " + i + " has invalid coordinates.");
-                if (!double.IsNaN(feature.ElevationMetres) && !double.IsInfinity(feature.ElevationMetres))
-                {
-                    // Elevation may be negative; only non-finite values are invalid.
-                }
-                else
+                if (double.IsNaN(feature.ElevationMetres) || double.IsInfinity(feature.ElevationMetres))
                     errors.Add("Feature at index " + i + " has invalid elevation.");
 
                 if (!Enum.IsDefined(typeof(WorldFeatureKind), feature.Kind))
