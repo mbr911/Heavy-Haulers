@@ -13,7 +13,6 @@ function Require-Command($name) {
 }
 
 Require-Command "git"
-Require-Command "git-lfs"
 
 $branch = (git -C $repo branch --show-current).Trim()
 if ($branch -ne "chatgpt-edits") {
@@ -39,6 +38,8 @@ New-Item -ItemType Directory -Force -Path (Join-Path $destination "unity_import"
 Copy-Item (Join-Path $processed "*") (Join-Path $destination "source") -Recurse -Force
 Copy-Item (Join-Path $unityImport "*") (Join-Path $destination "unity_import") -Recurse -Force
 
+git -C $repo lfs version | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Git LFS is not installed. Install Git LFS before publishing; source files remain untouched." }
 git -C $repo lfs install
 if ($LASTEXITCODE -ne 0) { throw "Git LFS initialization failed." }
 git -C $repo lfs track "Assets/Heavy-Haulers/World/Atbara/GISData/**/*.pbf"
