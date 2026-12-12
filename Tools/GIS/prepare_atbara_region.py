@@ -193,6 +193,7 @@ def main() -> int:
             "dataset": "FABDEM V1-2",
             "resolution": "1 arc-second, approximately 30 m",
             "vertical_units": "metres",
+            "vertical_datum": "EGM2008 (EPSG:3855)",
             "license": "CC BY-NC-SA 4.0",
             "bundle_sha256": sha256_file(fabdem_zip),
             "source_tiles": FABDEM_MEMBERS,
