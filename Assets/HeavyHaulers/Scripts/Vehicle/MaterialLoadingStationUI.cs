@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,6 +25,8 @@ namespace HeavyHaulers.Vehicle
 
         private float maximumLoadableVolume;
         private bool interactionReady;
+        private bool isLoading;
+        private Coroutine loadingRoutine;
 
         private void OnEnable()
         {
@@ -40,6 +43,10 @@ namespace HeavyHaulers.Vehicle
                 requestedVolumeSlider.onValueChanged.RemoveListener(UpdateRequestedLabel);
             if (loadButton != null)
                 loadButton.onClick.RemoveListener(LoadMaterial);
+            if (loadingRoutine != null)
+                StopCoroutine(loadingRoutine);
+            loadingRoutine = null;
+            isLoading = false;
         }
 
         public void Configure(MaterialLoadingStation station, TruckVehicleController truck)
@@ -144,16 +151,56 @@ namespace HeavyHaulers.Vehicle
                     : LimitingCapacityColor;
 
             SetSliderMaximum(maximumLoadableVolume);
+            if (isLoading)
+            {
+                if (requestedVolumeSlider != null) requestedVolumeSlider.interactable = false;
+                if (loadButton != null) loadButton.interactable = false;
+            }
         }
 
         public void LoadMaterial()
         {
-            if (!interactionReady || loadingStation == null ||
+            if (isLoading || !interactionReady || loadingStation == null ||
                 activeTruck == null || dumpBody == null || requestedVolumeSlider == null)
                 return;
 
-            if (loadingStation.TryLoad(
-                activeTruck, dumpBody, requestedVolumeSlider.value,
+            float requestedVolume = requestedVolumeSlider.value;
+            if (requestedVolume <= 0.0001f || requestedVolume > maximumLoadableVolume + 0.0001f)
+                return;
+
+            loadingRoutine = StartCoroutine(LoadMaterialRoutine(requestedVolume));
+        }
+
+        private IEnumerator LoadMaterialRoutine(float requestedVolume)
+        {
+            isLoading = true;
+            if (requestedVolumeSlider != null) requestedVolumeSlider.interactable = false;
+            if (loadButton != null) loadButton.interactable = false;
+
+            float secondsPerCubicMetre = GetLoadingSecondsPerCubicMetre(loadingStation.Material.MaterialType);
+            float duration = Mathf.Clamp(requestedVolume * secondsPerCubicMetre, 3f, 30f);
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                if (!CanContinueLoading())
+                {
+                    isLoading = false;
+                    loadingRoutine = null;
+                    SetText(feedbackText, "Loading cancelled. Keep the truck stopped inside the loading bay.");
+                    Refresh();
+                    yield break;
+                }
+
+                elapsed += Time.deltaTime;
+                int percent = Mathf.Clamp(Mathf.RoundToInt(elapsed / duration * 100f), 0, 100);
+                PlayerTextLocalization.Set(feedbackText, "Loading material: {0}%",
+                    percent.ToString());
+                yield return null;
+            }
+
+            if (CanContinueLoading() && loadingStation.TryLoad(
+                activeTruck, dumpBody, requestedVolume,
                 out float loadedVolume, out string error))
             {
                 PlayerTextLocalization.Set(feedbackText, "Loaded {0} m3 of {1}.",
@@ -161,10 +208,34 @@ namespace HeavyHaulers.Vehicle
             }
             else
             {
-                SetText(feedbackText, error);
+                SetText(feedbackText, CanContinueLoading()
+                    ? error
+                    : "Loading cancelled because the truck left the loading bay or started moving.");
             }
 
+            isLoading = false;
+            loadingRoutine = null;
             Refresh();
+        }
+
+        private bool CanContinueLoading()
+        {
+            return loadingStation != null && activeTruck != null && dumpBody != null &&
+                loadingStation.IsTruckInsideZone(activeTruck) &&
+                activeTruck.SpeedKph <= loadingStation.MaximumLoadingSpeedKph &&
+                dumpBody.IsLowered;
+        }
+
+        private static float GetLoadingSecondsPerCubicMetre(PayloadMaterialType type)
+        {
+            switch (type)
+            {
+                case PayloadMaterialType.Sand: return 4f;
+                case PayloadMaterialType.Concrete: return 6f;
+                case PayloadMaterialType.CrushedAggregate: return 5f;
+                case PayloadMaterialType.MudMortar: return 4.5f;
+                default: return 5f;
+            }
         }
 
         private void SetSliderMaximum(float maximum)
@@ -185,7 +256,7 @@ namespace HeavyHaulers.Vehicle
             PlayerTextLocalization.Set(requestedVolumeText, "Requested: {0} m3",
                 Mathf.Max(0f, volume).ToString("0.00"));
             if (loadButton != null)
-                loadButton.interactable = interactionReady && volume > 0.0001f &&
+                loadButton.interactable = !isLoading && interactionReady && volume > 0.0001f &&
                     volume <= maximumLoadableVolume + 0.0001f;
         }
 
