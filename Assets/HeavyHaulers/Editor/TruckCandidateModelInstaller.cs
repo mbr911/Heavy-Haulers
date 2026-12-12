@@ -312,6 +312,13 @@ namespace HeavyHaulers.Editor
                 foreach (GameObject lodModel in modelInstances)
                     lodModel.transform.localRotation = correction * lodModel.transform.localRotation;
 
+                // Cache renderers before moving each LOD bed under the shared dump-body pivot.
+                Renderer[][] lodRenderers = modelInstances
+                    .Select(lodModel => lodModel.GetComponentsInChildren<Renderer>(true))
+                    .ToArray();
+                if (lodRenderers.Any(renderers => renderers.Length == 0))
+                    throw new InvalidOperationException("One or more LOD models have no renderers.");
+
                 wheels = FindWheelRoots(modelInstance.transform);
                 Transform dumpBody = FindDumpBodyRoot(modelInstance.transform);
                 if (dumpBody == null)
@@ -369,12 +376,7 @@ namespace HeavyHaulers.Editor
                     radiusTotal += radius;
                 }
 
-                ApplyLodMaterials(modelInstances);
-                Renderer[][] lodRenderers = modelInstances
-                    .Select(model => model.GetComponentsInChildren<Renderer>(true))
-                    .ToArray();
-                if (lodRenderers.Any(renderers => renderers.Length == 0))
-                    throw new InvalidOperationException("One or more LOD models have no renderers.");
+                ApplyLodMaterials(modelInstances, lodRenderers);
 
                 LODGroup lodGroup = root.AddComponent<LODGroup>();
                 lodGroup.fadeMode = LODFadeMode.None;
@@ -448,16 +450,16 @@ namespace HeavyHaulers.Editor
             }
         }
 
-        private static void ApplyLodMaterials(GameObject[] modelInstances)
+        private static void ApplyLodMaterials(GameObject[] modelInstances, Renderer[][] lodRenderers)
         {
             Dictionary<string, Material[]> baseMaterials = new Dictionary<string, Material[]>(StringComparer.Ordinal);
-            foreach (Renderer renderer in modelInstances[0].GetComponentsInChildren<Renderer>(true))
+            foreach (Renderer renderer in lodRenderers[0])
                 baseMaterials[renderer.gameObject.name] = renderer.sharedMaterials;
 
             for (int lod = 1; lod < modelInstances.Length; lod++)
             {
                 string suffix = "_LOD" + lod;
-                foreach (Renderer renderer in modelInstances[lod].GetComponentsInChildren<Renderer>(true))
+                foreach (Renderer renderer in lodRenderers[lod])
                 {
                     string sourceName = renderer.gameObject.name;
                     if (sourceName.EndsWith(suffix, StringComparison.Ordinal))
