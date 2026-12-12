@@ -26,9 +26,9 @@ The clean conversion artifact contains only the two FBX files and conversion rep
 9. It creates one disabled `WheelCollider` anchor per wheel end, groups wheel transforms into three Tevy or four Vinish axles, and stores named dump-body/hydraulic/steering references in `TruckCandidateModelMarker` and `TruckCandidateRigDescriptor`.
 10. Run **Heavy Haulers → Assets → Validate Tevy and Vinish Rig Scaffolds** to generate a structural report after import.
 
-The permanent release is hosted in the public model-review repository. The importer does not require the owner to manually download, rename or copy model files.
+The permanent release is hosted in the public model-review repository and includes SHA-256 checksums; the installer verifies every downloaded asset before importing it. The importer does not require the owner to manually download, rename or copy model files.
 
-Permanent package: [truck-model-candidates-2026-12-12-v1](https://github.com/mbr911/heavy-haulers-model-review/releases/tag/truck-model-candidates-2026-12-12-v1).
+Permanent package: [truck-model-candidates-2026-12-12-v2](https://github.com/mbr911/heavy-haulers-model-review/releases/tag/truck-model-candidates-2026-12-12-v2).
 
 ## Geometry extracted from the Blender manifest
 
