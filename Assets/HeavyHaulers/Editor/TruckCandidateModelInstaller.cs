@@ -80,8 +80,8 @@ namespace HeavyHaulers.Editor
         {
             EditorGUILayout.LabelField("External truck candidate installer", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Downloads the reviewed FBX files and their geometry manifest from the permanent model-review release. " +
-                "It creates three-level LOD candidate prefabs with geometry-derived wheel anchors, disabled WheelColliders, axle grouping hints and shared dump-body pivot references. It does not invent engine, gearbox, brake, drive-axle or payload specifications, and it does not add these candidates to the approved launch fleet.",
+                "Uses the checked-in package when available, or downloads the six FBX LOD files and geometry manifest from the permanent v5 release. It verifies SHA-256 before import. " +
+                "It creates three-level LOD prefabs, disabled wheel anchors, Tevy articulated steering/hydraulic visuals, Vinish tailgate/procedural ram controls and shared moving-part pivots. It does not invent engine, gearbox, brake, payload or unconfirmed drive specifications, and it does not add these candidates to the approved launch fleet.",
                 MessageType.Info);
             EditorGUILayout.LabelField("Status", status);
             using (new EditorGUI.DisabledScope(downloading))
@@ -192,7 +192,7 @@ namespace HeavyHaulers.Editor
                 status = "Imported six FBX LOD files and created two three-level candidate rig prefabs with disabled wheel colliders. Unity calibration and runtime verification are still required.";
                 Debug.Log("[Heavy Haulers] Candidate model package installed. Three-level LOD rig scaffolds are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
                 EditorUtility.DisplayDialog("Candidate models installed",
-                    "Both FBX models and their manifest were imported. Candidate rig scaffolds and disabled wheel anchors were created. " +
+                    "All six LOD FBX files and the manifest were checksum-verified and imported. Candidate prefabs now contain model-specific steering, hydraulic, tailgate and dump-body rig scaffolds plus disabled wheel anchors. " +
                     "They are not yet drivable and are not registered in the launch fleet.", "OK");
             }
             catch (Exception exception)
