@@ -98,6 +98,19 @@ namespace HeavyHaulers.Editor
                 FindObjectsInactive.Include));
             instanceData.ApplyModifiedProperties();
 
+            MaterialLoadingStationUI instanceLoadingUI =
+                instance.GetComponentInChildren<MaterialLoadingStationUI>(true);
+            if (instanceLoadingUI != null)
+            {
+                SerializedObject loadingUiData = new SerializedObject(instanceLoadingUI);
+                Set(loadingUiData, "navigationTracker", Object.FindAnyObjectByType<RoadNavigationTracker>(
+                    FindObjectsInactive.Include));
+                Set(loadingUiData, "deliveryNavigationCatalog",
+                    AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(
+                        "Assets/HeavyHaulers/Generated/MVP/AtbaraDeliveryRoadNetwork.asset"));
+                loadingUiData.ApplyModifiedProperties();
+            }
+
             instance.transform.SetAsLastSibling();
             instance.SetActive(true);
             instance.transform.Find("LoadingPanel").gameObject.SetActive(false);
