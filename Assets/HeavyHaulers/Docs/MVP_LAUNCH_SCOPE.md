@@ -29,6 +29,19 @@ Additional cities and fleets, advanced company staffing/accounting, rescue/winch
 - The first player journey is authored as: new/continue career → hub → contracts → loading zone and 3 m3 sand load → drive to the assigned delivery zone → tip payload → reward and receipt. It still requires a Unity Editor generation pass and a single end-to-end verification before it can be called playable or release-ready.
 - The MVP navigation authoring starts with a sand-supplier destination and switches to the delivery-site destination once the accepted contract load is complete. It uses terrain-aware off-road route planning rather than a complete connected Atbara road graph, and still needs in-editor and device verification.
 
+## First PC session — exact handoff
+
+Use the repository's pinned Unity Editor version from `ProjectSettings/ProjectVersion.txt` (Unity 6000.6.0f1). The first session should be limited to generating the one MVP scene; do not run the individual screen-generation menu items because the release generator already creates and connects the complete UI set.
+
+1. Open the project and allow Unity to finish its initial import and script compilation.
+2. If the Console reports compilation errors, stop there and preserve the first complete error list; do not generate a partial scene.
+3. Run **Heavy Haulers → Release → Generate Atbara MVP Scene** once. Confirm the replacement prompt only if intentionally regenerating an existing MVP scene or replacing unsaved scene work.
+4. Let the generator finish saving. Expected outputs include `Assets/HeavyHaulers/Scenes/Atbara_MVP.unity` and generated content under `Assets/HeavyHaulers/Generated/MVP` and `Assets/HeavyHaulers/Generated/UI`.
+5. Confirm that `Atbara_MVP` is the first enabled scene in Build Settings. The checked-in Build Settings file is intentionally empty before generation; the generator adds the scene after creating it.
+6. Only after scene generation succeeds should the first Android build and end-to-end gameplay check begin. Do not treat the presence of generated files alone as proof that the game works.
+
+The project currently uses Unity UI's legacy `StandaloneInputModule` for generated touch UI. Keep the existing input handling configuration unchanged during the first generation pass; any input-system migration should be a separate, deliberate change after the first playable loop is verified.
+
 ## Working rule
 
 Prefer the smallest complete player journey over additional systems. A screen is part of the release only when its visible actions are connected to a real service or have an explicit, understandable unavailable state.
