@@ -18,7 +18,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "Temp" / "AtbaraGIS"
 SOURCE = WORK / "source"
 OUTPUT = WORK / "processed"
@@ -68,6 +68,14 @@ def download(url: str, destination: Path) -> None:
         with partial.open(mode) as output:
             shutil.copyfileobj(response, output, length=1024 * 1024)
     partial.replace(destination)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source_file:
+        for block in iter(lambda: source_file.read(8 * 1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def md5_file(path: Path) -> str:
@@ -186,7 +194,7 @@ def main() -> int:
             "resolution": "1 arc-second, approximately 30 m",
             "vertical_units": "metres",
             "license": "CC BY-NC-SA 4.0",
-            "bundle_sha256": hashlib.sha256(fabdem_zip.read_bytes()).hexdigest(),
+            "bundle_sha256": sha256_file(fabdem_zip),
             "source_tiles": FABDEM_MEMBERS,
             "cropped_geotiff": str(dem_output.relative_to(ROOT)),
             "processing": "Native-grid mosaic and geographic crop; no vertical exaggeration.",
