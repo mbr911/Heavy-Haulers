@@ -272,7 +272,7 @@ Only rely on a listed document after confirming that it exists on the current br
 - **Branch:** `chatgpt-edits`.
 - **Latest confirmed source checkpoint before this update:** `58e1a75bd09697d7ab04b54039178c2f3febee66` — audio provenance handoff refreshed. The current update adds the separate two-model technical review and conversion pipeline as the active workstream.
 - **State represented by that commit:** committed source, assets and documentation only. No Unity scene generation, compilation, test execution, Play Mode, Android APK build or target-device verification is claimed.
-- **Next priority while PC remains unavailable:** continue only mobile/GitHub-feasible work that directly closes a first-playable MVP gap; update this file after each coherent batch. Do not start deferred fleet expansion or advanced company simulation.
+- **Next priority while PC remains unavailable:** finish the two-model GLB→FBX conversion in `mbr911/heavy-haulers-model-review`, inspect both FBX outputs and embedded textures, then prepare only the required Unity import/rig/prefab source work. Keep the DAF 1600 F218 as the sole launch truck; the two reviewed candidates are secondary/future fleet candidates, not automatic MVP replacements. Do not start deferred fleet expansion or advanced company simulation.
 - **First PC checkpoint:** only after the owner confirms the PC is available and explicitly authorizes Unity execution. Use Unity 6000.6.0f1 and the single release scene generator described above.
 
 ### Durable update ledger
