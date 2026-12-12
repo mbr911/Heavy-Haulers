@@ -68,7 +68,8 @@ namespace HeavyHaulers.Vehicle
 
         private void UpdateLoadingScreen()
         {
-            bool drivingActive = screenRouter == null || screenRouter.IsDrivingHudVisible;
+            bool drivingActive = screenRouter == null ||
+                (screenRouter.IsDrivingHudVisible && Time.timeScale > 0f);
             bool insideZone = drivingActive && station != null && activeTruck != null &&
                 station.IsTruckInsideZone(activeTruck);
 
