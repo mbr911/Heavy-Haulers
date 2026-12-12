@@ -447,6 +447,43 @@ namespace HeavyHaulers.Editor
                 SetTransformArray(markerSerialized.FindProperty("steeringMeshes"), steering);
                 markerSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+                TruckDumpBodyController dumpController = root.AddComponent<TruckDumpBodyController>();
+                SerializedObject dumpControllerSerialized = new SerializedObject(dumpController);
+                dumpControllerSerialized.FindProperty("dumpBodyPivot").objectReferenceValue = dumpPivot;
+                dumpControllerSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+                if (index == 0)
+                {
+                    TruckArticulatedSteeringController articulatedController =
+                        root.AddComponent<TruckArticulatedSteeringController>();
+                    SerializedObject articulatedSerialized = new SerializedObject(articulatedController);
+                    articulatedSerialized.FindProperty("articulationPivot").objectReferenceValue = articulationPivot;
+                    articulatedSerialized.FindProperty("maximumArticulationAngleDegrees").floatValue = 30f;
+                    articulatedSerialized.FindProperty("responseDegreesPerSecond").floatValue = 45f;
+                    articulatedSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+                    string[] actuatorPairs =
+                    {
+                        "hoist_ram_L", "hoist_ram_R",
+                        "steer_ram_L", "steer_ram_R"
+                    };
+                    for (int lod = 0; lod < modelInstances.Length; lod++)
+                    {
+                        foreach (string pair in actuatorPairs)
+                            AddHydraulicActuatorVisual(root, modelInstances[lod].transform, pair);
+                    }
+                }
+                else
+                {
+                    TruckTipperTailgateController tailgateController =
+                        root.AddComponent<TruckTipperTailgateController>();
+                    SerializedObject tailgateSerialized = new SerializedObject(tailgateController);
+                    tailgateSerialized.FindProperty("dumpBody").objectReferenceValue = dumpController;
+                    tailgateSerialized.FindProperty("tailgatePivot").objectReferenceValue = tailgatePivot;
+                    tailgateSerialized.FindProperty("maximumOpenAngleDegrees").floatValue = 40f;
+                    tailgateSerialized.ApplyModifiedPropertiesWithoutUndo();
+                }
+
                 TruckCandidateRigDescriptor rig = root.AddComponent<TruckCandidateRigDescriptor>();
                 SerializedObject rigSerialized = new SerializedObject(rig);
                 rigSerialized.FindProperty("candidateId").stringValue = CandidateIds[index];
@@ -562,6 +599,33 @@ namespace HeavyHaulers.Editor
             if (axle.Count != 2)
                 throw new InvalidOperationException("Could not resolve the named " + (front ? "front" : "rear") + " wheel pair.");
             return (axle[0].position + axle[1].position) * 0.5f;
+        }
+
+        private static Transform FindNamedTransform(Transform root, string sourceName)
+        {
+            foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
+            {
+                string key = item.name.ToLowerInvariant();
+                key = key.Replace("_lod1", "").Replace("_lod2", "");
+                if (string.Equals(key, sourceName.ToLowerInvariant(), StringComparison.Ordinal))
+                    return item;
+            }
+            return null;
+        }
+
+        private static void AddHydraulicActuatorVisual(GameObject prefabRoot, Transform modelRoot, string pairName)
+        {
+            Transform barrel = FindNamedTransform(modelRoot, pairName + "_barrel");
+            Transform rod = FindNamedTransform(modelRoot, pairName + "_rod");
+            if (barrel == null || rod == null)
+                throw new InvalidOperationException("Hydraulic actuator pair is incomplete: " + pairName + ".");
+
+            TruckHydraulicActuatorVisual visual = prefabRoot.AddComponent<TruckHydraulicActuatorVisual>();
+            SerializedObject serialized = new SerializedObject(visual);
+            serialized.FindProperty("barrelAnchor").objectReferenceValue = barrel;
+            serialized.FindProperty("rodAnchor").objectReferenceValue = rod;
+            serialized.FindProperty("localCylinderAxis").vector3Value = Vector3.up;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static Transform FindDumpBodyRoot(Transform root)
