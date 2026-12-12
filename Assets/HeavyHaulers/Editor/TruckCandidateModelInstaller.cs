@@ -442,7 +442,8 @@ namespace HeavyHaulers.Editor
                 markerSerialized.FindProperty("displayName").stringValue = CandidateNames[index];
                 markerSerialized.FindProperty("readinessNote").stringValue =
                     "Three-level mobile LOD candidate rig. WheelCollider anchors are present but disabled. " +
-                    "Axle drive roles, suspension, brakes, engine, gearbox, payload and final dump-body pivot require factory data and Unity calibration.";
+                    "Tevy articulation and source hydraulic anchors are mapped. Vinish uses a generated front ram and geometry-estimated bed pivot. " +
+                    "Axle drive roles, suspension, brakes, engine, gearbox and payload still require a game-spec decision and Unity calibration.";
                 SetTransformArray(markerSerialized.FindProperty("wheelMeshes"), wheels);
                 SetTransformArray(markerSerialized.FindProperty("dumpBodyMeshes"), new List<Transform> { dumpBody });
                 SetTransformArray(markerSerialized.FindProperty("hydraulicMeshes"), hydraulics);
@@ -502,8 +503,8 @@ namespace HeavyHaulers.Editor
                 rigSerialized.FindProperty("calibrationStatus").stringValue =
                     "Three LOD render sets are grouped in an LODGroup. WheelCollider anchors are generated from LOD0 bounds and intentionally disabled. " +
                     "Confirm model scale, collider radius, suspension travel, steering and drive axle assignment in Unity before enabling. " +
-                    "The Vinish dump-body pivot is a geometry-derived rear-bottom estimate; calibrate it visually. " +
-                    "The Tevy model supplies a separate bed transform used as the initial pivot candidate.";
+                    "The Vinish dump-body pivot and front hydraulic ram are geometry-derived approximations; calibrate both visually. " +
+                    "The Tevy model supplies a separate bed hinge and articulated front frame with separate steering/hoist ram parts.";
                 SerializedProperty axleArray = rigSerialized.FindProperty("axleGroups");
                 axleArray.arraySize = axleGroups.Count;
                 for (int i = 0; i < axleGroups.Count; i++)
