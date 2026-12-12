@@ -60,6 +60,11 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
+            UnregisterAllDeliverySessions();
+            completionRetryRequired = false;
+            failedCompletionTruck = null;
+            failedCompletionSiteId = null;
+
             if (companySave != null)
                 companySave.BeforeSaveRequested -= FlushPendingDeliveryBeforeSave;
 
