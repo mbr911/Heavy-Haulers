@@ -35,7 +35,10 @@ namespace HeavyHaulers.Audio
         [Header("Dump body")]
         [SerializeField] private AudioSource hydraulicSource;
         [SerializeField] private AudioClip hydraulicLoop;
-        [SerializeField] private AudioClip materialDischargeClip;
+        [SerializeField] private AudioClip sandDischargeClip;
+        [SerializeField] private AudioClip aggregateDischargeClip;
+        [SerializeField] private AudioClip concreteDischargeClip;
+        [SerializeField] private AudioClip mortarDischargeClip;
         [SerializeField, Range(0f, 1f)] private float hydraulicVolume = 0.7f;
 
         private TruckVehicleController truck;
@@ -46,6 +49,7 @@ namespace HeavyHaulers.Audio
         private bool previousHandbrake;
         private bool hydraulicCommand;
         private bool wasBraking;
+        private float nextDischargeSoundTime;
 
         private void Awake()
         {
@@ -163,8 +167,22 @@ namespace HeavyHaulers.Audio
 
         private void HandleMaterialDischarged(PayloadMaterialType material, float volume)
         {
-            if (volume > 0.0001f)
-                PlayOneShot(materialDischargeClip);
+            if (volume <= 0.0001f || Time.time < nextDischargeSoundTime)
+                return;
+
+            AudioClip clip = null;
+            switch (material)
+            {
+                case PayloadMaterialType.Sand: clip = sandDischargeClip; break;
+                case PayloadMaterialType.CrushedAggregate: clip = aggregateDischargeClip; break;
+                case PayloadMaterialType.Concrete: clip = concreteDischargeClip; break;
+                case PayloadMaterialType.MudMortar: clip = mortarDischargeClip; break;
+            }
+
+            if (clip == null)
+                clip = sandDischargeClip != null ? sandDischargeClip : aggregateDischargeClip;
+            PlayOneShot(clip);
+            nextDischargeSoundTime = Time.time + 0.45f;
         }
 
         public void PlayAirBrakeRelease()
