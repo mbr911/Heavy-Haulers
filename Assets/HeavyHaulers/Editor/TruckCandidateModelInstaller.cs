@@ -523,11 +523,20 @@ namespace HeavyHaulers.Editor
                 TruckCandidateRigDescriptor savedRig = savedPrefab == null
                     ? null : savedPrefab.GetComponent<TruckCandidateRigDescriptor>();
                 LODGroup savedLodGroup = savedPrefab == null ? null : savedPrefab.GetComponent<LODGroup>();
+                TruckDumpBodyController savedDumpController = savedPrefab == null
+                    ? null : savedPrefab.GetComponent<TruckDumpBodyController>();
+                bool steeringRigPresent = savedPrefab != null && (index == 0
+                    ? savedPrefab.GetComponent<TruckArticulatedSteeringController>() != null &&
+                      savedPrefab.GetComponents<TruckHydraulicActuatorVisual>().Length == 12
+                    : savedPrefab.GetComponent<TruckTipperTailgateController>() != null);
                 if (savedMarker == null || savedRig == null || savedLodGroup == null ||
+                    savedDumpController == null || !steeringRigPresent ||
                     savedMarker.WheelMeshes.Length != expectedWheelCount ||
                     savedRig.AxleGroups.Length != (index == 0 ? 3 : 4) ||
-                    savedLodGroup.GetLODs().Length != 3)
-                    throw new InvalidOperationException("The candidate rig prefab did not preserve all expected wheel, axle and LOD references.");
+                    savedLodGroup.GetLODs().Length != 3 ||
+                    savedRig.IsArticulated != (index == 0) ||
+                    (index == 0 && savedRig.ArticulationPivot == null))
+                    throw new InvalidOperationException("The candidate prefab did not preserve its wheel, axle, LOD, steering and dump-body rig references.");
             }
             finally
             {
