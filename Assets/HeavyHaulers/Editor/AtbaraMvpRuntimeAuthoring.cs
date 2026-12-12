@@ -814,6 +814,7 @@ namespace HeavyHaulers.Editor
             SetObject(data, "looseSandRollingLoop", LoadAudio("Road/heavy_truck_dirt_rolling.mp3"));
             SetObject(data, "gravelRollingLoop", LoadAudio("Road/gravel_rolling.mp3"));
             SetObject(data, "mudRollingLoop", LoadAudio("Road/mud_cabin_rattle.mp3"));
+            SetObject(data, "hydraulicLoop", LoadAudio("Mechanical/hydraulic_machine_loop.ogg"));
             SetObject(data, "sandDischargeClip", LoadAudio("Materials/flowing_sand_discharge.ogg"));
             SetObject(data, "aggregateDischargeClip", LoadAudio("Materials/gravel_shovel_discharge.ogg"));
             data.ApplyModifiedPropertiesWithoutUndo();

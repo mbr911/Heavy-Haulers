@@ -45,7 +45,7 @@ The initial generic OGG engine and wind clips remain in the repository as unused
 These recordings establish a functioning first audio pass, but do not complete the target soundscape. Continue sourcing and wiring:
 - Engine shutdown, more RPM/load bands and a matching DAF-era gearbox/clutch recording.
 - Asphalt rolling, suspension/chassis impacts and more accurate pneumatic compressor / parking-brake recordings.
-- Dump-body hydraulic pump/cylinder movement and distinct sand/gravel/concrete discharge.
+- A dedicated recorded dump-body hydraulic pump/cylinder remains outstanding; a generic CC0 industrial machine loop is assigned as a temporary movement bed. Concrete/mortar discharge and a true full-load gravel tipping recording also remain outstanding.
 - Atbara/Sudan-specific traffic and Arabic worker voices. Current distant traffic is a Delhi street recording and the low-level people bed contains Hindi speech; both are temporary ambience placeholders, not local recordings.
 - Birds and site-specific quarry / workshop machinery.
 
@@ -80,6 +80,9 @@ The authoring now wires the genuine heavy-diesel idle/load/start, pneumatic brak
 
 
 ## Material discharge recordings added
+
+| `Mechanical/hydraulic_machine_loop.ogg` | 100 CC0 SFX #2 — `sfx100v2_loop_machine_02.ogg` | CC0 1.0 | Generic industrial machine loop assigned to dump-body movement as a temporary pump-bed proxy; it is not a recorded dump-body hydraulic cylinder. |
+
 
 | Runtime file | Recording / creator | Source page | License | Use |
 |---|---|---|---|---|
