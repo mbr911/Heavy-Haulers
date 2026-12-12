@@ -38,6 +38,31 @@ namespace HeavyHaulers.Editor
                     Debug.LogError("[Heavy Haulers] " + path + ": " + issues[issueIndex], profile);
             }
 
+            string[] mapCatalogGuids = AssetDatabase.FindAssets("t:WorldMapCatalog");
+            if (mapCatalogGuids.Length == 0)
+            {
+                errorCount++;
+                Debug.LogError("[Heavy Haulers] No WorldMapCatalog asset exists. Create one and register the offline Atbara launch map.");
+            }
+            for (int i = 0; i < mapCatalogGuids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(mapCatalogGuids[i]);
+                WorldMapCatalog catalog = AssetDatabase.LoadAssetAtPath<WorldMapCatalog>(path);
+                if (catalog == null)
+                    continue;
+
+                List<string> mapIssues = catalog.Validate();
+                if (mapIssues.Count == 0)
+                {
+                    Debug.Log("[Heavy Haulers] Map catalog is internally consistent: " + path, catalog);
+                    continue;
+                }
+
+                errorCount += mapIssues.Count;
+                for (int issueIndex = 0; issueIndex < mapIssues.Count; issueIndex++)
+                    Debug.LogError("[Heavy Haulers] " + path + ": " + mapIssues[issueIndex], catalog);
+            }
+
             if (errorCount == 0)
                 Debug.Log("[Heavy Haulers] World content validation completed with no reported issues.");
             else
