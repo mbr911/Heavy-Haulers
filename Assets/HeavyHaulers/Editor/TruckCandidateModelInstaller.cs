@@ -359,6 +359,38 @@ namespace HeavyHaulers.Editor
                     lodDumpBody.SetParent(dumpPivot, true);
                 }
 
+                Transform articulationPivot = index == 0
+                    ? FindNamedTransform(modelInstance.transform, "front_frame")
+                    : null;
+                if (index == 0 && articulationPivot == null)
+                    throw new InvalidOperationException("The Tevy articulated front-frame pivot was not found.");
+                if (index == 0)
+                {
+                    for (int lod = 1; lod < modelInstances.Length; lod++)
+                    {
+                        Transform lodFrontFrame = FindNamedTransform(modelInstances[lod].transform, "front_frame");
+                        if (lodFrontFrame == null)
+                            throw new InvalidOperationException("The articulated front frame is missing from LOD" + lod + ".");
+                        lodFrontFrame.SetParent(articulationPivot, true);
+                    }
+                }
+
+                Transform tailgatePivot = index == 1
+                    ? FindNamedTransform(modelInstance.transform, "Tailgate")
+                    : null;
+                if (index == 1 && tailgatePivot == null)
+                    throw new InvalidOperationException("The Vinish top-hinged tailgate pivot was not found.");
+                if (index == 1)
+                {
+                    for (int lod = 1; lod < modelInstances.Length; lod++)
+                    {
+                        Transform lodTailgate = FindNamedTransform(modelInstances[lod].transform, "Tailgate");
+                        if (lodTailgate == null)
+                            throw new InvalidOperationException("The tailgate is missing from LOD" + lod + ".");
+                        lodTailgate.SetParent(tailgatePivot, true);
+                    }
+                }
+
                 List<Transform> hydraulics = FindNamedParts(modelInstance.transform, false);
                 List<Transform> steering = FindNamedParts(modelInstance.transform, true);
                 Dictionary<Transform, WheelCollider> collidersByWheel = new Dictionary<Transform, WheelCollider>();
@@ -372,7 +404,10 @@ namespace HeavyHaulers.Editor
                         throw new InvalidOperationException("Wheel radius estimate is outside safe bounds for " + wheel.name + ": " + radius);
 
                     GameObject colliderObject = new GameObject("WheelCollider_" + wheel.name);
-                    colliderObject.transform.SetParent(root.transform, false);
+                    Transform colliderParent = articulationPivot != null && wheel.IsChildOf(articulationPivot)
+                        ? articulationPivot
+                        : root.transform;
+                    colliderObject.transform.SetParent(colliderParent, true);
                     colliderObject.transform.SetPositionAndRotation(wheelBounds.center, Quaternion.identity);
                     WheelCollider wheelCollider = colliderObject.AddComponent<WheelCollider>();
                     wheelCollider.radius = radius;
@@ -416,8 +451,10 @@ namespace HeavyHaulers.Editor
                 SerializedObject rigSerialized = new SerializedObject(rig);
                 rigSerialized.FindProperty("candidateId").stringValue = CandidateIds[index];
                 rigSerialized.FindProperty("geometryLayoutHint").stringValue = index == 0
-                    ? "Six wheel ends across three axles; source naming indicates front, middle and rear axle groups. Drive roles remain unconfirmed."
-                    : "Eight wheel ends across four axles; source review identifies an 8x4 road tipper configuration. Confirm exact steering and drive axle hardware.";
+                    ? "Six-wheel articulated dump truck across three axles. Steering is through the front-frame articulation joint, not front wheel steering. Drive hardware is unconfirmed."
+                    : "Eight-wheel 8x4 road tipper across four axles. Source author notes the first two axles steer; rear tandem drive is expected for 8x4.";
+                rigSerialized.FindProperty("isArticulated").boolValue = index == 0;
+                rigSerialized.FindProperty("articulationPivot").objectReferenceValue = articulationPivot;
                 rigSerialized.FindProperty("dumpBodyPivot").objectReferenceValue = dumpPivot;
                 SetTransformArray(rigSerialized.FindProperty("hydraulicActuators"), hydraulics);
                 SetTransformArray(rigSerialized.FindProperty("steeringActuators"), steering);
@@ -435,6 +472,8 @@ namespace HeavyHaulers.Editor
                     SerializedProperty item = axleArray.GetArrayElementAtIndex(i);
                     item.FindPropertyRelative("axleId").stringValue = axleGroups[i].id;
                     item.FindPropertyRelative("roleHint").stringValue = axleGroups[i].roleHint;
+                    item.FindPropertyRelative("steeringCandidate").boolValue = axleGroups[i].steeringCandidate;
+                    item.FindPropertyRelative("driveCandidate").boolValue = axleGroups[i].driveCandidate;
                     SetTransformArray(item.FindPropertyRelative("wheelMeshes"), axleGroups[i].wheels);
                     SetWheelColliderArray(item.FindPropertyRelative("wheelColliders"), axleGroups[i].wheels, collidersByWheel);
                 }
@@ -563,14 +602,20 @@ namespace HeavyHaulers.Editor
 
             foreach (string id in ids)
             {
+                bool frontSteerAxle = modelIndex == 1 && (id == "axle-1" || id == "axle-2");
+                bool rearDriveAxle = modelIndex == 1 && (id == "axle-3" || id == "axle-4");
                 AxleGroupData group = new AxleGroupData
                 {
                     id = id,
+                    steeringCandidate = frontSteerAxle,
+                    driveCandidate = rearDriveAxle,
                     roleHint = modelIndex == 0
-                        ? (id == "front" ? "Steering axle candidate; verify steering hardware." : "Drive/free-rolling role not confirmed.")
-                        : (id == "axle-1" || id == "axle-2"
-                            ? "Front steering role expected for 8x4 layout; verify exact chassis."
-                            : "Rear drive tandem expected for 8x4 layout; verify exact chassis.")
+                        ? (id == "front"
+                            ? "Articulated front-frame axle; steering is by frame articulation, not wheel steer. Drive role unconfirmed."
+                            : "Rear chassis axle on articulated dumper; drive role unconfirmed.")
+                        : (frontSteerAxle
+                            ? "Front steering axle per model-author notes; confirm exact hardware."
+                            : "Rear driven tandem expected for an 8x4 layout; confirm exact hardware.")
                 };
 
                 foreach (Transform wheel in wheels)
