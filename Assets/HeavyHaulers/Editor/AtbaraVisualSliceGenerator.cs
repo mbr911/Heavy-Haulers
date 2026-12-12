@@ -5,7 +5,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.EventSystems;
 
 namespace HeavyHaulers.Editor
 {
@@ -13,19 +12,11 @@ namespace HeavyHaulers.Editor
     /// Creates a visible, self-contained Atbara environment preview using generated geometry.
     /// Generated geometry is a placeholder until licensed production assets and GIS data are imported.
     /// </summary>
-    [InitializeOnLoad]
     public static class AtbaraVisualSliceGenerator
     {
         private const string SceneFolder = "Assets/HeavyHaulers/Scenes";
         private const string ScenePath = SceneFolder + "/Atbara_VisualPreview.unity";
-        private const string MainMenuScenePath = SceneFolder + "/MainMenu_Preview.unity";
-        private const string DrivingHudScenePath = SceneFolder + "/DrivingHUD_Preview.unity";
         private const string MaterialFolder = "Assets/HeavyHaulers/Generated/VisualMaterials";
-
-        static AtbaraVisualSliceGenerator()
-        {
-            EditorApplication.delayCall += CreatePreviewIfMissing;
-        }
 
         [MenuItem("Heavy Haulers/World/Generate Atbara Visual Preview")]
         public static void GenerateFromMenu()
@@ -36,18 +27,6 @@ namespace HeavyHaulers.Editor
                 return;
 
             GenerateScene();
-        }
-
-        private static void CreatePreviewIfMissing()
-        {
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
-            {
-                EditorApplication.delayCall += CreatePreviewIfMissing;
-                return;
-            }
-
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
-                GenerateScene();
         }
 
         private static void GenerateScene()
@@ -81,10 +60,8 @@ namespace HeavyHaulers.Editor
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AddSceneToBuildSettings(MainMenuScenePath);
             AddSceneToBuildSettings(ScenePath);
-            AddSceneToBuildSettings(DrivingHudScenePath);
-            GenerateUiPreviewScenes();
+            GenerateCompleteCareerUiInCurrentScene();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[Heavy Haulers] Generated the Atbara visual preview scene. Geometry is procedural placeholder content, not production GIS or licensed vehicle/building models.");
@@ -332,19 +309,17 @@ namespace HeavyHaulers.Editor
         }
 
 
-        private static void GenerateUiPreviewScenes()
+        private static void GenerateCompleteCareerUiInCurrentScene()
         {
-            Scene menuScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            menuScene.name = "MainMenu_Preview";
+            // Keep all career panels together so the existing screen router can manage navigation.
             CompanyMainMenuScreenGenerator.Generate();
-            EditorSceneManager.MarkSceneDirty(menuScene);
-            EditorSceneManager.SaveScene(menuScene, MainMenuScenePath);
-
-            Scene hudScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            hudScene.name = "DrivingHUD_Preview";
+            CompanyHubScreenGenerator.Generate();
+            CompanyGarageScreenGenerator.Generate();
+            WorkshopScreenGenerator.Generate();
+            CompanyContractScreenGenerator.Generate();
+            CompanyLoadingScreenGenerator.Generate();
             CompanyDrivingHudScreenGenerator.Generate();
-            EditorSceneManager.MarkSceneDirty(hudScene);
-            EditorSceneManager.SaveScene(hudScene, DrivingHudScenePath);
+            SettingsScreenGenerator.Generate();
         }
 
         private static void AddSceneToBuildSettings(string path)
