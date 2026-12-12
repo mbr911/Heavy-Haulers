@@ -9,7 +9,7 @@ The approved acquisition envelope is 33.65–34.15° E, 17.45–18.02° N, cover
 The launcher downloads and processes:
 - The current public Geofabrik Sudan OSM PBF extract (about 200 MB at the time this guide was prepared). The original PBF retains source tags and IDs, including Arabic/English name tags when contributors have mapped them.
 - The FABDEM V1-2 10° bundle N10E030-N20E040_FABDEM_V1-2.zip (1,764,421,046 bytes in the University of Bristol index). Only the four one-degree tiles intersecting the approved envelope are extracted.
-- The OSM extract uses Osmium's smart strategy and completes multipolygon, route and boundary relations, reducing broken area features, routes and administrative boundaries at the crop edge.
+- The OSM extract uses Osmium's smart strategy and completes multipolygon and route relations. Related boundary relations are retained, but are not force-completed: administrative boundaries can extend far beyond the acquisition area and expanding them can pull in very large regional or national geometries.
 - Elevation tiles are mosaicked at their native grid and cropped without resampling or vertical exaggeration.
 
 Final output:
