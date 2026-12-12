@@ -73,6 +73,9 @@ namespace HeavyHaulers.Vehicle
         private Vector3[] factoryWheelLocalPositions;
 
         public float EngineRpm => engineRpm;
+        public float ThrottleInput => throttle;
+        public float BrakeInput => brake;
+        public bool HasPneumaticBrakes => airBrakeSystem != null;
         public int CurrentGear => currentGear;
         public bool IsAutomaticTransmission => automaticTransmission;
         public bool IsHandbrakeApplied => handbrake;
