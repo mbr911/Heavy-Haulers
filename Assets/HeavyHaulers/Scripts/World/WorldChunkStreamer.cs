@@ -28,6 +28,45 @@ namespace HeavyHaulers.World
         private Vector2Int lastFocusCoordinate;
         private bool hasFocusCoordinate;
 
+        public bool Configure(WorldContentValidationProfile profile, Transform focusTransform,
+            Transform parentTransform, Vector3 origin, out string error)
+        {
+            error = string.Empty;
+            if (profile == null)
+            {
+                error = "A world content validation profile is required.";
+                return false;
+            }
+            if (profile.ChunkCatalog == null || profile.RegionCatalog == null)
+            {
+                error = "The selected map profile must contain chunk and region catalogs.";
+                return false;
+            }
+            if (!IsFinite(origin))
+            {
+                error = "The selected map world origin contains a non-finite value.";
+                return false;
+            }
+
+            if (refreshRoutine != null)
+            {
+                StopCoroutine(refreshRoutine);
+                refreshRoutine = null;
+            }
+            ClearLoadedChunks();
+            routeCorridorChunks.Clear();
+            catalog = profile.ChunkCatalog;
+            regionCatalog = profile.RegionCatalog;
+            focus = focusTransform;
+            chunkParent = parentTransform;
+            worldOrigin = origin;
+            CurrentRegionId = null;
+            hasFocusCoordinate = false;
+            refreshTimer = 0f;
+            BuildCatalogLookup();
+            return true;
+        }
+
         public int LoadedChunkCount => loadedChunks.Count;
         public bool IsRouteCorridorLoaded
         {
