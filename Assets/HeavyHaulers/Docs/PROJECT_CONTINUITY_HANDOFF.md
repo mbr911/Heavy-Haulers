@@ -143,3 +143,146 @@ Never record a task as complete merely because a plan, hook, placeholder, or gen
 Paste this into a new conversation if needed:
 
 > We are continuing Heavy Haulers in repository mbr911/Heavy-Haulers, branch chatgpt-edits. Read Assets/HeavyHaulers/Docs/PROJECT_CONTINUITY_HANDOFF.md first and treat it as the primary continuity record. Preserve the owner's Sudanese Arabic and autonomous-work preferences. Do not ask for context already documented. Do not run Unity, builds, tests, validators, or device checks without explicit authorization. Continue the highest-priority unfinished MVP task, make real source/assets changes rather than repeated audits, commit coherent batches, and update the handoff with exact commit evidence. Be honest about source-only versus Unity-generated versus tested work.
+
+
+## 11. Full product memory — decisions beyond the first-release checklist
+
+This section consolidates decisions from the project conversations that may not be obvious from the current code. It is the durable project memory for a new assistant. Repository source and the more specific linked design documents remain authoritative where they contain newer or more detailed technical records.
+
+### 11.1 Product identity and player role
+
+- The final project name is **Heavy Haulers**. “Shacman Sudan” was an earlier working name, not a separate game.
+- The setting and work identity should feel recognizably Sudanese, with Atbara as the first release area.
+- The game is specifically about dump trucks and construction-material logistics, not generic freight trucking.
+- The player remains a hands-on driver at every company size. Company growth adds support staff, vehicles and background operations; it must not turn the game into an office simulator or remove the player's own driving jobs.
+- Long-term world identity: most meaningful places should have a purpose connected to construction, quarrying, demolition, roadworks, material supply, servicing or delivery. Avoid a large city made mainly of finished decorative buildings.
+
+### 11.2 First-release scope versus long-term fleet
+
+The first playable release remains deliberately limited to **one truck: DAF 1600 F218**. The wider fleet below is approved long-term design context, not permission to delay the MVP by implementing every truck now.
+
+The fleet discussed and approved for the broader project:
+- **DAF 1600 F218:** small 6 m³ starter class. The exact F218 engine/chassis/brake build remains unresolved; use provisional gameplay calibration only until the exact build is identified.
+- **Toyota DA116 (1976, long bonnet):** small 6 m³ class. The owner considers Toyota a higher-quality and more expensive option than the DAF. Exact dump-truck suffix/build remains unresolved.
+- **Shacman F3000 6x4:** medium/heavy class, 16 m³ reference body. Stronger than Renault in the intended game balance. An 18 m³ body may be possible as a customization but should perform worse; it must not be treated as equal to Hino ZS 4041 capacity/performance.
+- **Renault Kerax 380.34 6x4:** medium/heavy class, 16 m³ reference body, using the same general body class/style as the Hino reference. Exact installed component build is not yet factory-authenticated.
+- **Hino 700 ZS 4041 6x4:** heavy class, 18 m³ reference body. The owner approved the visual reference as a full match; this is a visual-reference approval, not proof that a production Unity model is integrated.
+- **Ural NEXT 55571-5121-74 6x6:** later candidate in the small-capacity family. Discussed specification includes YaMZ-53613-10 6.65 L, 310 hp, approximately 1,226 Nm, 6x6, three differential-lock functions, 9-speed ZF 9S1310TO or 5-speed KP-1105 alternatives, two-speed transfer case, 300 L fuel tank, 425/85R21 tyres and pneumatic ABS. The exact hydraulic/body build remains configuration-dependent.
+
+Do not silently promote these future trucks into the MVP. Preserve truck-specific specifications and fitment evidence; do not copy one truck's controls or parts to another.
+
+### 11.3 Vehicle engineering and realism rules
+
+- Vehicle response should emerge from engine torque/RPM, gearing, clutch, brakes, steering, axle configuration, suspension, tyre/ground interaction, speed, payload mass and centre of gravity.
+- Payload mass is volume multiplied by bulk density. Payload volume, mass limits, distribution and centre-of-mass changes matter to handling and suspension.
+- Do not use arcade-wide sliders for stability, braking strength, grip or similar traits. Workshop changes must represent actual compatible physical components, with a before/after comparison that explains gains and trade-offs.
+- A part can be aftermarket or fabricated rather than factory-supplied, but it must physically fit by dimensions, mounting interfaces, clearances, strength and operating requirements. A note saying “adapter required” is not enough: a fabricated fitment needs a concrete adapter part record and validated interface.
+- Production workshop parts should be recognizable 3D physical components with documented provenance and fidelity state (prototype, reference-based or manufacturer-verified). The installed mesh and the mechanical part record must describe the same item.
+- Do not expose unverified parts as compatible. The existing workshop fitment matrix intentionally blocks generic prototype upgrades until evidence exists.
+- Distinguish pneumatic air brakes from hydraulic and air-assisted hydraulic systems. A truck's pedal UI does not establish its brake architecture.
+- Do not assume selectable AWD or diff-lock controls from axle count alone. Only show controls when the exact truck configuration and hardware support them. The current source-backed registry identifies Hino 700 ZS-4041 inter-axle lock hardware, but its cab control method is not confirmed; no generic fleet-wide lock switch is approved.
+- When the dump body is raised, only first gear and reverse are permitted by the owner's chosen gameplay safety rule.
+- The game should model rollover as a physical outcome. Long-term recovery must not be a magic reset: use suitable winches, another capable truck, heavy recovery equipment or a specialized crane according to mass, angle, terrain, access and damage. Recovery remains deferred from MVP.
+- Visible wear and localized damage should eventually reflect the truck's life. New vehicles begin clean; work, age and incidents affect paint, panels, lights, tyres and mechanical condition. Keep maintenance and incident history.
+
+### 11.4 Company, career and economic direction
+
+- The company layer should record income and expenses, fuel, materials, repairs, parts, owned vehicles and work history.
+- Each owned truck should have a durable record: acquisition/condition, mileage or operating hours, service dates, work performed, replaced parts, faults, accidents, recovery, repair costs and current condition/value.
+- Accounting and staff systems are long-term expansion, not MVP blockers. The player should not be forced to perform repetitive office chores.
+- The approved future direction is **automatic by default, bounded by owner policies**. Background staff/systems can handle routine accounting, procurement, stores, maintenance scheduling and employee driving only within configured spending limits, cash reserves, approved suppliers, stock thresholds, truck/job eligibility and maintenance priorities.
+- The player can inspect, override, pause, reassign or personally perform delegated work. Staff must not invent prices, unavailable parts or authority, exceed budgets, or make irreversible high-impact choices without approval.
+- The player always retains a personally driven truck and the ability to accept and complete driving jobs.
+- A hybrid employee-driver representation was selected for future design: nearby relevant trucks may be represented as actual world vehicles, while distant trips may use a background simulation. Switching representations must preserve position, cargo, fuel, condition and trip progress.
+- Currency naming, real contract prices, salary scales, taxes, financing and detailed economic balancing are not approved merely because a test contract currently contains a reward value. Treat current numeric values as authored test data unless explicitly confirmed by the owner.
+- First-release contract access is settled: use the in-game CompanyContractBoardUI list only; do not add a physical company office to the MVP. Natural discovery of work sites can be developed later without changing that first-release access decision.
+
+### 11.5 World, geography and navigation
+
+- First playable world area: Atbara. Later discussions also approved the broader connected Atbara–Ad-Damar–Abu Saffar region as the geographic direction for world-scale planning; the final playable polygon is to come from the GIS source package. This does not expand the initial playable MVP beyond its approved compact Atbara slice.
+- Later cities/regions should be concurrently accessible, not sequential locked levels. Earlier locations should remain available and continue receiving work.
+- The world should permit off-road travel where physically feasible. Roads are faster/easier, but shortcuts can create wear, delay, bogging or getting stuck.
+- Roads must have real variation: potholes, ruts, broken edges, elevation, dips, crossfall, slopes and transitions between asphalt, compacted dirt, loose sand, gravel and mud.
+- Navigation should preserve the original route and destination direction when the driver leaves the road, avoid irritating off-route alarms, allow useful shortcuts and reconnect to the road network when the truck reaches a known road.
+- Current code's destination-anchor/off-road planner is not a complete connected production road graph. Do not describe it as such.
+- GIS source data was prepared on the owner's computer under `Temp/AtbaraGIS/processed`; those local files are not guaranteed to be committed. GIS scripts in Git do not prove the actual GIS-derived terrain/map has been imported.
+- Future construction lifecycle can include demolition, rubble hauling/recycling, grading, fill, building and road expansion driven by authored project stages. A fully dynamic city is not required for MVP.
+
+### 11.6 Touch controls, camera and interface
+
+- Android is the target. Driving inspirations: Truckers of Europe 3 controls/UI and SnowRunner vehicle/terrain feel.
+- Planned control options: virtual steering wheel, left/right buttons, gyro steering, automatic/manual transmission and clutch where appropriate. Gyro is not a blocker for MVP.
+- Include internal cab and external camera, speed in km/h, useful RPM/gear/fuel/payload telemetry and a compact borderless/fading minimap.
+- Keep the driving view readable. Contextual controls appear only when relevant and physically available. Avoid dead buttons and clutter.
+- The owner's “clear mode” idea is to reduce HUD clutter and show controls only when useful.
+- Daytime only for the first release. Night and weather systems are deferred.
+- UI language plan in the project design notes: Arabic and English with in-game switching; English fallback for missing Arabic text. Initial language, digit style and overall UI direction are owner decisions and must be checked in the dedicated owner-decision record before implementation. Do not infer them.
+- The driving screen stays LTR and must not be mirrored. Arabic/English player-facing strings must use the localization system; language switching belongs in Settings.
+
+### 11.7 3D asset and mobile performance memory
+
+- The supplied Meshy file `export_Meshy_AI_2026-12-09_384d44.fbx` is the **DAF**, not the Shacman. The earlier inspection reported approximately 92.8 MB, 3,153,696 triangles, 9,461,088 vertices, 24 materials, no textures and no animations, with an approximate 190.3 × 85.84 × 88.16 mm bounding box as read by that inspection pipeline. It is not mobile-ready in its supplied state.
+- The owner wants a phone-compatible asset workflow and has asked about alternatives to Blender. Do not assume the PC is available or ask for another upload without checking current context.
+- The model should be optimized for Android using sensible mesh/material reduction, texture atlasing and LODs while preserving recognizable truck identity. The phone reference target previously discussed is Redmi Note 13 Pro+ 5G (16 GB RAM / 512 GB storage); weaker Android devices still need consideration.
+- Do not claim a truck FBX has been converted, optimized, rigged, imported or turned into a working prefab unless those exact outputs exist and have been verified.
+- User-confirmed visual reference sheets were discussed for the original fleet; the DAF Meshy model is a separate supplied 3D asset. Visual reference approval does not mean model integration is complete.
+
+### 11.8 Audio memory and acceptance boundary
+
+Audio is a required part of the MVP experience. The player should hear meaningful engine idle/load/start, road surface, brake/handbrake, hydraulic lift, loading, material discharge and daytime Atbara/world ambience. Audio should respond to gameplay state, not just play as unrelated background loops.
+
+Committed assets currently include engine, brake, horn, road, material discharge, hydraulic/mechanical, UI and world ambience recordings under `Assets/HeavyHaulers/Audio/Runtime/`. Check the manifest for exact file mapping, source and licence notes. Some world clips were placeholders or non-local ambience and must not be represented as authentic Atbara/Sudan recordings. Gaps noted at the checkpoint include gearbox/clutch cues, shutdown, more material-specific discharge and verified hydraulic/underbody coverage.
+
+No Unity import/playback or scene-generation validation has been completed in this environment. A committed audio file or AudioSource assignment is not proof that it is audible in the game.
+
+### 11.9 Other project history and identity safeguards
+
+- Earlier project naming included “Shacman Sudan”; the final project name is Heavy Haulers.
+- The DAF Meshy FBX must never be labelled Shacman.
+- The owner removed earlier ideas requiring a Sudanese plate or cabin flag on the Shacman reference; do not reintroduce them.
+- Shacman and Renault belong to the same broad 16 m³ class, but Shacman is intended to be stronger. Do not collapse all truck classes into one generic handling profile.
+- The owner wants implementation rather than endless repeated audits. Re-open a settled area only when a concrete defect, new evidence or required integration step justifies it.
+
+## 12. Repository document map — read the relevant source, not every file every time
+
+The repository contains focused design/engineering records. Use these as the detailed appendices to this handoff:
+
+### Release, product and execution
+- `GAME_VISION.md`, `MVP_LAUNCH_SCOPE.md`, `EXECUTION_ROADMAP.md`, `PROJECT_ROADMAP.md`, `PROJECT_COMPLETION_CHECKLIST.md`, `FIRST_PLAYABLE_APK_INTEGRATION.md`, `FIRST_UNITY_OPEN_WORKFLOW.md`, `FIRST_ANDROID_APK_CHECKLIST.md`.
+
+### Trucks, specifications and workshop
+- `LAUNCH_FLEET.md`, `FACTORY_SPECIFICATION_AUDIT.md`, `TECHNICAL_BASELINE.md`, `VEHICLE_ASSET_PRODUCTION_SPEC.md`, `TRUCK_FILE_CLOSURE.md`, `TRUCK_PREFAB_PIPELINE.md`, `DAF_1600_F218_PLAYABLE_PREFAB.md`, `DAF1600F218_VISUAL_MATERIALS.md`, `DAF_VISUAL_FINISHING.md`, `DAF_VISUAL_FINISH_PIPELINE.md`, `3D_ASSET_PRODUCTION_PIPELINE.md`, `WORKSHOP_FITMENT_RULES.md`, `WORKSHOP_FLEET_FITMENT_MATRIX.md`, `PAYLOAD_MASS_INTEGRATION.md`.
+
+### Driving, HUD and camera
+- `TOUCH_DRIVING_CONTROLS.md`, `MOBILE_DRIVING_HUD_LAYOUT.md`, `CONTEXT_AWARE_VEHICLE_HUD.md`, `GAMEPLAY_HUD_BINDING.md`, `DRIVER_TELEMETRY_HUD.md`, `EXTERNAL_CAMERA_CONTROLS.md`, `UI_WIREFRAMES.md`.
+
+### Company, contracts, materials and maintenance
+- `COMPANY_CONTRACTS.md`, `COMPANY_SAVE_AND_OWNERSHIP.md`, `COMPANY_ACCOUNTING_AND_INVENTORY.md`, `COMPANY_BRANDING_PROFILE.md`, `MATERIAL_INVENTORY_AND_LOADING.md`, `MATERIAL_LOADING_UI.md`, `FUEL_PURCHASING_STATIONS.md`, `FUEL_STATION_UI.md`, `POWERTRAIN_WEAR_AND_MAINTENANCE.md`, `POWERTRAIN_MAINTENANCE_UI.md`, `DYNAMIC_MARKET_PRICING.md`, `MARKET_PRICE_SOURCE_RESEARCH.md`.
+
+### World, GIS, terrain, sites and navigation
+- `GEOGRAPHIC_COORDINATE_AND_FEATURE_DATA.md`, `ATBARA_GIS_INTERRUPTION_CHECKPOINT.md`, `WORLD_REGIONS_AND_SCALE.md`, `WORLD_CONTENT_INTEGRATION.md`, `WORLD_GAMEPLAY_IDENTITY_AND_LINKS.md`, `WORK_SITE_PREFAB_AUTHORING.md`, `ROAD_SURFACE_AUTHORING.md`, `ROAD_NETWORK_CATALOG.md`, `OFF_ROAD_NAVIGATION.md`, `PROCEDURAL_PROTOTYPE_TERRAIN.md`, `OPEN_WORLD_CHUNK_STREAMING.md`.
+
+### Audio and external review
+- `AUDIO_ASSET_PLAN.md`, `AUDIO_ASSET_MANIFEST.md`, `CLAUDE_REVIEW_CHECKPOINT.md`, `CLAUDE_REVIEW_PACKAGE_README.md`, `DAF1600F218_CLAUDE_REVIEW.md`.
+
+Only rely on a listed document after confirming that it exists on the current branch. A document title is not proof that its proposed feature is implemented.
+
+## 13. Current checkpoint and update ledger
+
+- **Branch:** `chatgpt-edits`.
+- **Verified branch head when this expanded handoff was prepared:** `bccc47c9c10a47a10a1a438d3dc5f8341663e824` — “Add project continuity and recovery handoff”.
+- **State represented by that commit:** committed source, assets and documentation only. No Unity scene generation, compilation, test execution, Play Mode, Android APK build or target-device verification is claimed.
+- **Next priority while PC remains unavailable:** continue only mobile/GitHub-feasible work that directly closes a first-playable MVP gap; update this file after each coherent batch. Do not start deferred fleet expansion or advanced company simulation.
+- **First PC checkpoint:** only after the owner confirms the PC is available and explicitly authorizes Unity execution. Use Unity 6000.6.0f1 and the single release scene generator described above.
+
+### Durable update ledger
+Append newest work first. Every entry must include the commit URL and distinguish source changes from generated/tested results.
+
+- 2026-12-12 — Created the original continuity handoff and linked it from the root README. Commit: [bccc47c9c10a47a10a1a438d3dc5f8341663e824](https://github.com/mbr911/Heavy-Haulers/commit/bccc47c9c10a47a10a1a438d3dc5f8341663e824). Documentation-only continuity work; no Unity or device verification.
+- 2026-12-12 — Expanded this handoff into the consolidated project memory: product identity, MVP boundary, long-term fleet, engineering rules, company/world/UI/audio/asset decisions, document map and recovery instructions. This entry is completed by the commit that updates this file; source documentation only.
+
+## 14. Recovery prompt for a fresh conversation
+
+Paste this into a new conversation if needed:
+
+> Continue Heavy Haulers in repository mbr911/Heavy-Haulers, branch chatgpt-edits. Read Assets/HeavyHaulers/Docs/PROJECT_CONTINUITY_HANDOFF.md from the latest branch head first; it is the consolidated project memory and points to the detailed source-of-truth documents. Preserve the owner's Sudanese Arabic and autonomous-work preferences. Do not ask for decisions already recorded. Do not run Unity, builds, tests, validators or device checks without explicit authorization. Do not claim generated or tested results without evidence. Continue the highest-priority unfinished MVP task, avoid repeated audits, make real source/assets changes, commit coherent batches and update the handoff with exact commit evidence. Keep the MVP limited to the DAF 1600 F218 and compact Atbara first-playable loop unless the owner explicitly changes scope.
