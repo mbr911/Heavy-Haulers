@@ -155,9 +155,17 @@ namespace HeavyHaulers.Editor
             RoadNetworkCatalog catalog = Object.FindAnyObjectByType<RoadNetworkCatalog>();
             OffRoadTerrainRoutePlanner offRoad = Object.FindAnyObjectByType<OffRoadTerrainRoutePlanner>();
             SetObject(instance.GetComponent<TruckGameplayHUDBinder>(), "garageSpawnService", garage);
-            SetObject(instance.GetComponent<NavigationMinimapHUD>(), "tracker", tracker);
-            SetObject(instance.GetComponent<NavigationMinimapHUD>(), "catalog", catalog);
-            SetObject(instance.GetComponent<NavigationMinimapHUD>(), "offRoadPlanner", offRoad);
+            NavigationMinimapHUD generatedMinimap = instance.GetComponent<NavigationMinimapHUD>();
+            SetObject(generatedMinimap, "tracker", tracker);
+            SetObject(generatedMinimap, "catalog", catalog);
+            SetObject(generatedMinimap, "offRoadPlanner", offRoad);
+            if (generatedMinimap != null)
+                generatedMinimap.Configure(tracker, catalog, garage != null && garage.ActiveVehicle != null
+                    ? garage.ActiveVehicle.transform : null);
+
+            TruckGameplayHUDBinder generatedBinder = instance.GetComponent<TruckGameplayHUDBinder>();
+            if (generatedBinder != null)
+                generatedBinder.RefreshBinding();
 
             Selection.activeGameObject = instance;
             Debug.Log("[Heavy Haulers] Screen 8 driving HUD generated. Assign missing scene navigation services if this scene does not contain them.");
