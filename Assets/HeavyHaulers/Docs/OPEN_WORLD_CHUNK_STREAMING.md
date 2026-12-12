@@ -54,3 +54,10 @@ RoadSurfaceSection builds a curved collision mesh from control points with indep
 This is the runtime streaming framework, not a completed playable world. The repository still has no authored terrain chunk prefabs, catalog asset, world bootstrap scene, roads, bridges, loading yards or settlement assets. Those must be authored and connected in Unity before the truck can drive through a populated open world. There is no terrain deformation, procedural world generation, saveable world edits, or Addressables/AssetBundle remote content pipeline yet.
 
 The current streamer uses prefab instantiation/destruction. For very large worlds, profile memory and frame time on the target Android device before increasing the active radius; a later pooling or Addressables layer may be justified by measured results rather than assumed necessary.
+
+
+## Geographic data and cross-layer integration
+
+All production terrain, road vertices and named map anchors must use the same WorldGeographicReference (WGS84 / UTM 36N, EGM2008 vertical origin). Do not set independent per-layer offsets. The source-backed WorldMapFeatureCatalog retains Arabic/English names and provenance; it does not replace native road/building geometry.
+
+For the consolidated Unity integration session, create a WorldContentValidationProfile and assign the geographic reference, chunk catalog, region catalog, feature catalog and road network catalog. The **Heavy Haulers → World → Validate Assigned World Content** command checks catalog integrity, region-to-chunk membership, feature coordinate conversion and road route endpoint region references. It is editor-only and does not repair or modify content. See [world content integration](WORLD_CONTENT_INTEGRATION.md).
