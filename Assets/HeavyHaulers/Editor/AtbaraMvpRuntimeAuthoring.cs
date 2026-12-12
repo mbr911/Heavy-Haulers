@@ -21,7 +21,8 @@ namespace HeavyHaulers.Editor
         private const string CatalogPath = RootFolder + "/TruckPrefabCatalog.asset";
         private const string SandPath = RootFolder + "/Materials/Sand.asset";
         private const string ContractPath = RootFolder + "/Contracts/AtbaraSandDelivery.asset";
-        private const string RoadCatalogPath = RootFolder + "/AtbaraRoadNetwork.asset";
+        private const string RoadCatalogPath = RootFolder + "/AtbaraLoadingRoadNetwork.asset";
+        private const string DeliveryRoadCatalogPath = RootFolder + "/AtbaraDeliveryRoadNetwork.asset";
         private const string RoadGripPath = RootFolder + "/Materials/AtbaraRoadGrip.asset";
         private const string SandGripPath = RootFolder + "/Materials/AtbaraLooseSandGrip.asset";
         private const string AsphaltGripPath = RootFolder + "/Materials/AtbaraWornAsphaltGrip.asset";
@@ -453,8 +454,12 @@ namespace HeavyHaulers.Editor
             ApplySceneSurfaceProfiles(grip, sandGrip, asphaltGrip);
 
             Material roadMaterial = MakeMaterial("AtbaraMvpRoad", new Color(0.27f, 0.25f, 0.21f));
-            // This short authored route section acts as the delivery destination anchor.
-            // The off-road planner then finds a terrain-aware path from the truck's actual position.
+            RoadSurfaceSection loadingTarget = CreateNavigationSection("Atbara Sand Loading Target",
+                RootFolder + "/Routes/AtbaraLoadingTarget.prefab", grip, roadMaterial, new[]
+                {
+                    new Vector3(12f, 0.02f, 95.5f),
+                    new Vector3(12f, 0.02f, 96.5f)
+                });
             RoadSurfaceSection deliveryTarget = CreateNavigationSection("Atbara East Delivery Target",
                 RootFolder + "/Routes/AtbaraDeliveryTarget.prefab", grip, roadMaterial, new[]
                 {
@@ -462,26 +467,14 @@ namespace HeavyHaulers.Editor
                     new Vector3(42f, 0.02f, 69.5f)
                 });
 
-            RoadNetworkCatalog catalog = AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(RoadCatalogPath);
-            if (catalog == null)
-            {
-                catalog = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
-                AssetDatabase.CreateAsset(catalog, RoadCatalogPath);
-            }
-            SerializedObject catalogData = new SerializedObject(catalog);
-            SerializedProperty routes = catalogData.FindProperty("routes");
-            routes.arraySize = 1;
-            ConfigureRoute(routes.GetArrayElementAtIndex(0), "atbara-delivery-target", "atbara",
-                "atbara", deliveryTarget);
-            catalogData.FindProperty("connections").arraySize = 0;
-            catalogData.FindProperty("junctions").arraySize = 0;
-            catalogData.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(catalog);
+            RoadNetworkCatalog loadingCatalog = CreateRoadCatalog(
+                RoadCatalogPath, "atbara-loading-target", loadingTarget);
+            CreateRoadCatalog(DeliveryRoadCatalogPath, "atbara-delivery-target", deliveryTarget);
 
             RoadNavigationTracker tracker = parent.gameObject.AddComponent<RoadNavigationTracker>();
             SerializedObject trackerData = new SerializedObject(tracker);
-            SetObject(trackerData, "catalog", catalog);
-            SetString(trackerData, "destinationRouteId", "atbara-delivery-target");
+            SetObject(trackerData, "catalog", loadingCatalog);
+            SetString(trackerData, "destinationRouteId", "atbara-loading-target");
             SetFloat(trackerData, "roadCaptureDistanceMetres", 12f);
             SetFloat(trackerData, "updateIntervalSeconds", 0.25f);
             trackerData.ApplyModifiedPropertiesWithoutUndo();
@@ -492,6 +485,27 @@ namespace HeavyHaulers.Editor
             SetFloat(plannerData, "automaticRefreshSeconds", 8f);
             SetFloat(plannerData, "minimumTruckMovementForRefreshMetres", 8f);
             plannerData.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static RoadNetworkCatalog CreateRoadCatalog(string path, string routeId,
+            RoadSurfaceSection section)
+        {
+            RoadNetworkCatalog catalog = AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(path);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<RoadNetworkCatalog>();
+                AssetDatabase.CreateAsset(catalog, path);
+            }
+
+            SerializedObject data = new SerializedObject(catalog);
+            SerializedProperty routes = data.FindProperty("routes");
+            routes.arraySize = 1;
+            ConfigureRoute(routes.GetArrayElementAtIndex(0), routeId, "atbara", "atbara", section);
+            data.FindProperty("connections").arraySize = 0;
+            data.FindProperty("junctions").arraySize = 0;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(catalog);
+            return catalog;
         }
 
         private static SurfaceGrip CreateSurfaceGrip(string path, GroundMaterial material,
