@@ -16,6 +16,8 @@ namespace HeavyHaulers.Vehicle
     {
         [Header("Career setup")]
         [SerializeField] private CompanySaveSystem companySave;
+        [SerializeField] private CompanyCareerBootstrap careerBootstrap;
+        [SerializeField] private CompanyCareerScreenRouter screenRouter;
         [SerializeField, Min(0)] private long startingFunds;
         [SerializeField] private string starterTruckId = "daf-1600-f218";
         [SerializeField] private string hubSceneName = "CompanyHub";
@@ -150,6 +152,15 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
+            if (careerBootstrap == null)
+                careerBootstrap = FindAnyObjectByType<CompanyCareerBootstrap>();
+            if (careerBootstrap != null &&
+                !careerBootstrap.ReinitializeAfterNewCareer(out string initializeError))
+            {
+                SetText(feedbackText, "New career was saved, but its starter truck could not be initialized: {0}", initializeError);
+                return;
+            }
+
             if (!string.IsNullOrEmpty(archivePath))
                 SetText(feedbackText, "Previous career archived: {0}", Path.GetFileName(archivePath));
             else
@@ -160,14 +171,22 @@ namespace HeavyHaulers.Vehicle
 
         private void LoadCompanyHub()
         {
-            if (string.IsNullOrWhiteSpace(hubSceneName) ||
-                !Application.CanStreamedLevelBeLoaded(hubSceneName))
+            if (!string.IsNullOrWhiteSpace(hubSceneName) &&
+                Application.CanStreamedLevelBeLoaded(hubSceneName))
             {
-                SetText(feedbackText, "Company hub scene is not configured.");
+                SceneManager.LoadScene(hubSceneName);
                 return;
             }
 
-            SceneManager.LoadScene(hubSceneName);
+            if (screenRouter == null)
+                screenRouter = FindAnyObjectByType<CompanyCareerScreenRouter>();
+            if (screenRouter != null)
+            {
+                screenRouter.ShowHub();
+                return;
+            }
+
+            SetText(feedbackText, "Company hub screen is not configured in this scene.");
         }
 
         private bool HasExistingSave()
