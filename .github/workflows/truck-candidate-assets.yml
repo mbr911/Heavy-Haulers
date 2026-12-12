@@ -1,0 +1,32 @@
+name: Truck Candidate Asset Validation
+
+on:
+  push:
+    branches:
+      - chatgpt-edits
+    paths:
+      - "Assets/HeavyHaulers/Vehicles/ExternalCandidates/**"
+      - "Assets/HeavyHaulers/Editor/TruckCandidateModelInstaller.cs"
+      - "Assets/HeavyHaulers/Editor/TruckCandidateRigValidator.cs"
+      - "Assets/HeavyHaulers/Scripts/Vehicle/WheelVisualSync.cs"
+      - "Tools/validate_truck_candidate_assets.py"
+      - ".github/workflows/truck-candidate-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: truck-candidate-assets-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-candidates:
+    name: Validate truck package and source rig wiring (no Unity)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate FBX package, hashes, hierarchy and LOD bindings
+        run: python3 Tools/validate_truck_candidate_assets.py
