@@ -44,6 +44,10 @@ Coordinates below are from the source GLB scene before FBX axis conversion. The 
 | Overall mesh bounds | 3.24 × 9.35 × 3.63 m | 3.12 × 8.084 × 3.212 m |
 | Source wheel-root names | FL/FR, ML/MR, RL/RR | Wheel_1 through Wheel_4, left/right |
 
+| Triangles LOD0 / LOD1 / LOD2 | 24,494 / 23,706 / 9,490 | 159,490 / 79,636 / 31,849 |
+
+Tevy's LOD1 stays close to LOD0 because most of its source parts are already small; its LOD2 reduces the mesh count substantially. Vinish receives the larger reduction at both lower levels. LOD thresholds are 58%, 28% and 8% screen-relative height.
+
 - Tevy has a separate `bed` transform at the rear hinge candidate, plus separate left/right hoist ram barrel/rod and steering ram barrel/rod transforms.
 - Vinish has a `Bed` mesh root and `Tailgate` child. Its rear-bottom hinge is estimated from the bed renderer bounds; it must be visually calibrated. The source manifest does not expose a separate named hydraulic actuator mesh for Vinish, so its cylinder/barrel/rod geometry still needs to be sourced or authored.
 - Wheel radii are estimated from imported renderer bounds and written to disabled WheelCollider anchors. These are source-scale estimates, not confirmed tyre specifications.
