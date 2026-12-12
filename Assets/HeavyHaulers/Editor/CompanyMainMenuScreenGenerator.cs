@@ -100,6 +100,10 @@ namespace HeavyHaulers.Editor
             Set(serialized, "confirmationText", confirmationText);
             Set(serialized, "confirmNewCareerButton", confirmButton);
             Set(serialized, "cancelNewCareerButton", cancelButton);
+            SerializedProperty startingFunds = serialized.FindProperty("startingFunds");
+            if (startingFunds != null) startingFunds.longValue = 250000L;
+            SerializedProperty starterTruckId = serialized.FindProperty("starterTruckId");
+            if (starterTruckId != null) starterTruckId.stringValue = "daf-1600-f218";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
