@@ -109,6 +109,11 @@ def main() -> int:
 
     SOURCE.mkdir(parents=True, exist_ok=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    free_bytes = shutil.disk_usage(WORK).free
+    if free_bytes < 8 * 1024 ** 3:
+        raise RuntimeError(
+            f"At least 8 GB of free disk space is required; found {free_bytes / 1024 ** 3:.1f} GB."
+        )
 
     osm_source = SOURCE / "sudan-latest.osm.pbf"
     osm_clipped = OUTPUT / "atbara_ad_damar_abu_saffar_smart.osm.pbf"
