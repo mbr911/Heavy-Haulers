@@ -20,6 +20,36 @@ For every acquired file, add one row containing:
 
 Prefer genuine field recordings for the truck and environment. AI-generated clips must be explicitly identified and must not be used as the primary heavy-diesel engine bed.
 
+## Imported runtime assets
+
+The following seven OGG files are now committed under `Assets/HeavyHaulers/Audio/Runtime/` on `chatgpt-edits`. They are sourced from the public `Robj1925/free-sfx-library` catalogue. Its `LICENSE-NOTES.md` states that the bundled plinkfx sounds and lavender-cc0-sounds collection are CC0 1.0; source license texts are included in that repository. Catalog metadata was used to retain original durations, sample rates and channel counts.
+
+| Runtime file | Source file / creator | Original format | Intended use and limitation |
+|---|---|---:|---|
+| `Engine/engine_idle_loop.ogg` | plinkfx / Maximilian Feix | OGG, 3.0 s, 48 kHz, mono | Generic game engine idle loop; **not** a verified heavy-diesel recording. |
+| `Engine/engine_start.ogg` | plinkfx / Maximilian Feix | OGG, 1.268 s, 48 kHz, mono | Generic engine-start cue; provisional. |
+| `Engine/engine_rev_short.ogg` | plinkfx / Maximilian Feix | OGG, 0.817 s, 48 kHz, mono | Short generic rev cue; provisional. |
+| `Effects/horn_short.ogg` | plinkfx / Maximilian Feix | OGG, 0.390 s, 48 kHz, mono | Generic short vehicle horn; not a DAF-specific horn recording. |
+| `World/construction_site_loop.ogg` | 100 CC0 SFX #2 / rubberduck | OGG, 14.52 s, 48 kHz, stereo | Construction-site ambience loop. |
+| `World/open_air_wind_loop.ogg` | plinkfx / Maximilian Feix | OGG, 3.0 s, 48 kHz, mono | General outdoor wind bed. |
+| `Mechanical/machine_loop.ogg` | 100 CC0 SFX #2 / rubberduck | OGG, 7.558 s, 48 kHz, stereo | Generic machine loop assigned to the material-loading station; not a hydraulic cylinder recording. |
+
+Upstream catalogue: https://github.com/Robj1925/free-sfx-library/blob/main/CATALOG.csv  
+License notes: https://github.com/Robj1925/free-sfx-library/blob/main/LICENSE-NOTES.md  
+License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+
+The runtime authoring now assigns the engine loop/start/rev/horn clips, the material-loading machine loop, and the construction/wind ambience emitters. Unity import metadata is generated when the authoring workflow refreshes the AssetDatabase; the existing audio import postprocessor applies mobile compression defaults.
+
+## Remaining production audio gaps
+
+These imported clips establish a functioning first audio pass, but do not complete the target soundscape. Continue sourcing genuine recordings for:
+- Heavy diesel truck idle, starter, RPM/load acceleration and exhaust under load.
+- Pneumatic air-brake release, transmission/clutch, suspension and tyre/road surface loops.
+- Dump-body hydraulics and distinct sand/gravel/concrete discharge.
+- Atbara-like street traffic, people/workers, birds and distant site activity.
+
+Do not describe generic game SFX as recorded DAF / heavy-truck audio.
+
 ## Reviewed candidates (not downloaded / not bundled)
 
 | Candidate | Intended use | Rights stated by source | Limitations |

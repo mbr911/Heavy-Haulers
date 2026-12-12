@@ -14,6 +14,8 @@ namespace HeavyHaulers.Audio
         [Header("Engine")]
         [SerializeField] private AudioSource engineSource;
         [SerializeField] private AudioClip engineLoop;
+        [SerializeField] private AudioClip engineStartClip;
+        [SerializeField] private AudioClip engineRevClip;
         [SerializeField, Min(0f)] private float engineVolume = 0.85f;
         [SerializeField] private Vector2 enginePitchRange = new Vector2(0.78f, 1.42f);
         [SerializeField, Min(1f)] private float enginePitchRpmRange = 2200f;
@@ -51,6 +53,7 @@ namespace HeavyHaulers.Audio
         private bool externalHydraulicCommand;
         private bool wasBraking;
         private float nextDischargeSoundTime;
+        private float previousThrottle;
 
         private void Awake()
         {
@@ -66,6 +69,7 @@ namespace HeavyHaulers.Audio
             ConfigureLoop(engineSource, engineLoop);
             ConfigureLoop(rollingSource, asphaltRollingLoop);
             ConfigureLoop(hydraulicSource, hydraulicLoop);
+            PlayOneShot(engineStartClip);
         }
 
         private void Update()
@@ -94,6 +98,9 @@ namespace HeavyHaulers.Audio
 
             float rpm01 = Mathf.InverseLerp(550f, enginePitchRpmRange, truck.EngineRpm);
             engineSource.pitch = Mathf.Lerp(enginePitchRange.x, enginePitchRange.y, rpm01);
+            if (truck.ThrottleInput > 0.55f && previousThrottle <= 0.25f && truck.SpeedKph > 0.5f)
+                PlayOneShot(engineRevClip);
+            previousThrottle = truck.ThrottleInput;
             float speedLoad = Mathf.Clamp01(truck.SpeedKph / 45f);
             float engineLoad = Mathf.Clamp01(truck.ThrottleInput * 0.75f + speedLoad * 0.25f);
             engineSource.volume = engineLoop == null ? 0f : engineVolume *

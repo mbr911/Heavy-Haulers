@@ -18,6 +18,7 @@ namespace HeavyHaulers.Editor
     public static class AtbaraMvpRuntimeAuthoring
     {
         private const string RootFolder = "Assets/HeavyHaulers/Generated/MVP";
+        private const string AudioRoot = "Assets/HeavyHaulers/Audio/Runtime/";
         private const string TruckPrefabPath = RootFolder + "/Vehicles/DAF1600F218_Prototype.prefab";
         private const string CatalogPath = RootFolder + "/TruckPrefabCatalog.asset";
         private const string SandPath = RootFolder + "/Materials/Sand.asset";
@@ -34,6 +35,7 @@ namespace HeavyHaulers.Editor
 
         public static void BuildCurrentScene()
         {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             EnsureFolder("Assets/HeavyHaulers/Generated");
             EnsureFolder(RootFolder);
             EnsureFolder(RootFolder + "/Vehicles");
@@ -49,7 +51,8 @@ namespace HeavyHaulers.Editor
 
             GameObject services = new GameObject("Atbara MVP Career Services");
             Undo.RegisterCreatedObjectUndo(services, "Create Atbara MVP Career Services");
-            services.AddComponent<WorldAudioAmbience>();
+            WorldAudioAmbience worldAudio = services.AddComponent<WorldAudioAmbience>();
+            ConfigureWorldAudioAmbience(worldAudio);
             CompanySaveSystem save = services.AddComponent<CompanySaveSystem>();
             TruckGarageSpawnService garage = services.AddComponent<TruckGarageSpawnService>();
             CompanyContractBoard board = services.AddComponent<CompanyContractBoard>();
@@ -92,6 +95,7 @@ namespace HeavyHaulers.Editor
             SetLong(stationData, "restockPricePerCubicMetreFundUnits", 0L);
             SetFloat(stationData, "maximumLoadingSpeedKph", 0.5f);
             SetFloat(stationData, "loadedMaterialVerticalCenterMetres", 0.75f);
+            SetObject(stationData, "loadingLoopClip", LoadAudio("Mechanical/machine_loop.ogg"));
             stationData.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject workshopYard = new GameObject("Atbara Physical Workshop Yard");
@@ -222,7 +226,6 @@ namespace HeavyHaulers.Editor
             fuelData.ApplyModifiedPropertiesWithoutUndo();
 
             TruckPowertrainConditionSystem conditionSystem = root.AddComponent<TruckPowertrainConditionSystem>();
-            root.AddComponent<TruckAudioController>();
             SerializedObject conditionData = new SerializedObject(conditionSystem);
             SetFloat(conditionData, "engineTemperatureC", 85f);
             SetFloat(conditionData, "clutchTemperatureC", 45f);
@@ -231,6 +234,8 @@ namespace HeavyHaulers.Editor
             conditionData.ApplyModifiedPropertiesWithoutUndo();
 
             TruckVehicleController vehicle = root.AddComponent<TruckVehicleController>();
+            TruckAudioController truckAudio = root.AddComponent<TruckAudioController>();
+            ConfigureTruckAudio(truckAudio);
             TruckInstanceIdentity identity = root.AddComponent<TruckInstanceIdentity>();
             TruckWorkshopSystem workshop = root.AddComponent<TruckWorkshopSystem>();
             TruckDumpBodyController dumpBody = root.AddComponent<TruckDumpBodyController>();
@@ -789,6 +794,49 @@ namespace HeavyHaulers.Editor
             if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
             AssetDatabase.CreateFolder(parent, path.Substring(split + 1));
         }
+
+        private static AudioClip LoadAudio(string relativePath)
+        {
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(AudioRoot + relativePath);
+        }
+
+        private static void ConfigureTruckAudio(TruckAudioController controller)
+        {
+            SerializedObject data = new SerializedObject(controller);
+            SetObject(data, "engineLoop", LoadAudio("Engine/engine_idle_loop.ogg"));
+            SetObject(data, "engineStartClip", LoadAudio("Engine/engine_start.ogg"));
+            SetObject(data, "engineRevClip", LoadAudio("Engine/engine_rev_short.ogg"));
+            SetObject(data, "hornClip", LoadAudio("Effects/horn_short.ogg"));
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void ConfigureWorldAudioAmbience(WorldAudioAmbience ambience)
+        {
+            SerializedObject data = new SerializedObject(ambience);
+            SerializedProperty layers = data.FindProperty("layers");
+            layers.arraySize = 2;
+
+            SerializedProperty construction = layers.GetArrayElementAtIndex(0);
+            construction.FindPropertyRelative("layerName").stringValue = "Atbara Construction Site Audio";
+            construction.FindPropertyRelative("clip").objectReferenceValue = LoadAudio("World/construction_site_loop.ogg");
+            construction.FindPropertyRelative("volume").floatValue = 0.34f;
+            construction.FindPropertyRelative("maxDistance").floatValue = 150f;
+            construction.FindPropertyRelative("spatialBlend").floatValue = 0.72f;
+            construction.FindPropertyRelative("dayNightWeight").floatValue = 1f;
+            construction.FindPropertyRelative("localPosition").vector3Value = new Vector3(42f, 1f, 69f);
+
+            SerializedProperty wind = layers.GetArrayElementAtIndex(1);
+            wind.FindPropertyRelative("layerName").stringValue = "Atbara Open Air Wind";
+            wind.FindPropertyRelative("clip").objectReferenceValue = LoadAudio("World/open_air_wind_loop.ogg");
+            wind.FindPropertyRelative("volume").floatValue = 0.16f;
+            wind.FindPropertyRelative("maxDistance").floatValue = 220f;
+            wind.FindPropertyRelative("spatialBlend").floatValue = 0.18f;
+            wind.FindPropertyRelative("dayNightWeight").floatValue = 1f;
+            wind.FindPropertyRelative("localPosition").vector3Value = Vector3.zero;
+
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
     }
 }
 #endif
