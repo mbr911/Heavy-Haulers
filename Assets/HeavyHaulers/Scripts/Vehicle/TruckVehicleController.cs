@@ -76,6 +76,45 @@ namespace HeavyHaulers.Vehicle
         public float ThrottleInput => throttle;
         public float BrakeInput => brake;
         public bool HasPneumaticBrakes => airBrakeSystem != null;
+
+        public GroundMaterial GetDominantGroundMaterial()
+        {
+            int asphalt = 0;
+            int dirt = 0;
+            int sand = 0;
+            int gravel = 0;
+            int mud = 0;
+
+            if (allWheels != null)
+            {
+                foreach (WheelCollider wheel in allWheels)
+                {
+                    if (wheel == null || !wheel.GetGroundHit(out WheelHit hit) || hit.collider == null)
+                        continue;
+
+                    SurfaceGripSurface surface = hit.collider.GetComponent<SurfaceGripSurface>();
+                    if (surface == null || surface.Profile == null)
+                        continue;
+
+                    switch (surface.Profile.material)
+                    {
+                        case GroundMaterial.Asphalt: asphalt++; break;
+                        case GroundMaterial.CompactedDirt: dirt++; break;
+                        case GroundMaterial.LooseSand: sand++; break;
+                        case GroundMaterial.Gravel: gravel++; break;
+                        case GroundMaterial.Mud: mud++; break;
+                    }
+                }
+            }
+
+            int highest = Mathf.Max(asphalt, dirt, sand, gravel, mud);
+            if (highest == 0) return GroundMaterial.CompactedDirt;
+            if (asphalt == highest) return GroundMaterial.Asphalt;
+            if (sand == highest) return GroundMaterial.LooseSand;
+            if (gravel == highest) return GroundMaterial.Gravel;
+            if (mud == highest) return GroundMaterial.Mud;
+            return GroundMaterial.CompactedDirt;
+        }
         public int CurrentGear => currentGear;
         public bool IsAutomaticTransmission => automaticTransmission;
         public bool IsHandbrakeApplied => handbrake;
