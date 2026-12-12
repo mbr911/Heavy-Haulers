@@ -25,7 +25,7 @@ The Atbara opening release must not ship as a silent driving simulator. Audio is
 - Pneumatic air-brake release / stop burst, handbrake and horn one-shot hooks. A matching recorded gearbox/clutch cue is still missing.
 - Dump-body hydraulic loop follows actual pivot movement while raising or lowering.
 - Material-discharge one-shots are selected by sand, aggregate, concrete or mortar and rate-limited so the fixed-step payload event cannot spam dozens of sounds per second.
-- Material-loading machine loop plus recorded sand-pour and aggregate-movement one-shots on discharge events; the loading loop remains a generic machine recording. Concrete/mortar unloading and delivery confirmation still need suitable recordings.
+- Material-loading machine loop and completion cue, recorded sand-pour and aggregate-movement one-shots on discharge events, plus a delivery-complete confirmation cue. Concrete/mortar unloading and a full-load gravel tipping recording still need suitable recordings.
 - Persistent independent engine, effects and ambience volume preferences; settings generator creates separate sliders.
 - World ambience layers can now be placed at local world emitters rather than all originating at the service object's origin.
 - `HeavyHaulersAudioImportSettings` applies 32 kHz Vorbis compressed-in-memory import defaults to curated files under `Audio/Runtime`, with mono conversion for `Spatial` and `OneShots` folders; source recordings remain untouched.

@@ -1,6 +1,7 @@
 using System.Collections;
 using HeavyHaulers.World;
 using UnityEngine;
+using HeavyHaulers.Audio;
 using UnityEngine.UI;
 
 namespace HeavyHaulers.Vehicle
@@ -68,7 +69,8 @@ namespace HeavyHaulers.Vehicle
             loadingAudioSource.loop = false;
             loadingAudioSource.clip = null;
             if (completed && loadingCompleteClip != null)
-                loadingAudioSource.PlayOneShot(loadingCompleteClip, 0.9f);
+                loadingAudioSource.PlayOneShot(loadingCompleteClip,
+                    0.9f * AudioCategoryPreferences.GetVolume(AudioCategory.Ui));
         }
 
         private void OnEnable()

@@ -88,6 +88,17 @@ The authoring now wires the genuine heavy-diesel idle/load/start, pneumatic brak
 
 The DAF authoring maps these to sand and crushed-aggregate discharge events. The event rate limiter now waits for most of the clip duration before replaying, preventing the fixed-step material event from stacking many overlapping copies. Concrete and mortar discharge clips remain unassigned rather than playing a mismatched sand sound.
 
+
+## UI confirmation recordings added
+
+| Runtime file | Source pack / file | License | Runtime use |
+|---|---|---|---|
+| `UI/loading_complete.wav` | Wyzowl sfx-kit — `notification-success-soft.wav` | CC0 1.0 | Loading completion cue |
+| `UI/delivery_complete.wav` | Wyzowl sfx-kit — `notification-success-ding-ding.wav` | CC0 1.0 | Contract delivery completion cue |
+
+Upstream collection: https://github.com/Robj1925/free-sfx-library  
+License notes identify the sfx-kit pack by Wyzowl as CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
 ## Reviewed candidates (not downloaded / not bundled)
 
 | Candidate | Intended use | Rights stated by source | Limitations |

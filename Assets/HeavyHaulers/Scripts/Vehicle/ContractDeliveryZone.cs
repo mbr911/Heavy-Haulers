@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HeavyHaulers.World;
 using UnityEngine;
+using HeavyHaulers.Audio;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -147,7 +148,8 @@ namespace HeavyHaulers.Vehicle
             {
                 completedTrucks.Add(truck);
                 if (deliveryCompleteClip != null && deliveryAudioSource != null)
-                    deliveryAudioSource.PlayOneShot(deliveryCompleteClip, 0.9f);
+                    deliveryAudioSource.PlayOneShot(deliveryCompleteClip,
+                        0.9f * AudioCategoryPreferences.GetVolume(AudioCategory.Ui));
             }
         }
 

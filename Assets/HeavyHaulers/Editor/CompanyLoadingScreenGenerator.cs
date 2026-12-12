@@ -14,6 +14,7 @@ namespace HeavyHaulers.Editor
     {
         private const string Folder = "Assets/HeavyHaulers/Generated/UI/Loading";
         private const string PrefabPath = Folder + "/CompanyLoadingScreen.prefab";
+        private const string AudioRoot = "Assets/HeavyHaulers/Audio/Runtime/";
 
         [MenuItem("Heavy Haulers/UI/Generate Screen 6 - Material Loading")]
         public static void Generate()
@@ -69,6 +70,8 @@ namespace HeavyHaulers.Editor
             Set(uiData, "truckCapacityText", capacity);
             Set(uiData, "requestedVolumeText", requested);
             Set(uiData, "feedbackText", feedback);
+            Set(uiData, "loadingLoopClip", AssetDatabase.LoadAssetAtPath<AudioClip>(AudioRoot + "Mechanical/machine_loop.ogg"));
+            Set(uiData, "loadingCompleteClip", AssetDatabase.LoadAssetAtPath<AudioClip>(AudioRoot + "UI/loading_complete.wav"));
             uiData.ApplyModifiedPropertiesWithoutUndo();
 
             MaterialLoadingScreenRuntimeBinder binder =

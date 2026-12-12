@@ -30,7 +30,7 @@ namespace HeavyHaulers.Editor
             if (normalizedPath.Contains("/Spatial/") || normalizedPath.Contains("/OneShots/") ||
                 normalizedPath.Contains("/Engine/") || normalizedPath.Contains("/Road/") ||
                 normalizedPath.Contains("/Effects/") || normalizedPath.Contains("/Mechanical/") ||
-                normalizedPath.Contains("/Materials/"))
+                normalizedPath.Contains("/Materials/") || normalizedPath.Contains("/UI/"))
                 importer.forceToMono = true;
         }
     }

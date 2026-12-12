@@ -95,7 +95,6 @@ namespace HeavyHaulers.Editor
             SetLong(stationData, "restockPricePerCubicMetreFundUnits", 0L);
             SetFloat(stationData, "maximumLoadingSpeedKph", 0.5f);
             SetFloat(stationData, "loadedMaterialVerticalCenterMetres", 0.75f);
-            SetObject(stationData, "loadingLoopClip", LoadAudio("Mechanical/machine_loop.ogg"));
             stationData.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject workshopYard = new GameObject("Atbara Physical Workshop Yard");
@@ -114,6 +113,7 @@ namespace HeavyHaulers.Editor
             SerializedObject deliveryData = new SerializedObject(deliveryZone);
             SetObject(deliveryData, "contractBoard", board);
             SetString(deliveryData, "deliverySiteId", DeliverySiteId);
+            SetObject(deliveryData, "deliveryCompleteClip", LoadAudio("UI/delivery_complete.wav"));
             SetObject(deliveryData, "workSiteIdentity", deliverySite.GetComponent<WorldWorkSiteIdentity>());
             deliveryData.ApplyModifiedPropertiesWithoutUndo();
 
