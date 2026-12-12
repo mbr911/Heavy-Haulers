@@ -42,6 +42,8 @@ namespace HeavyHaulers.Audio
                 layer.source.clip = layer.clip;
                 layer.source.loop = true;
                 layer.source.playOnAwake = false;
+                layer.source.volume = 0f;
+                layer.source.dopplerLevel = 0f;
                 layer.source.spatialBlend = layer.spatialBlend;
                 layer.source.rolloffMode = AudioRolloffMode.Logarithmic;
                 layer.source.minDistance = 12f;

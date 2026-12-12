@@ -65,6 +65,7 @@ namespace HeavyHaulers.Audio
             previousGear = truck.CurrentGear;
             EnsureSource(ref engineSource, "Engine Audio");
             EnsureSource(ref engineLoadSource, "Engine Load Audio");
+            engineSource.volume = 0f;
             engineLoadSource.volume = 0f;
             EnsureSource(ref rollingSource, "Tyre Audio");
             EnsureSource(ref effectsSource, "Truck Effects Audio");
@@ -73,7 +74,7 @@ namespace HeavyHaulers.Audio
             ConfigureLoop(engineLoadSource, engineLoadLoop);
             ConfigureLoop(rollingSource, asphaltRollingLoop);
             ConfigureLoop(hydraulicSource, hydraulicLoop);
-            PlayOneShot(engineStartClip);
+            PlayEngineOneShot(engineStartClip);
         }
 
         private void Update()
@@ -229,6 +230,12 @@ namespace HeavyHaulers.Audio
             PlayOneShot(hornClip);
         }
 
+        private void PlayEngineOneShot(AudioClip clip)
+        {
+            if (clip != null && effectsSource != null)
+                effectsSource.PlayOneShot(clip, engineVolume * AudioCategoryPreferences.GetVolume(AudioCategory.Engine));
+        }
+
         private void PlayOneShot(AudioClip clip)
         {
             if (clip != null && effectsSource != null)
@@ -254,6 +261,7 @@ namespace HeavyHaulers.Audio
             source = sourceObject.GetComponent<AudioSource>();
             if (source == null) source = sourceObject.AddComponent<AudioSource>();
             source.spatialBlend = 1f;
+            source.dopplerLevel = 0f;
             source.rolloffMode = AudioRolloffMode.Logarithmic;
             source.minDistance = 3f;
             source.maxDistance = 65f;
