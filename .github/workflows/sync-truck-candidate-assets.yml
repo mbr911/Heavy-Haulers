@@ -72,16 +72,16 @@ jobs:
               return hashlib.sha256(("HeavyHaulers:" + path.as_posix()).encode("utf-8")).hexdigest()[:32]
 
           folder_template = """fileFormatVersion: 2
-          guid: {guid}
+          guid: @GUID@
           folderAsset: yes
           DefaultImporter:
-            externalObjects: {{}}
+            externalObjects: {}
             userData:
             assetBundleName:
             assetBundleVariant:
           """
           model_template = """fileFormatVersion: 2
-          guid: {guid}
+          guid: @GUID@
           ModelImporter:
             serializedVersion: 22200
             useFileScale: 1
@@ -91,9 +91,9 @@ jobs:
             materialLocation: 1
           """
           text_template = """fileFormatVersion: 2
-          guid: {guid}
+          guid: @GUID@
           TextScriptImporter:
-            externalObjects: {{}}
+            externalObjects: {}
             userData:
             assetBundleName:
             assetBundleVariant:
@@ -102,7 +102,7 @@ jobs:
           for folder in folders:
               meta = Path(str(folder) + ".meta")
               if not meta.exists():
-                  meta.write_text(folder_template.format(guid=stable_guid(folder)), encoding="utf-8")
+                  meta.write_text(folder_template.replace('@GUID@', stable_guid(folder)), encoding="utf-8")
 
           for asset in sorted(root.rglob("*")):
               if not asset.is_file() or asset.name.endswith(".meta"):
@@ -111,7 +111,7 @@ jobs:
               if meta.exists():
                   continue
               template = model_template if asset.suffix.lower() == ".fbx" else text_template
-              meta.write_text(template.format(guid=stable_guid(asset)), encoding="utf-8")
+              meta.write_text(template.replace('@GUID@', stable_guid(asset)), encoding="utf-8")
           PY
           find "${ROOT}" -type f -printf "%p %s bytes\n" | sort
 
