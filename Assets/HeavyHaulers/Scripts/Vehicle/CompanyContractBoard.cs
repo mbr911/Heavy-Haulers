@@ -256,6 +256,9 @@ namespace HeavyHaulers.Vehicle
                     return false;
 
                 activeContract = null;
+                completionRetryRequired = false;
+                failedCompletionTruck = null;
+                failedCompletionSiteId = null;
                 ClearPendingDeliveryProgress();
                 UnregisterAllDeliverySessions();
                 return true;
@@ -291,6 +294,7 @@ namespace HeavyHaulers.Vehicle
             if (completionRetryRequired && failedCompletionTruck == null)
             {
                 completionRetryRequired = false;
+                failedCompletionTruck = null;
                 failedCompletionSiteId = null;
             }
 
@@ -441,6 +445,9 @@ namespace HeavyHaulers.Vehicle
 
             long balanceAfterCommit = companySave.CompanyFunds;
             activeContract = null;
+            completionRetryRequired = false;
+            failedCompletionTruck = null;
+            failedCompletionSiteId = null;
             ClearPendingDeliveryProgress();
             UnregisterAllDeliverySessions();
             ContractCompleted?.Invoke(completed);
