@@ -178,7 +178,7 @@ namespace HeavyHaulers.Editor
                 for (int i = 0; i < ModelPaths.Length; i++)
                 {
                     for (int lod = 0; lod < ModelPaths[i].Length; lod++)
-                        ConfigureModelImporter(ModelPaths[i][lod], lod == 0);
+                        ConfigureModelImporter(ModelPaths[i][lod], true);
                     CreateVisualPrefab(i);
                 }
 
@@ -644,9 +644,21 @@ namespace HeavyHaulers.Editor
 
         private static void ApplyLodMaterials(GameObject[] modelInstances, Renderer[][] lodRenderers)
         {
-            Dictionary<string, Material[]> baseMaterials = new Dictionary<string, Material[]>(StringComparer.Ordinal);
+            Dictionary<string, Material[]> baseMaterialsByObject =
+                new Dictionary<string, Material[]>(StringComparer.Ordinal);
+            Dictionary<string, Material> baseMaterialsByName =
+                new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+
             foreach (Renderer renderer in lodRenderers[0])
-                baseMaterials[renderer.gameObject.name] = renderer.sharedMaterials;
+            {
+                Material[] materials = renderer.sharedMaterials;
+                baseMaterialsByObject[renderer.gameObject.name] = materials;
+                foreach (Material material in materials)
+                {
+                    if (material != null && !baseMaterialsByName.ContainsKey(material.name))
+                        baseMaterialsByName.Add(material.name, material);
+                }
+            }
 
             for (int lod = 1; lod < modelInstances.Length; lod++)
             {
@@ -656,17 +668,41 @@ namespace HeavyHaulers.Editor
                     string sourceName = renderer.gameObject.name;
                     if (sourceName.EndsWith(suffix, StringComparison.Ordinal))
                         sourceName = sourceName.Substring(0, sourceName.Length - suffix.Length);
-                    if (!baseMaterials.TryGetValue(sourceName, out Material[] materials))
+                    if (!baseMaterialsByObject.TryGetValue(sourceName, out Material[] fallbackMaterials))
                         continue;
 
                     MeshFilter filter = renderer.GetComponent<MeshFilter>();
                     int subMeshCount = filter == null || filter.sharedMesh == null
-                        ? materials.Length : filter.sharedMesh.subMeshCount;
-                    if (materials.Length == subMeshCount)
-                        renderer.sharedMaterials = materials;
-                    else
-                        Debug.LogWarning("[Heavy Haulers] LOD material slot mismatch for " + renderer.name +
-                            ": LOD0 has " + materials.Length + " slots; LOD" + lod + " has " + subMeshCount + ".");
+                        ? renderer.sharedMaterials.Length : filter.sharedMesh.subMeshCount;
+                    Material[] sourceMaterials = renderer.sharedMaterials;
+                    if (sourceMaterials.Length != subMeshCount)
+                    {
+                        if (fallbackMaterials.Length == subMeshCount)
+                        {
+                            renderer.sharedMaterials = fallbackMaterials;
+                            continue;
+                        }
+
+                        Debug.LogWarning("[Heavy Haulers] LOD" + lod + " material/submesh count mismatch for " +
+                            renderer.name + ": " + sourceMaterials.Length + " materials, " + subMeshCount +
+                            " submeshes. Keeping the imported LOD material assignment.");
+                        continue;
+                    }
+
+                    Material[] remappedMaterials = new Material[subMeshCount];
+                    for (int slot = 0; slot < subMeshCount; slot++)
+                    {
+                        Material sourceMaterial = sourceMaterials[slot];
+                        if (sourceMaterial != null &&
+                            baseMaterialsByName.TryGetValue(sourceMaterial.name, out Material baseMaterial))
+                            remappedMaterials[slot] = baseMaterial;
+                        else if (fallbackMaterials.Length == subMeshCount)
+                            remappedMaterials[slot] = fallbackMaterials[slot];
+                        else
+                            remappedMaterials[slot] = sourceMaterial;
+                    }
+
+                    renderer.sharedMaterials = remappedMaterials;
                 }
             }
         }
