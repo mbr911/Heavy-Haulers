@@ -69,7 +69,13 @@ namespace HeavyHaulers.Editor
                 new Vector2(0f, 62f), new Vector2(0f, 98f));
             Text feedback = MakeText(panel, "FeedbackText", "", 16,
                 TextAnchor.MiddleCenter, new Vector2(0.08f, 0f), new Vector2(0.92f, 0f),
-                new Vector2(0f, 15f), new Vector2(0f, 55f));
+                new Vector2(0f, 38f), new Vector2(0f, 66f));
+            Text assetCredits = MakeText(panel, "ThirdPartyAssetCredits",
+                "3D: Articulated Dump Truck — tevy.dev/models/dump-truck (CC0 1.0)\\n" +
+                "Tipper Truck — vinish.dev/free-3d-models/trucks (CC BY 4.0; modified: FBX, LODs and rigging)",
+                12, TextAnchor.MiddleCenter, new Vector2(0.04f, 0f), new Vector2(0.96f, 0f),
+                new Vector2(0f, 2f), new Vector2(0f, 34f));
+            assetCredits.color = new Color(0.66f, 0.64f, 0.6f, 1f);
 
             RectTransform confirmation = Rect("NewCareerConfirmation", panel,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
