@@ -12,18 +12,20 @@
       {
         "name": "LOD1",
         "fbx": "dump-truck-v1-lod0_LOD1.fbx",
-        "fbx_bytes": 607836,
+        "fbx_bytes": 626588,
         "triangles": 29436,
         "source": "official",
-        "textures_transcoded": 4
+        "textures_transcoded": 4,
+        "textures_embedded": true
       },
       {
         "name": "LOD2",
         "fbx": "dump-truck-v1-lod0_LOD2.fbx",
-        "fbx_bytes": 233404,
+        "fbx_bytes": 237340,
         "triangles": 6286,
         "source": "official",
-        "textures_transcoded": 3
+        "textures_transcoded": 3,
+        "textures_embedded": true
       }
     ],
     "status": "converted"
