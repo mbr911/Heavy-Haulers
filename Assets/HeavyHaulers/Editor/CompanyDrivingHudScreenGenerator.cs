@@ -1,0 +1,276 @@
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using HeavyHaulers.Vehicle;
+using HeavyHaulers.World;
+
+namespace HeavyHaulers.Editor
+{
+    /// <summary>
+    /// Generates the landscape driving HUD and binds it to the existing vehicle input and telemetry systems.
+    /// </summary>
+    public static class CompanyDrivingHudScreenGenerator
+    {
+        private const string Folder = "Assets/HeavyHaulers/Generated/UI";
+        private const string PrefabPath = Folder + "/DrivingHUDScreen.prefab";
+        private static readonly Color Panel = new Color(0.035f, 0.045f, 0.055f, 0.72f);
+        private static readonly Color Accent = new Color(0.95f, 0.68f, 0.16f, 0.96f);
+        private static readonly Color TextColor = new Color(0.96f, 0.96f, 0.93f, 1f);
+
+        [MenuItem("Heavy Haulers/UI/Generate Driving HUD")]
+        public static void Generate()
+        {
+            EnsureFolder(Folder);
+            GameObject root = new GameObject("DrivingHUDScreen",
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 20;
+            CanvasScaler scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+
+            Text speed = CreateText(root.transform, "Speed", "HUD speed unavailable", 38,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.94f), new Vector2(330f, 72f));
+            Text rpm = CreateText(root.transform, "RPM", "HUD RPM unavailable", 22,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.875f), new Vector2(250f, 42f));
+            Text gear = CreateText(root.transform, "Gear", "N", 34,
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.79f), new Vector2(120f, 54f));
+            Text fuel = CreateText(root.transform, "Fuel", "HUD fuel unavailable", 18,
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.94f), new Vector2(260f, 40f));
+            Image fuelFill = CreateImage(root.transform, "FuelLevelFill", new Vector2(0.08f, 0.895f),
+                new Vector2(220f, 12f), Accent);
+            fuelFill.type = Image.Type.Filled;
+            fuelFill.fillMethod = Image.FillMethod.Horizontal;
+            Text payload = CreateText(root.transform, "Payload", "HUD payload unavailable", 17,
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.85f), new Vector2(310f, 38f));
+            Text engineTemp = CreateText(root.transform, "EngineTemperature", "", 15,
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.81f), new Vector2(260f, 32f));
+            Text clutchTemp = CreateText(root.transform, "ClutchTemperature", "", 15,
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.775f), new Vector2(260f, 32f));
+            Text air = CreateText(root.transform, "AirPressure", "", 15,
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.74f), new Vector2(260f, 32f));
+            Text warnings = CreateText(root.transform, "Warnings", "", 18,
+                TextAnchor.MiddleCenter, new Color(1f, 0.35f, 0.24f, 1f),
+                new Vector2(0.5f, 0.69f), new Vector2(760f, 46f));
+
+            TruckTelemetryHUD telemetry = root.AddComponent<TruckTelemetryHUD>();
+            SetObject(telemetry, "speedText", speed);
+            SetObject(telemetry, "engineRpmText", rpm);
+            SetObject(telemetry, "gearText", gear);
+            SetObject(telemetry, "fuelText", fuel);
+            SetObject(telemetry, "fuelLevelFill", fuelFill);
+            SetObject(telemetry, "payloadText", payload);
+            SetObject(telemetry, "engineTemperatureText", engineTemp);
+            SetObject(telemetry, "clutchTemperatureText", clutchTemp);
+            SetObject(telemetry, "airPressureText", air);
+            SetObject(telemetry, "warningsText", warnings);
+
+            Slider steering = CreateSlider(root.transform, "Steering", new Vector2(0.5f, 0.16f),
+                new Vector2(520f, 58f), Slider.Direction.LeftToRight);
+            Button gearUp = CreateButton(root.transform, "GearUp", "＋", new Vector2(0.83f, 0.28f), new Vector2(92f, 72f));
+            Button gearDown = CreateButton(root.transform, "GearDown", "－", new Vector2(0.83f, 0.18f), new Vector2(92f, 72f));
+            Button reverse = CreateButton(root.transform, "Reverse", "R", new Vector2(0.91f, 0.28f), new Vector2(76f, 72f));
+            Button neutral = CreateButton(root.transform, "Neutral", "N", new Vector2(0.91f, 0.18f), new Vector2(76f, 72f));
+            Button mode = CreateButton(root.transform, "TransmissionMode", "AUTO / MANUAL",
+                new Vector2(0.83f, 0.08f), new Vector2(190f, 54f));
+            Text gearStatus = CreateText(root.transform, "GearStatus", "--", 18,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.91f, 0.08f), new Vector2(80f, 44f));
+
+            TruckTouchDrivingInput touch = root.AddComponent<TruckTouchDrivingInput>();
+            SetObject(touch, "steeringSlider", steering);
+            SetObject(touch, "gearUpButton", gearUp);
+            SetObject(touch, "gearDownButton", gearDown);
+            SetObject(touch, "reverseButton", reverse);
+            SetObject(touch, "neutralButton", neutral);
+            SetObject(touch, "transmissionModeButton", mode);
+            SetObject(touch, "gearStatusText", gearStatus);
+            SetObject(touch, "transmissionModeText", CreateText(root.transform, "ModeStatus", "--", 16,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.91f, 0.125f), new Vector2(150f, 32f)));
+
+            Slider throttle = CreateSlider(root.transform, "Throttle", new Vector2(0.95f, 0.52f),
+                new Vector2(72f, 250f), Slider.Direction.BottomToTop);
+            Slider brake = CreateSlider(root.transform, "ServiceBrake", new Vector2(0.87f, 0.52f),
+                new Vector2(72f, 250f), Slider.Direction.BottomToTop);
+            Slider clutch = CreateSlider(root.transform, "Clutch", new Vector2(0.79f, 0.52f),
+                new Vector2(72f, 250f), Slider.Direction.BottomToTop);
+
+            TruckPedalInput pedals = root.AddComponent<TruckPedalInput>();
+            SerializedObject pedalData = new SerializedObject(pedals);
+            SerializedProperty pedalArray = pedalData.FindProperty("pedals");
+            pedalArray.arraySize = 3;
+            SetPedal(pedalArray.GetArrayElementAtIndex(0), TruckPedalKind.Throttle, throttle);
+            SetPedal(pedalArray.GetArrayElementAtIndex(1), TruckPedalKind.ServiceBrake, brake);
+            SetPedal(pedalArray.GetArrayElementAtIndex(2), TruckPedalKind.Clutch, clutch);
+            pedalData.ApplyModifiedPropertiesWithoutUndo();
+
+            Button raise = CreateButton(root.transform, "RaiseDumpBody", "RAISE", new Vector2(0.12f, 0.24f), new Vector2(150f, 64f));
+            Button lower = CreateButton(root.transform, "LowerDumpBody", "LOWER", new Vector2(0.12f, 0.15f), new Vector2(150f, 64f));
+            Button parking = CreateButton(root.transform, "ParkingBrake", "PARK", new Vector2(0.12f, 0.07f), new Vector2(150f, 54f));
+            Text dumpState = CreateText(root.transform, "DumpBodyAvailability", "", 15,
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.12f, 0.32f), new Vector2(300f, 34f));
+            Text parkAvailability = CreateText(root.transform, "ParkingBrakeAvailability", "", 14,
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.12f, 0.035f), new Vector2(300f, 30f));
+            Text parkState = CreateText(root.transform, "ParkingBrakeState", "", 14,
+                TextAnchor.MiddleLeft, Accent, new Vector2(0.12f, 0.105f), new Vector2(300f, 30f));
+            ContextAwareVehicleHUD contextual = root.AddComponent<ContextAwareVehicleHUD>();
+            SetObject(contextual, "raiseDumpBodyButton", raise);
+            SetObject(contextual, "lowerDumpBodyButton", lower);
+            SetObject(contextual, "parkingBrakeButton", parking);
+            SetObject(contextual, "dumpBodyAvailabilityText", dumpState);
+            SetObject(contextual, "parkingBrakeAvailabilityText", parkAvailability);
+            SetObject(contextual, "parkingBrakeStateText", parkState);
+
+            RectTransform mapAnchor = CreateRect("NavigationMinimap", root.transform,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-300f, -300f), new Vector2(-24f, -24f));
+            NavigationMinimapHUD minimap = mapAnchor.gameObject.AddComponent<NavigationMinimapHUD>();
+
+            TruckGameplayHUDBinder binder = root.AddComponent<TruckGameplayHUDBinder>();
+            SetObject(binder, "telemetryHUD", telemetry);
+            SetObject(binder, "navigationMinimapHUD", minimap);
+            SetObject(binder, "contextualHUD", contextual);
+            SetObject(binder, "touchDrivingInput", touch);
+            SetObject(binder, "pedalInput", pedals);
+
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
+            {
+                GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                Undo.RegisterCreatedObjectUndo(eventSystem, "Create Driving HUD Event System");
+            }
+
+            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            Object.DestroyImmediate(root);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Driving HUD");
+
+            TruckGarageSpawnService garage = Object.FindAnyObjectByType<TruckGarageSpawnService>();
+            RoadNavigationTracker tracker = Object.FindAnyObjectByType<RoadNavigationTracker>();
+            RoadNetworkCatalog catalog = Object.FindAnyObjectByType<RoadNetworkCatalog>();
+            OffRoadTerrainRoutePlanner offRoad = Object.FindAnyObjectByType<OffRoadTerrainRoutePlanner>();
+            SetObject(instance.GetComponent<TruckGameplayHUDBinder>(), "garageSpawnService", garage);
+            SetObject(instance.GetComponent<NavigationMinimapHUD>(), "tracker", tracker);
+            SetObject(instance.GetComponent<NavigationMinimapHUD>(), "catalog", catalog);
+            SetObject(instance.GetComponent<NavigationMinimapHUD>(), "offRoadPlanner", offRoad);
+
+            Selection.activeGameObject = instance;
+            Debug.Log("[Heavy Haulers] Screen 8 driving HUD generated. Assign missing scene navigation services if this scene does not contain them.");
+        }
+
+        private static void SetPedal(SerializedProperty item, TruckPedalKind kind, Slider slider)
+        {
+            item.FindPropertyRelative("pedal").enumValueIndex = (int)kind;
+            item.FindPropertyRelative("mode").enumValueIndex = 0;
+            item.FindPropertyRelative("slider").objectReferenceValue = slider;
+            item.FindPropertyRelative("sensitivity").floatValue = 1f;
+            item.FindPropertyRelative("riseRate").floatValue = 4f;
+            item.FindPropertyRelative("releaseRate").floatValue = 8f;
+        }
+
+        private static Slider CreateSlider(Transform parent, string name, Vector2 anchor,
+            Vector2 size, Slider.Direction direction)
+        {
+            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            rect.sizeDelta = size;
+            Image background = rect.gameObject.AddComponent<Image>();
+            background.color = new Color(0.08f, 0.09f, 0.1f, 0.72f);
+            RectTransform fillRect = CreateRect("Fill", rect, Vector2.zero, Vector2.one,
+                new Vector2(8f, 8f), new Vector2(-8f, -8f));
+            Image fill = fillRect.gameObject.AddComponent<Image>();
+            fill.color = Accent;
+            RectTransform handleRect = CreateRect("Handle", rect,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            handleRect.sizeDelta = direction == Slider.Direction.BottomToTop
+                ? new Vector2(size.x - 8f, 26f) : new Vector2(34f, size.y - 8f);
+            Image handle = handleRect.gameObject.AddComponent<Image>();
+            handle.color = TextColor;
+            Slider slider = rect.gameObject.AddComponent<Slider>();
+            slider.direction = direction;
+            slider.minValue = direction == Slider.Direction.LeftToRight ? -1f : 0f;
+            slider.maxValue = 1f;
+            slider.fillRect = fillRect;
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handle;
+            slider.value = 0f;
+            return slider;
+        }
+
+        private static Button CreateButton(Transform parent, string name, string label,
+            Vector2 anchor, Vector2 size)
+        {
+            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            rect.sizeDelta = size;
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = Panel;
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            CreateText(rect, "Label", label, 18, TextAnchor.MiddleCenter, TextColor, Vector2.one * 0.5f, size);
+            return button;
+        }
+
+        private static Text CreateText(Transform parent, string name, string value, int fontSize,
+            TextAnchor alignment, Color color, Vector2 anchor, Vector2 size)
+        {
+            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            rect.sizeDelta = size;
+            Text text = rect.gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.alignment = alignment;
+            text.color = color;
+            text.text = value;
+            text.raycastTarget = false;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            return text;
+        }
+
+        private static Image CreateImage(Transform parent, string name, Vector2 anchor, Vector2 size, Color color)
+        {
+            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            rect.sizeDelta = size;
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static RectTransform CreateRect(string name, Transform parent,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+            return rect;
+        }
+
+        private static void SetObject(Object target, string propertyName, Object value)
+        {
+            if (target == null) return;
+            SerializedObject data = new SerializedObject(target);
+            SerializedProperty property = data.FindProperty(propertyName);
+            if (property == null) return;
+            property.objectReferenceValue = value;
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = System.IO.Path.GetDirectoryName(path).Replace("\\", "/");
+            string folder = System.IO.Path.GetFileName(path);
+            if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, folder);
+        }
+    }
+}
