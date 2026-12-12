@@ -11,6 +11,10 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private CompanyContractBoard contractBoard;
         [SerializeField] private string deliverySiteId;
         [SerializeField] private WorldWorkSiteIdentity workSiteIdentity;
+        [Header("Delivery audio")]
+        [SerializeField] private AudioSource deliveryAudioSource;
+        [SerializeField] private AudioClip deliveryCompleteClip;
+        private readonly HashSet<TruckVehicleController> completedTrucks = new HashSet<TruckVehicleController>();
 
         public WorldWorkSiteIdentity WorkSiteIdentity => workSiteIdentity != null ? workSiteIdentity : GetComponentInParent<WorldWorkSiteIdentity>();
         public string DeliverySiteId => WorkSiteIdentity != null ? WorkSiteIdentity.SiteId : deliverySiteId;
@@ -48,6 +52,16 @@ namespace HeavyHaulers.Vehicle
                 workSiteIdentity = GetComponentInParent<WorldWorkSiteIdentity>();
             if (workSiteIdentity != null)
                 deliverySiteId = workSiteIdentity.SiteId;
+
+            if (deliveryAudioSource == null)
+                deliveryAudioSource = GetComponent<AudioSource>();
+            if (deliveryAudioSource == null)
+                deliveryAudioSource = gameObject.AddComponent<AudioSource>();
+            deliveryAudioSource.playOnAwake = false;
+            deliveryAudioSource.spatialBlend = 0.85f;
+            deliveryAudioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+            deliveryAudioSource.minDistance = 5f;
+            deliveryAudioSource.maxDistance = 55f;
 
             Collider zoneCollider = GetComponent<Collider>();
             if (zoneCollider != null)
@@ -97,6 +111,7 @@ namespace HeavyHaulers.Vehicle
                 trucksInZone.Remove(truck);
                 if (contractBoard != null)
                     contractBoard.UnregisterTruckAtDeliverySite(truck);
+                completedTrucks.Remove(truck);
             }
             else
             {
@@ -126,8 +141,13 @@ namespace HeavyHaulers.Vehicle
             if (!contractBoard.RegisterTruckAtDeliverySite(truck, siteId, out _))
                 return;
 
-            if (truck.SpeedKph <= 0.5f)
-                contractBoard.TryCompleteDelivery(truck, siteId, out _);
+            if (truck.SpeedKph <= 0.5f && !completedTrucks.Contains(truck) &&
+                contractBoard.TryCompleteDelivery(truck, siteId, out _))
+            {
+                completedTrucks.Add(truck);
+                if (deliveryCompleteClip != null && deliveryAudioSource != null)
+                    deliveryAudioSource.PlayOneShot(deliveryCompleteClip, 0.9f);
+            }
         }
 
         private static TruckVehicleController GetTruck(Collider other)
