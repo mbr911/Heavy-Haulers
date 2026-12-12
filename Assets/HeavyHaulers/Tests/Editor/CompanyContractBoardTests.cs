@@ -93,6 +93,23 @@ namespace HeavyHaulers.Tests
         }
 
         [Test]
+        public void CancellingMissingCatalogContractClearsFailedCompletionRetryState()
+        {
+            Assert.IsTrue(board.TryAccept(first.ContractId, out string acceptError), acceptError);
+            SetPrivateField(board, "completionRetryRequired", true);
+            SetPrivateField(board, "failedCompletionSiteId", first.DeliverySiteId);
+            SetPrivateField(board, "availableContracts", Array.Empty<DeliveryContractDefinition>());
+
+            Assert.IsTrue(board.CancelActiveContract(out string cancelError), cancelError);
+            Assert.IsFalse((bool)typeof(CompanyContractBoard).GetField(
+                "completionRetryRequired", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board));
+            Assert.IsNull(typeof(CompanyContractBoard).GetField(
+                "failedCompletionTruck", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board));
+            Assert.IsNull(typeof(CompanyContractBoard).GetField(
+                "failedCompletionSiteId", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(board));
+        }
+
+        [Test]
         public void CatalogRejectsDuplicateIds()
         {
             SetPrivateField(board, "availableContracts", new[] { first, CreateDuplicate() });
