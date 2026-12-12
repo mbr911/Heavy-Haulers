@@ -64,7 +64,7 @@ namespace HeavyHaulers.Editor
             EditorGUILayout.LabelField("External truck candidate installer", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Downloads the reviewed FBX files and their geometry manifest from the permanent model-review release. " +
-                "It creates visual-only prefabs and classifies named model parts. It does not invent engine, gearbox, brake, axle or payload specifications, and it does not add these candidates to the approved launch fleet.",
+                "It creates candidate prefabs with geometry-derived wheel anchors, disabled WheelColliders, axle grouping hints and dump-body pivot references. It does not invent engine, gearbox, brake, drive-axle or payload specifications, and it does not add these candidates to the approved launch fleet.",
                 MessageType.Info);
             EditorGUILayout.LabelField("Status", status);
             using (new EditorGUI.DisabledScope(downloading))
@@ -161,8 +161,8 @@ namespace HeavyHaulers.Editor
                 AssetDatabase.Refresh();
 
                 downloading = false;
-                status = "Imported FBX files and created two visual-only prefabs. Unity runtime verification is still required.";
-                Debug.Log("[Heavy Haulers] Candidate model package installed. Visual prefabs are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
+                status = "Imported FBX files and created two candidate rig prefabs with disabled wheel colliders. Unity calibration and runtime verification are still required.";
+                Debug.Log("[Heavy Haulers] Candidate model package installed. Geometry-derived rig scaffolds are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
                 EditorUtility.DisplayDialog("Candidate models installed",
                     "Both FBX models and their manifest were imported. Visual prefabs were created. " +
                     "They are not yet drivable and are not registered in the launch fleet.", "OK");
@@ -506,15 +506,15 @@ namespace HeavyHaulers.Editor
             notes.AppendLine();
             notes.AppendLine("Package release: truck-model-candidates-2026-12-12-v1");
             notes.AppendLine();
-            notes.AppendLine("| Candidate | Visual prefab | Status |");
-            notes.AppendLine("|---|---|---|");
+            notes.AppendLine("| Candidate | Candidate prefab | Rig scaffold | Status |");
+            notes.AppendLine("|---|---|---|---|");
             for (int i = 0; i < PrefabPaths.Length; i++)
-                notes.AppendLine("| " + CandidateNames[i] + " | " + PrefabPaths[i] + " | Visual-only; not drivable |");
+                notes.AppendLine("| " + CandidateNames[i] + " | " + PrefabPaths[i] + " | Named wheel anchors + disabled WheelColliders | Not drivable; factory data pending |");
             notes.AppendLine();
             notes.AppendLine("## Remaining work");
             notes.AppendLine("- Confirm imported scale, orientation and texture appearance in Unity.");
-            notes.AppendLine("- Calibrate wheel collider centres/radii and axle roles against the imported geometry.");
-            notes.AppendLine("- Establish dump-body hinge pivots and hydraulic actuation geometry.");
+            notes.AppendLine("- Confirm wheel collider centres/radii and the generated axle groups against the imported geometry.");
+            notes.AppendLine("- Confirm the Tevy source bed pivot and calibrate the estimated Vinish rear-bottom dump-body pivot; connect hydraulic actuation geometry.");
             notes.AppendLine("- Confirm exact real-world truck identity and matching factory powertrain, axle, brake and payload specifications.");
             notes.AppendLine("- Build dedicated physics profiles and production prefabs only after those inputs are established.");
             notes.AppendLine("- Keep both candidates outside the approved launch fleet until their vehicle specifications and handling are approved.");
