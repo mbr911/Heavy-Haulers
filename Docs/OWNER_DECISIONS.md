@@ -43,6 +43,13 @@ The following are investigation candidates only. None is approved, selected, ins
 
 No option may be installed or adopted based only on this list. Verify it in the opened Unity project, including Android output, before making a selection.
 
+
+### 4. Private non-commercial project and terrain data
+
+- The owner confirmed on 2026-12-12 that Heavy Haulers is a private personal game and will not be used commercially.
+- Use FABDEM V1-2 under its published CC BY-NC-SA 4.0 terms as the primary bare-earth elevation source. Preserve attribution and comply with ShareAlike requirements if adapted data is ever shared.
+- Do not delay the private terrain workflow for commercial licensing. Keep source provenance and the applicable data licence with every acquired dataset.
+
 ## Open owner questions
 
 - What should the default interface language be on first launch: Arabic or English?
