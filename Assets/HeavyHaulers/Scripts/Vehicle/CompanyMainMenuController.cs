@@ -151,12 +151,18 @@ namespace HeavyHaulers.Vehicle
 
         private void CreateNewCareer()
         {
-            // Commit pending delivery progress before the existing career files are archived.
-            if (companySave != null && companySave.IsInitialized &&
-                !companySave.Save(out string saveError))
+            // Commit pending delivery and active-truck state before the existing career files are archived.
+            if (companySave != null && companySave.IsInitialized)
             {
-                SetText(feedbackText, "Could not preserve the current career before creating a new one: {0}", saveError);
-                return;
+                TruckGarageSpawnService garage = FindAnyObjectByType<TruckGarageSpawnService>();
+                bool saved = garage != null
+                    ? garage.SaveCareerStateNow(out string saveError)
+                    : companySave.Save(out saveError);
+                if (!saved)
+                {
+                    SetText(feedbackText, "Could not preserve the current career before creating a new one: {0}", saveError);
+                    return;
+                }
             }
 
             // The save system archives the old career before committing a replacement.
