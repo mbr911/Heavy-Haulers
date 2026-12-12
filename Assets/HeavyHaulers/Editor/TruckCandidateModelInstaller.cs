@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Security.Cryptography;
 using UnityEditor;
+using HeavyHaulers.Vehicle;
 using UnityEngine;
 using UnityEngine.Networking;
 
