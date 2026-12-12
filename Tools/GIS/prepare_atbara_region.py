@@ -216,22 +216,14 @@ def main() -> int:
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    manifest["tools"] = {
-        "osmium": subprocess.check_output([osmium, "--version"], text=True).strip(),
-        "gdal": subprocess.check_output([ogr2ogr, "--version"], text=True).strip(),
-    }
-    manifest_path.write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
-        encoding="utf-8",
-    )
     attribution_path = OUTPUT / "ATTRIBUTION.txt"
     attribution_path.write_text(
         "Elevation: FABDEM V1-2, University of Bristol, CC BY-NC-SA 4.0. "
-        "Source: https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn\\n"
+        "Source: https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn\n"
         "Map data: © OpenStreetMap contributors, ODbL 1.0. "
-        "Source: https://www.openstreetmap.org/copyright\\n"
+        "Source: https://www.openstreetmap.org/copyright\n"
         "Processing: clipped to the approved Atbara–Ad-Damar–Abu Saffar "
-        "acquisition envelope; see acquisition_manifest.json.\\n",
+        "acquisition envelope; see acquisition_manifest.json.\n",
         encoding="utf-8",
     )
     handoff_zip = OUTPUT / "AtbaraGIS_Handoff.zip"
