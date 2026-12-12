@@ -20,6 +20,13 @@ namespace HeavyHaulers.Editor
         [MenuItem("Heavy Haulers/Release/Generate Atbara MVP Scene")]
         public static void GenerateFromMenu()
         {
+            Scene activeScene = SceneManager.GetActiveScene();
+            if (activeScene.IsValid() && activeScene.isDirty &&
+                !EditorUtility.DisplayDialog("Unsaved scene changes",
+                    "The active scene has unsaved changes. Generating the Atbara MVP scene will replace the active scene. Continue?",
+                    "Continue", "Cancel"))
+                return;
+
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
                 !EditorUtility.DisplayDialog("Regenerate Atbara MVP scene?",
                     "The existing preview scene will be replaced. Continue?", "Replace", "Cancel"))
