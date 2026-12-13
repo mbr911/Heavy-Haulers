@@ -19,7 +19,8 @@ Both configurations belong to the same MAN TGS 35.400 8x4 BB CH, Medium Height T
 - A previous MAN TGS 35.400 8x4 Heavy Duty Tipper specification identifies a ZF 16S222 OD manual gearbox and publishes this ratio set: 13.80, 11.54, 9.49, 7.93, 6.53, 5.46, 4.57, 3.82, 3.02, 2.53, 2.08, 1.74, 1.43, 1.20, 1.00, 0.84.
 - That earlier sheet publishes reverse low 12.92 and reverse high 10.80. The current controller supports one reverse ratio, so low reverse 12.92 is applied; high reverse is recorded but not simulated.
 - Selector operation uses the MAN/ZF 16-speed manual arrangement: four H-gate lever positions, a two-state range group and a two-state splitter group. The HUD range control is only available in neutral while stationary. The splitter control is separate and can preselect the paired ratio while moving.
-- Clutch input is required for manual gear changes.
+- Clutch input is required for manual gear changes and for an engaged splitter shift. The splitter control is disabled until the clutch pedal is sufficiently depressed; changing the range group requires neutral and a stationary truck.
+- The selected 2022 chassis final-drive baseline remains 3.70. The 2022 optional-manual sheet does not publish a manual-specific axle ratio, so no unverified axle change is applied.
 - The 16S222 OD ratio/selector reference is a documented earlier TGS 8x4 family configuration, not proof that every 2022 35.400 chassis used that exact gearbox code. The 2022 sheet proves the optional 16-speed manual fitment class, not its precise build code. The option is therefore identified in the workshop as the researched ZF 16S222 OD reference configuration; it must not be represented as a chassis-number-confirmed factory build.
 
 ## Workshop and save behavior
@@ -29,6 +30,7 @@ Both configurations belong to the same MAN TGS 35.400 8x4 BB CH, Medium Height T
 - Installing the 16-speed manual replaces the TipMatic configuration and changes the forward ratio table, reverse ratio, clutch requirement and selector topology.
 - Removing the manual assembly restores the TipMatic configuration.
 - The selected assembly is persisted with the truck's installed workshop parts.
+- The manual option applies the documented +69 kg kerb-mass delta; no centre-of-mass shift is invented because the transmission's exact mounting position is not supplied.
 
 ## Sources
 
