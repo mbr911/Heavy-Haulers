@@ -102,7 +102,7 @@ def main() -> int:
 
     heightmap_raw = terrain_dir / "atbara_heightmap_float32.raw"
     run([
-        gdal_translate, "-of", "ENVI", "-ot", "Float32",
+        gdal_translate, "-overwrite", "-of", "ENVI", "-ot", "Float32",
         "-outsize", "2049", "2049", "-r", "bilinear",
         str(projected_dem), str(heightmap_raw),
     ])
