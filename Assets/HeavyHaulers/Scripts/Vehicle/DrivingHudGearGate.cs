@@ -106,7 +106,7 @@ namespace HeavyHaulers.Vehicle
             if (rangeButton != null)
             {
                 rangeButton.gameObject.SetActive(showSelector && hasRanges);
-                rangeButton.interactable = showSelector && hasRanges && vehicle != null && vehicle.SpeedKph < 0.1f;
+                rangeButton.interactable = showSelector && hasRanges && vehicle != null && vehicle.SpeedKph < 0.1f && vehicle.CurrentGear == 0;
                 Text rangeButtonText = rangeButton.GetComponentInChildren<Text>();
                 if (rangeButtonText != null)
                     rangeButtonText.text = pattern != null && pattern.rangeLabels != null && pattern.rangeLabels.Length > 2 ? "R/S" : "H/L";
