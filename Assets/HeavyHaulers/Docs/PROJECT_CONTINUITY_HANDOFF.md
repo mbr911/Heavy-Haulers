@@ -1,6 +1,6 @@
 # Heavy Haulers — Project Continuity & Recovery Handoff
 
-**Last updated:** 2026-12-12  
+**Last updated:** 2026-12-13  
 **Repository:** https://github.com/mbr911/Heavy-Haulers  
 **Working branch:** `chatgpt-edits`  
 **Checkpoint commit when this document was created:** `876852ac95b979ea49b8168fe595227af070f6f2`  
@@ -382,3 +382,13 @@ Paste this into a new conversation if needed:
 - Do not generalize either mechanism to all ZF boxes. Confirm the exact gearbox/control variant first. Keep the DAF optional two-speed rear-axle switch distinct from gearbox range selection.
 - Documentation only. No gameplay/UI code was changed and no Unity build/test was run.
 - Design note commit: [7e7f30fa6957459e6a794e38c71bd523d27e8435](https://github.com/mbr911/Heavy-Haulers/commit/7e7f30fa6957459e6a794e38c71bd523d27e8435).
+
+
+## 2026-12-13 — Approved gear-mode behavior and next UI description
+
+- Consolidated the owner's decisions in `GEAR_SHIFT_PATTERN_RESEARCH_AND_COMPATIBILITY.md`: MANUAL is real-pattern/selector interaction; AUTO is assisted Forward/Neutral/Reverse operation of the unchanged installed gearbox; Economy and High Performance are Easy-mode-only shift strategies.
+- Added a functional UI change description. MANUAL reveals and uses the exact gearbox selector, including verified neutral-gated or knob-mounted range controls; AUTO shows the simplified D/N/R concept and its two drive profiles. Generic +/- controls are not added unless the installed transmission has a verified manual override.
+- The Low/High knob-switch interaction is a reusable shared UI behavior for every verified gearbox that physically uses a knob-mounted switch. Each gearbox still supplies its own geometry, labels and interlocks. DAF optional two-speed rear-axle switching remains a separate axle-ratio control.
+- The mode toggle does not alter gearbox hardware, ratios or transmission type, and does not force a gear change. Both assisted and direct requests must use the same transmission validation/safety path.
+- **UI implementation boundary:** this batch records the functional change description only. The next full UI design file/instructions are still required before deciding exact layout, visual styling, sizing, animation or changing any other HUD elements. Do not modify speed/RPM arcs, fuel/air, pedals, steering, minimap, prompts or general screen composition as part of this gear-mode task.
+- **Code boundary:** no driving controller, gearbox data model, runtime UI, Unity scene or prefab was changed in this documentation batch. Runtime implementation still requires verified per-gearbox data and the next authorized UI pass; no Unity build or gameplay test was run.
