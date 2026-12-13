@@ -630,6 +630,7 @@ namespace HeavyHaulers.Vehicle
                     configurationOnly = true,
                     priceRequiresQuote = true,
                     configuredGearboxModel = "ZF 16S222 OD",
+                    kerbMassDeltaKg = 69f,
                     configuredGearboxClutchRequirement = TruckGearboxClutchRequirement.RequiresClutch,
                     configuredForwardGearCount = 16,
                     configuredForwardGearRatios = new[] { 13.80f, 11.54f, 9.49f, 7.93f, 6.53f, 5.46f, 4.57f, 3.82f, 3.02f, 2.53f, 2.08f, 1.74f, 1.43f, 1.20f, 1.00f, 0.84f },
