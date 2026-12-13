@@ -18,6 +18,7 @@ WORKING = WORK / "working"
 GPKG = INPUT / "atbara_ad_damar_abu_saffar.gpkg"
 DEM = INPUT / "atbara_ad_damar_abu_saffar_fabdem_v1-2.tif"
 MANIFEST = INPUT / "acquisition_manifest.json"
+LAUNCH_SCOPE = ROOT / "Assets" / "HeavyHaulers" / "World" / "Atbara" / "atbara_launch_area_scope.json"
 ORIGIN_LAT = 17.735
 ORIGIN_LON = 33.9
 
@@ -57,6 +58,18 @@ def main() -> int:
             raise RuntimeError(f"Required imported GIS file is missing: {path}")
 
     source_manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    if not LAUNCH_SCOPE.is_file():
+        raise RuntimeError(f"Approved Atbara launch-scope configuration is missing: {LAUNCH_SCOPE}")
+    launch_scope = json.loads(LAUNCH_SCOPE.read_text(encoding="utf-8"))
+    if launch_scope.get("area_id") != "atbara_north_bank_mvp":
+        raise RuntimeError("The Atbara launch-scope configuration has an unexpected area_id.")
+    if launch_scope.get("approval", {}).get("status") != "approved_concept_pending_georeferenced_boundary":
+        raise RuntimeError("The Atbara launch scope must remain explicitly marked as concept-approved until its boundary is digitized.")
+    processing = launch_scope.get("processing", {})
+    if any(processing.get(flag) is not False for flag in (
+        "clip_vectors", "clip_dem", "allow_world_chunk_registration", "allow_launch_map_activation"
+    )):
+        raise RuntimeError("The conceptual Atbara scope cannot clip GIS data or activate/register a playable map.")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     vector_dir = OUTPUT / "vectors"
     vector_dir.mkdir(parents=True, exist_ok=True)
@@ -167,6 +180,21 @@ def main() -> int:
             "coordinate_system": raster_info.get("coordinateSystem", {}).get("wkt"),
             "processing_note": "Source DEM retained unchanged; Unity-ready Float32 heightmap is reprojected to metric UTM zone 36N before export.",
         },
+        "launch_area": {
+            "area_id": launch_scope["area_id"],
+            "display_name_ar": launch_scope.get("display_name_ar"),
+            "display_name_en": launch_scope.get("display_name_en"),
+            "approval_status": launch_scope["approval"]["status"],
+            "southern_bank": launch_scope["approval"]["southern_bank"],
+            "geometry_type": launch_scope["geographic_definition"]["geometry_type"],
+            "coordinate_reference": launch_scope["geographic_definition"]["coordinate_reference"],
+            "boundary_file": launch_scope["geographic_definition"].get("boundary_file"),
+            "boundary_status": launch_scope["geographic_definition"]["boundary_status"],
+            "vector_clip_applied": False,
+            "terrain_clip_applied": False,
+            "playable_world_activation_allowed": False,
+            "note": "The north-bank launch scope is approved conceptually. The full acquisition coverage remains source/preparation data, not a playable boundary, until a connected georeferenced polygon is digitized and reviewed."
+        },
         "unity_heightmap": heightmap_metadata,
         "vector_layers": exported,
         "attribution_file": str((INPUT / "ATTRIBUTION.txt").relative_to(ROOT)).replace("\\", "/"),
@@ -179,6 +207,7 @@ def main() -> int:
     output_manifest.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Unity GIS data prepared: {OUTPUT}", flush=True)
     print(f"Vector layers exported: {len(exported)}", flush=True)
+    print("Atbara launch scope: north-bank concept approved; georeferenced clipping and world activation remain gated.", flush=True)
     print(f"DEM origin sample: {origin_elevation:.3f} metres (requires production confirmation)", flush=True)
     return 0
 
