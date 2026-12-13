@@ -159,6 +159,19 @@ namespace HeavyHaulers.Vehicle
                         "DAF F1600 DF/DTD factory instruction book (May 1971) specifies 126 DIN hp / 39 mkg for DF and 136 DIN hp / 46 mkg for DTD (SAE figures differ); these variant-specific values are not assigned until the engine is selected. It lists AK S-35/2 with fifth direct or overdrive. The manual lists 310 mm DF or 350 mm DTD clutch, 120 or 200 L fuel tank, 1635 rear axle with 5.14/5.72/6.33 ratios, and 6.5x20 or 7.5x20 rims with 9.00x20 or 10.00x20 14-ply tyres. Three distinct brake architectures are listed (vacuum hydraulic single circuit; air-assisted hydraulic dual circuit; air-operated mechanical dual circuit with rear spring brakes). Exact F218 chassis/build variant remains unidentified; do not turn any of these alternatives into a selected fitment without build evidence.")
                 },
                 {
+                    "man-tgs-8x4-medium-height-tipper",
+                    new TruckFleetSpecification(
+                        "man-tgs-8x4-medium-height-tipper", "MAN TGS 35.400 8x4 BB CH", 4, 2, 8, 4, 4, "8x4",
+                        null, "MAN D1556LF17", 9.037f, 394.5f, 1800f, 12,
+                        "MAN TipMatic 12-speed automated manual; factory ratios and two reverse ratios documented in the 2022 Medium Height Tipper sheet",
+                        3.7f, "Single-reduction rear tandem drive axles; cross-axle and inter-axle differential lock hardware",
+                        430, 300f, null, null,
+                        "Dual-circuit pneumatic EBS/ABS service brakes with disc foundation brakes; rear spring parking brakes; air dryer",
+                        true, false, "Three-leaf parabolic front and rear-bogie springs with dampers and stabilisers",
+                        "Selected launch fitment: TGS 35.400 8x4 BB CH, D1556LF17 9.037 L, 400 PS converted to 394.5 mechanical hp, 1,800 Nm peak torque over 1,000-1,500 rpm, TipMatic 12-speed ratios 12.92/9.98/7.67/5.94/4.57/3.53/2.83/2.19/1.68/1.30/1.00/0.77, reverse 12.03 and 9.92, 3.70 final drive, 430 mm clutch, 300 L diesel tank, 32,000 kg UK legal GVW and 35,000 kg design GVW. Factory data confirms four axles, two driven rear axles, two steering front axles, EBS/ABS disc brakes and rear spring parking brakes. The published 9,697 kg kerb mass is recorded in the reference file but payload and dump-body volume are not stated as certified values here. No compressor flow, PTO hydraulic flow/pressure, hub-reduction ratio, or complete engine torque curve is inferred.",
+                        new[] { TruckDrivelineFeature.InterAxleDifferentialLock })
+                },
+                {
                     "toyota-da116-1976",
                     new TruckFleetSpecification(
                         "toyota-da116-1976", "Toyota DA116 (1976)", null, null, null, null, null, "Not confirmed",
@@ -232,6 +245,7 @@ namespace HeavyHaulers.Vehicle
         private static readonly string[] LaunchTruckIdOrder =
         {
             "daf-1600-f218",
+            "man-tgs-8x4-medium-height-tipper",
             "toyota-da116-1976",
             "ural-next-55571-5121-74",
             "shacman-f3000",
