@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using HeavyHaulers.World;
 
 namespace HeavyHaulers.Vehicle
@@ -31,7 +32,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Range(-1f, 1f)] private float steering;
         [SerializeField] private float engineRpm = 700f;
         [SerializeField] private int currentGear = 1;
-        [SerializeField] private bool automaticTransmission = true;
+        [FormerlySerializedAs("automaticTransmission")]
+        [SerializeField] private bool easyModeEnabled = true;
+        [SerializeField] private EasyDriveProfile easyDriveProfile = EasyDriveProfile.Economy;
         [SerializeField, Range(0f, 1f)] private float clutchInput;
         [SerializeField, Range(0.5f, 0.98f)] private float automaticUpshiftRpmFraction = 0.84f;
         [SerializeField, Range(0.1f, 0.8f)] private float automaticDownshiftRpmFraction = 0.38f;
@@ -117,7 +120,11 @@ namespace HeavyHaulers.Vehicle
             return GroundMaterial.CompactedDirt;
         }
         public int CurrentGear => currentGear;
-        public bool IsAutomaticTransmission => automaticTransmission;
+        public TruckDrivingMode DrivingMode => easyModeEnabled ? TruckDrivingMode.Easy : TruckDrivingMode.Realistic;
+        public bool IsEasyMode => easyModeEnabled;
+        public EasyDriveProfile CurrentEasyDriveProfile => easyDriveProfile;
+        [System.Obsolete("Use IsEasyMode. The selected mode does not change the physical gearbox type.")]
+        public bool IsAutomaticTransmission => easyModeEnabled;
         public bool IsHandbrakeApplied => handbrake;
         public float ClutchInput => clutchInput;
         public bool IsDumpBodyGearLocked
@@ -695,10 +702,10 @@ namespace HeavyHaulers.Vehicle
             if (powertrainConditionSystem != null)
             {
                 bool drivelineCanLoadClutch = currentGear != 0 && shiftTimer <= 0f;
-                float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
+                float clutchEngagement = easyModeEnabled ? 1f : 1f - clutchInput;
                 float thermalClutchEngagement = !drivelineCanLoadClutch
                     ? 0f
-                    : automaticTransmission
+                    : easyModeEnabled
                         ? Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(SpeedKph / 8f))
                         : clutchEngagement;
                 float drivelineInputRpm = drivelineCanLoadClutch ? GetCoupledEngineRpm() : engineRpm;
@@ -881,12 +888,27 @@ namespace HeavyHaulers.Vehicle
 
         public void SetClutch(float clutchPedalInput) =>
             clutchInput = IsFinite(clutchPedalInput) ? Mathf.Clamp01(clutchPedalInput) : 0f;
-        public void SetTransmissionMode(bool automatic)
+
+        public bool SetDrivingMode(TruckDrivingMode mode)
         {
-            automaticTransmission = automatic;
-            if (automaticTransmission)
-                clutchInput = 0f;
+            if (mode != TruckDrivingMode.Realistic && mode != TruckDrivingMode.Easy)
+                return false;
+            easyModeEnabled = mode == TruckDrivingMode.Easy;
+            clutchInput = 0f;
+            return true;
         }
+
+        public bool SetEasyDriveProfile(EasyDriveProfile driveProfile)
+        {
+            if (!easyModeEnabled || (driveProfile != EasyDriveProfile.Economy && driveProfile != EasyDriveProfile.HighPerformance))
+                return false;
+            easyDriveProfile = driveProfile;
+            return true;
+        }
+
+        [System.Obsolete("Use SetDrivingMode. This setting is a player assist mode, not a gearbox type.")]
+        public void SetTransmissionMode(bool automatic) =>
+            SetDrivingMode(automatic ? TruckDrivingMode.Easy : TruckDrivingMode.Realistic);
 
         public bool TryConfigureTransmission(int forwardGearCount, float[] sourcedForwardRatios, out string error,
             float sourcedReverseRatio = 0f)
@@ -982,7 +1004,7 @@ namespace HeavyHaulers.Vehicle
             // Re-selecting the active gear must not restart the shift timer.
             if (gear == currentGear)
                 return true;
-            if (!automaticTransmission && clutchInput < 0.5f)
+            if (!easyModeEnabled && clutchInput < 0.5f)
                 return false;
 
             currentGear = gear;
@@ -1252,7 +1274,7 @@ namespace HeavyHaulers.Vehicle
             float freeRevTarget = Mathf.Lerp(idle, profile.peakTorqueRpm, throttle);
             float clutchSlip = currentGear == 0 || shiftTimer > 0f
                 ? 1f
-                : automaticTransmission
+                : easyModeEnabled
                     ? Mathf.Clamp01(1f - SpeedKph / 8f)
                     : clutchInput;
             float targetRpm = Mathf.Lerp(Mathf.Clamp(coupledRpm, idle, redline), freeRevTarget, clutchSlip);
@@ -1271,7 +1293,7 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
-            if (!automaticTransmission || shiftTimer > 0f || profile == null)
+            if (!easyModeEnabled || shiftTimer > 0f || profile == null)
                 return;
 
             if (currentGear == 0)
@@ -1284,13 +1306,27 @@ namespace HeavyHaulers.Vehicle
             if (currentGear < 1)
                 return;
 
-            float upshiftThreshold = profile.redlineRpm * automaticUpshiftRpmFraction;
-            float downshiftThreshold = Mathf.Lerp(
-                profile.idleRpm, profile.peakTorqueRpm, automaticDownshiftRpmFraction);
+            float payloadFraction = profile.maxPayloadMassKg <= 0f
+                ? 0f
+                : Mathf.Clamp01(PayloadMassKg / profile.maxPayloadMassKg);
+            Vector3 upDirection = Physics.gravity.sqrMagnitude > 0.001f ? -Physics.gravity.normalized : Vector3.up;
+            float uphillDemand = Mathf.Clamp01(Vector3.Dot(transform.forward, upDirection) * 1.5f);
+            float demand = Mathf.Clamp01(Mathf.Max(throttle, payloadFraction * 0.55f, uphillDemand * 0.65f));
+
+            // These are assist-strategy tuning bands, not claimed factory shift points.
+            float upshiftBase = easyDriveProfile == EasyDriveProfile.Economy
+                ? Mathf.Clamp(automaticUpshiftRpmFraction - 0.12f, 0.65f, 0.86f)
+                : Mathf.Clamp(automaticUpshiftRpmFraction + 0.06f, 0.78f, 0.96f);
+            float upshiftThreshold = profile.redlineRpm * Mathf.Lerp(upshiftBase, Mathf.Min(0.98f, upshiftBase + 0.10f), demand);
+            float downshiftBase = easyDriveProfile == EasyDriveProfile.Economy
+                ? automaticDownshiftRpmFraction - 0.08f
+                : automaticDownshiftRpmFraction + 0.08f;
+            float downshiftFraction = Mathf.Clamp01(downshiftBase + demand * 0.25f);
+            float downshiftThreshold = Mathf.Lerp(profile.idleRpm, profile.peakTorqueRpm, downshiftFraction);
 
             if (engineRpm >= upshiftThreshold && currentGear < profile.forwardGears)
                 TrySetGear(currentGear + 1);
-            else if (engineRpm <= downshiftThreshold && throttle > 0.2f && currentGear > 1)
+            else if (engineRpm <= downshiftThreshold && (throttle > 0.2f || demand > 0.45f) && currentGear > 1)
                 TrySetGear(currentGear - 1);
         }
 
