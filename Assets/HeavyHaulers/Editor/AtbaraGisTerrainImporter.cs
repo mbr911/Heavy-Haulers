@@ -79,7 +79,7 @@ namespace HeavyHaulers.Editor
                 GisManifest manifest = JsonUtility.FromJson<GisManifest>(json);
                 ValidateManifest(manifest);
 
-                string manifestFile = manifest.unity_heightmap.file.Replace('\\\\', '/');
+                string manifestFile = manifest.unity_heightmap.file.Replace('\\', '/');
                 const string importMarker = "unity_import/";
                 int markerIndex = manifestFile.IndexOf(importMarker, StringComparison.OrdinalIgnoreCase);
                 if (markerIndex < 0)
