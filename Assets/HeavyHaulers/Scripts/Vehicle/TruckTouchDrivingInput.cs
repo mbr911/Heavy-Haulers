@@ -243,6 +243,20 @@ namespace HeavyHaulers.Vehicle
             return selected;
         }
 
+        public bool SelectEconomyProfile()
+        {
+            bool selected = vehicle != null && vehicle.SetEasyDriveProfile(EasyDriveProfile.Economy);
+            RefreshFeedback();
+            return selected;
+        }
+
+        public bool SelectHighPerformanceProfile()
+        {
+            bool selected = vehicle != null && vehicle.SetEasyDriveProfile(EasyDriveProfile.HighPerformance);
+            RefreshFeedback();
+            return selected;
+        }
+
         public bool SelectReverse()
         {
             bool shifted = vehicle != null && vehicle.TrySetGear(-1);
