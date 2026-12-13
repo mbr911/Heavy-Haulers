@@ -404,9 +404,10 @@ Paste this into a new conversation if needed:
 ## 2026-12-13 — REALISTIC / EASY runtime foundation
 
 - Added TruckDrivingMode and EasyDriveProfile as separate player-control concepts; neither changes the installed gearbox identity or ratios.
-- TruckVehicleController stores EASY/REALISTIC independently from the legacy serialized automaticTransmission field (migration preserved with FormerlySerializedAs). EASY provides assisted clutch operation and internal shifts; REALISTIC retains direct clutch/gear engagement.
+- TruckVehicleController stores EASY/REALISTIC independently from the legacy serialized automaticTransmission field (migration preserved with FormerlySerializedAs). Clutch requirements follow the installed gearbox hardware in both modes; EASY assists clutch operation only where a clutch is physically fitted.
 - EASY shift decisions account for the active engine's idle/peak-torque/redline values, throttle demand, payload fraction and uphill demand. Economy and High Performance use different game-assist shift bands; these are not factory shift points.
 - TruckTouchDrivingInput displays REALISTIC/EASY, disables the old generic up/down buttons in EASY, and exposes SelectForward() for the future Forward/Neutral/Reverse EASY selector.
 - Added bilingual localization keys for REALISTIC, EASY, Economy and High Performance.
 - Runtime source foundation only: no scene/UI layout changes, no real gate or range/splitter implementation, and no per-gearbox pattern data added because exact configurations remain partly unverified. No Unity compile/build/runtime/device test was possible in this pass.
 - Code files: TruckDrivingMode.cs, TruckDrivingMode.cs.meta, TruckVehicleController.cs, TruckTouchDrivingInput.cs, PlayerText.csv, GEAR_SHIFT_PATTERN_RESEARCH_AND_COMPATIBILITY.md.
+- Workshop hardware integration: added TruckGearboxClutchRequirement (Unspecified / RequiresClutch / NoClutch). Configured gearbox installation now passes the explicit hardware value into ConfigureInstalledGearboxClutch and rejects unspecified requirements. Current DAF/Ural gearbox options are RequiresClutch; current factory restore also sets clutch-required for the six manual launch trucks. REALISTIC only gates shifts on a clutch pedal when the installed hardware requires one; EASY assists only where a clutch is physically fitted.
