@@ -117,7 +117,8 @@ namespace HeavyHaulers.Vehicle
             if (splitterButton != null)
             {
                 splitterButton.gameObject.SetActive(showSelector && hasSplitters);
-                splitterButton.interactable = showSelector && hasSplitters;
+                splitterButton.interactable = showSelector && hasSplitters && vehicle != null &&
+                    (vehicle.CurrentGear <= 0 || !vehicle.RequiresClutchInput || vehicle.ClutchInput >= 0.5f);
             }
             if (splitterLabel != null)
             {
