@@ -202,6 +202,7 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.62f, 0.22f), new Vector2(0.62f, 0.22f),
                 new Vector2(-36f, -36f), new Vector2(36f, 36f));
             Image gearKnobImage = gearKnob.gameObject.AddComponent<Image>();
+            gearKnobImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
             gearKnobImage.color = new Color(0.08f, 0.09f, 0.1f, 0.58f);
             gearKnobImage.raycastTarget = false;
             Text gearStatus = CreateText(gearKnob, "GearStatus", "N", 22,
@@ -466,6 +467,7 @@ namespace HeavyHaulers.Editor
             RectTransform rect = CreateRect(name, parent, anchor, anchor,
                 new Vector2(-34f, -34f), new Vector2(34f, 34f));
             Image image = rect.gameObject.AddComponent<Image>();
+            image.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
             image.color = new Color(0.08f, 0.09f, 0.1f, 0.58f);
             image.raycastTarget = true;
             Button button = rect.gameObject.AddComponent<Button>();
@@ -495,6 +497,7 @@ namespace HeavyHaulers.Editor
             RectTransform rect = CreateRect("DumpBodyToggle", parent, anchor, anchor,
                 new Vector2(-38f, -38f), new Vector2(38f, 38f));
             Image background = rect.gameObject.AddComponent<Image>();
+            background.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
             background.color = new Color(0.08f, 0.09f, 0.1f, 0.58f);
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
@@ -517,6 +520,7 @@ namespace HeavyHaulers.Editor
                     new Vector2(i == 0 ? 0.28f : 0.72f, 0.08f),
                     new Vector2(-7f, -7f), new Vector2(7f, 7f));
                 Image wheelImage = wheel.gameObject.AddComponent<Image>();
+                wheelImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
                 wheelImage.color = Accent;
                 wheelImage.raycastTarget = false;
             }
