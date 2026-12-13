@@ -445,3 +445,12 @@ Paste this into a new conversation if needed:
 - Updated `TruckCandidateModelInstaller` to assign `vinish-man-tgs-8x4-medium-height-tipper-uk-2022` to Vinish only, and to explain in its install help/status notes that this is a research donor, not the mesh's identity. The installer still leaves all WheelColliders disabled and keeps candidates out of the launch fleet.
 - Updated `TruckCandidateRigValidator` to require the Vinish reference link and prevent Tevy from inheriting it.
 - This is candidate metadata only. No powertrain, mass, payload, suspension or brake values were assigned to runtime, and no prefab generation or Unity validation was run.
+
+
+### Vinish pre-Unity completion batch (2026-12-13)
+
+- Improved `TruckFollowCamera` so CAB view resolves the active truck's separate `Steering_Wheel` transform when present and positions the camera relative to that model anchor. This gives Vinish a model-relative cab-view starting point instead of relying solely on a generic root offset. The eye offset is provisional and must be checked for clipping, sightline and driver-eye height in Unity.
+- Updated `TRUCK_CANDIDATE_IMPORT_AND_RIGGING.md` with the cab-camera behavior and the one remaining camera calibration check.
+- No mesh geometry, axle count, MAN reference values, drivetrain, mass, payload, brake or hydraulic circuit values were fabricated or changed. Vinish remains eight wheel ends across four axle groups; its WheelColliders remain disabled until Unity scale, centre, suspension and mass calibration.
+- Unity has not been run. The remaining Unity gate is now a focused import/inspection/calibration pass: verify FBX materials and scale, cab camera sightline, wheel/collider alignment, dump hinge/front ram/tailgate motion, then approve an explicitly selected powertrain/vehicle profile before enabling physics. Do not interpret the new camera anchor as proof of a completed or tested interior camera.
+- Commit: [6c7a4a43c86dfe1650583e3a476876e85dd927f8](https://github.com/mbr911/Heavy-Haulers/commit/6c7a4a43c86dfe1650583e3a476876e85dd927f8) (camera source); [8270bd267ee5e332156a137f5aea0fa852222f34](https://github.com/mbr911/Heavy-Haulers/commit/8270bd267ee5e332156a137f5aea0fa852222f34) (candidate handoff documentation).
