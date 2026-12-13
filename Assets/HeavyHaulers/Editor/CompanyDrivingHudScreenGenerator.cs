@@ -89,6 +89,20 @@ namespace HeavyHaulers.Editor
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.48f), new Vector2(310f, 72f));
             Text rpm = CreateText(dialRoot, "RPM", "HUD RPM unavailable", 22,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.73f), new Vector2(250f, 42f));
+            Text missionText = CreateText(root.transform, "MissionTitle", "—", 20,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.955f), new Vector2(440f, 38f));
+            Text missionProgressText = CreateText(root.transform, "MissionProgress", "—", 14,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.918f), new Vector2(220f, 26f));
+            Image missionProgressFill = CreateImage(root.transform, "MissionProgressFill",
+                new Vector2(0.5f, 0.895f), new Vector2(180f, 6f), Accent);
+            missionProgressFill.type = Image.Type.Filled;
+            missionProgressFill.fillMethod = Image.FillMethod.Horizontal;
+            DrivingMissionHUD missionHUD = root.AddComponent<DrivingMissionHUD>();
+            SetObject(missionHUD, "missionText", missionText);
+            SetObject(missionHUD, "progressText", missionProgressText);
+            SetObject(missionHUD, "progressFill", missionProgressFill);
+            SetObject(missionHUD, "contractBoard", Object.FindAnyObjectByType<CompanyContractBoard>());
+            SetObject(missionHUD, "saveSystem", Object.FindAnyObjectByType<CompanySaveSystem>());
             Text gear = CreateText(root.transform, "Gear", "N", 34,
                 TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.79f), new Vector2(120f, 54f));
             Text fuel = CreateText(root.transform, "Fuel", "HUD fuel unavailable", 18,
@@ -308,6 +322,10 @@ namespace HeavyHaulers.Editor
                 router.ConfigureDrivingHud(instance);
                 SetObject(instance.GetComponent<DrivingPauseMenuController>(), "screenRouter", router);
             }
+            DrivingMissionHUD generatedMissionHUD = instance.GetComponent<DrivingMissionHUD>();
+            if (generatedMissionHUD != null)
+                generatedMissionHUD.Configure(Object.FindAnyObjectByType<CompanyContractBoard>(),
+                    Object.FindAnyObjectByType<CompanySaveSystem>());
             TruckFollowCamera followCamera = Object.FindAnyObjectByType<TruckFollowCamera>();
             Button generatedCameraButton = instance.transform.Find("CameraToggleButton") != null
                 ? instance.transform.Find("CameraToggleButton").GetComponent<Button>() : null;
