@@ -24,6 +24,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(20f)] private float maximumSelectionDistance = 90f;
 
         private TruckVehicleController cachedVehicle;
+        private TruckGearboxShiftPatternDefinition cachedTrackPattern;
         private bool isShifting;
         private float nextRefresh;
 
@@ -78,8 +79,11 @@ namespace HeavyHaulers.Vehicle
                 gateRoot.SetActive(profile != null);
 
             bool showSelector = manual && hasPattern;
-            if (gateTracksGraphic != null)
+            if (gateTracksGraphic != null && pattern != cachedTrackPattern)
+            {
+                cachedTrackPattern = pattern;
                 gateTracksGraphic.SetTracks(showSelector && pattern != null ? pattern.gateTracks : null);
+            }
             if (selectorPositionsRoot != null)
                 selectorPositionsRoot.SetActive(showSelector && isShifting);
 
