@@ -1,0 +1,70 @@
+﻿{
+    "scope_id":  "atbara_north_bank_mvp",
+    "scope_status":  "approved_concept_pending_georeferenced_boundary",
+    "analysis_mode":  "diagnostic_only_no_clipping_no_boundary_approval",
+    "counts":  {
+                   "multipolygon_features_scanned":  111822,
+                   "line_features_scanned":  13138,
+                   "river_polygon_candidates":  2,
+                   "administrative_or_settlement_polygon_candidates":  1
+               },
+    "landuse_polygon_counts":  {
+                                   "cemetery":  2,
+                                   "residential":  187,
+                                   "forest":  16,
+                                   "railway":  2,
+                                   "industrial":  26,
+                                   "commercial":  3,
+                                   "farmland":  254,
+                                   "quarry":  3,
+                                   "orchard":  4
+                               },
+    "place_polygon_counts":  {
+                                 "village":  9,
+                                 "city":  1,
+                                 "island":  3,
+                                 "islet":  2
+                             },
+    "highway_line_counts":  {
+                                "primary_link":  4,
+                                "primary":  26,
+                                "trunk_link":  12,
+                                "residential":  9686,
+                                "secondary":  63,
+                                "tertiary_link":  2,
+                                "tertiary":  140,
+                                "service":  131,
+                                "footway":  5,
+                                "trunk":  36,
+                                "unclassified":  237,
+                                "track":  131,
+                                "construction":  1,
+                                "path":  24
+                            },
+    "nonroad_line_counts_excluded_from_road_network":  {
+                                                           "power:minor_line":  15,
+                                                           "railway:rail":  264,
+                                                           "waterway:river":  121,
+                                                           "waterway:ditch":  13,
+                                                           "power:substation":  3,
+                                                           "waterway:weir":  1,
+                                                           "power:portal":  15,
+                                                           "waterway:stream":  20,
+                                                           "power:line":  32,
+                                                           "other_non_highway_line":  1969,
+                                                           "waterway:dam":  1,
+                                                           "power:plant":  1,
+                                                           "waterway:canal":  185
+                                                       },
+    "candidate_files":  [
+                            "Temp/AtbaraGIS/analysis/atbara_river_polygon_candidates.geojson",
+                            "Temp/AtbaraGIS/analysis/atbara_admin_settlement_candidates.geojson"
+                        ],
+    "safety":  [
+                   "Candidate geometries are not an approved playable boundary.",
+                   "Review river candidates to identify the correct Nile bank and connected shoreline.",
+                   "Review settlement/admin candidates against the approved north-bank urban scope.",
+                   "Only features with a highway tag are counted as road classes.",
+                   "No DEM/vector clipping, chunk registration, terrain placement, or map activation was performed."
+               ]
+}
