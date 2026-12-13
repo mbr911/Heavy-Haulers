@@ -84,6 +84,7 @@ The candidate prefabs produced by the installer contain three render LODs, Tevy 
 - Test the existing Tevy and Vinish dump-body pivot/lift setup without changing it beforehand; only calibrate a model if the owner's Unity test shows a real defect.
 - Confirm the Tevy articulation and hydraulic actuator alignment; calibrate the Vinish procedural front-ram anchors/extension and top-hinged tailgate.
 - Owner selected MAN TGS 8x4 as the real-world reference donor for Vinish. The exact research build/options and evidence labels are in [VINISH_MAN_TGS_8X4_REFERENCE_AND_PREPARATION.md](VINISH_MAN_TGS_8X4_REFERENCE_AND_PREPARATION.md) and `Data/VinishManTgs8x4Reference.json`. This does not identify the generic mesh as MAN or authorize copying MAN mass/payload values into Vinish runtime physics.
+- The candidate marker now stores a research-only `factoryReferenceId`. The installer assigns `vinish-man-tgs-8x4-medium-height-tipper-uk-2022` to Vinish only, and the structural validator checks that link while ensuring Tevy does not inherit it. This is metadata only; it does not add drivetrain values, enable WheelColliders or approve either candidate.
 - Run Unity prefab validation and the owner's requested play/device tests.
 
 ## Vinish reference donor update (2026-12-13)
