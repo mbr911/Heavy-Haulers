@@ -92,6 +92,32 @@ The stated unladen mass includes full fuel and AdBlue tanks and a driver. These 
 
 The PTO confirms a PTO interface on the reference vehicle, but this sheet does not state the installed hydraulic pump model, flow, pressure, oil tank capacity, or lift-cylinder dimensions. Keep those fields unresolved. Do not use a guessed pump curve to animate or size the Vinish ram.
 
+
+## 2A. Additional factory options and second 8x4 build
+
+A second MAN Truck & Bus UK sheet covers the **TGS 8x4 Normal Height Tipper** (TGS 8X4RIGTIP/10, May 2022). It also retains the same four axle groups and offers TGS 32.400 / 32.430 / 32.470 / 32.510 8x4 BB CH variants. It is a separate chassis build, not a cosmetic body-height switch.
+
+| Item | Medium Height build | Normal Height build |
+|---|---:|---:|
+| Wheelbase | 3,205 mm | 3,205 or 3,505 mm |
+| Front axle spread | 1,759 mm | 1,795 mm (3,205 WB) or 1,759 mm (3,505 WB) |
+| Rear bogie spread | 1,400 mm | 1,400 mm |
+| Design GVW | 35,000 kg | 34,000 kg |
+| UK legal GVW | 32,000 kg | 32,000 kg |
+| Rear bogie design rating | 23,000 kg | 21,000 kg |
+| Standard unladen mass | 9,697 kg | 9,432 / 9,461 kg by wheelbase |
+| Cab height laden / unladen | 3,185 / 3,248 mm | 3,095 / 3,158 mm |
+
+The Normal Height sheet documents these factory optional equipment mass changes: D2676 engine +230 kg; 16-speed manual +69 kg; rear hub-reduction axles +410 kg; TN cab +110 kg; TM cab +125 kg; air conditioning +30 kg; 15,000 kg front axle +38 kg; 9.00 × 22.5 alloy wheels -156 kg; roof beacons +10 kg; rear cab window guard +3 kg.
+
+The Medium Height sheet separately lists its own option deltas. These options are not all automatically interchangeable between builds. The structured JSON keeps the Normal Height build separate. We must compare Vinish's actual axle-centre geometry in Unity before selecting either chassis reference.
+
+## 2B. Tipper PTO and hydraulic configuration
+
+MAN Truck & Bus UK provides a PTO configurator with single-output PTOs for typical tipper applications and twin-output PTOs for tip-and-blow applications. It requires the truck model, engine power, gearbox type/model, PTO torque, PTO ratio, rotation, operating time and mounting location to select a unit. The reference build sheet lists an NH/4c PTO but does not identify a hydraulic pump or hydraulic circuit.
+
+For Vinish, the next data to establish is the required cylinder force/stroke and desired tipping time from the existing mesh/rig, then select a compatible PTO and pump. Until that demand is measured and matched, PTO presence is reference-only: no flow, pressure, pump model or oil tank size is assigned.
+
 ## 3. What can be prepared for Vinish now
 
 | Area | Preparation decision | Runtime status |
