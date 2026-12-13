@@ -19,7 +19,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private CompanyCareerBootstrap careerBootstrap;
         [SerializeField] private CompanyCareerScreenRouter screenRouter;
         [SerializeField, Min(0)] private long startingFunds;
-        [SerializeField] private string starterTruckId = "daf-1600-f218";
+        [SerializeField] private string starterTruckId = "man-tgs-8x4-medium-height-tipper";
         [SerializeField] private string hubSceneName = "CompanyHub";
 
         [Header("Main menu controls")]
