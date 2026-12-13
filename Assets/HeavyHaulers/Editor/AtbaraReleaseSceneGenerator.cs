@@ -49,7 +49,7 @@ namespace HeavyHaulers.Editor
             if (!File.Exists(ManifestPath) || !File.Exists(HeightmapPath) || !File.Exists(RoadsPath) || !File.Exists(BuildingsPath))
             {
                 EditorUtility.DisplayDialog("Atbara GIS data missing",
-                    "The published Atbara GIS manifest, Float32 heightmap and road vectors must exist in the project before generation.",
+                    "The published Atbara GIS manifest, Float32 heightmap, road vectors and building polygons must exist in the project before generation.",
                     "OK");
                 return;
             }
@@ -80,6 +80,12 @@ namespace HeavyHaulers.Editor
                 Vector3 cityOffset = AtbaraCityOffset(manifest);
                 cityOffset.y = terrain.SampleHeight(cityOffset) + terrain.transform.position.y;
                 CreateReleaseCamera(cityOffset);
+
+                // Persist the GIS world first so the generated scene survives a later MAN package download interruption.
+                RegisterScene();
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene, ScenePath);
+                AssetDatabase.SaveAssets();
 
                 AtbaraMvpRuntimeAuthoring.BuildCurrentScene(() =>
                 {
