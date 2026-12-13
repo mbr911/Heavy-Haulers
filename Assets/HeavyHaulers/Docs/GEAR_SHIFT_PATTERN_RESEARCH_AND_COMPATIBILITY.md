@@ -243,3 +243,17 @@ The two player-facing driving modes must be named exactly **REALISTIC** and **EA
 - **EASY:** the player uses the simplified Forward / Neutral / Reverse selector while the game assists with operating the same installed gearbox internally. This mode name does not assert that the physical gearbox is automatic.
 - The Economy / High Performance drive-profile selector appears only while EASY is active.
 - All earlier behavior, gearbox invariants, interlocks and implementation boundaries remain unchanged; this correction changes the player-facing mode names only.
+
+## 13. Runtime implementation checkpoint — REALISTIC / EASY
+
+The first runtime slice now separates the player's driving mode from the installed gearbox identity:
+
+- Added TruckDrivingMode (Realistic, Easy) and EasyDriveProfile (Economy, HighPerformance) as separate concepts.
+- Preserved existing serialized scene values with FormerlySerializedAs("automaticTransmission"); old scenes retain their prior assist-mode selection when migrated.
+- REALISTIC requires the existing clutch input before a gear change and keeps manual gear engagement under direct player control. EASY provides clutch assistance and internal gear selection while retaining the same gear count and ratios.
+- EASY shift strategy uses the active truck profile's idle, peak-torque and redline RPM, plus throttle demand, payload fraction and uphill demand. Economy and High Performance apply different shift bands; these are game-assist calibrations, not factory shift points.
+- EASY disables the legacy generic gear-up/gear-down controls. The input component exposes a Forward selector method alongside Neutral and Reverse for wiring to the approved D/N/R-style EASY interface.
+- Mode labels use REALISTIC and EASY. Economy / High Performance profile state is exposed through the vehicle controller for later HUD wiring.
+- Mode switching does not alter the installed gearbox, its ratios or the current selected gear. Gear requests continue through TrySetGear, preserving reverse-speed and raised-dump-body restrictions.
+
+**Implementation boundary:** source-code foundation only. The new UI layout, visible profile selector, real gearbox gate, range/splitter controls and touch-drag resolver remain pending the next UI design reference and verified per-gearbox data. No Unity compile, scene wiring, build, gameplay test or device test was run.
