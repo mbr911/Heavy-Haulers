@@ -80,6 +80,7 @@ namespace HeavyHaulers.Vehicle
         private bool springBrakeLatched;
         private bool initialized;
 
+        public TruckFoundationBrakeType FoundationBrakeType => foundationBrakeType;
         public float AirPressureBar => Mathf.Min(primaryPressureBar, secondaryPressureBar);
         public float SupplyPressureBar => supplyPressureBar;
         public float PrimaryPressureBar => primaryPressureBar;
