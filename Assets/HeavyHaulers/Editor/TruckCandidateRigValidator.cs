@@ -58,6 +58,11 @@ namespace HeavyHaulers.Editor
                         issues.Add("Vinish is missing its MAN TGS 8x4 research-only reference link.");
                     if (i == 0 && marker != null && !string.IsNullOrWhiteSpace(marker.FactoryReferenceId))
                         issues.Add("Tevy must not inherit Vinish MAN reference metadata.");
+                    Transform cabSteeringWheel = prefab.GetComponentsInChildren<Transform>(true)
+                        .FirstOrDefault(transform => string.Equals(
+                            transform.name, "Steering_Wheel", StringComparison.OrdinalIgnoreCase));
+                    if (i == 1 && cabSteeringWheel == null)
+                        issues.Add("Vinish is missing the source Steering_Wheel transform required by the model-relative cab camera.");
                     if (rig == null) issues.Add("Missing TruckCandidateRigDescriptor.");
                     if (lodGroup == null)
                         issues.Add("Missing LODGroup.");
@@ -355,6 +360,9 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- Procedural hydraulic actuator controllers: " + prefab.GetComponents<TruckProceduralHydraulicActuator>().Length);
                     report.AppendLine("- Articulated steering controller: " + (prefab.GetComponent<TruckArticulatedSteeringController>() != null));
                     report.AppendLine("- Tailgate controller: " + (prefab.GetComponent<TruckTipperTailgateController>() != null));
+                    report.AppendLine("- Vinish cab camera anchor: " + (i == 1
+                        ? (cabSteeringWheel == null ? "missing" : "Steering_Wheel transform found; eye offset requires visual calibration")
+                        : "not applicable"));
                     report.AppendLine("- Dump-body lift axis: " + (prefab.GetComponent<TruckDumpBodyController>() == null
                         ? "missing" : prefab.GetComponent<TruckDumpBodyController>().LocalRotationAxis.ToString("F3")));
                     if (i == 1 && rig != null && rig.DumpBodyPivot != null &&
