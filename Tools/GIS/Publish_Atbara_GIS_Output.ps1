@@ -1,11 +1,11 @@
 # Publish only Unity-ready Atbara GIS assets; raw source data stays local under Temp.
 $ErrorActionPreference = "Stop"
 
-$repo = (Resolve-Path (Join-Path $PSScriptRoot "..\\..\\")).Path
-$unityImport = Join-Path $repo "Temp\\AtbaraGIS\\unity_import"
-$attributionSource = Join-Path $repo "Temp\\AtbaraGIS\\processed\\ATTRIBUTION.txt"
-$projectAssets = Join-Path $repo "Assets\\HeavyHaulers"
-$destination = Join-Path $projectAssets "World\\Atbara\\GISData"
+$repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\")).Path
+$unityImport = Join-Path $repo "Temp\AtbaraGIS\unity_import"
+$attributionSource = Join-Path $repo "Temp\AtbaraGIS\processed\ATTRIBUTION.txt"
+$projectAssets = Join-Path $repo "Assets\HeavyHaulers"
+$destination = Join-Path $projectAssets "World\Atbara\GISData"
 $unityDestination = Join-Path $destination "unity_import"
 $maxFileBytes = 95MB
 
@@ -53,8 +53,8 @@ $unityFiles = @(Get-ChildItem -LiteralPath $unityImport -File -Recurse)
 if ($unityFiles.Count -eq 0) { throw "Unity conversion output is empty. Nothing was uploaded." }
 foreach ($required in @(
     "unity_gis_manifest.json",
-    "terrain\\atbara_heightmap_float32.raw",
-    "terrain\\atbara_heightmap_float32.hdr"
+    "terrain\atbara_heightmap_float32.raw",
+    "terrain\atbara_heightmap_float32.hdr"
 )) {
     if (-not (Test-Path -LiteralPath (Join-Path $unityImport $required))) {
         throw "Required Unity conversion output is missing: $required"
