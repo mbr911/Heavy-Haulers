@@ -141,9 +141,9 @@ namespace HeavyHaulers.Editor
                     name = "Atbara_TerrainData",
                     heightmapResolution = source.width,
                     size = new Vector3(
-                        (float)(source.width * source.geotransform[1]),
+                        (float)((source.width - 1) * source.geotransform[1]),
                         (float)elevationRange,
-                        (float)(source.height * Math.Abs(source.geotransform[5])))
+                        (float)((source.height - 1) * Math.Abs(source.geotransform[5])))
                 };
                 terrainData.SetHeights(0, 0, heights);
                 AssetDatabase.CreateAsset(terrainData, TerrainDataPath);
@@ -154,10 +154,11 @@ namespace HeavyHaulers.Editor
                     out double originEasting, out double originNorthing))
                     throw new InvalidOperationException("The configured Atbara origin could not be projected.");
 
-                double terrainMinEasting = source.geotransform[0];
+                // Height samples are pixel-centred, while the GDAL geotransform starts at the outer raster corner.
+                double terrainMinEasting = source.geotransform[0] + source.geotransform[1] * 0.5d;
                 double terrainMaxNorthing = source.geotransform[3];
                 double terrainMinNorthing = terrainMaxNorthing +
-                    source.height * source.geotransform[5];
+                    (source.height - 0.5d) * source.geotransform[5];
                 terrainObject.transform.position = new Vector3(
                     (float)(terrainMinEasting - originEasting),
                     (float)(minElevation - manifest.origin.elevation_metres),
