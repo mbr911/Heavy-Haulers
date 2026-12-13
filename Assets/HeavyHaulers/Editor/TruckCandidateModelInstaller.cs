@@ -70,6 +70,7 @@ namespace HeavyHaulers.Editor
         private UnityWebRequest activeRequest;
         private UnityWebRequestAsyncOperation activeOperation;
         private bool downloading;
+        private static bool installInProgress;
         private Action installCompleted;
         private string status = "Package not installed.";
 
@@ -111,6 +112,13 @@ namespace HeavyHaulers.Editor
 
         private void BeginInstall()
         {
+            if (installInProgress)
+            {
+                status = "An installation is already running. Wait for it to finish.";
+                return;
+            }
+
+            installInProgress = true;
             downloadIndex = 0;
             downloading = true;
             bool packageAlreadyPresent = Package.All(item =>
@@ -162,6 +170,7 @@ namespace HeavyHaulers.Editor
                 activeRequest = null;
                 activeOperation = null;
                 downloading = false;
+                installInProgress = false;
                 installCompleted = null;
                 status = "Download failed: " + error;
                 Debug.LogError("[Heavy Haulers] Candidate package download failed: " + item.FileName + " — " + error);
@@ -190,16 +199,23 @@ namespace HeavyHaulers.Editor
                 {
                     for (int lod = 0; lod < ModelPaths[i].Length; lod++)
                         ConfigureModelImporter(ModelPaths[i][lod], true);
-                    CreateVisualPrefab(i);
                 }
+
+                // Apply all FBX importer settings in one controlled refresh, outside asset callbacks.
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+                for (int i = 0; i < ModelPaths.Length; i++)
+                    CreateVisualPrefab(i);
 
                 ConfigureCandidateTextures(Root + "/Tevy");
                 ConfigureCandidateTextures(Root + "/MAN_TGS_8x4");
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 WriteInstallNotes();
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
 
                 downloading = false;
+                installInProgress = false;
                 status = "Imported six FBX LOD files, created both visual rigs, and assembled the MAN TGS 8×4 runtime prefab and fleet catalog entry. Unity import/runtime validation is still required.";
                 Debug.Log("[Heavy Haulers] Candidate package installed. MAN TGS 8×4 now has a configured runtime prefab, sourced powertrain, enabled axle physics, disc-brake model, fuel, dump controls and fleet catalog registration. Unity runtime validation remains pending.");
                 EditorUtility.DisplayDialog("Candidate models installed",
@@ -212,6 +228,7 @@ namespace HeavyHaulers.Editor
             catch (Exception exception)
             {
                 downloading = false;
+                installInProgress = false;
                 installCompleted = null;
                 status = "Import failed: " + exception.Message;
                 Debug.LogException(exception);
@@ -296,7 +313,7 @@ namespace HeavyHaulers.Editor
             importer.optimizeMeshVertices = true;
             importer.importNormals = ModelImporterNormals.Import;
             importer.importTangents = ModelImporterTangents.Import;
-            importer.SaveAndReimport();
+            AssetDatabase.WriteImportSettingsIfDirty(assetPath);
         }
 
         private static void ConfigureCandidateTextures(string folder)
@@ -318,7 +335,7 @@ namespace HeavyHaulers.Editor
                 importer.maxTextureSize = 2048;
                 importer.mipmapEnabled = true;
                 importer.textureCompression = TextureImporterCompression.Compressed;
-                importer.SaveAndReimport();
+                AssetDatabase.WriteImportSettingsIfDirty(path);
             }
         }
 
@@ -1189,22 +1206,52 @@ namespace HeavyHaulers.Editor
         {
             Transform best = null;
             int bestScore = int.MinValue;
-            foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
+
+            // Prefer the source model's explicitly named Tailgate mesh under the dump bed.
+            // FBX exporters may omit a separate hinge object, so the mesh itself is a valid
+            // visual assembly root and can be parented beneath the generated hinge pivot.
+            Transform dumpBody = FindDumpBodyRoot(root);
+            Transform searchRoot = dumpBody != null ? dumpBody : root;
+            Renderer[] renderers = searchRoot.GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer renderer in renderers)
             {
-                string normalized = new string(item.name.ToLowerInvariant()
-                    .Where(char.IsLetterOrDigit).ToArray());
+                if (renderer == null || renderer.transform == null)
+                    continue;
+
+                string normalized = new string(renderer.transform.name
+                    .ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+                if (normalized != "tailgate" &&
+                    !normalized.Contains("reargate") &&
+                    !normalized.Contains("backgate"))
+                    continue;
+
+                int score = normalized == "tailgate" ? 100 : 50;
+                if (renderer.transform.name.IndexOf("top", StringComparison.OrdinalIgnoreCase) >= 0)
+                    score += 10;
+                if (score > bestScore)
+                {
+                    best = renderer.transform;
+                    bestScore = score;
+                }
+            }
+
+            if (best != null)
+                return best;
+
+            // Fallback for authored hinge/pivot nodes that do not carry a Renderer.
+            foreach (Transform item in searchRoot.GetComponentsInChildren<Transform>(true))
+            {
+                string normalized = new string(item.name
+                    .ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
                 if (!normalized.Contains("tailgate") &&
                     !normalized.Contains("reargate") &&
                     !normalized.Contains("backgate"))
                     continue;
 
-                // Prefer an authored hinge/pivot node over a render-mesh child.
                 int score = 10;
                 if (normalized.Contains("pivot")) score += 100;
                 if (normalized.Contains("hinge")) score += 90;
                 if (normalized == "tailgate") score += 50;
-                if (normalized.Contains("top")) score += 10;
-                if (item.GetComponent<Renderer>() != null) score -= 20;
                 if (score > bestScore)
                 {
                     best = item;
