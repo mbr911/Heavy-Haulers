@@ -19,7 +19,7 @@ namespace HeavyHaulers.Editor
     {
         private const string RootFolder = "Assets/HeavyHaulers/Generated/MVP";
         private const string AudioRoot = "Assets/HeavyHaulers/Audio/Runtime/";
-        private const string TruckPrefabPath = RootFolder + "/Vehicles/DAF1600F218_Prototype.prefab";
+        private const string ManPrefabPath = "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab";
         private const string CatalogPath = RootFolder + "/TruckPrefabCatalog.asset";
         private const string SandPath = RootFolder + "/Materials/Sand.asset";
         private const string ContractPath = RootFolder + "/Contracts/AtbaraSandDelivery.asset";
@@ -29,20 +29,18 @@ namespace HeavyHaulers.Editor
         private const string SandGripPath = RootFolder + "/Materials/AtbaraLooseSandGrip.asset";
         private const string AsphaltGripPath = RootFolder + "/Materials/AtbaraWornAsphaltGrip.asset";
         private const string GarageOfferCatalogPath = RootFolder + "/AtbaraGarageOffers.asset";
-        private const string TruckId = "daf-1600-f218";
-        private const string ManTruckId = "man-tgs-8x4-medium-height-tipper";
+                private const string ManTruckId = "man-tgs-8x4-medium-height-tipper";
         private const string DeliverySiteId = "atbara-site-east-01";
         private const string SupplierSiteId = "atbara-quarry-west-01";
 
-        public static void BuildCurrentScene()
+        public static void BuildCurrentScene(Action completed = null)
         {
-            GameObject manRuntimePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab");
+            GameObject manRuntimePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ManPrefabPath);
             if (manRuntimePrefab == null ||
                 manRuntimePrefab.GetComponent<TruckVehicleController>() == null ||
                 manRuntimePrefab.GetComponent<TruckWorkshopSystem>() == null)
             {
-                TruckCandidateModelInstaller.InstallForReleaseBuild(BuildCurrentScene);
+                TruckCandidateModelInstaller.InstallForReleaseBuild(() => BuildCurrentScene(completed));
                 return;
             }
 
@@ -54,7 +52,7 @@ namespace HeavyHaulers.Editor
             EnsureFolder(RootFolder + "/Contracts");
             EnsureFolder(RootFolder + "/Routes");
 
-            GameObject truckPrefab = CreateStarterTruckPrefab();
+            GameObject truckPrefab = manRuntimePrefab;
             TruckPrefabCatalog catalog = CreateTruckCatalog(truckPrefab);
             CreateEmptyGarageOfferCatalog();
             PayloadMaterialDefinition sand = CreateSandDefinition();
@@ -159,171 +157,15 @@ namespace HeavyHaulers.Editor
             CreateSupplierAndDeliveryApproach();
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
+            completed?.Invoke();
         }
 
         private static GameObject CreateStarterTruckPrefab()
         {
-            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(TruckPrefabPath);
-            if (existing != null)
-                AssetDatabase.DeleteAsset(TruckPrefabPath);
-
-            Material chassis = MakeMaterial("DAFPrototypeChassis", new Color(0.76f, 0.77f, 0.74f));
-            Material dark = MakeMaterial("DAFPrototypeDark", new Color(0.10f, 0.11f, 0.11f));
-            Material glass = MakeMaterial("DAFPrototypeGlass", new Color(0.12f, 0.20f, 0.23f));
-            Material amber = MakeMaterial("DAFPrototypeAmber", new Color(0.93f, 0.55f, 0.12f));
-
-            GameObject root = new GameObject("DAF 1600 F218 - Playable Prototype");
-            Rigidbody truckBody = root.AddComponent<Rigidbody>();
-            truckBody.mass = 7500f;
-            truckBody.interpolation = RigidbodyInterpolation.Interpolate;
-            truckBody.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-            BoxCollider chassisCollider = root.AddComponent<BoxCollider>();
-            chassisCollider.center = new Vector3(0f, 0.05f, -0.05f);
-            chassisCollider.size = new Vector3(2.05f, 1.0f, 4.95f);
-
-            CreateBoxVisual(root.transform, "Chassis", new Vector3(0f, -0.12f, -0.05f),
-                new Vector3(2.05f, 0.48f, 5.0f), dark);
-            CreateBoxVisual(root.transform, "Cab", new Vector3(0f, 0.63f, 1.38f),
-                new Vector3(2.02f, 1.62f, 1.62f), chassis);
-            CreateBoxVisual(root.transform, "Windshield", new Vector3(0f, 1.02f, 2.205f),
-                new Vector3(1.68f, 0.82f, 0.035f), glass);
-            CreateBoxVisual(root.transform, "Front Grille", new Vector3(0f, 0.37f, 2.205f),
-                new Vector3(0.88f, 0.55f, 0.045f), dark);
-            CreateBoxVisual(root.transform, "Front Bumper", new Vector3(0f, -0.10f, 2.42f),
-                new Vector3(2.12f, 0.25f, 0.22f), dark);
-            CreateBoxVisual(root.transform, "Left Headlamp", new Vector3(-0.76f, 0.38f, 2.23f),
-                new Vector3(0.35f, 0.25f, 0.08f), amber);
-            CreateBoxVisual(root.transform, "Right Headlamp", new Vector3(0.76f, 0.38f, 2.23f),
-                new Vector3(0.35f, 0.25f, 0.08f), amber);
-            CreateBoxVisual(root.transform, "Left Mirror", new Vector3(-1.12f, 0.72f, 1.52f),
-                new Vector3(0.18f, 0.42f, 0.16f), dark);
-            CreateBoxVisual(root.transform, "Right Mirror", new Vector3(1.12f, 0.72f, 1.52f),
-                new Vector3(0.18f, 0.42f, 0.16f), dark);
-
-            GameObject dumpPivot = new GameObject("Dump Body Pivot");
-            dumpPivot.transform.SetParent(root.transform, false);
-            dumpPivot.transform.localPosition = new Vector3(0f, 0.22f, -0.55f);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Floor", new Vector3(0f, 0.18f, -0.82f),
-                new Vector3(1.94f, 0.12f, 3.20f), dark);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Left Side", new Vector3(-0.94f, 0.67f, -0.82f),
-                new Vector3(0.10f, 0.98f, 3.20f), chassis);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Right Side", new Vector3(0.94f, 0.67f, -0.82f),
-                new Vector3(0.10f, 0.98f, 3.20f), chassis);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Front", new Vector3(0f, 0.67f, 0.78f),
-                new Vector3(1.94f, 0.98f, 0.10f), chassis);
-            CreateBoxVisual(dumpPivot.transform, "Dump Box Tailgate", new Vector3(0f, 0.67f, -2.42f),
-                new Vector3(1.94f, 0.98f, 0.10f), chassis);
-
-            var allWheels = new List<WheelCollider>();
-            var drivenWheels = new List<WheelCollider>();
-            var steerableWheels = new List<WheelCollider>();
-            var wheelMeshes = new List<Transform>();
-            WheelCollider[] front = new WheelCollider[2];
-            WheelCollider[] rear = new WheelCollider[2];
-            CreateWheel(root.transform, "Front Left", -0.96f, 1.52f, dark, allWheels, steerableWheels, wheelMeshes, front, 0);
-            CreateWheel(root.transform, "Front Right", 0.96f, 1.52f, dark, allWheels, steerableWheels, wheelMeshes, front, 1);
-            CreateWheel(root.transform, "Rear Left", -0.96f, -1.48f, dark, allWheels, drivenWheels, wheelMeshes, rear, 0);
-            CreateWheel(root.transform, "Rear Right", 0.96f, -1.48f, dark, allWheels, drivenWheels, wheelMeshes, rear, 1);
-
-            // The first playable build uses a documented 120 L DAF F1600 tank option as a provisional fitment.
-            TruckFuelSystem fuelSystem = root.AddComponent<TruckFuelSystem>();
-            SerializedObject fuelData = new SerializedObject(fuelSystem);
-            SetFloat(fuelData, "tankCapacityLitres", 120f);
-            SetFloat(fuelData, "startingFuelLitres", 120f);
-            SetFloat(fuelData, "initialFillFraction", 1f);
-            SetFloat(fuelData, "specificFuelConsumptionGramsPerKwh", 220f);
-            SetFloat(fuelData, "fuelDensityKgPerLitre", 0.832f);
-            SetFloat(fuelData, "idleFuelLitresPerHour", 1.5f);
-            fuelData.ApplyModifiedPropertiesWithoutUndo();
-
-            TruckPowertrainConditionSystem conditionSystem = root.AddComponent<TruckPowertrainConditionSystem>();
-            SerializedObject conditionData = new SerializedObject(conditionSystem);
-            SetFloat(conditionData, "engineTemperatureC", 85f);
-            SetFloat(conditionData, "clutchTemperatureC", 45f);
-            SetFloat(conditionData, "clutchTorqueCapacityNm", 2400f);
-            SetBool(conditionData, "turbochargedEngine", false);
-            conditionData.ApplyModifiedPropertiesWithoutUndo();
-
-            TruckVehicleController vehicle = root.AddComponent<TruckVehicleController>();
-            TruckAudioController truckAudio = root.AddComponent<TruckAudioController>();
-            ConfigureTruckAudio(truckAudio);
-            TruckInstanceIdentity identity = root.AddComponent<TruckInstanceIdentity>();
-            TruckWorkshopSystem workshop = root.AddComponent<TruckWorkshopSystem>();
-            TruckDumpBodyController dumpBody = root.AddComponent<TruckDumpBodyController>();
-            WheelVisualSync wheelSync = root.AddComponent<WheelVisualSync>();
-
-            SerializedObject vehicleData = new SerializedObject(vehicle);
-            SerializedProperty profile = vehicleData.FindProperty("profile");
-            SetString(profile, "truckId", TruckId);
-            SetString(profile, "displayName", "DAF 1600 F218 - MVP prototype calibration");
-            SetFloat(profile, "engineDisplacementLitres", 6f);
-            SetFloat(profile, "ratedPowerHp", 130f);
-            SetFloat(profile, "peakTorqueNm", 400f);
-            SetTorqueCurve(profile, new[]
-            {
-                new Vector2(650f, 260f),
-                new Vector2(900f, 350f),
-                new Vector2(1350f, 400f),
-                new Vector2(1800f, 390f),
-                new Vector2(2500f, 370f)
-            });
-            SetFloat(profile, "idleRpm", 650f);
-            SetFloat(profile, "peakTorqueRpm", 1350f);
-            SetFloat(profile, "redlineRpm", 2500f);
-            SetInt(profile, "forwardGears", 5);
-            SetFloat(profile, "finalDriveRatio", 5.72f);
-            SetFloat(profile, "reverseGearRatio", 4.0f);
-            SetFloatArray(profile, "forwardGearRatios", new[] { 6.5f, 3.5f, 2.1f, 1.35f, 1.0f });
-            SetFloat(profile, "kerbMassKg", 7500f);
-            SetFloat(profile, "maxPayloadMassKg", 5000f);
-            SetFloat(profile, "bodyCapacityCubicMetres", 6f);
-            SetFloat(profile, "bodyFillFactor", 1f);
-            SetFloat(profile, "wheelRadiusMetres", 0.45f);
-            SetFloat(profile, "wheelbaseMetres", 3.0f);
-            SetFloat(profile, "trackWidthMetres", 1.92f);
-            SetFloat(profile, "centerOfMassHeightMetres", 0.8f);
-            SetFloat(profile, "aerodynamicDragCoefficient", 0.85f);
-            SetFloat(profile, "frontalAreaSquareMetres", 5.2f);
-            SetInt(profile, "drivenAxles", 1);
-            SetInt(profile, "totalAxles", 2);
-            SetObjectArray(vehicleData, "allWheels", allWheels.ToArray());
-            SetObjectArray(vehicleData, "drivenWheels", drivenWheels.ToArray());
-            SetObjectArray(vehicleData, "steerableWheels", steerableWheels.ToArray());
-            SerializedProperty axles = vehicleData.FindProperty("axleGroups");
-            axles.arraySize = 2;
-            ConfigureAxle(axles.GetArrayElementAtIndex(0), "front", 0, front, 0.11f, 1f, 0.72f);
-            ConfigureAxle(axles.GetArrayElementAtIndex(1), "rear", 1, rear, 0.13f, 1.12f, 0.78f);
-            vehicleData.ApplyModifiedPropertiesWithoutUndo();
-
-            SerializedObject dumpData = new SerializedObject(dumpBody);
-            SetObject(dumpData, "truck", vehicle);
-            SetObject(dumpData, "dumpBodyPivot", dumpPivot.transform);
-            SetFloat(dumpData, "raiseDegreesPerSecond", 7f);
-            SetFloat(dumpData, "lowerDegreesPerSecond", 10f);
-            SetFloat(dumpData, "maximumDumpAngleDegrees", 48f);
-            SetFloat(dumpData, "dischargeStartAngleDegrees", 22f);
-            SetFloat(dumpData, "maximumDumpOperatingSpeedKph", 0.5f);
-            SetFloat(dumpData, "dischargeRateCubicMetresPerSecond", 0.3f);
-            dumpData.ApplyModifiedPropertiesWithoutUndo();
-
-            SerializedObject workshopData = new SerializedObject(workshop);
-            SetObject(workshopData, "vehicle", vehicle);
-            workshopData.ApplyModifiedPropertiesWithoutUndo();
-
-            SerializedObject identityData = new SerializedObject(identity);
-            SetString(identityData, "persistentId", "mvp-starter-daf");
-            SetBool(identityData, "runtimeOnlyIdentity", false);
-            identityData.ApplyModifiedPropertiesWithoutUndo();
-
-            SerializedObject syncData = new SerializedObject(wheelSync);
-            SetObjectArray(syncData, "wheelColliders", allWheels.ToArray());
-            SetTransformArray(syncData, "wheelMeshes", wheelMeshes.ToArray());
-            syncData.ApplyModifiedPropertiesWithoutUndo();
-
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, TruckPrefabPath);
-            UnityEngine.Object.DestroyImmediate(root);
-            AssetDatabase.SaveAssets();
-            return prefab;
+            GameObject manPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ManPrefabPath);
+            if (manPrefab == null)
+                throw new InvalidOperationException("The MAN TGS 8x4 runtime prefab has not been installed.");
+            return manPrefab;
         }
 
         private static void CreateWheel(Transform parent, string label, float x, float z, Material material,
@@ -380,28 +222,26 @@ namespace HeavyHaulers.Editor
             return site;
         }
 
-        private static TruckPrefabCatalog CreateTruckCatalog(GameObject truckPrefab)
+        private static TruckPrefabCatalog CreateTruckCatalog(GameObject manPrefab)
         {
+            if (manPrefab == null ||
+                manPrefab.GetComponent<TruckVehicleController>() == null ||
+                manPrefab.GetComponent<TruckWorkshopSystem>() == null)
+                throw new InvalidOperationException("The installed MAN TGS 8x4 prefab is missing required runtime components.");
+
             TruckPrefabCatalog catalog = AssetDatabase.LoadAssetAtPath<TruckPrefabCatalog>(CatalogPath);
             if (catalog == null)
             {
                 catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
                 AssetDatabase.CreateAsset(catalog, CatalogPath);
             }
-            GameObject manPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab");
+
             SerializedObject data = new SerializedObject(catalog);
             SerializedProperty entries = data.FindProperty("entries");
-            entries.arraySize = manPrefab == null ? 1 : 2;
+            entries.arraySize = 1;
             SerializedProperty entry = entries.GetArrayElementAtIndex(0);
-            SetString(entry, "truckId", TruckId);
-            SetObject(entry, "prefab", truckPrefab);
-            if (manPrefab != null)
-            {
-                SerializedProperty manEntry = entries.GetArrayElementAtIndex(1);
-                SetString(manEntry, "truckId", "man-tgs-8x4-medium-height-tipper");
-                SetObject(manEntry, "prefab", manPrefab);
-            }
+            SetString(entry, "truckId", ManTruckId);
+            SetObject(entry, "prefab", manPrefab);
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(catalog);
             return catalog;
