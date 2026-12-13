@@ -2,6 +2,12 @@ using UnityEngine;
 
 namespace HeavyHaulers.Vehicle
 {
+    public enum TruckFoundationBrakeType
+    {
+        Drum,
+        Disc
+    }
+
     /// <summary>
     /// Lumped-parameter dual-circuit pneumatic brake model.
     /// Generic calibration values are not manufacturer-specific until sourced per VIN/variant.
@@ -50,6 +56,11 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0.05f)] private float frontDrumEffectiveRadiusMetres = 0.205f;
         [SerializeField, Min(0.05f)] private float rearDrumEffectiveRadiusMetres = 0.205f;
         [SerializeField, Range(0.1f, 1f)] private float foundationBrakeEfficiency = 0.85f;
+        [SerializeField] private TruckFoundationBrakeType foundationBrakeType = TruckFoundationBrakeType.Drum;
+        [SerializeField, Min(0.05f)] private float frontDiscEffectiveRadiusMetres = 0.19f;
+        [SerializeField, Min(0.05f)] private float rearDiscEffectiveRadiusMetres = 0.19f;
+        [SerializeField, Range(0.05f, 0.8f)] private float frontDiscPadFrictionCoefficient = 0.38f;
+        [SerializeField, Range(0.05f, 0.8f)] private float rearDiscPadFrictionCoefficient = 0.38f;
 
         [Header("Spring brake and warnings")]
         [SerializeField, Min(0f)] private float lowPressureWarningBar = 5.5f;
@@ -208,11 +219,38 @@ namespace HeavyHaulers.Vehicle
             float area = frontCircuit ? frontChamberEffectiveAreaSquareMetres : rearChamberEffectiveAreaSquareMetres;
             float slackLength = frontCircuit ? frontSlackAdjusterLengthMetres : rearSlackAdjusterLengthMetres;
             float camRatio = frontCircuit ? frontCamForceRatio : rearCamForceRatio;
+            float pushrodForce = chamberPressurePa * Mathf.Max(0.0001f, area);
+            if (foundationBrakeType == TruckFoundationBrakeType.Disc)
+            {
+                float padMu = frontCircuit
+                    ? frontDiscPadFrictionCoefficient : rearDiscPadFrictionCoefficient;
+                float effectiveRadius = frontCircuit
+                    ? frontDiscEffectiveRadiusMetres : rearDiscEffectiveRadiusMetres;
+                float caliperClampForce = pushrodForce * slackLength * camRatio * padMu * 2f;
+                return caliperClampForce * effectiveRadius * Mathf.Clamp01(foundationBrakeEfficiency);
+            }
+
             float liningMu = frontCircuit ? frontLiningFrictionCoefficient : rearLiningFrictionCoefficient;
             float drumRadius = frontCircuit ? frontDrumEffectiveRadiusMetres : rearDrumEffectiveRadiusMetres;
-            float pushrodForce = chamberPressurePa * Mathf.Max(0.0001f, area);
             float shoeTangentialForce = pushrodForce * slackLength * camRatio * liningMu * 2f;
             return shoeTangentialForce * drumRadius * Mathf.Clamp01(foundationBrakeEfficiency);
+        }
+
+        public void ConfigureDiscFoundationBrakes(
+            float frontEffectiveRadiusMetres, float rearEffectiveRadiusMetres,
+            float frontPadFriction, float rearPadFriction)
+        {
+            if (!IsFinite(frontEffectiveRadiusMetres) || !IsFinite(rearEffectiveRadiusMetres) ||
+                !IsFinite(frontPadFriction) || !IsFinite(rearPadFriction) ||
+                frontEffectiveRadiusMetres <= 0f || rearEffectiveRadiusMetres <= 0f ||
+                frontPadFriction <= 0f || rearPadFriction <= 0f)
+                return;
+
+            foundationBrakeType = TruckFoundationBrakeType.Disc;
+            frontDiscEffectiveRadiusMetres = frontEffectiveRadiusMetres;
+            rearDiscEffectiveRadiusMetres = rearEffectiveRadiusMetres;
+            frontDiscPadFrictionCoefficient = Mathf.Clamp(frontPadFriction, 0.05f, 0.8f);
+            rearDiscPadFrictionCoefficient = Mathf.Clamp(rearPadFriction, 0.05f, 0.8f);
         }
 
         public void ConfigureSpringBrakeFrontAxle(bool enabled) => springBrakeAppliesToFrontAxle = enabled;
