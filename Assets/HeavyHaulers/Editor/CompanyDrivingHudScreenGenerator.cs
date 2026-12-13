@@ -72,7 +72,10 @@ namespace HeavyHaulers.Editor
             SetObject(pauseController, "mainMenuButton", mainMenuButton);
             SetObject(pauseController, "exitButton", exitButton);
             SetObject(pauseController, "saveStatusText", pauseSaveStatus);
-            SetObject(pauseController, "layoutEditor", Object.FindAnyObjectByType<HudLayoutEditorUI>());
+            SetObject(pauseController, "layoutEditor",
+                Object.FindAnyObjectByType<HudLayoutEditorUI>(FindObjectsInactive.Include));
+            SetObject(pauseController, "settingsUI",
+                Object.FindAnyObjectByType<SettingsScreenUI>(FindObjectsInactive.Include));
 
             RectTransform dialRoot = CreateRect("SpeedDial", root.transform,
                 new Vector2(0.5f, 0.08f), new Vector2(0.5f, 0.08f),
