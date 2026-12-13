@@ -8,8 +8,11 @@
   "referenceBuildFamily": "TGS 8x4 Medium Height Tipper (BB CH)",
   "referenceMarket": "United Kingdom",
   "referenceDocumentIssue": "2022-05",
-  "approvalState": "ResearchReferenceOnly",
+  "approvalState": "ApprovedFleet_RuntimeAuthoringCommitted_UnityValidationPending",
   "runtimeEligible": false,
+  "launchFleetApproved": true,
+  "selectedRuntimeVariantId": "tgs-35-400-8x4-bb-ch",
+  "selectedRuntimeGearboxOptionId": "tipmatic-12",
   "geometryPolicy": {
     "preserveSourceMesh": true,
     "allowAxleCountChange": false,
