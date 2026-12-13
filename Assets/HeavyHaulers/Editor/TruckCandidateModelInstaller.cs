@@ -263,6 +263,24 @@ namespace HeavyHaulers.Editor
             if (importer == null)
                 throw new InvalidOperationException("Unity did not recognize the downloaded FBX: " + assetPath);
 
+            bool changed = false;
+            changed |= !Mathf.Approximately(importer.globalScale, 1f);
+            changed |= importer.importAnimation;
+            changed |= importer.importCameras;
+            changed |= importer.importLights;
+            changed |= importer.materialImportMode != (importMaterials
+                ? ModelImporterMaterialImportMode.ImportStandard
+                : ModelImporterMaterialImportMode.None);
+            changed |= importer.materialLocation != ModelImporterMaterialLocation.External;
+            changed |= importer.materialName != ModelImporterMaterialName.BasedOnMaterialName;
+            changed |= importer.meshCompression != ModelImporterMeshCompression.Medium;
+            changed |= !importer.optimizeMeshPolygons || !importer.optimizeMeshVertices;
+            changed |= importer.importNormals != ModelImporterNormals.Import;
+            changed |= importer.importTangents != ModelImporterTangents.Import;
+
+            if (!changed)
+                return;
+
             importer.globalScale = 1f;
             importer.importAnimation = false;
             importer.importCameras = false;
@@ -288,6 +306,12 @@ namespace HeavyHaulers.Editor
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (importer == null)
+                    continue;
+
+                bool changed = importer.maxTextureSize != 2048 ||
+                    !importer.mipmapEnabled ||
+                    importer.textureCompression != TextureImporterCompression.Compressed;
+                if (!changed)
                     continue;
 
                 importer.maxTextureSize = 2048;
