@@ -53,3 +53,5 @@ The owner's uploaded `HeavyHaulers_UI_Design_Book.html`, screen 8 (Driving HUD),
 - Camera control cycles the existing cab/external views; it does not introduce a new camera mode.
 
 The current implementation is source-authored in `CompanyDrivingHudScreenGenerator`, `DrivingHudGearGate`, `DrivingHudLayoutModeController`, `DrivingMissionHUD`, `DrivingPauseMenuController`, `ContextAwareVehicleHUD`, and the vehicle range-selection API. This is not proof of a generated Unity prefab or runtime behavior. Unity generation, compilation and Play Mode/device verification remain pending.
+
+- The current MAN TGS 35.400 TipMatic entry has no manufacturer-verified manual selector layout/range definition registered. Its H-pattern gate and H/L switch therefore remain hidden until that exact selector data is verified; REAL/ECO remain available. This intentionally avoids displaying the HTML preview's experimental gear positions as real MAN controls.
