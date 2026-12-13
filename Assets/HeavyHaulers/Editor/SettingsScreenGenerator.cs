@@ -298,7 +298,7 @@ namespace HeavyHaulers.Editor
         {
             RectTransform rect = Rect(name, parent, min, max, Vector2.zero, Vector2.zero);
             Text text = rect.gameObject.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.text = value;
             text.fontSize = size;
             text.alignment = alignment;
