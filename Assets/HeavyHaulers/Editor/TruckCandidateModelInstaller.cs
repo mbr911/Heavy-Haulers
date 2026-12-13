@@ -753,19 +753,25 @@ namespace HeavyHaulers.Editor
             profile.FindPropertyRelative("bodyFillFactor").floatValue = 1f;
             profile.FindPropertyRelative("wheelRadiusMetres").floatValue =
                 allWheels.Average(wheel => wheel.radius);
+            WheelCollider[] longitudinallySortedWheels = allWheels
+                .OrderByDescending(wheel => wheel.transform.localPosition.z).ToArray();
             Vector3 frontAxleCenter = new Vector3(
-                (collidersByWheel[wheelMeshes[0]].transform.position.x + collidersByWheel[wheelMeshes[1]].transform.position.x) * 0.5f,
+                (longitudinallySortedWheels[0].transform.localPosition.x +
+                 longitudinallySortedWheels[1].transform.localPosition.x) * 0.5f,
                 0f,
-                (collidersByWheel[wheelMeshes[0]].transform.position.z + collidersByWheel[wheelMeshes[1]].transform.position.z) * 0.5f);
+                (longitudinallySortedWheels[0].transform.localPosition.z +
+                 longitudinallySortedWheels[1].transform.localPosition.z) * 0.5f);
             Vector3 rearAxleCenter = new Vector3(
-                (collidersByWheel[wheelMeshes[6]].transform.position.x + collidersByWheel[wheelMeshes[7]].transform.position.x) * 0.5f,
+                (longitudinallySortedWheels[6].transform.localPosition.x +
+                 longitudinallySortedWheels[7].transform.localPosition.x) * 0.5f,
                 0f,
-                (collidersByWheel[wheelMeshes[6]].transform.position.z + collidersByWheel[wheelMeshes[7]].transform.position.z) * 0.5f);
+                (longitudinallySortedWheels[6].transform.localPosition.z +
+                 longitudinallySortedWheels[7].transform.localPosition.z) * 0.5f);
             profile.FindPropertyRelative("wheelbaseMetres").floatValue =
                 Mathf.Max(0.1f, Vector3.Distance(frontAxleCenter, rearAxleCenter));
             profile.FindPropertyRelative("trackWidthMetres").floatValue =
-                Mathf.Max(0.1f, Mathf.Abs(collidersByWheel[wheelMeshes[0]].transform.localPosition.x -
-                    collidersByWheel[wheelMeshes[1]].transform.localPosition.x));
+                Mathf.Max(0.1f, Mathf.Abs(longitudinallySortedWheels[0].transform.localPosition.x -
+                    longitudinallySortedWheels[1].transform.localPosition.x));
             profile.FindPropertyRelative("centerOfMassHeightMetres").floatValue =
                 Mathf.Clamp(modelBounds.size.y * 0.30f, 0.75f, 1.35f);
             profile.FindPropertyRelative("aerodynamicDragCoefficient").floatValue = 0.8f;
