@@ -29,6 +29,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button hornButton;
         private TruckAudioController audioController;
 
+        public bool HasVerifiedRealisticSelector => vehicle != null && vehicle.HasVerifiedGearboxShiftPattern;
+
         [Header("Feedback")]
         [SerializeField] private Text gearStatusText;
         [SerializeField] private Text transmissionModeText;
