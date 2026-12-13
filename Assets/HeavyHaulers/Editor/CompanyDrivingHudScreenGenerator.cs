@@ -90,8 +90,10 @@ namespace HeavyHaulers.Editor
                 new Color(0.95f, 0.68f, 0.16f, 0.98f), 7f, 22f, 0f);
             Text speed = CreateText(dialRoot, "Speed", "HUD speed unavailable", 38,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.48f), new Vector2(310f, 72f));
-            Text rpm = CreateText(dialRoot, "RPM", "HUD RPM unavailable", 22,
+            Text rpm = CreateText(dialRoot, "RPM", "— rpm", 22,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.73f), new Vector2(250f, 42f));
+            Text speedUnit = CreateText(dialRoot, "SpeedUnit", "km/h", 13,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.28f), new Vector2(120f, 22f));
             Text missionText = CreateText(root.transform, "MissionTitle", "—", 20,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.955f), new Vector2(440f, 38f));
             Text missionProgressText = CreateText(root.transform, "MissionProgress", "—", 14,
@@ -128,6 +130,7 @@ namespace HeavyHaulers.Editor
 
             TruckTelemetryHUD telemetry = root.AddComponent<TruckTelemetryHUD>();
             SetObject(telemetry, "speedText", speed);
+            SetObject(telemetry, "speedUnitText", speedUnit);
             SetObject(telemetry, "engineRpmText", rpm);
             SetObject(telemetry, "gearText", gear);
             SetObject(telemetry, "fuelText", fuel);
@@ -257,6 +260,7 @@ namespace HeavyHaulers.Editor
             SetObject(layoutMode, "toggleButton", interfaceButton);
             SetObject(layoutMode, "speedText", speed);
             SetObject(layoutMode, "rpmText", rpm);
+            SetObject(layoutMode, "speedUnitText", speedUnit);
 
             HudLayoutCustomizer layoutCustomizer = root.AddComponent<HudLayoutCustomizer>();
             SerializedObject layoutData = new SerializedObject(layoutCustomizer);
