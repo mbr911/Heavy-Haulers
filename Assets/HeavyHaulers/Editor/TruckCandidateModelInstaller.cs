@@ -615,6 +615,8 @@ namespace HeavyHaulers.Editor
                     item.FindPropertyRelative("roleHint").stringValue = axleGroups[i].roleHint;
                     item.FindPropertyRelative("steeringCandidate").boolValue = axleGroups[i].steeringCandidate;
                     item.FindPropertyRelative("driveCandidate").boolValue = axleGroups[i].driveCandidate;
+                    item.FindPropertyRelative("hasExplicitBrakeCircuit").boolValue = index == 1;
+                    item.FindPropertyRelative("usesFrontBrakeCircuit").boolValue = axleGroups[i].steeringCandidate;
                     SetTransformArray(item.FindPropertyRelative("wheelMeshes"), axleGroups[i].wheels);
                     SetWheelColliderArray(item.FindPropertyRelative("wheelColliders"), axleGroups[i].wheels, collidersByWheel);
                 }
