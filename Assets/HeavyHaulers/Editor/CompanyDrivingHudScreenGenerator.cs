@@ -45,8 +45,9 @@ namespace HeavyHaulers.Editor
                 Vector2.zero, Vector2.zero);
             Image pauseBackdrop = pausePanel.gameObject.AddComponent<Image>();
             pauseBackdrop.color = new Color(0.055f, 0.06f, 0.065f, 0.97f);
-            CreateText(pausePanel, "PauseTitle", "PAUSED", 34,
+            Text pauseTitle = CreateText(pausePanel, "PauseTitle", "PAUSED", 34,
                 TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.92f), new Vector2(560f, 64f));
+            PlayerTextLocalization.Set(pauseTitle, "PAUSED");
             Button resumeButton = CreateButton(pausePanel, "ResumeButton", "RESUME",
                 new Vector2(0.5f, 0.78f), new Vector2(500f, 66f));
             Button settingsButton = CreateButton(pausePanel, "PauseSettingsButton", "SETTINGS",
@@ -59,6 +60,12 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.5f, 0.26f), new Vector2(500f, 66f));
             Button exitButton = CreateButton(pausePanel, "PauseExitButton", "QUIT",
                 new Vector2(0.5f, 0.13f), new Vector2(500f, 66f));
+            SetButtonLabel(resumeButton, "Resume");
+            SetButtonLabel(settingsButton, "Settings");
+            SetButtonLabel(layoutButton, "Button Layout");
+            SetButtonLabel(contractDetailsButton, "Contract Details");
+            SetButtonLabel(mainMenuButton, "Main Menu · Save");
+            SetButtonLabel(exitButton, "Quit");
             Text pauseSaveStatus = CreateText(pausePanel, "SaveStatus", "", 15,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.045f), new Vector2(520f, 28f));
             pausePanel.gameObject.SetActive(false);
@@ -427,6 +434,12 @@ namespace HeavyHaulers.Editor
             slider.targetGraphic = handle;
             slider.value = 0f;
             return slider;
+        }
+
+        private static void SetButtonLabel(Button button, string key)
+        {
+            if (button != null)
+                PlayerTextLocalization.Set(button.GetComponentInChildren<Text>(), key);
         }
 
         private static DrivingHudArcGraphic CreateArcGraphic(Transform parent, string name,
