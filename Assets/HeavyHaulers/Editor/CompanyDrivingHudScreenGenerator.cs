@@ -257,7 +257,7 @@ namespace HeavyHaulers.Editor
             RectTransform throttleRect = throttle.GetComponent<RectTransform>();
             RectTransform brakeRect = brake.GetComponent<RectTransform>();
             RectTransform clutchRect = clutch.GetComponent<RectTransform>();
-            layoutControls.arraySize = 18;
+            layoutControls.arraySize = 13;
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(0), "steering_wheel",
                 steeringArea, steeringAreaImage, new Vector2(180f, 180f), new Vector2(420f, 420f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(1), "throttle",
@@ -266,34 +266,24 @@ namespace HeavyHaulers.Editor
                 brakeRect, brake.GetComponent<Image>(), new Vector2(48f, 100f), new Vector2(180f, 420f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(3), "clutch",
                 clutchRect, clutch.GetComponent<Image>(), new Vector2(48f, 100f), new Vector2(180f, 420f));
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(4), "gear_up",
-                gearUp.GetComponent<RectTransform>(), gearUp.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(5), "gear_down",
-                gearDown.GetComponent<RectTransform>(), gearDown.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(6), "reverse",
-                reverse.GetComponent<RectTransform>(), reverse.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(7), "neutral",
-                neutral.GetComponent<RectTransform>(), neutral.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(8), "transmission_mode",
-                mode.GetComponent<RectTransform>(), mode.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(9), "dump_raise",
-                raise.GetComponent<RectTransform>(), raise.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(10), "dump_lower",
-                lower.GetComponent<RectTransform>(), lower.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(11), "parking_brake",
-                parking.GetComponent<RectTransform>(), parking.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(12), "camera_toggle",
-                cameraButton.GetComponent<RectTransform>(), cameraButton.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(13), "pause",
-                pauseButton.GetComponent<RectTransform>(), pauseButton.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(14), "navigation_minimap",
-                mapAnchor, null, new Vector2(120f, 120f), new Vector2(500f, 500f));
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(15), "horn",
-                horn.GetComponent<RectTransform>(), horn.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(16), "interface_toggle",
-                interfaceButton.GetComponent<RectTransform>(), interfaceButton.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(17), "dump_toggle",
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(4), "gear_gate",
+                gateRoot, null, new Vector2(240f, 180f), new Vector2(520f, 360f));
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(5), "dump_toggle",
                 dumpToggle.GetComponent<RectTransform>(), dumpToggle.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(6), "parking_brake",
+                parking.GetComponent<RectTransform>(), parking.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(7), "camera_toggle",
+                cameraButton.GetComponent<RectTransform>(), cameraButton.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(8), "pause",
+                pauseButton.GetComponent<RectTransform>(), pauseButton.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(9), "navigation_minimap",
+                mapAnchor, null, new Vector2(120f, 120f), new Vector2(500f, 500f));
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(10), "horn",
+                horn.GetComponent<RectTransform>(), horn.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(11), "interface_toggle",
+                interfaceButton.GetComponent<RectTransform>(), interfaceButton.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(12), "speed_dial",
+                dialRoot, dialArc, new Vector2(180f, 120f), new Vector2(420f, 320f));
             layoutData.ApplyModifiedPropertiesWithoutUndo();
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
