@@ -20,6 +20,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button realisticButton;
         [SerializeField] private Button economyButton;
         [SerializeField] private Image selectorDot;
+        [SerializeField] private DrivingHudGateTrackGraphic gateTracksGraphic;
         [SerializeField, Min(20f)] private float maximumSelectionDistance = 90f;
 
         private TruckVehicleController cachedVehicle;
@@ -77,6 +78,8 @@ namespace HeavyHaulers.Vehicle
                 gateRoot.SetActive(profile != null);
 
             bool showSelector = manual && hasPattern;
+            if (gateTracksGraphic != null)
+                gateTracksGraphic.SetTracks(showSelector && pattern != null ? pattern.gateTracks : null);
             if (selectorPositionsRoot != null)
                 selectorPositionsRoot.SetActive(showSelector && isShifting);
 
