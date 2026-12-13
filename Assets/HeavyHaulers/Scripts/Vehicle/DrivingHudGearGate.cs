@@ -15,6 +15,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private GameObject gateRoot;
         [SerializeField] private Button[] gearButtons;
         [SerializeField] private Button rangeButton;
+        [SerializeField] private Button reverseButton;
+        [SerializeField] private Button neutralButton;
         [SerializeField] private Text rangeLabel;
         [SerializeField] private Button realisticButton;
         [SerializeField] private Button economyButton;
@@ -39,6 +41,10 @@ namespace HeavyHaulers.Vehicle
             }
             if (rangeButton != null)
                 rangeButton.onClick.AddListener(CycleRange);
+            if (reverseButton != null)
+                reverseButton.onClick.AddListener(SelectReverse);
+            if (neutralButton != null)
+                neutralButton.onClick.AddListener(SelectNeutral);
             if (realisticButton != null)
                 realisticButton.onClick.AddListener(SelectRealistic);
             if (economyButton != null)
@@ -58,6 +64,8 @@ namespace HeavyHaulers.Vehicle
                 }
             }
             if (rangeButton != null) rangeButton.onClick.RemoveListener(CycleRange);
+            if (reverseButton != null) reverseButton.onClick.RemoveListener(SelectReverse);
+            if (neutralButton != null) neutralButton.onClick.RemoveListener(SelectNeutral);
             if (realisticButton != null) realisticButton.onClick.RemoveListener(SelectRealistic);
             if (economyButton != null) economyButton.onClick.RemoveListener(SelectEconomy);
         }
@@ -101,6 +109,16 @@ namespace HeavyHaulers.Vehicle
                     : string.Empty;
                 rangeLabel.gameObject.SetActive(manual && hasRanges);
             }
+            if (reverseButton != null)
+            {
+                reverseButton.gameObject.SetActive(manual && profile != null);
+                reverseButton.interactable = manual && vehicle != null && vehicle.SpeedKph <= 1f;
+            }
+            if (neutralButton != null)
+            {
+                neutralButton.gameObject.SetActive(manual && profile != null);
+                neutralButton.interactable = manual && vehicle != null;
+            }
 
             int count = profile == null ? 0 : Mathf.Clamp(profile.forwardGears, 0, gearButtons == null ? 0 : gearButtons.Length);
             for (int i = 0; gearButtons != null && i < gearButtons.Length; i++)
@@ -142,6 +160,20 @@ namespace HeavyHaulers.Vehicle
         {
             if (touchInput != null)
                 touchInput.SelectGear(gear);
+            Refresh();
+        }
+
+        private void SelectReverse()
+        {
+            if (touchInput != null)
+                touchInput.SelectReverse();
+            Refresh();
+        }
+
+        private void SelectNeutral()
+        {
+            if (touchInput != null)
+                touchInput.SelectNeutral();
             Refresh();
         }
 
