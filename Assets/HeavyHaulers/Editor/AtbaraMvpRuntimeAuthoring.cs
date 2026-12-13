@@ -35,6 +35,16 @@ namespace HeavyHaulers.Editor
 
         public static void BuildCurrentScene()
         {
+            GameObject manRuntimePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab");
+            if (manRuntimePrefab == null ||
+                manRuntimePrefab.GetComponent<TruckVehicleController>() == null ||
+                manRuntimePrefab.GetComponent<TruckWorkshopSystem>() == null)
+            {
+                TruckCandidateModelInstaller.InstallForReleaseBuild(BuildCurrentScene);
+                return;
+            }
+
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             EnsureFolder("Assets/HeavyHaulers/Generated");
             EnsureFolder(RootFolder);
