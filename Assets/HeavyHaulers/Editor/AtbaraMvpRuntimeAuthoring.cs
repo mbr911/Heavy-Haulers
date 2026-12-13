@@ -30,6 +30,7 @@ namespace HeavyHaulers.Editor
         private const string AsphaltGripPath = RootFolder + "/Materials/AtbaraWornAsphaltGrip.asset";
         private const string GarageOfferCatalogPath = RootFolder + "/AtbaraGarageOffers.asset";
         private const string TruckId = "daf-1600-f218";
+        private const string ManTruckId = "man-tgs-8x4-medium-height-tipper";
         private const string DeliverySiteId = "atbara-site-east-01";
         private const string SupplierSiteId = "atbara-quarry-west-01";
 
@@ -68,7 +69,7 @@ namespace HeavyHaulers.Editor
             CompanyContractBoard board = services.AddComponent<CompanyContractBoard>();
             CreateNavigationServices(services.transform);
 
-            GameObject spawnObject = new GameObject("DAF Starter Spawn");
+            GameObject spawnObject = new GameObject("MAN TGS 8x4 Starter Spawn");
             spawnObject.transform.SetParent(services.transform, false);
             spawnObject.transform.position = new Vector3(-20f, 1.15f, -30f);
             spawnObject.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -141,7 +142,7 @@ namespace HeavyHaulers.Editor
             SetBool(bootstrapData, "initializeOnStart", false);
             SetBool(bootstrapData, "createCareerWhenNoSaveExists", false);
             SetLong(bootstrapData, "startingFunds", 250000L);
-            SetString(bootstrapData, "starterTruckId", TruckId);
+            SetString(bootstrapData, "starterTruckId", ManTruckId);
             SetBool(bootstrapData, "initializeMaterialStockpiles", true);
             SetBool(bootstrapData, "spawnActiveTruck", true);
             bootstrapData.ApplyModifiedPropertiesWithoutUndo();
