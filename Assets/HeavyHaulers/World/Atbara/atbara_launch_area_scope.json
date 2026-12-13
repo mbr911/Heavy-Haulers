@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "area_id": "atbara_north_bank_mvp",
+  "display_name_ar": "عطبرة - الضفة الشمالية",
+  "display_name_en": "Atbara North Bank",
+  "approval": {
+    "status": "approved_concept_pending_georeferenced_boundary",
+    "approved_scope": "Atbara's urban area on the north bank of the River Nile, following the broad built-up footprint shown in the owner's satellite screenshot.",
+    "approved_by": "project_owner",
+    "southern_bank": "excluded_from_launch_scope_retained_for_future_expansion"
+  },
+  "geographic_definition": {
+    "geometry_type": "Polygon",
+    "coordinate_reference": "EPSG:4326",
+    "boundary_file": null,
+    "boundary_status": "pending_digitization_from_georeferenced_gis_sources",
+    "southern_limit": "River Nile north bank; exact shoreline polygon must be digitized from source GIS data.",
+    "northern_eastern_western_limits": "Trace the north-bank urban footprint and required approach roads from the source GIS data; do not infer coordinates from the unscaled screenshot."
+  },
+  "content_scope": {
+    "include": [
+      "north-bank urban fabric within the approved launch polygon",
+      "connected city streets and approach roads needed for gameplay",
+      "construction sites, quarries, material suppliers and delivery locations when present in source data"
+    ],
+    "exclude": [
+      "south-bank terrain and settlements from launch gameplay",
+      "features outside the approved launch polygon",
+      "non-road linear infrastructure such as power lines and railways from the drivable road network"
+    ]
+  },
+  "processing": {
+    "clip_vectors": false,
+    "clip_dem": false,
+    "allow_world_chunk_registration": false,
+    "allow_launch_map_activation": false,
+    "activation_gate": "requires_digitized_connected_polygon_and_owner_review"
+  },
+  "provenance": {
+    "visual_reference": "Owner-provided Google Maps satellite screenshot in the conversation.",
+    "source_data": "Published Atbara GIS conversion payload; OSM vectors and FABDEM terrain.",
+    "note": "The screenshot approves the conceptual north-bank scope only; it does not provide a map scale or georeferenced coordinates."
+  }
+}
