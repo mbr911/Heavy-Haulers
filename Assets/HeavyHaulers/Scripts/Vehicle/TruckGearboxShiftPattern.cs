@@ -117,6 +117,16 @@ namespace HeavyHaulers.Vehicle
                 }
                 if (position.gearNumber == 0)
                     hasNeutral = true;
+                if (position.rangeIndex >= 0 && (rangeLabels == null || position.rangeIndex >= rangeLabels.Length))
+                {
+                    reason = "A selector position references an undefined range state.";
+                    return false;
+                }
+                if (position.splitterIndex >= 0 && (splitterLabels == null || position.splitterIndex >= splitterLabels.Length))
+                {
+                    reason = "A selector position references an undefined splitter state.";
+                    return false;
+                }
             }
             if (!hasNeutral)
             {
@@ -129,10 +139,11 @@ namespace HeavyHaulers.Vehicle
                 reason = "The selector pattern has no valid lever tracks.";
                 return false;
             }
+            HashSet<string> trackIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < gateTracks.Length; i++)
             {
                 TruckGearboxGateTrack track = gateTracks[i];
-                if (track == null || string.IsNullOrWhiteSpace(track.trackId) ||
+                if (track == null || string.IsNullOrWhiteSpace(track.trackId) || !trackIds.Add(track.trackId) ||
                     track.normalizedWidth <= 0f ||
                     !IsNormalized(track.start) || !IsNormalized(track.end) ||
                     Vector2.SqrMagnitude(track.end - track.start) < 0.000001f)
@@ -144,6 +155,11 @@ namespace HeavyHaulers.Vehicle
 
             if (rangeControlMethod != TruckGearboxRangeControlMethod.None)
             {
+                if (selectorTopology != TruckGearboxSelectorTopology.MultiRangePattern)
+                {
+                    reason = "A range-controlled gearbox must use a multi-range selector definition.";
+                    return false;
+                }
                 if (rangeLabels == null || rangeLabels.Length < 2)
                 {
                     reason = "A range-controlled gearbox must define at least two range labels.";
