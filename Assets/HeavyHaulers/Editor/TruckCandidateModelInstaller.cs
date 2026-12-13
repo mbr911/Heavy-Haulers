@@ -482,12 +482,18 @@ namespace HeavyHaulers.Editor
                     dumpPivot = pivotObject.transform;
                 }
 
+                // Cache each tailgate before moving its bed out of the source model hierarchy.
+                // Once reparented under the shared dump pivot, it is no longer a child of the LOD root.
+                Transform[] lodTailgateParts = new Transform[modelInstances.Length];
+                lodTailgateParts[0] = FindManTailgatePivot(dumpBody);
+
                 // All LOD bed meshes must follow the same pivot or the box would snap when LOD changes.
                 for (int lod = 1; lod < modelInstances.Length; lod++)
                 {
                     Transform lodDumpBody = FindDumpBodyRoot(modelInstances[lod].transform);
                     if (lodDumpBody == null)
                         throw new InvalidOperationException("Dump-body root is missing from LOD" + lod + ".");
+                    lodTailgateParts[lod] = FindManTailgatePivot(lodDumpBody);
                     lodDumpBody.SetParent(dumpPivot, true);
                 }
 
@@ -508,7 +514,7 @@ namespace HeavyHaulers.Editor
                 }
 
                 Transform tailgatePivot = index == 1
-                    ? FindManTailgatePivot(modelInstance.transform)
+                    ? lodTailgateParts[0]
                     : null;
                 if (index == 1 && tailgatePivot == null)
                     throw new InvalidOperationException(
@@ -518,7 +524,7 @@ namespace HeavyHaulers.Editor
                 {
                     for (int lod = 1; lod < modelInstances.Length; lod++)
                     {
-                        Transform lodTailgate = FindManTailgatePivot(modelInstances[lod].transform);
+                        Transform lodTailgate = lodTailgateParts[lod];
                         if (lodTailgate == null)
                             throw new InvalidOperationException("The top-hung tailgate assembly is missing from LOD" + lod + ".");
                         lodTailgate.SetParent(tailgatePivot, true);
