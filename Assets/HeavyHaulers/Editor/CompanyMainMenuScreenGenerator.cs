@@ -110,7 +110,7 @@ namespace HeavyHaulers.Editor
             SerializedProperty startingFunds = serialized.FindProperty("startingFunds");
             if (startingFunds != null) startingFunds.longValue = 250000L;
             SerializedProperty starterTruckId = serialized.FindProperty("starterTruckId");
-            if (starterTruckId != null) starterTruckId.stringValue = "daf-1600-f218";
+            if (starterTruckId != null) starterTruckId.stringValue = "man-tgs-8x4-medium-height-tipper";
             SerializedProperty hubSceneName = serialized.FindProperty("hubSceneName");
             if (hubSceneName != null) hubSceneName.stringValue = string.Empty;
             serialized.ApplyModifiedPropertiesWithoutUndo();
