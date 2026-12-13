@@ -149,9 +149,9 @@ namespace HeavyHaulers.Vehicle
             if (transmissionModeButton != null)
                 transmissionModeButton.interactable = vehicle.SpeedKph <= 1f;
             if (gearUpButton != null)
-                gearUpButton.interactable = !vehicle.IsEasyMode;
+                gearUpButton.interactable = !vehicle.IsEasyMode && vehicle.HasVerifiedManualOverride;
             if (gearDownButton != null)
-                gearDownButton.interactable = !vehicle.IsEasyMode;
+                gearDownButton.interactable = !vehicle.IsEasyMode && vehicle.HasVerifiedManualOverride;
         }
 
         public void ApplySteering(float value)
@@ -212,7 +212,7 @@ namespace HeavyHaulers.Vehicle
 
         public bool ShiftUp()
         {
-            if (vehicle == null || vehicle.Profile == null)
+            if (vehicle == null || vehicle.Profile == null || vehicle.IsEasyMode || !vehicle.HasVerifiedManualOverride)
                 return false;
 
             int target = vehicle.CurrentGear < 1
@@ -225,7 +225,7 @@ namespace HeavyHaulers.Vehicle
 
         public bool ShiftDown()
         {
-            if (vehicle == null)
+            if (vehicle == null || vehicle.IsEasyMode || !vehicle.HasVerifiedManualOverride)
                 return false;
 
             int target = vehicle.CurrentGear > 1 ? vehicle.CurrentGear - 1 : 0;
