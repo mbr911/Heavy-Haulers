@@ -34,6 +34,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private int currentGear = 1;
         [FormerlySerializedAs("automaticTransmission")]
         [SerializeField] private bool easyModeEnabled = true;
+        [SerializeField] private bool installedGearboxRequiresClutch = true;
         [SerializeField] private EasyDriveProfile easyDriveProfile = EasyDriveProfile.Economy;
         [SerializeField, Range(0f, 1f)] private float clutchInput;
         [SerializeField, Range(0.5f, 0.98f)] private float automaticUpshiftRpmFraction = 0.84f;
@@ -122,6 +123,7 @@ namespace HeavyHaulers.Vehicle
         public int CurrentGear => currentGear;
         public TruckDrivingMode DrivingMode => easyModeEnabled ? TruckDrivingMode.Easy : TruckDrivingMode.Realistic;
         public bool IsEasyMode => easyModeEnabled;
+        public bool RequiresClutchInput => installedGearboxRequiresClutch;
         public EasyDriveProfile CurrentEasyDriveProfile => easyDriveProfile;
         [System.Obsolete("Use IsEasyMode. The selected mode does not change the physical gearbox type.")]
         public bool IsAutomaticTransmission => easyModeEnabled;
@@ -698,16 +700,18 @@ namespace HeavyHaulers.Vehicle
                 shiftTimer = Mathf.Max(0f, shiftTimer - Time.fixedDeltaTime);
 
             UpdateEngineModel();
-            UpdateAutomaticTransmission();
+            UpdateEasyTransmission();
             if (powertrainConditionSystem != null)
             {
                 bool drivelineCanLoadClutch = currentGear != 0 && shiftTimer <= 0f;
-                float clutchEngagement = easyModeEnabled ? 1f : 1f - clutchInput;
+                float clutchEngagement = !installedGearboxRequiresClutch || easyModeEnabled ? 1f : 1f - clutchInput;
                 float thermalClutchEngagement = !drivelineCanLoadClutch
                     ? 0f
-                    : easyModeEnabled
-                        ? Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(SpeedKph / 8f))
-                        : clutchEngagement;
+                    : !installedGearboxRequiresClutch
+                        ? 1f
+                        : easyModeEnabled
+                            ? Mathf.Lerp(0.25f, 1f, Mathf.Clamp01(SpeedKph / 8f))
+                            : clutchEngagement;
                 float drivelineInputRpm = drivelineCanLoadClutch ? GetCoupledEngineRpm() : engineRpm;
                 powertrainConditionSystem.Simulate(
                     GetRequestedEnginePowerKw(), engineRpm, throttle, thermalClutchEngagement,
@@ -887,7 +891,18 @@ namespace HeavyHaulers.Vehicle
         public void SetHandbrake(bool enabled) => handbrake = enabled;
 
         public void SetClutch(float clutchPedalInput) =>
-            clutchInput = IsFinite(clutchPedalInput) ? Mathf.Clamp01(clutchPedalInput) : 0f;
+            clutchInput = installedGearboxRequiresClutch && IsFinite(clutchPedalInput)
+                ? Mathf.Clamp01(clutchPedalInput)
+                : 0f;
+
+        public bool ConfigureInstalledGearboxClutch(bool requiresClutch)
+        {
+            if (SpeedKph >= 0.1f)
+                return false;
+            installedGearboxRequiresClutch = requiresClutch;
+            clutchInput = 0f;
+            return true;
+        }
 
         public bool SetDrivingMode(TruckDrivingMode mode)
         {
@@ -1004,7 +1019,7 @@ namespace HeavyHaulers.Vehicle
             // Re-selecting the active gear must not restart the shift timer.
             if (gear == currentGear)
                 return true;
-            if (!easyModeEnabled && clutchInput < 0.5f)
+            if (installedGearboxRequiresClutch && !easyModeEnabled && clutchInput < 0.5f)
                 return false;
 
             currentGear = gear;
@@ -1274,7 +1289,7 @@ namespace HeavyHaulers.Vehicle
             float freeRevTarget = Mathf.Lerp(idle, profile.peakTorqueRpm, throttle);
             float clutchSlip = currentGear == 0 || shiftTimer > 0f
                 ? 1f
-                : easyModeEnabled
+                : !installedGearboxRequiresClutch || easyModeEnabled
                     ? Mathf.Clamp01(1f - SpeedKph / 8f)
                     : clutchInput;
             float targetRpm = Mathf.Lerp(Mathf.Clamp(coupledRpm, idle, redline), freeRevTarget, clutchSlip);
@@ -1284,7 +1299,7 @@ namespace HeavyHaulers.Vehicle
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
-        private void UpdateAutomaticTransmission()
+        private void UpdateEasyTransmission()
         {
             if (IsDumpBodyGearLocked)
             {
@@ -1400,7 +1415,7 @@ namespace HeavyHaulers.Vehicle
             float engineTorque = throttle > 0.001f
                 ? (revLimiterActive ? 0f : EvaluateEngineTorque())
                 : Mathf.Min(engineBrakingTorqueNm * workshopEngineBrakeMultiplier, engineRpm * 0.08f);
-            float clutchEngagement = easyModeEnabled ? 1f : 1f - clutchInput;
+            float clutchEngagement = !installedGearboxRequiresClutch || easyModeEnabled ? 1f : 1f - clutchInput;
             if (powertrainConditionSystem != null && throttle > 0.001f)
             {
                 engineTorque *= powertrainConditionSystem.EngineTorqueAvailability *
