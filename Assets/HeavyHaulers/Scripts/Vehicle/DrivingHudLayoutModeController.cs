@@ -14,9 +14,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button toggleButton;
         [SerializeField] private Text speedText;
         [SerializeField] private Text rpmText;
-        [SerializeField] private Vector2 fullSize = new Vector2(340f, 270f);
+        [SerializeField] private Vector2 fullSize = new Vector2(340f, 250f);
         [SerializeField] private Vector2 compactSize = new Vector2(220f, 110f);
-        [SerializeField] private Vector2 fullAnchor = new Vector2(0.5f, 0.08f);
+        [SerializeField] private Vector2 fullAnchor = new Vector2(0.5f, 0.04f);
         [SerializeField] private Vector2 compactAnchor = new Vector2(0.08f, 0.88f);
 
         private bool compact;
@@ -57,7 +57,7 @@ namespace HeavyHaulers.Vehicle
 
             Text label = toggleButton == null ? null : toggleButton.GetComponentInChildren<Text>();
             if (label != null)
-                label.text = compact ? "HUD +" : "HUD −";
+                label.text = compact ? "◧" : "◫";
         }
     }
 }
