@@ -1571,7 +1571,7 @@ namespace HeavyHaulers.Vehicle
                 float serviceTorque;
                 if (airBrakeSystem != null)
                 {
-                    // Chamber pressure, actuator area, slack-adjuster/cam gain, lining friction and drum radius determine torque.
+                    // Pneumatic chamber pressure and the configured disc/drum foundation geometry determine wheel torque.
                     serviceTorque = airBrakeSystem.GetWheelBrakeTorqueNm(frontCircuit);
                 }
                 else if (hydraulicBrakeSystem != null)
