@@ -129,6 +129,8 @@ namespace HeavyHaulers.Vehicle
         public TruckGearboxShiftPatternDefinition ActiveGearboxShiftPattern => installedGearboxShiftPattern;
         public bool HasVerifiedGearboxShiftPattern => installedGearboxShiftPattern != null &&
             installedGearboxShiftPattern.TryValidateForRuntime(out _);
+        public bool HasVerifiedManualOverride => HasVerifiedGearboxShiftPattern &&
+            installedGearboxShiftPattern.supportsManualOverride;
         [System.Obsolete("Use IsEasyMode. The selected mode does not change the physical gearbox type.")]
         public bool IsAutomaticTransmission => easyModeEnabled;
         public bool IsHandbrakeApplied => handbrake;
