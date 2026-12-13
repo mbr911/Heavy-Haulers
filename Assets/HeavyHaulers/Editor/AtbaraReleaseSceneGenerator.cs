@@ -77,10 +77,16 @@ namespace HeavyHaulers.Editor
                 CreateRoadNetwork(manifest, terrain);
                 CreateBuildingMasses(manifest, terrain);
                 CreateEnvironment();
-                CreateReleaseCamera();
+                Vector3 cityOffset = AtbaraCityOffset(manifest);
+                CreateReleaseCamera(cityOffset);
 
                 AtbaraMvpRuntimeAuthoring.BuildCurrentScene(() =>
                 {
+                    GameObject runtimeServices = GameObject.Find("Atbara MVP Career Services");
+                    if (runtimeServices == null) throw new InvalidOperationException("MAN career services were not authored in the Atbara scene.");
+                    runtimeServices.transform.position = cityOffset;
+                    GameObject cityMarker = new GameObject("Atbara City Centre - OSM place node");
+                    cityMarker.transform.position = cityOffset;
                     GenerateCareerScreens();
                     RegisterScene();
                     EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
@@ -553,7 +559,19 @@ namespace HeavyHaulers.Editor
             RenderSettings.ambientLight = new Color(0.62f, 0.58f, 0.50f);
         }
 
-        private static void CreateReleaseCamera()
+        private static Vector3 AtbaraCityOffset(Manifest manifest)
+        {
+            const double atbaraLatitude = 17.690719d;
+            const double atbaraLongitude = 33.98073d;
+            if (!WorldGeographicProjection.TryProjectUtm(manifest.origin.latitude, manifest.origin.longitude, 36, true,
+                out double originE, out double originN) ||
+                !WorldGeographicProjection.TryProjectUtm(atbaraLatitude, atbaraLongitude, 36, true,
+                out double cityE, out double cityN))
+                throw new InvalidOperationException("The OSM Atbara city-centre point could not be projected.");
+            return new Vector3((float)(cityE - originE), 0f, (float)(cityN - originN));
+        }
+
+        private static void CreateReleaseCamera(Vector3 cityOffset)
         {
             GameObject cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
@@ -561,7 +579,7 @@ namespace HeavyHaulers.Editor
             camera.fieldOfView = 58f;
             camera.nearClipPlane = 0.3f;
             camera.farClipPlane = 80000f;
-            cameraObject.transform.position = new Vector3(0f, 650f, -950f);
+            cameraObject.transform.position = cityOffset + new Vector3(0f, 650f, -950f);
             cameraObject.transform.rotation = Quaternion.Euler(28f, 0f, 0f);
             cameraObject.AddComponent<AudioListener>();
         }
