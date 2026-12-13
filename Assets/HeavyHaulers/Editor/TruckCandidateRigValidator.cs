@@ -57,7 +57,7 @@ namespace HeavyHaulers.Editor
                     if (i == 1 && marker != null && marker.FactoryReferenceId != "man-tgs-8x4-medium-height-tipper-uk-2022")
                         issues.Add("MAN TGS 8×4 is missing its factory reference link.");
                     if (i == 0 && marker != null && !string.IsNullOrWhiteSpace(marker.FactoryReferenceId))
-                        issues.Add("Tevy must not inherit Vinish MAN reference metadata.");
+                        issues.Add("Tevy must not inherit MAN TGS 8×4 reference metadata.");
                     Transform cabSteeringWheel = prefab.GetComponentsInChildren<Transform>(true)
                         .FirstOrDefault(transform => string.Equals(
                             transform.name, "Steering_Wheel", StringComparison.OrdinalIgnoreCase));
@@ -222,47 +222,47 @@ namespace HeavyHaulers.Editor
                                     issues.Add("A Tevy hoist ram rod is not attached to the dump-body pivot.");
                             }
                             if (prefab.GetComponents<TruckProceduralHydraulicActuator>().Length != 0)
-                                issues.Add("Tevy should use its supplied hydraulic meshes, not the procedural Vinish ram.");
+                                issues.Add("Tevy should use its supplied hydraulic meshes, not the procedural MAN TGS 8×4 ram.");
                         }
                         else
                         {
                             if (rig.IsArticulated || rig.ArticulationPivot != null)
-                                issues.Add("Vinish should use conventional wheel steering, not frame articulation.");
+                                issues.Add("MAN TGS 8×4 should use conventional wheel steering, not frame articulation.");
                             if (rig.AxleGroups != null && rig.AxleGroups.Length == 4)
                             {
                                 if (!rig.AxleGroups[0].steeringCandidate || !rig.AxleGroups[1].steeringCandidate ||
                                     rig.AxleGroups[2].steeringCandidate || rig.AxleGroups[3].steeringCandidate)
-                                    issues.Add("Vinish steering axle hints do not match the first two axles.");
+                                    issues.Add("MAN TGS 8×4 steering axle hints do not match the first two axles.");
                                 if (rig.AxleGroups[0].driveCandidate || rig.AxleGroups[1].driveCandidate ||
                                     !rig.AxleGroups[2].driveCandidate || !rig.AxleGroups[3].driveCandidate)
-                                    issues.Add("Vinish drive axle hints do not match the rear tandem.");
+                                    issues.Add("MAN TGS 8×4 drive axle hints do not match the rear tandem.");
                             }
                             TruckTipperTailgateController tailgateController =
                                 prefab.GetComponent<TruckTipperTailgateController>();
                             if (tailgateController == null || tailgateController.DumpBody != prefab.GetComponent<TruckDumpBodyController>() ||
                                 tailgateController.TailgatePivot == null)
-                                issues.Add("Vinish top-hinged tailgate controller is missing or has incomplete references.");
+                                issues.Add("MAN TGS 8×4 top-hinged tailgate controller is missing or has incomplete references.");
                             else if (!tailgateController.TailgatePivot.IsChildOf(rig.DumpBodyPivot))
-                                issues.Add("Vinish tailgate pivot is not attached to the moving dump body.");
+                                issues.Add("MAN TGS 8×4 tailgate pivot is not attached to the moving dump body.");
                             if (prefab.GetComponents<TruckHydraulicActuatorVisual>().Length != 0)
-                                issues.Add("Vinish should not reference non-existent source hydraulic meshes.");
+                                issues.Add("MAN TGS 8×4 should not reference non-existent source hydraulic meshes.");
                             TruckProceduralHydraulicActuator[] proceduralActuators =
                                 prefab.GetComponents<TruckProceduralHydraulicActuator>();
                             if (proceduralActuators.Length != 1)
-                                issues.Add("Vinish must have one generated front hydraulic ram visual.");
+                                issues.Add("MAN TGS 8×4 must have one generated front hydraulic ram visual.");
                             foreach (TruckProceduralHydraulicActuator actuator in proceduralActuators)
                             {
                                 if (actuator.BaseAnchor == null || actuator.RodAnchor == null ||
                                     actuator.BarrelVisual == null || actuator.RodVisual == null)
                                 {
-                                    issues.Add("Vinish generated front ram has missing anchor or visual references.");
+                                    issues.Add("MAN TGS 8×4 generated front ram has missing anchor or visual references.");
                                     continue;
                                 }
                                 if (actuator.BaseAnchor.parent == null ||
                                     !string.Equals(actuator.BaseAnchor.parent.name, "Body", StringComparison.OrdinalIgnoreCase))
-                                    issues.Add("Vinish front ram base anchor is not attached to the chassis Body.");
+                                    issues.Add("MAN TGS 8×4 front ram base anchor is not attached to the chassis Body.");
                                 if (!actuator.RodAnchor.IsChildOf(rig.DumpBodyPivot))
-                                    issues.Add("Vinish front ram rod anchor is not attached to the moving dump body.");
+                                    issues.Add("MAN TGS 8×4 front ram rod anchor is not attached to the moving dump body.");
                             }
 
                             if (rig.DumpBodyPivot != null && rig.AxleGroups != null &&
@@ -276,23 +276,23 @@ namespace HeavyHaulers.Editor
                                      rig.AxleGroups[3].wheelMeshes[1].position) * 0.5f;
                                 float hingeOffset = Mathf.Abs(rig.DumpBodyPivot.position.z - rearAxleCenter.z);
                                 if (hingeOffset > 0.05f)
-                                    issues.Add("Vinish dump-body hinge is not aligned with the rear axle centreline (" +
+                                    issues.Add("MAN TGS 8×4 dump-body hinge is not aligned with the rear axle centreline (" +
                                         hingeOffset.ToString("F3") + " m offset).");
 
                                 Transform bedRoot = marker == null || marker.DumpBodyMeshes.Length == 0
                                     ? null : marker.DumpBodyMeshes[0];
                                 if (bedRoot == null)
-                                    issues.Add("Vinish bed root is missing for front-lift direction validation.");
+                                    issues.Add("MAN TGS 8×4 bed root is missing for front-lift direction validation.");
                                 else
                                 {
                                     Bounds bedBounds = GetRendererBounds(bedRoot);
                                     if (bedBounds.max.z <= rig.DumpBodyPivot.position.z + 0.5f)
-                                        issues.Add("Vinish dump body has no forward section ahead of its rear hinge to lift.");
+                                        issues.Add("MAN TGS 8×4 dump body has no forward section ahead of its rear hinge to lift.");
                                 }
                             }
                             else
                             {
-                                issues.Add("Vinish rear axle references are unavailable for dump-body hinge validation.");
+                                issues.Add("MAN TGS 8×4 rear axle references are unavailable for dump-body hinge validation.");
                             }
                         }
 
@@ -360,7 +360,7 @@ namespace HeavyHaulers.Editor
                     report.AppendLine("- Procedural hydraulic actuator controllers: " + prefab.GetComponents<TruckProceduralHydraulicActuator>().Length);
                     report.AppendLine("- Articulated steering controller: " + (prefab.GetComponent<TruckArticulatedSteeringController>() != null));
                     report.AppendLine("- Tailgate controller: " + (prefab.GetComponent<TruckTipperTailgateController>() != null));
-                    report.AppendLine("- Vinish cab camera anchor: " + (i == 1
+                    report.AppendLine("- MAN TGS 8×4 cab camera anchor: " + (i == 1
                         ? (cabSteeringWheel == null ? "missing" : "Steering_Wheel transform found; eye offset requires visual calibration")
                         : "not applicable"));
                     report.AppendLine("- Dump-body lift axis: " + (prefab.GetComponent<TruckDumpBodyController>() == null
@@ -373,9 +373,9 @@ namespace HeavyHaulers.Editor
                     {
                         Vector3 rearCenter = (rig.AxleGroups[3].wheelMeshes[0].position +
                                               rig.AxleGroups[3].wheelMeshes[1].position) * 0.5f;
-                        report.AppendLine("- Vinish rear axle / dump hinge longitudinal offset: " +
+                        report.AppendLine("- MAN TGS 8×4 rear axle / dump hinge longitudinal offset: " +
                             Mathf.Abs(rig.DumpBodyPivot.position.z - rearCenter.z).ToString("F3") + " m");
-                        report.AppendLine("- Vinish front lift direction: +Z front rotates upward around -X.");
+                        report.AppendLine("- MAN TGS 8×4 front lift direction: +Z front rotates upward around -X.");
                     }
                     if (hydraulicCount == 0)
                         report.AppendLine("- Note: no separate named hydraulic actuator mesh or generated ram anchors were found.");
