@@ -22,9 +22,9 @@ namespace HeavyHaulers.Editor
             new DownloadItem("dump-truck-v1-lod0.fbx", "Tevy/Models/dump-truck-v1-lod0.fbx"),
             new DownloadItem("dump-truck-v1-lod0_LOD1.fbx", "Tevy/Models/dump-truck-v1-lod0_LOD1.fbx"),
             new DownloadItem("dump-truck-v1-lod0_LOD2.fbx", "Tevy/Models/dump-truck-v1-lod0_LOD2.fbx"),
-            new DownloadItem("tipper-truck.fbx", "Vinish/Models/tipper-truck.fbx"),
-            new DownloadItem("tipper-truck_LOD1.fbx", "Vinish/Models/tipper-truck_LOD1.fbx"),
-            new DownloadItem("tipper-truck_LOD2.fbx", "Vinish/Models/tipper-truck_LOD2.fbx"),
+            new DownloadItem("tipper-truck.fbx", "MAN_TGS_8x4/Models/tipper-truck.fbx"),
+            new DownloadItem("tipper-truck_LOD1.fbx", "MAN_TGS_8x4/Models/tipper-truck_LOD1.fbx"),
+            new DownloadItem("tipper-truck_LOD2.fbx", "MAN_TGS_8x4/Models/tipper-truck_LOD2.fbx"),
             new DownloadItem("conversion-report.json", "Shared/conversion-report.json"),
             new DownloadItem("model-manifest.json", "Shared/model-manifest.json"),
             new DownloadItem("SHA256SUMS.txt", "Shared/SHA256SUMS.txt")
@@ -53,9 +53,9 @@ namespace HeavyHaulers.Editor
             },
             new[]
             {
-                Root + "/Vinish/Models/tipper-truck.fbx",
-                Root + "/Vinish/Models/tipper-truck_LOD1.fbx",
-                Root + "/Vinish/Models/tipper-truck_LOD2.fbx"
+                Root + "/MAN_TGS_8x4/Models/tipper-truck.fbx",
+                Root + "/MAN_TGS_8x4/Models/tipper-truck_LOD1.fbx",
+                Root + "/MAN_TGS_8x4/Models/tipper-truck_LOD2.fbx"
             }
         };
         private static readonly string[] PrefabPaths =
@@ -70,7 +70,7 @@ namespace HeavyHaulers.Editor
         private bool downloading;
         private string status = "Package not installed.";
 
-        [MenuItem("Heavy Haulers/Assets/Install Tevy and Vinish Candidates")]
+        [MenuItem("Heavy Haulers/Assets/Install MAN TGS 8x4 Truck")]
         private static void Open()
         {
             GetWindow<TruckCandidateModelInstaller>("Truck Candidates");
@@ -81,7 +81,7 @@ namespace HeavyHaulers.Editor
             EditorGUILayout.LabelField("External truck candidate installer", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Uses the checked-in package when available, or downloads the six FBX LOD files and geometry manifest from the permanent v6 release. It verifies SHA-256 before import. " +
-                "It creates three-level LOD prefabs, disabled wheel anchors, Tevy articulated steering/hydraulic visuals, Vinish tailgate/procedural ram controls and shared moving-part pivots. Vinish is linked to a MAN TGS 8x4 research reference only; the generic mesh is not identified as a MAN and no MAN values are applied to runtime physics. Candidates remain outside the approved launch fleet.",
+                "It creates three-level LOD prefabs, disabled wheel anchors, Tevy articulated steering/hydraulic visuals, MAN TGS 8×4 tailgate/procedural ram controls and shared moving-part pivots. MAN TGS 8×4 uses the selected 2022 factory reference build. Candidates remain outside the approved launch fleet.",
                 MessageType.Info);
             EditorGUILayout.LabelField("Status", status);
             using (new EditorGUI.DisabledScope(downloading))
@@ -183,7 +183,7 @@ namespace HeavyHaulers.Editor
                 }
 
                 ConfigureCandidateTextures(Root + "/Tevy");
-                ConfigureCandidateTextures(Root + "/Vinish");
+                ConfigureCandidateTextures(Root + "/MAN_TGS_8x4");
                 WriteInstallNotes();
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
@@ -394,7 +394,7 @@ namespace HeavyHaulers.Editor
                 }
                 else
                 {
-                    // The Vinish bed must hinge over the rear axle, not at the rear-most mesh corner.
+                    // The MAN TGS 8×4 bed must hinge over the rear axle, not at the rear-most mesh corner.
                     // Keep the pivot at the bed underside height and align its longitudinal position to the rear axle.
                     Vector3 hingePosition = new Vector3(
                         rearAxleCenter.x,
@@ -441,7 +441,7 @@ namespace HeavyHaulers.Editor
                     ? FindNamedTransform(modelInstance.transform, "Tailgate")
                     : null;
                 if (index == 1 && tailgatePivot == null)
-                    throw new InvalidOperationException("The Vinish top-hinged tailgate pivot was not found.");
+                    throw new InvalidOperationException("The MAN TGS 8×4 top-hinged tailgate pivot was not found.");
                 if (index == 1)
                 {
                     for (int lod = 1; lod < modelInstances.Length; lod++)
@@ -456,7 +456,7 @@ namespace HeavyHaulers.Editor
                 List<Transform> hydraulics = FindNamedParts(modelInstance.transform, false);
                 List<Transform> steering = FindNamedParts(modelInstance.transform, true);
                 if (index == 1)
-                    CreateVinishProceduralHydraulicActuator(root, modelInstance.transform, dumpPivot, dumpBodyBounds, hydraulics);
+                    CreateManTgsProceduralHydraulicActuator(root, modelInstance.transform, dumpPivot, dumpBodyBounds, hydraulics);
                 Dictionary<Transform, WheelCollider> collidersByWheel = new Dictionary<Transform, WheelCollider>();
                 float radiusTotal = 0f;
 
@@ -762,7 +762,7 @@ namespace HeavyHaulers.Editor
             return null;
         }
 
-        private static void CreateVinishProceduralHydraulicActuator(
+        private static void CreateManTgsProceduralHydraulicActuator(
             GameObject prefabRoot, Transform modelRoot, Transform dumpPivot, Bounds bedBounds, List<Transform> hydraulicParts)
         {
             Transform chassis = FindNamedTransform(modelRoot, "Body");
@@ -978,9 +978,9 @@ namespace HeavyHaulers.Editor
             notes.AppendLine("## Remaining work");
             notes.AppendLine("- Confirm imported scale, orientation, LOD transitions and texture appearance in Unity.");
             notes.AppendLine("- Confirm wheel collider centres/radii and the generated axle groups against the imported geometry.");
-            notes.AppendLine("- Confirm the Tevy source bed pivot and calibrate the estimated Vinish rear-bottom dump-body pivot; connect hydraulic actuation geometry.");
-            notes.AppendLine("- Vinish has a research-only MAN TGS 8x4 reference link; compare actual Unity axle-centre geometry against the Medium Height and Normal Height factory builds without reshaping the mesh.");
-            notes.AppendLine("- Do not treat the generic Vinish mesh as a MAN identity or copy MAN engine, gearbox, mass, payload or axle ratings into runtime physics.");
+            notes.AppendLine("- Confirm the Tevy source bed pivot and calibrate the estimated MAN TGS 8×4 rear-bottom dump-body pivot; connect hydraulic actuation geometry.");
+            notes.AppendLine("- MAN TGS 8×4 is linked to the selected Medium Height factory reference. Unity axle-centre geometry must be checked against that build.");
+            notes.AppendLine("- Use the MAN factory data only for the selected build. Do not copy variant-dependent mass, payload or component data into runtime until the prefab setup applies the matching configuration.");
             notes.AppendLine("- Select a game-approved reference configuration and build dedicated physics profiles only after geometry, mass, payload, brake, suspension and PTO/hydraulic inputs are established.");
             notes.AppendLine("- Keep both candidates outside the approved launch fleet until their vehicle specifications and handling are approved.");
             notes.AppendLine();
