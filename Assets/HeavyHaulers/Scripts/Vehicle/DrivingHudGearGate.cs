@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -19,16 +20,21 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button economyButton;
 
         private TruckVehicleController cachedVehicle;
+        private UnityAction[] gearActions;
 
         private void Awake()
         {
             if (gearButtons != null)
             {
+                gearActions = new UnityAction[gearButtons.Length];
                 for (int i = 0; i < gearButtons.Length; i++)
                 {
                     int gear = i + 1;
                     if (gearButtons[i] != null)
-                        gearButtons[i].onClick.AddListener(() => SelectGear(gear));
+                    {
+                        gearActions[i] = () => SelectGear(gear);
+                        gearButtons[i].onClick.AddListener(gearActions[i]);
+                    }
                 }
             }
             if (rangeButton != null)
@@ -46,9 +52,9 @@ namespace HeavyHaulers.Vehicle
             {
                 for (int i = 0; i < gearButtons.Length; i++)
                 {
-                    int gear = i + 1;
-                    if (gearButtons[i] != null)
-                        gearButtons[i].onClick.RemoveListener(() => SelectGear(gear));
+                    if (gearButtons[i] != null && gearActions != null && i < gearActions.Length &&
+                        gearActions[i] != null)
+                        gearButtons[i].onClick.RemoveListener(gearActions[i]);
                 }
             }
             if (rangeButton != null) rangeButton.onClick.RemoveListener(CycleRange);
