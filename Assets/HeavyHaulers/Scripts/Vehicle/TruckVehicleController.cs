@@ -952,6 +952,8 @@ namespace HeavyHaulers.Vehicle
                 return false;
             if (selectedGearboxSplitterIndex == splitterIndex)
                 return true;
+            if (currentGear > 0 && installedGearboxRequiresClutch && !easyModeEnabled && clutchInput < 0.5f)
+                return false;
 
             int previousSplitter = selectedGearboxSplitterIndex;
             selectedGearboxSplitterIndex = splitterIndex;
