@@ -24,6 +24,8 @@ namespace HeavyHaulers.Vehicle
         private TruckVehicleController boundVehicle;
         private bool hasBoundVehicle;
 
+        public TruckVehicleController ActiveVehicle => boundVehicle;
+
         private void OnEnable()
         {
             if (garageSpawnService == null)
