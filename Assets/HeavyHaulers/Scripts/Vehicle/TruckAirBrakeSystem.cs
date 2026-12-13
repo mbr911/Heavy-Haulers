@@ -44,7 +44,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0f)] private float frontCircuitLeakLitresPerMinute;
         [SerializeField, Min(0f)] private float rearCircuitLeakLitresPerMinute;
 
-        [Header("Foundation drum brake geometry - calibrate per axle")]
+        [Header("Foundation brake geometry - configure drum or disc per axle")]
         [SerializeField, Min(0.0001f)] private float frontChamberEffectiveAreaSquareMetres = 0.008f;
         [SerializeField, Min(0.0001f)] private float rearChamberEffectiveAreaSquareMetres = 0.009f;
         [SerializeField, Min(0.01f)] private float frontSlackAdjusterLengthMetres = 0.17f;
