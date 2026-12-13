@@ -267,12 +267,14 @@ namespace HeavyHaulers.Editor
             importer.importAnimation = false;
             importer.importCameras = false;
             importer.importLights = false;
-            importer.importMaterials = importMaterials;
-            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.materialImportMode = importMaterials
+                ? ModelImporterMaterialImportMode.ImportStandard
+                : ModelImporterMaterialImportMode.None;
             importer.materialLocation = ModelImporterMaterialLocation.External;
             importer.materialName = ModelImporterMaterialName.BasedOnMaterialName;
             importer.meshCompression = ModelImporterMeshCompression.Medium;
-            importer.optimizeMesh = true;
+            importer.optimizeMeshPolygons = true;
+            importer.optimizeMeshVertices = true;
             importer.importNormals = ModelImporterNormals.Import;
             importer.importTangents = ModelImporterTangents.Import;
             importer.SaveAndReimport();
