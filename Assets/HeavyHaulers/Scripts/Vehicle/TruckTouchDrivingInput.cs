@@ -145,9 +145,13 @@ namespace HeavyHaulers.Vehicle
             if (gearStatusText != null)
                 gearStatusText.text = FormatGear(vehicle.CurrentGear);
             if (transmissionModeText != null)
-                PlayerTextLocalization.Set(transmissionModeText, vehicle.IsAutomaticTransmission ? "AUTO" : "MANUAL");
+                PlayerTextLocalization.Set(transmissionModeText, vehicle.IsEasyMode ? "EASY" : "REALISTIC");
             if (transmissionModeButton != null)
                 transmissionModeButton.interactable = vehicle.SpeedKph <= 1f;
+            if (gearUpButton != null)
+                gearUpButton.interactable = !vehicle.IsEasyMode;
+            if (gearDownButton != null)
+                gearDownButton.interactable = !vehicle.IsEasyMode;
         }
 
         public void ApplySteering(float value)
@@ -230,6 +234,15 @@ namespace HeavyHaulers.Vehicle
             return shifted;
         }
 
+        public bool SelectForward()
+        {
+            if (vehicle == null)
+                return false;
+            bool selected = vehicle.CurrentGear > 0 || vehicle.TrySetGear(1);
+            RefreshFeedback();
+            return selected;
+        }
+
         public bool SelectReverse()
         {
             bool shifted = vehicle != null && vehicle.TrySetGear(-1);
@@ -249,7 +262,7 @@ namespace HeavyHaulers.Vehicle
             if (vehicle == null || vehicle.SpeedKph > 1f)
                 return false;
 
-            vehicle.SetTransmissionMode(!vehicle.IsAutomaticTransmission);
+            vehicle.SetDrivingMode(vehicle.IsEasyMode ? TruckDrivingMode.Realistic : TruckDrivingMode.Easy);
             RefreshFeedback();
             return true;
         }
@@ -266,7 +279,7 @@ namespace HeavyHaulers.Vehicle
             if (gearStatusText != null)
                 gearStatusText.text = FormatGear(vehicle.CurrentGear);
             if (transmissionModeText != null)
-                PlayerTextLocalization.Set(transmissionModeText, vehicle.IsAutomaticTransmission ? "AUTO" : "MANUAL");
+                PlayerTextLocalization.Set(transmissionModeText, vehicle.IsEasyMode ? "EASY" : "REALISTIC");
         }
 
         private static string FormatGear(int gear)
