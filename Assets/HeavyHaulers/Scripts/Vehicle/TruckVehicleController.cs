@@ -37,6 +37,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private bool installedGearboxRequiresClutch = true;
         [SerializeField] private EasyDriveProfile easyDriveProfile = EasyDriveProfile.Economy;
         private TruckGearboxShiftPatternDefinition installedGearboxShiftPattern;
+        private int selectedGearboxRangeIndex;
         [SerializeField, Range(0f, 1f)] private float clutchInput;
         [SerializeField, Range(0.5f, 0.98f)] private float automaticUpshiftRpmFraction = 0.84f;
         [SerializeField, Range(0.1f, 0.8f)] private float automaticDownshiftRpmFraction = 0.38f;
@@ -127,6 +128,7 @@ namespace HeavyHaulers.Vehicle
         public bool RequiresClutchInput => installedGearboxRequiresClutch;
         public EasyDriveProfile CurrentEasyDriveProfile => easyDriveProfile;
         public TruckGearboxShiftPatternDefinition ActiveGearboxShiftPattern => installedGearboxShiftPattern;
+        public int SelectedGearboxRangeIndex => selectedGearboxRangeIndex;
         public bool HasVerifiedGearboxShiftPattern => installedGearboxShiftPattern != null &&
             installedGearboxShiftPattern.TryValidateForRuntime(out _);
         public bool HasVerifiedManualOverride => HasVerifiedGearboxShiftPattern &&
@@ -915,7 +917,45 @@ namespace HeavyHaulers.Vehicle
             if (SpeedKph >= 0.1f)
                 return false;
             installedGearboxShiftPattern = pattern;
+            selectedGearboxRangeIndex = 0;
             return true;
+        }
+
+        public bool TrySetGearboxRange(int rangeIndex)
+        {
+            if (SpeedKph >= 0.1f || !HasVerifiedGearboxShiftPattern ||
+                installedGearboxShiftPattern.rangeControlMethod == TruckGearboxRangeControlMethod.None ||
+                installedGearboxShiftPattern.rangeLabels == null ||
+                rangeIndex < 0 || rangeIndex >= installedGearboxShiftPattern.rangeLabels.Length)
+                return false;
+
+            if (selectedGearboxRangeIndex == rangeIndex)
+                return true;
+
+            selectedGearboxRangeIndex = rangeIndex;
+            if (currentGear > 0 && !IsGearAvailableInSelectedRange(currentGear))
+            {
+                currentGear = 0;
+                shiftTimer = 0f;
+            }
+            return true;
+        }
+
+        private bool IsGearAvailableInSelectedRange(int gear)
+        {
+            if (!HasVerifiedGearboxShiftPattern ||
+                installedGearboxShiftPattern.rangeControlMethod == TruckGearboxRangeControlMethod.None)
+                return true;
+
+            TruckGearboxShiftPosition[] positions = installedGearboxShiftPattern.positions;
+            for (int i = 0; i < positions.Length; i++)
+            {
+                TruckGearboxShiftPosition position = positions[i];
+                if (position != null && position.gearNumber == gear &&
+                    position.rangeIndex == selectedGearboxRangeIndex)
+                    return true;
+            }
+            return false;
         }
 
         public bool SetDrivingMode(TruckDrivingMode mode)
@@ -1024,6 +1064,8 @@ namespace HeavyHaulers.Vehicle
         public bool TrySetGear(int gear)
         {
             if (profile == null || gear < -1 || gear > profile.forwardGears)
+                return false;
+            if (gear > 0 && !IsGearAvailableInSelectedRange(gear))
                 return false;
             // While the dump body is raised, allow neutral and low-speed recovery gears only.
             if (IsDumpBodyGearLocked && gear != 0 && gear != 1 && gear != -1)
