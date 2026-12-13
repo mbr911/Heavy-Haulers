@@ -1012,7 +1012,24 @@ namespace HeavyHaulers.Editor
             }
             if (axle.Count != 2)
                 throw new InvalidOperationException("Could not resolve the named " + (front ? "front" : "rear") + " wheel pair.");
-            return (axle[0].position + axle[1].position) * 0.5f;
+
+            // FBX wheel pivots can share a chassis-level origin while the wheel meshes carry the actual offsets.
+            // Use each wheel assembly's renderer bounds centre, falling back to its transform only when needed.
+            Vector3 firstCenter = GetWheelAssemblyCenter(axle[0]);
+            Vector3 secondCenter = GetWheelAssemblyCenter(axle[1]);
+            return (firstCenter + secondCenter) * 0.5f;
+        }
+
+        private static Vector3 GetWheelAssemblyCenter(Transform wheel)
+        {
+            Renderer[] renderers = wheel.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0)
+                return wheel.position;
+
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+            return bounds.center;
         }
 
         private static Transform FindNamedTransform(Transform root, string sourceName)
