@@ -437,3 +437,11 @@ Paste this into a new conversation if needed:
 - Added MAN Truck & Bus UK PTO configurator requirements. It offers single-output PTOs for tipper applications and twin-output for tip-and-blow; selection depends on model, engine power, gearbox type/model, PTO torque/ratio/rotation, operating time and location. The sheet's NH/4c PTO code alone does not provide hydraulic pump flow/pressure or cylinder data.
 - Updated the candidate rigging handoff to point to the selected MAN reference documents. No engine/gearbox/brake/weight values were copied into the approved fleet or runtime physics.
 - Additional sources: [MAN TGS 8x4 Normal Height Tipper (May 2022)](https://www.man-bodybuilder.co.uk/specs/pdf/2022/TGS/8x4-Normal-Height-Tipper.pdf), [MAN PTO configurator](https://www.man-bodybuilder.co.uk/pto/), [MAN Tipper brochure](https://www.man.eu/content/dam/man/countries/doc/bw-master/truck/broschueren/industry/man-lkw-branchen-bau-tr.pdf).
+
+
+### Candidate prefab reference metadata wiring
+
+- Added `FactoryReferenceId` to `TruckCandidateModelMarker`.
+- Updated `TruckCandidateModelInstaller` to assign `vinish-man-tgs-8x4-medium-height-tipper-uk-2022` to Vinish only, and to explain in its install help/status notes that this is a research donor, not the mesh's identity. The installer still leaves all WheelColliders disabled and keeps candidates out of the launch fleet.
+- Updated `TruckCandidateRigValidator` to require the Vinish reference link and prevent Tevy from inheriting it.
+- This is candidate metadata only. No powertrain, mass, payload, suspension or brake values were assigned to runtime, and no prefab generation or Unity validation was run.
