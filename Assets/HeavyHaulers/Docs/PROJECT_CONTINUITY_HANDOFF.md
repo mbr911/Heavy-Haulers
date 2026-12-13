@@ -55,7 +55,7 @@ More cities and truck models; advanced employee/accounting simulation; rescue/wi
 ## 4. Approved gameplay decisions
 
 - Launch area: Atbara. One launch city/area for the first release.
-- Starter truck: DAF 1600 F218 prototype. MAN TGS 35.400 8x4 BB CH is now an additional approved fleet truck; its runtime prefab authoring is committed, with Unity generation/Play Mode validation pending.
+- Starter truck: MAN TGS 35.400 8x4 BB CH. The Atbara release-scene generator now sets the MAN fleet ID as the career bootstrap starter truck while retaining the DAF prototype as a separate catalog entry. Unity generation/Play Mode validation remain pending.
 - DAF starter profile is provisional gameplay calibration: 4x2 rear drive, 6 m³ body, 5,000 kg payload, 7,500 kg kerb mass, 130 hp / 400 Nm provisional torque curve, 120 L provisional tank. Do not call these exact factory specifications; exact F218 engine/chassis variant remains unresolved.
 - Construction materials only: sand, gravel/aggregate, concrete, backfill, mortar and asphalt-related materials. Payload mass/density/centre-of-mass matter; no particle-by-particle simulation requirement.
 - First authored contract currently uses 3 m³ sand and a reward of 8,500; the generator's payload is 4,800 kg against the provisional 5,000 kg capacity.
