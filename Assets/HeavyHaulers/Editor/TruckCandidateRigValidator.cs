@@ -238,6 +238,10 @@ namespace HeavyHaulers.Editor
                                 if (rig.AxleGroups[0].driveCandidate || rig.AxleGroups[1].driveCandidate ||
                                     !rig.AxleGroups[2].driveCandidate || !rig.AxleGroups[3].driveCandidate)
                                     issues.Add("MAN TGS 8×4 drive axle hints do not match the rear tandem.");
+                                if (rig.AxleGroups.Any(axle => axle == null || !axle.hasExplicitBrakeCircuit) ||
+                                    !rig.AxleGroups[0].usesFrontBrakeCircuit || !rig.AxleGroups[1].usesFrontBrakeCircuit ||
+                                    rig.AxleGroups[2].usesFrontBrakeCircuit || rig.AxleGroups[3].usesFrontBrakeCircuit)
+                                    issues.Add("MAN TGS 8×4 pneumatic brake circuits are not mapped to front steering axles and rear tandem axles.");
                             }
                             TruckTipperTailgateController tailgateController =
                                 prefab.GetComponent<TruckTipperTailgateController>();
