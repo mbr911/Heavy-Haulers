@@ -11,6 +11,7 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private string candidateId;
         [SerializeField] private string displayName;
+        [SerializeField] private string factoryReferenceId;
         [SerializeField, TextArea(2, 5)] private string readinessNote;
         [SerializeField] private Transform[] wheelMeshes = new Transform[0];
         [SerializeField] private Transform[] dumpBodyMeshes = new Transform[0];
@@ -19,6 +20,7 @@ namespace HeavyHaulers.Vehicle
 
         public string CandidateId => candidateId;
         public string DisplayName => displayName;
+        public string FactoryReferenceId => factoryReferenceId;
         public Transform[] WheelMeshes => wheelMeshes;
         public Transform[] DumpBodyMeshes => dumpBodyMeshes;
         public Transform[] HydraulicMeshes => hydraulicMeshes;
