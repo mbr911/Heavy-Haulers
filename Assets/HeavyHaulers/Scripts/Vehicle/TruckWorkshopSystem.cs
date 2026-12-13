@@ -77,6 +77,7 @@ namespace HeavyHaulers.Vehicle
         [Header("Factory powertrain configuration")]
         public string configuredGearboxModel;
         public TruckGearboxClutchRequirement configuredGearboxClutchRequirement;
+        public TruckGearboxShiftPatternDefinition gearboxShiftPattern;
         public int configuredForwardGearCount;
         public float[] configuredForwardGearRatios = Array.Empty<float>();
         public float configuredReverseGearRatio;
@@ -449,6 +450,15 @@ namespace HeavyHaulers.Vehicle
                 bool requiresClutch = option.configuredGearboxClutchRequirement == TruckGearboxClutchRequirement.RequiresClutch;
                 if (!vehicle.ConfigureInstalledGearboxClutch(requiresClutch))
                     Debug.LogError($"[Workshop] {name}: installed gearbox clutch requirement could not be applied while moving.", this);
+
+                TruckGearboxShiftPatternDefinition pattern = option.gearboxShiftPattern;
+                if (pattern != null && !string.Equals(pattern.gearboxModel, option.configuredGearboxModel, StringComparison.OrdinalIgnoreCase))
+                {
+                    Debug.LogWarning($"[Workshop] {name}: selector pattern gearbox ID does not match the selected assembly; guessed pattern binding was rejected.", this);
+                    pattern = null;
+                }
+                if (!vehicle.ConfigureInstalledGearboxShiftPattern(pattern))
+                    Debug.LogError($"[Workshop] {name}: selector pattern could not be rebound while moving.", this);
                 return;
             }
             if (TruckFleetSpecifications.TryGet(truckId, out TruckFleetSpecification factory) &&
@@ -458,6 +468,8 @@ namespace HeavyHaulers.Vehicle
                     Debug.LogError($"[Workshop] {name}: factory gearbox configuration could not be restored. {restoreError}", this);
                 else if (!vehicle.ConfigureInstalledGearboxClutch(true))
                     Debug.LogError($"[Workshop] {name}: factory gearbox clutch requirement could not be restored while moving.", this);
+                else if (!vehicle.ConfigureInstalledGearboxShiftPattern(null))
+                    Debug.LogError($"[Workshop] {name}: factory selector pattern could not be cleared while moving.", this);
             }
         }
 
