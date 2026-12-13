@@ -107,6 +107,11 @@ def main() -> int:
         str(projected_dem), str(heightmap_raw),
     ])
     heightmap_info = json.loads(run([gdalinfo, "-stats", "-json", str(heightmap_raw)]))
+    heightmap_transform = heightmap_info.get("geoTransform")
+    heightmap_size = heightmap_info.get("size") or []
+    if heightmap_transform is None or len(heightmap_transform) != 6 or len(heightmap_size) != 2:
+        raise RuntimeError("Projected Unity heightmap is missing its dimensions or georeferencing transform.")
+    heightmap_width, heightmap_height = heightmap_size
     heightmap_band = (heightmap_info.get("bands") or [{}])[0]
     heightmap_metadata = {
         "file": str(heightmap_raw.relative_to(ROOT)).replace("\\", "/"),
