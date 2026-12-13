@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using HeavyHaulers.World;
+using HeavyHaulers.Vehicle;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -257,7 +258,7 @@ namespace HeavyHaulers.Editor
                 kind != "living_street" && kind != "service" && kind != "track" &&
                 kind != "construction" && kind != "road") return;
 
-            Match type = Regex.Match(feature, "\"type\"\\s*:\\s*\"([^\"]+)\"");
+            Match type = Regex.Match(feature, "\"geometry\"\\s*:\\s*\\{\\s*\"type\"\\s*:\\s*\"([^\"]+)\"");
             if (!type.Success || type.Groups[1].Value != "LineString") return;
             Match coordinates = Regex.Match(feature, "\"coordinates\"\\s*:\\s*\\[");
             if (!coordinates.Success) return;
