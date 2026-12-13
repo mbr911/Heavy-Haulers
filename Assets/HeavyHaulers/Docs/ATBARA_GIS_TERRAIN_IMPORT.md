@@ -41,7 +41,17 @@ The importer:
 - creates TerrainData and a Terrain prefab without placing it in a scene;
 - refuses to overwrite existing generated assets.
 
-The prefab is intentionally not registered in `WorldChunkCatalog` and is not a playable map. The full DEM acquisition rectangle is not an approved playable boundary, and a connected playable-area polygon plus chunk strategy must be established before world assembly. Roads and feature points/areas are not yet converted into runtime road meshes or gameplay sites.
+The prefab is intentionally not registered in `WorldChunkCatalog` and is not a playable map. The owner has approved the **conceptual Atbara north-bank urban scope** for the first release; the south bank is excluded from launch gameplay and retained for future expansion.
+
+The approval is recorded in:
+`Assets/HeavyHaulers/World/Atbara/atbara_launch_area_scope.json`
+
+This is a scope decision, not a georeferenced polygon. The supplied satellite screenshot has no usable scale or coordinate grid, so its yellow concept outline must not be converted into guessed coordinates. The exact north-bank shoreline and the northern/eastern/western urban limits still need to be digitized against the source GIS data. Until that polygon exists and is reviewed:
+- keep vector and DEM clipping disabled;
+- treat the full acquisition rectangle as source/preparation coverage only;
+- do not register chunks or activate the launch map.
+
+The GIS conversion script now carries the approved scope and its pending-boundary/activation gates into the generated manifest. Roads and feature points/areas are not yet converted into runtime road meshes or gameplay sites.
 
 ## Origin elevation gate
 
