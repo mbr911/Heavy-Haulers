@@ -41,8 +41,8 @@ namespace HeavyHaulers.Editor
             }
         }
 
-        private static readonly string[] CandidateIds = { "tevy-offroad-candidate", "vinish-8x4-candidate" };
-        private static readonly string[] CandidateNames = { "Tevy — off-road/support candidate", "Vinish — road 8x4 candidate" };
+        private static readonly string[] CandidateIds = { "tevy-offroad-candidate", "man-tgs-8x4-medium-height-tipper" };
+        private static readonly string[] CandidateNames = { "Tevy — off-road/support candidate", "MAN TGS 8×4 — medium-height tipper" };
         private static readonly string[][] ModelPaths =
         {
             new[]
@@ -61,7 +61,7 @@ namespace HeavyHaulers.Editor
         private static readonly string[] PrefabPaths =
         {
             Root + "/Tevy/Prefabs/Tevy_Visual.prefab",
-            Root + "/Vinish/Prefabs/Vinish_Visual.prefab"
+            Root + "/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab"
         };
 
         private int downloadIndex;
@@ -284,7 +284,7 @@ namespace HeavyHaulers.Editor
         {
             string prefabFolder = Path.GetDirectoryName(PrefabPaths[index]).Replace("\\", "/");
             EnsureFolder(prefabFolder);
-            GameObject root = new GameObject(index == 0 ? "Tevy_CandidateRig" : "Vinish_CandidateRig");
+            GameObject root = new GameObject(index == 0 ? "Tevy_CandidateRig" : "MAN_TGS_8x4_Rig");
             GameObject[] modelInstances = new GameObject[3];
 
             try
@@ -521,12 +521,12 @@ namespace HeavyHaulers.Editor
                 markerSerialized.FindProperty("candidateId").stringValue = CandidateIds[index];
                 markerSerialized.FindProperty("displayName").stringValue = CandidateNames[index];
                 markerSerialized.FindProperty("factoryReferenceId").stringValue = index == 1
-                    ? "vinish-man-tgs-8x4-medium-height-tipper-uk-2022"
+                    ? "man-tgs-8x4-medium-height-tipper-uk-2022"
                     : string.Empty;
                 markerSerialized.FindProperty("readinessNote").stringValue =
                     "Three-level mobile LOD candidate rig. WheelCollider anchors are present but disabled. " +
-                    "Tevy articulation and source hydraulic anchors are mapped. Vinish uses a generated front ram and geometry-estimated bed pivot. " +
-                    "Vinish links to MAN TGS 8x4 UK 2022 factory reference data for research only; the generic mesh is not a MAN identity and no reference values are applied to runtime physics. " +
+                    "Tevy articulation and source hydraulic anchors are mapped. MAN TGS 8×4 uses the generated front ram and geometry-derived bed pivot. " +
+                    "MAN TGS 8×4 is linked to its selected 2022 UK factory reference build. The source model's Unity scale, wheel geometry and runtime calibration remain to be generated and verified. " +
                     "Axle drive roles, suspension, brakes, engine, gearbox, payload and hydraulic circuit still require compatibility checks and Unity calibration.";
                 SetTransformArray(markerSerialized.FindProperty("wheelMeshes"), wheels);
                 SetTransformArray(markerSerialized.FindProperty("dumpBodyMeshes"), new List<Transform> { dumpBody });
@@ -593,7 +593,7 @@ namespace HeavyHaulers.Editor
                 rigSerialized.FindProperty("calibrationStatus").stringValue =
                     "Three LOD render sets are grouped in an LODGroup. WheelCollider anchors are generated from LOD0 bounds and intentionally disabled. " +
                     "Confirm model scale, collider radius, suspension travel, steering and drive axle assignment in Unity before enabling. " +
-                    "The Vinish dump-body pivot and front hydraulic ram are geometry-derived approximations; calibrate both visually. " +
+                    "The MAN TGS 8×4 dump-body pivot and front hydraulic ram are geometry-derived and require Unity calibration. " +
                     "The Tevy model supplies a separate bed hinge and articulated front frame with separate steering/hoist ram parts.";
                 SerializedProperty axleArray = rigSerialized.FindProperty("axleGroups");
                 axleArray.arraySize = axleGroups.Count;
@@ -767,17 +767,17 @@ namespace HeavyHaulers.Editor
         {
             Transform chassis = FindNamedTransform(modelRoot, "Body");
             if (chassis == null)
-                throw new InvalidOperationException("Vinish chassis/body mesh was not found for the front ram anchor.");
+                throw new InvalidOperationException("MAN TGS 8×4 chassis/body mesh was not found for the front ram anchor.");
 
             Bounds chassisBounds = GetRendererBounds(chassis);
-            GameObject baseAnchorObject = new GameObject("Vinish_Hydraulic_Base_Anchor");
+            GameObject baseAnchorObject = new GameObject("MAN_Hydraulic_Base_Anchor");
             baseAnchorObject.transform.position = new Vector3(
                 chassisBounds.center.x,
                 chassisBounds.min.y + Mathf.Clamp(chassisBounds.size.y * 0.28f, 0.75f, 1.0f),
                 chassisBounds.center.z + 0.35f);
             baseAnchorObject.transform.SetParent(chassis, true);
 
-            GameObject rodAnchorObject = new GameObject("Vinish_Hydraulic_Rod_Anchor");
+            GameObject rodAnchorObject = new GameObject("MAN_Hydraulic_Rod_Anchor");
             rodAnchorObject.transform.position = new Vector3(
                 bedBounds.center.x,
                 bedBounds.min.y + 0.16f,
@@ -792,8 +792,8 @@ namespace HeavyHaulers.Editor
             if (hydraulicMaterial == null)
                 throw new InvalidOperationException("No Hydraulic or Steel material was found for the generated front ram.");
 
-            GameObject barrelVisual = CreateHydraulicCylinder(prefabRoot.transform, "Vinish_Hydraulic_Barrel", hydraulicMaterial);
-            GameObject rodVisual = CreateHydraulicCylinder(prefabRoot.transform, "Vinish_Hydraulic_Rod", steelMaterial);
+            GameObject barrelVisual = CreateHydraulicCylinder(prefabRoot.transform, "MAN_Hydraulic_Barrel", hydraulicMaterial);
+            GameObject rodVisual = CreateHydraulicCylinder(prefabRoot.transform, "MAN_Hydraulic_Rod", steelMaterial);
 
             TruckProceduralHydraulicActuator actuator =
                 prefabRoot.AddComponent<TruckProceduralHydraulicActuator>();
