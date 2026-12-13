@@ -14,6 +14,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private GameObject selectorPositionsRoot;
         [SerializeField] private Button[] gearButtons;
         [SerializeField] private Button rangeButton;
+        [SerializeField] private Button splitterButton;
+        [SerializeField] private Text splitterLabel;
         [SerializeField] private Button tipMaticUpshiftButton;
         [SerializeField] private Button tipMaticDownshiftButton;
         [SerializeField] private Button reverseButton;
@@ -36,6 +38,8 @@ namespace HeavyHaulers.Vehicle
         {
             if (rangeButton != null)
                 rangeButton.onClick.AddListener(CycleRange);
+            if (splitterButton != null)
+                splitterButton.onClick.AddListener(CycleSplitter);
             if (tipMaticUpshiftButton != null)
                 tipMaticUpshiftButton.onClick.AddListener(ShiftTipMaticUp);
             if (tipMaticDownshiftButton != null)
@@ -50,6 +54,7 @@ namespace HeavyHaulers.Vehicle
         private void OnDestroy()
         {
             if (rangeButton != null) rangeButton.onClick.RemoveListener(CycleRange);
+            if (splitterButton != null) splitterButton.onClick.RemoveListener(CycleSplitter);
             if (tipMaticUpshiftButton != null) tipMaticUpshiftButton.onClick.RemoveListener(ShiftTipMaticUp);
             if (tipMaticDownshiftButton != null) tipMaticDownshiftButton.onClick.RemoveListener(ShiftTipMaticDown);
             if (realisticButton != null) realisticButton.onClick.RemoveListener(SelectRealistic);
@@ -84,6 +89,7 @@ namespace HeavyHaulers.Vehicle
             bool hasRanges = pattern != null &&
                 pattern.rangeControlMethod != TruckGearboxRangeControlMethod.None &&
                 pattern.rangeLabels != null && pattern.rangeLabels.Length > 1;
+            bool hasSplitters = pattern != null && pattern.splitterLabels != null && pattern.splitterLabels.Length > 1;
 
             if (gateRoot != null)
                 gateRoot.SetActive(profile != null);
@@ -104,6 +110,18 @@ namespace HeavyHaulers.Vehicle
                 Text rangeButtonText = rangeButton.GetComponentInChildren<Text>();
                 if (rangeButtonText != null)
                     rangeButtonText.text = pattern != null && pattern.rangeLabels != null && pattern.rangeLabels.Length > 2 ? "R/S" : "H/L";
+            }
+            if (splitterButton != null)
+            {
+                splitterButton.gameObject.SetActive(showSelector && hasSplitters);
+                splitterButton.interactable = showSelector && hasSplitters;
+            }
+            if (splitterLabel != null)
+            {
+                splitterLabel.text = hasSplitters
+                    ? pattern.splitterLabels[Mathf.Clamp(vehicle.SelectedGearboxSplitterIndex, 0, pattern.splitterLabels.Length - 1)]
+                    : string.Empty;
+                splitterLabel.gameObject.SetActive(showSelector && hasSplitters);
             }
             if (tipMaticUpshiftButton != null)
             {
@@ -359,6 +377,19 @@ namespace HeavyHaulers.Vehicle
                 touchInput.SelectGear(vehicle.CurrentGear - 1);
             else if (vehicle.CurrentGear == 1)
                 touchInput.SelectNeutral();
+            Refresh();
+        }
+
+        private void CycleSplitter()
+        {
+            TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
+            TruckGearboxShiftPatternDefinition pattern = vehicle == null ? null : vehicle.ActiveGearboxShiftPattern;
+            if (vehicle == null || !vehicle.HasVerifiedManualOverride || pattern == null ||
+                pattern.splitterLabels == null || pattern.splitterLabels.Length < 2)
+                return;
+
+            int next = (vehicle.SelectedGearboxSplitterIndex + 1) % pattern.splitterLabels.Length;
+            vehicle.TrySetGearboxSplitter(next);
             Refresh();
         }
 
