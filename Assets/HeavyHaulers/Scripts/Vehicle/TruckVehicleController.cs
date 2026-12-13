@@ -36,6 +36,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private bool easyModeEnabled = true;
         [SerializeField] private bool installedGearboxRequiresClutch = true;
         [SerializeField] private EasyDriveProfile easyDriveProfile = EasyDriveProfile.Economy;
+        private TruckGearboxShiftPatternDefinition installedGearboxShiftPattern;
         [SerializeField, Range(0f, 1f)] private float clutchInput;
         [SerializeField, Range(0.5f, 0.98f)] private float automaticUpshiftRpmFraction = 0.84f;
         [SerializeField, Range(0.1f, 0.8f)] private float automaticDownshiftRpmFraction = 0.38f;
@@ -125,6 +126,9 @@ namespace HeavyHaulers.Vehicle
         public bool IsEasyMode => easyModeEnabled;
         public bool RequiresClutchInput => installedGearboxRequiresClutch;
         public EasyDriveProfile CurrentEasyDriveProfile => easyDriveProfile;
+        public TruckGearboxShiftPatternDefinition ActiveGearboxShiftPattern => installedGearboxShiftPattern;
+        public bool HasVerifiedGearboxShiftPattern => installedGearboxShiftPattern != null &&
+            installedGearboxShiftPattern.TryValidateForRuntime(out _);
         [System.Obsolete("Use IsEasyMode. The selected mode does not change the physical gearbox type.")]
         public bool IsAutomaticTransmission => easyModeEnabled;
         public bool IsHandbrakeApplied => handbrake;
@@ -901,6 +905,14 @@ namespace HeavyHaulers.Vehicle
                 return false;
             installedGearboxRequiresClutch = requiresClutch;
             clutchInput = 0f;
+            return true;
+        }
+
+        public bool ConfigureInstalledGearboxShiftPattern(TruckGearboxShiftPatternDefinition pattern)
+        {
+            if (SpeedKph >= 0.1f)
+                return false;
+            installedGearboxShiftPattern = pattern;
             return true;
         }
 
