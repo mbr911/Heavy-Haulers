@@ -11,6 +11,8 @@ namespace HeavyHaulers.Vehicle
         public string roleHint;
         public bool steeringCandidate;
         public bool driveCandidate;
+        public bool hasExplicitBrakeCircuit;
+        public bool usesFrontBrakeCircuit;
         public Transform[] wheelMeshes = Array.Empty<Transform>();
         public WheelCollider[] wheelColliders = Array.Empty<WheelCollider>();
         [Min(0.01f)] public float targetStaticDeflectionMetres = 0.12f;
@@ -73,6 +75,8 @@ namespace HeavyHaulers.Vehicle
                     axleId = candidateAxle.axleId,
                     role = role,
                     wheelColliders = wheels,
+                    hasExplicitBrakeCircuit = candidateAxle.hasExplicitBrakeCircuit,
+                    usesFrontBrakeCircuit = candidateAxle.usesFrontBrakeCircuit,
                     targetStaticDeflectionMetres = Mathf.Max(0.01f, candidateAxle.targetStaticDeflectionMetres),
                     springRateMultiplier = Mathf.Max(0.1f, candidateAxle.springRateMultiplier),
                     dampingRatio = Mathf.Clamp(candidateAxle.dampingRatio, 0.1f, 2f)
