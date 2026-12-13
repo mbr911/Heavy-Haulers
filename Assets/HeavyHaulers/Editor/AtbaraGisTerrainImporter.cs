@@ -79,7 +79,17 @@ namespace HeavyHaulers.Editor
                 GisManifest manifest = JsonUtility.FromJson<GisManifest>(json);
                 ValidateManifest(manifest);
 
-                string rawPath = Path.Combine(SourceRoot, manifest.unity_heightmap.file.Replace('/', Path.DirectorySeparatorChar));
+                string manifestFile = manifest.unity_heightmap.file.Replace('\\\\', '/');
+                const string importMarker = "unity_import/";
+                int markerIndex = manifestFile.IndexOf(importMarker, StringComparison.OrdinalIgnoreCase);
+                if (markerIndex < 0)
+                    throw new InvalidDataException("The manifest heightmap path is not inside unity_import.");
+
+                string relativeHeightmapPath = manifestFile.Substring(markerIndex + importMarker.Length);
+                if (Path.IsPathRooted(relativeHeightmapPath) || relativeHeightmapPath.Contains(".."))
+                    throw new InvalidDataException("The manifest heightmap path is invalid.");
+
+                string rawPath = Path.Combine(SourceRoot, relativeHeightmapPath.Replace('/', Path.DirectorySeparatorChar));
                 if (!File.Exists(rawPath))
                     throw new FileNotFoundException("The Float32 heightmap file is missing.", rawPath);
 
