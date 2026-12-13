@@ -112,3 +112,46 @@ Do not implement or modify the rest of screen 8 from that old file. Wait for the
 ## 8. Verification boundary
 
 This document records research and source-side requirements only. No Unity execution, build, tests, device checks, UI changes, or gameplay changes were made as part of this research. No exact shift-gate implementation should be marked complete until the open research gates are closed and the owner authorizes implementation.
+
+
+## 9. Agreed gameplay control modes — manual-pattern mode and easy mode
+
+The owner clarified that the in-game MANUAL/AUTO selector is a **player convenience setting**, not a claim that the physical truck's installed gearbox changes type. Preserve the truck's real installed gearbox and its source-backed selector pattern in both modes.
+
+### Pattern mode (player selects MANUAL)
+
+- The player operates the real gearbox selector pattern represented by the installed gearbox data, regardless of whether a future truck configuration has a mechanically automatic/AMT gearbox.
+- The interaction follows the real selector topology and available controls: gate tracks, gear positions, neutral, reverse, range and splitter controls where fitted.
+- The mode name MANUAL means the player directly chooses the transmission state through the represented pattern. It does not relabel the physical gearbox as a manual gearbox.
+- Do not invent a manual H-gate for an automatic gearbox. If an installed automatic/AMT's actual selector does not provide a conventional H-pattern, its real selector pattern/operating controls must be represented instead.
+- Clutch handling follows the actual gearbox and its documented control requirements; do not force a clutch on a transmission that does not use one.
+
+### Easy mode (player selects AUTO)
+
+- This is the game's assisted/easy driving mode, not a physical gearbox replacement and not proof that the truck has an automatic gearbox.
+- The selector presented to the player is the project's simplified forward / neutral / reverse control (D/N/R concept). It replaces the detailed pattern interaction only while Easy mode is selected.
+- The game chooses and changes the actual gear internally using the installed gearbox's real gear count, ratios, range/splitter configuration and engine operating limits.
+- Gear changes must occur at suitable engine RPM and under suitable load/vehicle conditions. The controller must not use a single arbitrary RPM threshold for every truck; shift decisions should account for the truck's engine torque/power operating range, current load, road grade/speed demand and selected drive profile.
+- The physical transmission remains the same. The assist automates operation of its real gears; it does not silently substitute a different gearbox or invented ratios.
+- Add a drive-profile selector that is visible only in Easy mode:
+  - **Economy:** prioritize fuel-efficient engine operation and earlier/lower-load upshifts where safe, with downshifts when needed to avoid lugging or loss of required tractive effort.
+  - **High Performance:** hold useful engine speed longer, downshift more readily when acceleration or grade demand requires it, and prioritize response over economy.
+- These profile names describe control strategy, not a change to engine output, gearbox ratios, or truck hardware.
+- The selected profile must not bypass mechanical limits, overspeed protection, clutch/gearbox interlocks, reverse engagement safety, or the installed gearbox's available ratios.
+
+### UI visibility and state rules
+
+- MANUAL and AUTO are labels for the two player control modes: Pattern mode and Easy mode.
+- Pattern mode: show the installed gearbox's real selector interface and any real auxiliary selector controls. Hide the Easy-mode drive-profile selector.
+- Easy mode: show the simplified D/N/R selector and the Economy / High Performance profile selector. Hide the detailed H-gate/pattern interaction while this mode is active.
+- Switching modes must preserve the installed gearbox configuration and current valid driveline state. A mode switch must not invent a gear change or bypass safe transition rules.
+- Changing trucks or changing the gearbox in the workshop must refresh both the pattern-mode selector definition and the Easy-mode automatic shift strategy from the newly active truck/gearbox data.
+- The existing screen-8 drag interaction remains the reference for Pattern mode. Other HUD layout and screen instructions remain out of scope until the owner provides the next UI design file/instructions.
+
+### Implementation implications
+
+- Keep two separate concepts in data: (1) physical gearbox/selector specification, and (2) player driving-assist mode/profile.
+- The gearbox specification is immutable with respect to the player's MANUAL/AUTO convenience toggle.
+- Easy mode's shift controller must request gear changes through the same transmission validation path as Pattern mode; it must not write gear numbers around the vehicle controller's safety checks.
+- Engine RPM shift points and Economy/High Performance calibration must be derived from each truck's engine/gearbox operating data. Where exact data is missing, keep tunable values explicitly provisional and validate them in Unity; do not describe them as factory shift points.
+- This clarification authorizes documenting and preparing the compatibility design. It does not authorize changing the rest of the driving HUD before the new UI reference arrives.
