@@ -167,7 +167,7 @@ namespace HeavyHaulers.Vehicle
             Button current = FindButtonForGear(vehicle.CurrentGear);
             if (selectorDot != null && current != null)
                 selectorDot.rectTransform.anchoredPosition =
-                    current.GetComponent<RectTransform>().anchoredPosition;
+                    GetButtonLocalPosition(current);
         }
 
         public void DragShift(Vector2 screenPosition, Camera eventCamera)
@@ -229,6 +229,22 @@ namespace HeavyHaulers.Vehicle
             return nearest;
         }
 
+        private Vector2 GetButtonLocalPosition(Button button)
+        {
+            RectTransform parent = selectorPositionsRoot == null
+                ? null : selectorPositionsRoot.transform as RectTransform;
+            RectTransform rect = button == null ? null : button.GetComponent<RectTransform>();
+            if (parent == null || rect == null)
+                return Vector2.zero;
+
+            Rect parentBounds = parent.rect;
+            Vector2 anchor = rect.anchorMin;
+            Vector2 anchorPosition = new Vector2(
+                parentBounds.xMin + parentBounds.width * anchor.x,
+                parentBounds.yMin + parentBounds.height * anchor.y);
+            return anchorPosition + rect.anchoredPosition;
+        }
+
         private static void ConsiderPosition(Button button, int gear, Vector2 point,
             ref Button nearest, ref int nearestGear, ref float nearestDistance)
         {
@@ -237,7 +253,7 @@ namespace HeavyHaulers.Vehicle
 
             RectTransform rect = button.GetComponent<RectTransform>();
             if (rect == null) return;
-            float candidate = Vector2.Distance(point, rect.anchoredPosition);
+            float candidate = Vector2.Distance(point, GetButtonLocalPosition(button));
             if (candidate < nearestDistance)
             {
                 nearestDistance = candidate;
