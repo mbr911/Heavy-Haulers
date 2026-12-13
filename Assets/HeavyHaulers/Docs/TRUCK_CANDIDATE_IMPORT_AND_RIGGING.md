@@ -83,8 +83,14 @@ The candidate prefabs produced by the installer contain three render LODs, Tevy 
 - Confirm the generated WheelCollider centres/radii, then verify the existing three-LOD wheel visual synchronization after suspension calibration and collider enablement.
 - Test the existing Tevy and Vinish dump-body pivot/lift setup without changing it beforehand; only calibrate a model if the owner's Unity test shows a real defect.
 - Confirm the Tevy articulation and hydraulic actuator alignment; calibrate the Vinish procedural front-ram anchors/extension and top-hinged tailgate.
-- Decide whether to use clearly labelled fictional class profiles or choose real-world equivalents before adding engine, gearbox, brake, payload and mass values.
+- Owner selected MAN TGS 8x4 as the real-world reference donor for Vinish. The exact research build/options and evidence labels are in [VINISH_MAN_TGS_8X4_REFERENCE_AND_PREPARATION.md](VINISH_MAN_TGS_8X4_REFERENCE_AND_PREPARATION.md) and `Data/VinishManTgs8x4Reference.json`. This does not identify the generic mesh as MAN or authorize copying MAN mass/payload values into Vinish runtime physics.
 - Run Unity prefab validation and the owner's requested play/device tests.
+
+## Vinish reference donor update (2026-12-13)
+
+The owner selected MAN TGS 8x4 as the primary reference family for researching Vinish mechanical equipment while keeping the generic mesh unchanged. Two 2022 UK factory 8x4 tipper build sheets (Medium Height and Normal Height) have been collected. Their engine, gearbox, axle, brake, suspension, tyre, cab and optional-equipment data are recorded separately from the candidate geometry.
+
+This is a reference donor, not a real identity for Vinish. No reference values have been assigned to a runtime physics profile. Vinish still requires Unity import and visual/geometry inspection, axle-centre comparison, mass and payload definition, and hydraulic PTO/pump selection. Keep all eight wheel ends and four axle groups; do not reshape the source model to force a MAN dimension match.
 
 ## Important boundary
 
