@@ -57,7 +57,7 @@ namespace HeavyHaulers.Vehicle
                 Mathf.Max(0f, saveSystem.ActiveContractDeliveredVolumeCubicMetres);
             float progress = required <= 0.001f ? 0f : Mathf.Clamp01(delivered / required);
             if (missionText != null)
-                missionText.text = contract.DisplayName;
+                missionText.text = PlayerTextLocalization.Resolve(contract.DisplayName);
             if (progressText != null)
                 progressText.text = delivered.ToString("0.0") + " / " + required.ToString("0.0") + " m³";
             if (progressFill != null)
