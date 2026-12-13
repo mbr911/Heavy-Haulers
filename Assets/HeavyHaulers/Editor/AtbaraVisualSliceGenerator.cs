@@ -64,15 +64,17 @@ namespace HeavyHaulers.Editor
             CreateLightingAndCamera();
 
             AddSceneToBuildSettings(ScenePath);
-            AtbaraMvpRuntimeAuthoring.BuildCurrentScene();
-            GenerateCompleteCareerUiInCurrentScene();
+            AtbaraMvpRuntimeAuthoring.BuildCurrentScene(() =>
+            {
+                GenerateCompleteCareerUiInCurrentScene();
 
-            // Save after screen generation so every career panel and router binding is persisted.
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            Debug.Log("[Heavy Haulers] Generated the Atbara MVP release scene. Geometry is procedural placeholder content, not production GIS or licensed vehicle/building models.");
+                // Save only after MAN installation, runtime authoring, and all UI screens have completed.
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene, ScenePath);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("[Heavy Haulers] Generated the Atbara MVP scene with the MAN TGS 8x4 runtime truck and career UI. World geometry remains a temporary blockout pending GIS integration.");
+            });
         }
 
         private static void CreateGround(Material material)
