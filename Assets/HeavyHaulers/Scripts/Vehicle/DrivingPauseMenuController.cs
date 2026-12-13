@@ -20,13 +20,16 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text saveStatusText;
         [SerializeField] private CompanyCareerScreenRouter screenRouter;
         [SerializeField] private HudLayoutEditorUI layoutEditor;
+        [SerializeField] private SettingsScreenUI settingsUI;
 
         private void Awake()
         {
             if (pausePanel != null)
                 pausePanel.SetActive(false);
             if (layoutEditor == null)
-                layoutEditor = FindFirstObjectByType<HudLayoutEditorUI>();
+                layoutEditor = FindFirstObjectByType<HudLayoutEditorUI>(FindObjectsInactive.Include);
+            if (settingsUI == null)
+                settingsUI = FindFirstObjectByType<SettingsScreenUI>(FindObjectsInactive.Include);
 
             Bind(pauseButton, Pause);
             Bind(resumeButton, Resume);
@@ -90,14 +93,23 @@ namespace HeavyHaulers.Vehicle
 
         private void OpenLayoutEditor()
         {
-            if (layoutEditor == null)
-                layoutEditor = FindFirstObjectByType<HudLayoutEditorUI>();
-            if (layoutEditor != null)
+            if (settingsUI == null)
+                settingsUI = FindFirstObjectByType<SettingsScreenUI>(FindObjectsInactive.Include);
+            if (pausePanel != null)
+                pausePanel.SetActive(false);
+            if (screenRouter != null)
+                screenRouter.ShowSettings();
+
+            if (settingsUI != null)
             {
-                if (pausePanel != null)
-                    pausePanel.SetActive(false);
-                layoutEditor.SetEditMode(true);
+                settingsUI.OpenHudLayoutEditor();
+                return;
             }
+
+            if (layoutEditor == null)
+                layoutEditor = FindFirstObjectByType<HudLayoutEditorUI>(FindObjectsInactive.Include);
+            if (layoutEditor != null)
+                layoutEditor.SetEditMode(true);
             else
                 SetSaveStatus("HUD layout editor is not present in this scene.");
         }
