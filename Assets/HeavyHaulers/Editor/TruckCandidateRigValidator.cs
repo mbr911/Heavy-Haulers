@@ -15,10 +15,10 @@ namespace HeavyHaulers.Editor
         private static readonly string[] PrefabPaths =
         {
             "Assets/HeavyHaulers/Vehicles/ExternalCandidates/Tevy/Prefabs/Tevy_Visual.prefab",
-            "Assets/HeavyHaulers/Vehicles/ExternalCandidates/Vinish/Prefabs/Vinish_Visual.prefab"
+            "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab"
         };
 
-        [MenuItem("Heavy Haulers/Assets/Validate Tevy and Vinish Rig Scaffolds")]
+        [MenuItem("Heavy Haulers/Assets/Validate Tevy and MAN TGS 8x4 Rig Scaffolds")]
         public static void ValidateCandidateRigs()
         {
             StringBuilder report = new StringBuilder();
@@ -54,15 +54,15 @@ namespace HeavyHaulers.Editor
                     Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
 
                     if (marker == null) issues.Add("Missing TruckCandidateModelMarker.");
-                    if (i == 1 && marker != null && marker.FactoryReferenceId != "vinish-man-tgs-8x4-medium-height-tipper-uk-2022")
-                        issues.Add("Vinish is missing its MAN TGS 8x4 research-only reference link.");
+                    if (i == 1 && marker != null && marker.FactoryReferenceId != "man-tgs-8x4-medium-height-tipper-uk-2022")
+                        issues.Add("MAN TGS 8×4 is missing its factory reference link.");
                     if (i == 0 && marker != null && !string.IsNullOrWhiteSpace(marker.FactoryReferenceId))
                         issues.Add("Tevy must not inherit Vinish MAN reference metadata.");
                     Transform cabSteeringWheel = prefab.GetComponentsInChildren<Transform>(true)
                         .FirstOrDefault(transform => string.Equals(
                             transform.name, "Steering_Wheel", StringComparison.OrdinalIgnoreCase));
                     if (i == 1 && cabSteeringWheel == null)
-                        issues.Add("Vinish is missing the source Steering_Wheel transform required by the model-relative cab camera.");
+                        issues.Add("MAN TGS 8×4 is missing the source Steering_Wheel transform required by the model-relative cab camera.");
                     if (rig == null) issues.Add("Missing TruckCandidateRigDescriptor.");
                     if (lodGroup == null)
                         issues.Add("Missing LODGroup.");
