@@ -78,6 +78,7 @@ namespace HeavyHaulers.Editor
                 CreateBuildingMasses(manifest, terrain);
                 CreateEnvironment();
                 Vector3 cityOffset = AtbaraCityOffset(manifest);
+                cityOffset.y = terrain.SampleHeight(cityOffset) + terrain.transform.position.y;
                 CreateReleaseCamera(cityOffset);
 
                 AtbaraMvpRuntimeAuthoring.BuildCurrentScene(() =>
@@ -85,6 +86,7 @@ namespace HeavyHaulers.Editor
                     GameObject runtimeServices = GameObject.Find("Atbara MVP Career Services");
                     if (runtimeServices == null) throw new InvalidOperationException("MAN career services were not authored in the Atbara scene.");
                     runtimeServices.transform.position = cityOffset;
+                    RelocateCareerObjects(cityOffset);
                     GameObject cityMarker = new GameObject("Atbara City Centre - OSM place node");
                     cityMarker.transform.position = cityOffset;
                     GenerateCareerScreens();
@@ -557,6 +559,38 @@ namespace HeavyHaulers.Editor
             lightObject.transform.rotation = Quaternion.Euler(48f, -28f, 0f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.62f, 0.58f, 0.50f);
+        }
+
+        private static void RelocateCareerObjects(Vector3 cityOffset)
+        {
+            string[] names =
+            {
+                "Atbara Sand Supplier",
+                "Atbara Physical Workshop Yard",
+                "Atbara East Construction Delivery Site",
+                "Atbara construction access road",
+                "Atbara east delivery access spur",
+                "Atbara workshop access spur"
+            };
+            foreach (string name in names)
+            {
+                GameObject item = GameObject.Find(name);
+                if (item != null) item.transform.position += cityOffset;
+            }
+
+            string[] routePrefabs =
+            {
+                "Assets/HeavyHaulers/Generated/MVP/Routes/AtbaraLoadingTarget.prefab",
+                "Assets/HeavyHaulers/Generated/MVP/Routes/AtbaraDeliveryTarget.prefab"
+            };
+            foreach (string path in routePrefabs)
+            {
+                GameObject prefab = PrefabUtility.LoadPrefabContents(path);
+                if (prefab == null) continue;
+                prefab.transform.position = cityOffset;
+                PrefabUtility.SaveAsPrefabAsset(prefab, path);
+                PrefabUtility.UnloadPrefabContents(prefab);
+            }
         }
 
         private static Vector3 AtbaraCityOffset(Manifest manifest)
