@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace HeavyHaulers.Vehicle
 {
     /// <summary>
-    /// Owns the in-drive pause overlay and restores simulation time on every exit path.
+    /// Owns the in-drive pause overlay, saves before leaving, and freezes simulation time.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DrivingPauseMenuController : MonoBehaviour
@@ -13,53 +13,64 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button settingsButton;
-        [SerializeField] private Button returnToHubButton;
+        [SerializeField] private Button layoutButton;
+        [SerializeField] private Button contractDetailsButton;
+        [SerializeField] private Button mainMenuButton;
+        [SerializeField] private Button exitButton;
         [SerializeField] private Text saveStatusText;
         [SerializeField] private CompanyCareerScreenRouter screenRouter;
+        [SerializeField] private HudLayoutEditorUI layoutEditor;
 
         private void Awake()
         {
             if (pausePanel != null)
                 pausePanel.SetActive(false);
-            if (pauseButton != null)
-                pauseButton.onClick.AddListener(Pause);
-            if (resumeButton != null)
-                resumeButton.onClick.AddListener(Resume);
-            if (settingsButton != null)
-                settingsButton.onClick.AddListener(OpenSettings);
-            if (returnToHubButton != null)
-                returnToHubButton.onClick.AddListener(ReturnToHub);
+            if (layoutEditor == null)
+                layoutEditor = FindFirstObjectByType<HudLayoutEditorUI>();
+
+            Bind(pauseButton, Pause);
+            Bind(resumeButton, Resume);
+            Bind(settingsButton, OpenSettings);
+            Bind(layoutButton, OpenLayoutEditor);
+            Bind(contractDetailsButton, OpenContractDetails);
+            Bind(mainMenuButton, ReturnToMainMenu);
+            Bind(exitButton, ExitGame);
         }
 
         private void OnDestroy()
         {
-            if (pauseButton != null) pauseButton.onClick.RemoveListener(Pause);
-            if (resumeButton != null) resumeButton.onClick.RemoveListener(Resume);
-            if (settingsButton != null) settingsButton.onClick.RemoveListener(OpenSettings);
-            if (returnToHubButton != null) returnToHubButton.onClick.RemoveListener(ReturnToHub);
+            Unbind(pauseButton, Pause);
+            Unbind(resumeButton, Resume);
+            Unbind(settingsButton, OpenSettings);
+            Unbind(layoutButton, OpenLayoutEditor);
+            Unbind(contractDetailsButton, OpenContractDetails);
+            Unbind(mainMenuButton, ReturnToMainMenu);
+            Unbind(exitButton, ExitGame);
             Time.timeScale = 1f;
         }
 
         public void Pause()
         {
-            TruckGarageSpawnService garage = FindFirstObjectByType<TruckGarageSpawnService>();
-            string error = string.Empty;
-            if (garage != null && garage.SaveCareerStateNow(out error))
-                SetSaveStatus("Progress saved.");
-            else
-                SetSaveStatus(garage == null
-                    ? "Career save service is unavailable."
-                    : "Save failed: " + error);
-
+            SaveCareer();
             Time.timeScale = 0f;
             if (pausePanel != null)
                 pausePanel.SetActive(true);
         }
 
+        private bool SaveCareer()
+        {
+            TruckGarageSpawnService garage = FindFirstObjectByType<TruckGarageSpawnService>();
+            string error = string.Empty;
+            bool saved = garage != null && garage.SaveCareerStateNow(out error);
+            SetSaveStatus(saved ? "Progress saved." :
+                garage == null ? "Career save service is unavailable." : "Save failed: " + error);
+            return saved;
+        }
+
         private void SetSaveStatus(string message)
         {
             if (saveStatusText != null)
-                saveStatusText.text = message;
+                PlayerTextLocalization.Set(saveStatusText, message);
         }
 
         public void Resume()
@@ -75,11 +86,55 @@ namespace HeavyHaulers.Vehicle
                 screenRouter.ShowSettings();
         }
 
-        private void ReturnToHub()
+        private void OpenLayoutEditor()
         {
-            Resume();
+            if (layoutEditor == null)
+                layoutEditor = FindFirstObjectByType<HudLayoutEditorUI>();
+            if (layoutEditor != null)
+            {
+                if (pausePanel != null)
+                    pausePanel.SetActive(false);
+                layoutEditor.SetEditMode(true);
+            }
+            else
+                SetSaveStatus("HUD layout editor is not present in this scene.");
+        }
+
+        private void OpenContractDetails()
+        {
             if (screenRouter != null)
-                screenRouter.ShowHub();
+            {
+                if (pausePanel != null)
+                    pausePanel.SetActive(false);
+                screenRouter.ShowContracts();
+            }
+        }
+
+        private void ReturnToMainMenu()
+        {
+            SaveCareer();
+            if (pausePanel != null)
+                pausePanel.SetActive(false);
+            Time.timeScale = 1f;
+            if (screenRouter != null)
+                screenRouter.ShowMainMenu();
+        }
+
+        private void ExitGame()
+        {
+            SaveCareer();
+            Time.timeScale = 1f;
+            Application.Quit();
+        }
+
+        private static void Bind(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button != null) button.onClick.AddListener(action);
+        }
+
+        private static void Unbind(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button != null) button.onClick.RemoveListener(action);
         }
     }
 }
