@@ -349,8 +349,28 @@ namespace HeavyHaulers.Editor
                 wheels = FindWheelRoots(modelInstance.transform);
                 Vector3 frontAxleCenter = GetAxleCenter(wheels, index, true);
                 Vector3 rearAxleCenter = GetAxleCenter(wheels, index, false);
+
+                // Some FBX exports retain a reversed root basis after the initial axis correction.
+                // If the named front/rear axles are reversed, rotate every LOD around the vertical axis once.
                 if (frontAxleCenter.z <= rearAxleCenter.z)
-                    throw new InvalidOperationException("The normalized model does not place its front axle ahead of its rear axle on +Z.");
+                {
+                    Quaternion reverseCorrection = Quaternion.AngleAxis(180f, Vector3.up);
+                    foreach (GameObject lodModel in modelInstances)
+                        lodModel.transform.localRotation = reverseCorrection * lodModel.transform.localRotation;
+
+                    wheels = FindWheelRoots(modelInstance.transform);
+                    frontAxleCenter = GetAxleCenter(wheels, index, true);
+                    rearAxleCenter = GetAxleCenter(wheels, index, false);
+                }
+
+                if (frontAxleCenter.z <= rearAxleCenter.z)
+                {
+                    throw new InvalidOperationException(
+                        CandidateNames[index] + " axle normalization failed. Front Z=" +
+                        frontAxleCenter.z.ToString("F3") + ", rear Z=" +
+                        rearAxleCenter.z.ToString("F3") +
+                        ". The named axle groups are not aligned with the model's longitudinal axis.");
+                }
 
                 // Cache all LOD wheel transforms before moving shared articulation/tailgate parts between LOD roots.
                 Transform[][] wheelVisualRootsByLod = new Transform[wheels.Count][];
