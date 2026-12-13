@@ -106,19 +106,19 @@ namespace HeavyHaulers.Editor
             Text gear = CreateText(root.transform, "Gear", "N", 34,
                 TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.79f), new Vector2(120f, 54f));
             Text fuel = CreateText(root.transform, "Fuel", "HUD fuel unavailable", 18,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.94f), new Vector2(260f, 40f));
-            Image fuelFill = CreateImage(root.transform, "FuelLevelFill", new Vector2(0.08f, 0.895f),
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.72f), new Vector2(260f, 40f));
+            Image fuelFill = CreateImage(root.transform, "FuelLevelFill", new Vector2(0.08f, 0.685f),
                 new Vector2(220f, 12f), Accent);
             fuelFill.type = Image.Type.Filled;
             fuelFill.fillMethod = Image.FillMethod.Horizontal;
             Text payload = CreateText(root.transform, "Payload", "HUD payload unavailable", 17,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.85f), new Vector2(310f, 38f));
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.65f), new Vector2(310f, 38f));
             Text engineTemp = CreateText(root.transform, "EngineTemperature", "", 15,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.81f), new Vector2(260f, 32f));
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.615f), new Vector2(260f, 32f));
             Text clutchTemp = CreateText(root.transform, "ClutchTemperature", "", 15,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.775f), new Vector2(260f, 32f));
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.58f), new Vector2(260f, 32f));
             Text air = CreateText(root.transform, "AirPressure", "", 15,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.74f), new Vector2(260f, 32f));
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.545f), new Vector2(260f, 32f));
             Text warnings = CreateText(root.transform, "Warnings", "", 18,
                 TextAnchor.MiddleCenter, new Color(1f, 0.35f, 0.24f, 1f),
                 new Vector2(0.5f, 0.69f), new Vector2(760f, 46f));
