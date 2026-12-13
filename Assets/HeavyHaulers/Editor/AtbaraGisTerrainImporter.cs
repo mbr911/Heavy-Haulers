@@ -42,6 +42,8 @@ namespace HeavyHaulers.Editor
         [Serializable]
         private sealed class Origin
         {
+            public double latitude;
+            public double longitude;
             public double elevation_metres;
         }
 
@@ -150,9 +152,10 @@ namespace HeavyHaulers.Editor
 
                 GameObject terrainObject = Terrain.CreateTerrainGameObject(terrainData);
                 terrainObject.name = "Atbara GIS Terrain - Unplaced";
-                if (!WorldGeographicProjection.TryProjectUtm(17.735d, 33.9d, 36, true,
+                if (!WorldGeographicProjection.TryProjectUtm(
+                    manifest.origin.latitude, manifest.origin.longitude, 36, true,
                     out double originEasting, out double originNorthing))
-                    throw new InvalidOperationException("The configured Atbara origin could not be projected.");
+                    throw new InvalidOperationException("The geographic origin recorded in the GIS manifest could not be projected into UTM zone 36N.");
 
                 // Height samples are pixel-centred, while the GDAL geotransform starts at the outer raster corner.
                 double terrainMinEasting = source.geotransform[0] + source.geotransform[1] * 0.5d;
@@ -220,6 +223,12 @@ namespace HeavyHaulers.Editor
                 double.IsInfinity(heightmap.maximum_elevation_metres) ||
                 heightmap.maximum_elevation_metres <= heightmap.minimum_elevation_metres)
                 throw new InvalidDataException("The heightmap elevation range is invalid.");
+
+            if (double.IsNaN(manifest.origin.latitude) || double.IsInfinity(manifest.origin.latitude) ||
+                manifest.origin.latitude < -80d || manifest.origin.latitude > 84d ||
+                double.IsNaN(manifest.origin.longitude) || double.IsInfinity(manifest.origin.longitude) ||
+                manifest.origin.longitude < -180d || manifest.origin.longitude > 180d)
+                throw new InvalidDataException("The geographic origin coordinates are invalid for UTM projection.");
 
             if (double.IsNaN(manifest.origin.elevation_metres) ||
                 double.IsInfinity(manifest.origin.elevation_metres))
