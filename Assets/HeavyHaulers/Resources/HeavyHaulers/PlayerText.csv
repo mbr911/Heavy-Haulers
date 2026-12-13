@@ -642,3 +642,7 @@ Key,Arabic,English
 "garage.offer.row","{0} | {1} | {2}","{0} | {1} | {2}"
 "Requested: {0} L","المطلوب: {0} لتر","Requested: {0} L"
 "CompanySaveSystem is unavailable.","نظام حفظ المسيرة غير متاح.","CompanySaveSystem is unavailable."
+"REALISTIC","واقعي","REALISTIC"
+"EASY","ساهل","EASY"
+"ECONOMY","اقتصادي","Economy"
+"HIGH PERFORMANCE","أداء عالي","High Performance"
