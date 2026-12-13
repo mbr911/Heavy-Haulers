@@ -13,6 +13,9 @@ namespace HeavyHaulers.Vehicle
         public bool driveCandidate;
         public Transform[] wheelMeshes = Array.Empty<Transform>();
         public WheelCollider[] wheelColliders = Array.Empty<WheelCollider>();
+        [Min(0.01f)] public float targetStaticDeflectionMetres = 0.12f;
+        [Min(0.1f)] public float springRateMultiplier = 1f;
+        [Range(0.1f, 2f)] public float dampingRatio = 0.75f;
     }
 
     /// <summary>
@@ -70,9 +73,9 @@ namespace HeavyHaulers.Vehicle
                     axleId = candidateAxle.axleId,
                     role = role,
                     wheelColliders = wheels,
-                    targetStaticDeflectionMetres = 0.12f,
-                    springRateMultiplier = 1f,
-                    dampingRatio = 0.7f
+                    targetStaticDeflectionMetres = Mathf.Max(0.01f, candidateAxle.targetStaticDeflectionMetres),
+                    springRateMultiplier = Mathf.Max(0.1f, candidateAxle.springRateMultiplier),
+                    dampingRatio = Mathf.Clamp(candidateAxle.dampingRatio, 0.1f, 2f)
                 };
 
                 foreach (WheelCollider wheel in wheels)
