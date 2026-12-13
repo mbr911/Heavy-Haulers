@@ -466,17 +466,18 @@ namespace HeavyHaulers.Editor
                 }
 
                 Transform tailgatePivot = index == 1
-                    ? FindNamedTransform(modelInstance.transform, "Tailgate")
+                    ? FindManTailgatePivot(modelInstance.transform)
                     : null;
                 if (index == 1 && tailgatePivot == null)
-                    throw new InvalidOperationException("The MAN TGS 8×4 top-hinged tailgate pivot was not found.");
+                    throw new InvalidOperationException(
+                        "The MAN TGS 8×4 top-hung tailgate assembly was not found. Expected a hierarchy name containing Tailgate, Tail_Gate, RearGate or a tailgate hinge/pivot label.");
                 if (index == 1)
                 {
                     for (int lod = 1; lod < modelInstances.Length; lod++)
                     {
-                        Transform lodTailgate = FindNamedTransform(modelInstances[lod].transform, "Tailgate");
+                        Transform lodTailgate = FindManTailgatePivot(modelInstances[lod].transform);
                         if (lodTailgate == null)
-                            throw new InvalidOperationException("The tailgate is missing from LOD" + lod + ".");
+                            throw new InvalidOperationException("The top-hung tailgate assembly is missing from LOD" + lod + ".");
                         lodTailgate.SetParent(tailgatePivot, true);
                     }
                 }
@@ -1118,6 +1119,35 @@ namespace HeavyHaulers.Editor
             serialized.FindProperty("rodAnchor").objectReferenceValue = rod;
             serialized.FindProperty("localCylinderAxis").vector3Value = Vector3.up;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Transform FindManTailgatePivot(Transform root)
+        {
+            Transform best = null;
+            int bestScore = int.MinValue;
+            foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
+            {
+                string normalized = new string(item.name.ToLowerInvariant()
+                    .Where(char.IsLetterOrDigit).ToArray());
+                if (!normalized.Contains("tailgate") &&
+                    !normalized.Contains("reargate") &&
+                    !normalized.Contains("backgate"))
+                    continue;
+
+                // Prefer an authored hinge/pivot node over a render-mesh child.
+                int score = 10;
+                if (normalized.Contains("pivot")) score += 100;
+                if (normalized.Contains("hinge")) score += 90;
+                if (normalized == "tailgate") score += 50;
+                if (normalized.Contains("top")) score += 10;
+                if (item.GetComponent<Renderer>() != null) score -= 20;
+                if (score > bestScore)
+                {
+                    best = item;
+                    bestScore = score;
+                }
+            }
+            return best;
         }
 
         private static Transform FindDumpBodyRoot(Transform root)
