@@ -14,10 +14,10 @@ namespace HeavyHaulers.Editor
     public static class AtbaraVisualSliceGenerator
     {
         private const string SceneFolder = "Assets/HeavyHaulers/Scenes";
-        private const string ScenePath = SceneFolder + "/Atbara_MVP.unity";
+        private const string ScenePath = SceneFolder + "/Atbara_Blockout_NOT_GIS.unity";
         private const string MaterialFolder = "Assets/HeavyHaulers/Generated/VisualMaterials";
 
-        [MenuItem("Heavy Haulers/Release/Generate Atbara MVP Scene")]
+        [MenuItem("Heavy Haulers/Developer/Generate Atbara Blockout (NOT GIS - Preview Only)")]
         public static void GenerateFromMenu()
         {
             Scene activeScene = SceneManager.GetActiveScene();
@@ -63,17 +63,16 @@ namespace HeavyHaulers.Editor
             CreateStreetDetails(metal, concrete, yellow);
             CreateLightingAndCamera();
 
-            AddSceneToBuildSettings(ScenePath);
             AtbaraMvpRuntimeAuthoring.BuildCurrentScene(() =>
             {
                 GenerateCompleteCareerUiInCurrentScene();
 
-                // Save only after MAN installation, runtime authoring, and all UI screens have completed.
+                // This developer preview is intentionally excluded from Build Settings and release scenes.
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene, ScenePath);
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
-                Debug.Log("[Heavy Haulers] Generated the Atbara MVP scene with the MAN TGS 8x4 runtime truck and career UI. World geometry remains a temporary blockout pending GIS integration.");
+                Debug.Log("[Heavy Haulers] Generated a non-release Atbara blockout preview with MAN TGS 8x4 and career UI. Do not use it as the GIS launch world.");
             });
         }
 
