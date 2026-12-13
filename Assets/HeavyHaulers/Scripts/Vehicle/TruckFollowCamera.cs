@@ -16,8 +16,11 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Vector3 lookAtOffset = new Vector3(0f, 1.5f, 1.5f);
         [SerializeField] private Vector3 cabViewOffset = new Vector3(0f, 1.25f, 2.35f);
         [SerializeField] private Button cameraToggleButton;
+        [SerializeField] private Vector3 cabEyeOffsetFromSteeringWheel = new Vector3(0f, 0.48f, -0.35f);
         private bool cabView;
         private bool cameraButtonBound;
+        private Transform cachedTruckTarget;
+        private Transform steeringWheelAnchor;
 
         private void LateUpdate()
         {
@@ -28,7 +31,10 @@ namespace HeavyHaulers.Vehicle
             if (target == null)
                 return;
 
-            Vector3 desiredPosition = target.TransformPoint(cabView ? cabViewOffset : followOffset);
+            RefreshCabAnchor(target);
+            Vector3 desiredPosition = cabView
+                ? ResolveCabViewPosition(target)
+                : target.TransformPoint(followOffset);
             float positionBlend = 1f - Mathf.Exp(-positionSharpness * Time.unscaledDeltaTime);
             transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
 
@@ -41,6 +47,34 @@ namespace HeavyHaulers.Vehicle
                 float rotationBlend = 1f - Mathf.Exp(-rotationSharpness * Time.unscaledDeltaTime);
                 transform.rotation = Quaternion.Slerp(transform.rotation, desiredRotation, rotationBlend);
             }
+        }
+
+        private void RefreshCabAnchor(Transform target)
+        {
+            if (cachedTruckTarget == target)
+                return;
+
+            cachedTruckTarget = target;
+            steeringWheelAnchor = null;
+            Transform[] descendants = target.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < descendants.Length; i++)
+            {
+                if (string.Equals(descendants[i].name, "Steering_Wheel", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    steeringWheelAnchor = descendants[i];
+                    break;
+                }
+            }
+        }
+
+        private Vector3 ResolveCabViewPosition(Transform target)
+        {
+            if (steeringWheelAnchor == null)
+                return target.TransformPoint(cabViewOffset);
+
+            // The source model exposes a separate steering-wheel mesh, giving the cab view a model-relative anchor.
+            Vector3 steeringWheelLocalPosition = target.InverseTransformPoint(steeringWheelAnchor.position);
+            return target.TransformPoint(steeringWheelLocalPosition + cabEyeOffsetFromSteeringWheel);
         }
 
         public void Configure(TruckGarageSpawnService service)
