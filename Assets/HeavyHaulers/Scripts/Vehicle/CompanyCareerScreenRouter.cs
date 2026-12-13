@@ -71,7 +71,7 @@ namespace HeavyHaulers.Vehicle
             if (contractBoardUI != null)
             {
                 contractBoardUI.NextContractRequested += ShowContracts;
-                contractBoardUI.ReturnToHubRequested += ShowHub;
+                contractBoardUI.ReturnToHubRequested += ReturnToPreviousPanel;
                 contractBoardUI.DeliveryReceiptShown += ShowDelivery;
             }
 
@@ -98,7 +98,7 @@ namespace HeavyHaulers.Vehicle
             if (contractBoardUI != null)
             {
                 contractBoardUI.NextContractRequested -= ShowContracts;
-                contractBoardUI.ReturnToHubRequested -= ShowHub;
+                contractBoardUI.ReturnToHubRequested -= ReturnToPreviousPanel;
                 contractBoardUI.DeliveryReceiptShown -= ShowDelivery;
             }
         }
@@ -132,6 +132,8 @@ namespace HeavyHaulers.Vehicle
 
         public void ShowContracts()
         {
+            if (FindActivePanel() != contractsPanel)
+                previousPanel = FindActivePanel();
             ShowPanel(contractsPanel);
         }
 
