@@ -43,7 +43,10 @@
       "displacementCc": 9037,
       "powerPs": 400,
       "peakTorqueNm": 1800,
-      "peakTorqueRpmRange": [1000, 1500],
+      "peakTorqueRpmRange": [
+        1000,
+        1500
+      ],
       "ratedSpeedRpm": 1800
     },
     {
@@ -54,7 +57,10 @@
       "displacementCc": 12419,
       "powerPs": 430,
       "peakTorqueNm": 2200,
-      "peakTorqueRpmRange": [930, 1350],
+      "peakTorqueRpmRange": [
+        930,
+        1350
+      ],
       "ratedSpeedRpm": 1800
     },
     {
@@ -65,7 +71,10 @@
       "displacementCc": 12419,
       "powerPs": 470,
       "peakTorqueNm": 2400,
-      "peakTorqueRpmRange": [930, 1350],
+      "peakTorqueRpmRange": [
+        930,
+        1350
+      ],
       "ratedSpeedRpm": 1800
     },
     {
@@ -76,7 +85,10 @@
       "displacementCc": 12419,
       "powerPs": 510,
       "peakTorqueNm": 2600,
-      "peakTorqueRpmRange": [930, 1350],
+      "peakTorqueRpmRange": [
+        930,
+        1350
+      ],
       "ratedSpeedRpm": 1800
     }
   ],
@@ -86,8 +98,24 @@
       "type": "AutomatedManual",
       "forwardGears": 12,
       "reverseGears": 2,
-      "ratios": [12.92, 9.98, 7.67, 5.94, 4.57, 3.53, 2.83, 2.19, 1.68, 1.30, 1.00, 0.77],
-      "reverseRatios": [12.03, 9.92],
+      "ratios": [
+        12.92,
+        9.98,
+        7.67,
+        5.94,
+        4.57,
+        3.53,
+        2.83,
+        2.19,
+        1.68,
+        1.3,
+        1,
+        0.77
+      ],
+      "reverseRatios": [
+        12.03,
+        9.92
+      ],
       "status": "FactoryDocumentedForReferenceBuild"
     },
     {
@@ -108,7 +136,10 @@
     "layout": "8x4",
     "steerAxleType": "StraightBeam",
     "rearDriveAxle": "SingleReduction",
-    "differentialHardware": ["CrossAxleDifferentialLocks", "InterAxleDifferentialLocks"],
+    "differentialHardware": [
+      "CrossAxleDifferentialLocks",
+      "InterAxleDifferentialLocks"
+    ],
     "finalDriveRatio": 3.7,
     "optionalRearHubReduction": {
       "available": true,
@@ -143,7 +174,11 @@
     "designGvwKg": 35000,
     "ukLegalGvwKg": 32000,
     "kerbMassKg": 9697,
-    "kerbMassIncludes": ["FullFuelTank", "FullAdBlueTank", "Driver"],
+    "kerbMassIncludes": [
+      "FullFuelTank",
+      "FullAdBlueTank",
+      "Driver"
+    ],
     "wheelbaseMm": 3205,
     "frontAxleSpreadMm": 1759,
     "rearBogieSpreadMm": 1400,
@@ -184,25 +219,222 @@
       "title": "MAN TGS 8x4 Medium Height Tipper, TGS 8X4TIP/10, May 2022",
       "url": "https://www.man-bodybuilder.co.uk/specs/pdf/2022/TGS/8x4-Medium-Height-Tipper.pdf",
       "sourceType": "MAN Truck & Bus UK technical datasheet copy",
-      "supports": ["Factory variants", "Engine codes and torque", "Gearbox ratios", "Axles", "Brakes", "Suspension", "Tyres", "Weights", "Dimensions", "PTO"]
+      "supports": [
+        "Factory variants",
+        "Engine codes and torque",
+        "Gearbox ratios",
+        "Axles",
+        "Brakes",
+        "Suspension",
+        "Tyres",
+        "Weights",
+        "Dimensions",
+        "PTO"
+      ]
     },
     {
       "title": "MAN TGS official specifications",
       "url": "https://www.man.eu/uk/en/truck/all-models/the-man-tgs/specifications/tgs-specifications.html",
       "sourceType": "Manufacturer",
-      "supports": ["Current family-level engine and chassis availability"]
+      "supports": [
+        "Current family-level engine and chassis availability"
+      ]
     },
     {
       "title": "MAN Body Builder Management",
       "url": "https://www.man.eu/bodybuilder/en/bodybuilder/truck.html",
       "sourceType": "Manufacturer",
-      "supports": ["Body-builder integration requirements and MANTED guide"]
+      "supports": [
+        "Body-builder integration requirements and MANTED guide"
+      ]
     },
     {
       "title": "MAN Tipper brochure",
       "url": "https://www.man.eu/content/dam/man/countries/doc/bw-master/truck/broschueren/industry/man-lkw-branchen-bau-tr.pdf",
       "sourceType": "Manufacturer",
-      "supports": ["Broader construction axle, suspension and equipment families; not all options are approved for this exact 2022 8x4 build"]
+      "supports": [
+        "Broader construction axle, suspension and equipment families; not all options are approved for this exact 2022 8x4 build"
+      ]
+    },
+    {
+      "title": "MAN TGS 8x4 Normal Height Tipper — TGS 8X4RIGTIP/10, May 2022",
+      "url": "https://www.man-bodybuilder.co.uk/specs/pdf/2022/TGS/8x4-Normal-Height-Tipper.pdf",
+      "sourceType": "MAN Truck & Bus UK technical datasheet copy",
+      "supports": [
+        "Alternative 8x4 wheelbase, weights, cab options and optional equipment"
+      ]
+    },
+    {
+      "title": "MAN Truck & Bus UK PTO Configurator",
+      "url": "https://www.man-bodybuilder.co.uk/pto/",
+      "sourceType": "Manufacturer bodybuilder configurator",
+      "supports": [
+        "PTO option selection inputs and single/twin output categories"
+      ]
     }
-  ]
+  ],
+  "factoryOptionalEquipment": [
+    {
+      "item": "D2676 engine option on standard build",
+      "weightDeltaKg": 230,
+      "status": "FactoryDocumentedForReferenceBuild"
+    },
+    {
+      "item": "16-speed manual transmission",
+      "weightDeltaKg": 69,
+      "status": "FactoryDocumented_RatiosAndSelectorPatternNotProvided"
+    },
+    {
+      "item": "Rear hub-reduction axles",
+      "weightDeltaKg": 410,
+      "status": "FactoryDocumented_RatioAndExactAxleCodeUnknown"
+    },
+    {
+      "item": "TN cab",
+      "weightDeltaKg": 110,
+      "status": "FactoryDocumentedForReferenceBuild"
+    },
+    {
+      "item": "Air conditioning",
+      "weightDeltaKg": 30,
+      "status": "FactoryDocumentedForReferenceBuild"
+    },
+    {
+      "item": "15000 kg front axle capacity",
+      "weightDeltaKg": 38,
+      "status": "FactoryDocumentedForReferenceBuild"
+    },
+    {
+      "item": "9.00 x 22.5 alloy wheels",
+      "weightDeltaKg": -156,
+      "status": "FactoryDocumentedForReferenceBuild"
+    },
+    {
+      "item": "Roof-mounted revolving beacons",
+      "weightDeltaKg": 10,
+      "status": "FactoryDocumentedForReferenceBuild"
+    },
+    {
+      "item": "Rear cab window guard",
+      "weightDeltaKg": 3,
+      "status": "FactoryDocumentedForReferenceBuild"
+    }
+  ],
+  "cabOptions": [
+    {
+      "cab": "NN",
+      "status": "BaseCabForReferenceBuild"
+    },
+    {
+      "cab": "TN",
+      "weightDeltaKg": 110,
+      "status": "FactoryOptional"
+    },
+    {
+      "cab": "TM",
+      "weightDeltaKg": null,
+      "status": "ListedAsCabOption_WeightNotSpecifiedOnMediumHeightSheet"
+    }
+  ],
+  "alternate8x4Builds": [
+    {
+      "buildId": "tgs-8x4-normal-height-tipper-uk-2022",
+      "documentIssue": "2022-05",
+      "modelDesignations": [
+        "TGS 32.400 8x4 BB CH",
+        "TGS 32.430 8x4 BB CH",
+        "TGS 32.470 8x4 BB CH",
+        "TGS 32.510 8x4 BB CH"
+      ],
+      "cabBase": "NN",
+      "wheelbaseOptionsMm": [
+        3205,
+        3505
+      ],
+      "frontAxleSpreadMm": {
+        "for3205": 1795,
+        "for3505": 1759
+      },
+      "rearBogieSpreadMm": 1400,
+      "designGvwKg": 34000,
+      "ukLegalGvwKg": 32000,
+      "rearBogieDesignRatingKg": 21000,
+      "rearBogieUkLegalRatingKg": 19000,
+      "frontAxleRatingKg": 14200,
+      "optionalFrontAxleRatingKg": 15000,
+      "unladenMassKg": {
+        "wheelbase3205": 9432,
+        "wheelbase3505": 9461
+      },
+      "cabHeightLadenMm": 3095,
+      "cabHeightUnladenMm": 3158,
+      "engineVariantsSharedWithPrimaryReference": true,
+      "gearboxRatiosSharedWithPrimaryReference": true,
+      "sourceUrl": "https://www.man-bodybuilder.co.uk/specs/pdf/2022/TGS/8x4-Normal-Height-Tipper.pdf",
+      "status": "AlternativeFactoryBuild_NotGeometryMatchedToVinish",
+      "optionalEquipment": [
+        {
+          "item": "D2676 engine",
+          "weightDeltaKg": 230
+        },
+        {
+          "item": "16-speed manual transmission",
+          "weightDeltaKg": 69
+        },
+        {
+          "item": "Rear hub-reduction axles",
+          "weightDeltaKg": 410
+        },
+        {
+          "item": "TN cab",
+          "weightDeltaKg": 110
+        },
+        {
+          "item": "TM cab",
+          "weightDeltaKg": 125
+        },
+        {
+          "item": "Air conditioning",
+          "weightDeltaKg": 30
+        },
+        {
+          "item": "15000 kg front axle",
+          "weightDeltaKg": 38
+        },
+        {
+          "item": "9.00 x 22.5 alloy wheels",
+          "weightDeltaKg": -156
+        },
+        {
+          "item": "Roof-mounted revolving beacons",
+          "weightDeltaKg": 10
+        },
+        {
+          "item": "Rear cab window guard",
+          "weightDeltaKg": 3
+        }
+      ]
+    }
+  ],
+  "ptoConfigurator": {
+    "type": "ClutchDependentGearboxMountedPto",
+    "options": "Single-output for typical tipper use; twin-output for tip-and-blow use",
+    "selectionInputs": [
+      "TruckModel",
+      "EnginePower",
+      "GearboxType",
+      "GearboxModel",
+      "PtoTorque",
+      "PtoRatio",
+      "PtoRotation",
+      "OperationalTime",
+      "InstallationLocation"
+    ],
+    "ptoCode": null,
+    "hydraulicPump": null,
+    "flowLitresPerMinute": null,
+    "pressureBar": null,
+    "sourceUrl": "https://www.man-bodybuilder.co.uk/pto/",
+    "status": "FactorySelectionToolAvailable_ExactVinishHydraulicDemandUnknown"
+  }
 }
