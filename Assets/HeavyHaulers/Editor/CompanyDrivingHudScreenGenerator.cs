@@ -177,6 +177,11 @@ namespace HeavyHaulers.Editor
                 new Vector2(-190f, -145f), new Vector2(190f, 145f));
             RectTransform selectorPositionsRoot = CreateRect("SelectorPositions", gateRoot,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            RectTransform gateTracksRect = CreateRect("GateTracks", selectorPositionsRoot,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            DrivingHudGateTrackGraphic gateTracks = gateTracksRect.gameObject.AddComponent<DrivingHudGateTrackGraphic>();
+            gateTracks.color = new Color(1f, 1f, 1f, 0.48f);
+            gateTracks.raycastTarget = false;
             Button[] gearButtons = new Button[16];
             for (int i = 0; i < gearButtons.Length; i++)
             {
@@ -225,6 +230,7 @@ namespace HeavyHaulers.Editor
             SetObject(gearGate, "selectorPositionsRoot", selectorPositionsRoot.gameObject);
             SetObject(gearGate, "rangeButton", rangeButton);
             SetObject(gearGate, "selectorDot", selectorDotImage);
+            SetObject(gearGate, "gateTracksGraphic", gateTracks);
             SetObject(gearGate, "reverseButton", reverseSelector);
             SetObject(gearGate, "neutralButton", neutralSelector);
             SetObject(gearGate, "rangeLabel", rangeLabel);
