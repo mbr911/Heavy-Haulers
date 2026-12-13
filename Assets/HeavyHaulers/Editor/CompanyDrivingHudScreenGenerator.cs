@@ -175,22 +175,21 @@ namespace HeavyHaulers.Editor
             RectTransform gateRoot = CreateRect("GearGate", root.transform,
                 new Vector2(0.62f, 0.43f), new Vector2(0.62f, 0.43f),
                 new Vector2(-190f, -145f), new Vector2(190f, 145f));
+            RectTransform selectorPositionsRoot = CreateRect("SelectorPositions", gateRoot,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Button[] gearButtons = new Button[16];
             for (int i = 0; i < gearButtons.Length; i++)
             {
-                int column = i % 4;
-                int row = i / 4;
-                Vector2 anchor = new Vector2(0.2f + column * 0.2f, 0.78f - row * 0.2f);
-                gearButtons[i] = CreateSelectorButton(gateRoot, "Gear_" + (i + 1),
-                    (i + 1).ToString(), anchor, new Vector2(58f, 44f));
+                gearButtons[i] = CreateSelectorButton(selectorPositionsRoot, "Gear_" + (i + 1),
+                    (i + 1).ToString(), new Vector2(0.5f, 0.5f), new Vector2(58f, 44f));
             }
-            Button reverseSelector = CreateSelectorButton(gateRoot, "ReverseSelector", "R",
-                new Vector2(0.08f, 0.48f), new Vector2(54f, 44f));
-            Button neutralSelector = CreateSelectorButton(gateRoot, "NeutralSelector", "N",
-                new Vector2(0.92f, 0.48f), new Vector2(54f, 44f));
-            Button rangeButton = CreateSelectorButton(gateRoot, "RangeSwitch", "H/L",
+            Button reverseSelector = CreateSelectorButton(selectorPositionsRoot, "ReverseSelector", "R",
+                new Vector2(0.5f, 0.5f), new Vector2(54f, 44f));
+            Button neutralSelector = CreateSelectorButton(selectorPositionsRoot, "NeutralSelector", "N",
+                new Vector2(0.5f, 0.5f), new Vector2(54f, 44f));
+            Button rangeButton = CreateSelectorButton(selectorPositionsRoot, "RangeSwitch", "H/L",
                 new Vector2(0.5f, 0.98f), new Vector2(74f, 34f));
-            Text rangeLabel = CreateText(gateRoot, "RangeLabel", "", 13,
+            Text rangeLabel = CreateText(selectorPositionsRoot, "RangeLabel", "", 13,
                 TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.89f), new Vector2(90f, 24f));
             Button realisticButton = CreateSelectorButton(gateRoot, "RealisticMode", "REAL",
                 new Vector2(0.38f, 0.04f), new Vector2(86f, 38f));
@@ -214,6 +213,7 @@ namespace HeavyHaulers.Editor
             DrivingHudGearGate gearGate = root.AddComponent<DrivingHudGearGate>();
             SetObject(gearGate, "touchInput", touch);
             SetObject(gearGate, "gateRoot", gateRoot.gameObject);
+            SetObject(gearGate, "selectorPositionsRoot", selectorPositionsRoot.gameObject);
             SetObject(gearGate, "rangeButton", rangeButton);
             SetObject(gearGate, "reverseButton", reverseSelector);
             SetObject(gearGate, "neutralButton", neutralSelector);
