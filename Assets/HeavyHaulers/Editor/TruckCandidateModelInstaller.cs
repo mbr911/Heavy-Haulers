@@ -525,11 +525,9 @@ namespace HeavyHaulers.Editor
                 markerSerialized.FindProperty("factoryReferenceId").stringValue = index == 1
                     ? "man-tgs-8x4-medium-height-tipper-uk-2022"
                     : string.Empty;
-                markerSerialized.FindProperty("readinessNote").stringValue =
-                    "Three-level mobile LOD candidate rig. WheelCollider anchors are present but disabled. " +
-                    "Tevy articulation and source hydraulic anchors are mapped. MAN TGS 8×4 uses the generated front ram and geometry-derived bed pivot. " +
-                    "MAN TGS 8×4 is linked to its selected 2022 UK factory reference build. The source model's Unity scale, wheel geometry and runtime calibration remain to be generated and verified. " +
-                    "Axle drive roles, suspension, brakes, engine, gearbox, payload and hydraulic circuit still require compatibility checks and Unity calibration.";
+                markerSerialized.FindProperty("readinessNote").stringValue = index == 1
+                    ? "MAN TGS 8×4 production runtime scaffold: eight enabled wheel colliders, four axle groups, front steering/rear tandem drive, D1556/TipMatic profile, pneumatic disc brake model with ABS, 300 L fuel, dump-body/tailgate controls, identity and workshop components. Geometry-derived payload volume and gross-mass ceiling are provisional; imported scale and handling still require Unity Play Mode validation."
+                    : "Tevy three-level visual LOD candidate with articulated steering and hydraulic visual anchors. It remains a visual-only candidate and is not part of the approved launch fleet.";
                 SetTransformArray(markerSerialized.FindProperty("wheelMeshes"), wheels);
                 SetTransformArray(markerSerialized.FindProperty("dumpBodyMeshes"), new List<Transform> { dumpBody });
                 SetTransformArray(markerSerialized.FindProperty("hydraulicMeshes"), hydraulics);
@@ -592,11 +590,9 @@ namespace HeavyHaulers.Editor
                 SetTransformArray(rigSerialized.FindProperty("steeringActuators"), steering);
                 rigSerialized.FindProperty("estimatedWheelRadiusMetres").floatValue = radiusTotal / Mathf.Max(1, wheels.Count);
                 rigSerialized.FindProperty("estimatedAxleCount").intValue = axleGroups.Count;
-                rigSerialized.FindProperty("calibrationStatus").stringValue =
-                    "Three LOD render sets are grouped in an LODGroup. WheelCollider anchors are generated from LOD0 bounds and intentionally disabled. " +
-                    "Confirm model scale, collider radius, suspension travel, steering and drive axle assignment in Unity before enabling. " +
-                    "The MAN TGS 8×4 dump-body pivot and front hydraulic ram are geometry-derived and require Unity calibration. " +
-                    "The Tevy model supplies a separate bed hinge and articulated front frame with separate steering/hoist ram parts.";
+                rigSerialized.FindProperty("calibrationStatus").stringValue = index == 1
+                    ? "MAN TGS 8×4: WheelCollider anchors are enabled and assigned to four geometry-derived axle groups. Axles 1-2 steer; axles 3-4 drive. The runtime prefab contains a Rigidbody/chassis collider, sourced D1556/TipMatic/final-drive profile, dual-circuit pneumatic disc foundation brakes with ABS, 300 L fuel, dump-body/tailgate controls, identity and workshop persistence. Suspension rates, wheel dimensions, dump-body volume and payload ceiling are provisional geometry/gameplay calibration and must be checked in Unity Play Mode."
+                    : "Tevy visual candidate: three LOD render sets, articulated front-frame steering and hydraulic visual anchors. WheelCollider anchors remain disabled; it is not a production runtime truck.";
                 SerializedProperty axleArray = rigSerialized.FindProperty("axleGroups");
                 axleArray.arraySize = axleGroups.Count;
                 for (int i = 0; i < axleGroups.Count; i++)
@@ -622,6 +618,8 @@ namespace HeavyHaulers.Editor
                     ConfigureManRuntimePrefab(root, modelInstance, wheels, collidersByWheel, dumpBodyBounds, dumpPivot, dumpController);
 
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPaths[index]);
+                if (index == 1)
+                    RegisterManPrefabInCatalog(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[index]));
                 GameObject savedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[index]);
                 TruckCandidateModelMarker savedMarker = savedPrefab == null
                     ? null : savedPrefab.GetComponent<TruckCandidateModelMarker>();
@@ -652,7 +650,7 @@ namespace HeavyHaulers.Editor
                     savedPrefab.GetComponent<TruckFuelSystem>() != null &&
                     savedPrefab.GetComponent<TruckInstanceIdentity>() != null &&
                     savedPrefab.GetComponent<TruckWorkshopSystem>() != null &&
-                    savedRig.AxleGroups.All(axle => axle != null && axle.wheelColliders.Length == 2 &&
+                    savedRig != null && savedRig.AxleGroups.All(axle => axle != null && axle.wheelColliders.Length == 2 &&
                         axle.wheelColliders.All(wheel => wheel != null && wheel.enabled)));
                 if (savedMarker == null || savedRig == null || savedLodGroup == null ||
                     savedDumpController == null || !wheelVisualRigPresent || !steeringRigPresent || !manRuntimeRigPresent ||
@@ -802,9 +800,6 @@ namespace HeavyHaulers.Editor
             workshopData.FindProperty("useStarterPrototypeCatalogue").boolValue = false;
             workshopData.ApplyModifiedPropertiesWithoutUndo();
 
-            RegisterManPrefabInCatalog(
-                AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[1]) ??
-                PrefabUtility.SaveAsPrefabAsset(root, PrefabPaths[1]));
         }
 
         private static Bounds GetRendererBoundsExcluding(
@@ -1200,16 +1195,19 @@ namespace HeavyHaulers.Editor
             notes.AppendLine("| Candidate | Candidate prefab | Rig scaffold | Status |");
             notes.AppendLine("|---|---|---|---|");
             for (int i = 0; i < PrefabPaths.Length; i++)
-                notes.AppendLine("| " + CandidateNames[i] + " | " + PrefabPaths[i] + " | 3 LODs + disabled WheelColliders + four axle groups | Visual rig only; runtime drive integration pending |");
+                notes.AppendLine(i == 1
+                    ? "| MAN TGS 8×4 | " + PrefabPaths[i] + " | 3 LODs + enabled 8-wheel physics + powertrain + disc brakes/ABS + fuel + dump controls | Runtime prefab authored; Unity validation pending |"
+                    : "| Tevy | " + PrefabPaths[i] + " | 3 LODs + disabled WheelColliders + articulated visuals | Visual candidate only |");
             notes.AppendLine();
             notes.AppendLine("## Remaining work");
             notes.AppendLine("- Confirm imported scale, orientation, LOD transitions and texture appearance in Unity.");
             notes.AppendLine("- Confirm wheel collider centres/radii and the generated axle groups against the imported geometry.");
             notes.AppendLine("- Confirm the Tevy source bed pivot and calibrate the estimated MAN TGS 8×4 rear-bottom dump-body pivot; connect hydraulic actuation geometry.");
             notes.AppendLine("- MAN TGS 8×4 is linked to the selected Medium Height factory reference. Unity axle-centre geometry must be checked against that build.");
-            notes.AppendLine("- Use the MAN factory data only for the selected build. Do not copy variant-dependent mass, payload or component data into runtime until the prefab setup applies the matching configuration.");
-            notes.AppendLine("- Select a game-approved reference configuration and build dedicated physics profiles only after geometry, mass, payload, brake, suspension and PTO/hydraulic inputs are established.");
-            notes.AppendLine("- Keep both candidates outside the approved launch fleet until their vehicle specifications and handling are approved.");
+            notes.AppendLine("- MAN TGS 8×4 is registered in the approved fleet and runtime prefab catalog using the 2022 Medium Height TGS 35.400 reference build.");
+            notes.AppendLine("- The engine, TipMatic ratios, final drive, axle roles, brake architecture and diesel capacity are factory-sourced. The complete torque curve, compressor flow, PTO hydraulic demand, completed-body mass and factory payload/body volume remain unspecified.");
+            notes.AppendLine("- MAN wheel/suspension setup and dump-body volume are generated from imported geometry; gross payload ceiling is derived from legal GVW minus published kerb mass and is not a certified body-specific payload rating.");
+            notes.AppendLine("- Tevy remains a visual-only candidate outside the approved launch fleet.");
             notes.AppendLine();
             notes.AppendLine("This installer does not claim that Unity import, prefab generation, runtime, physics or device tests have passed.");
             File.WriteAllText(Root + "/IMPORT_STATUS.md", notes.ToString(), new UTF8Encoding(false));
