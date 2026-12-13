@@ -26,6 +26,7 @@ namespace HeavyHaulers.Editor
         private const string ManifestPath = GisRoot + "/unity_gis_manifest.json";
         private const string HeightmapPath = GisRoot + "/terrain/atbara_heightmap_float32.raw";
         private const string RoadsPath = GisRoot + "/vectors/01_lines.geojson";
+        private const string BuildingsPath = GisRoot + "/vectors/03_multipolygons.geojson";
 
         [Serializable] private sealed class Manifest { public Origin origin; public Heightmap unity_heightmap; }
         [Serializable] private sealed class Origin { public double latitude; public double longitude; public double elevation_metres; }
@@ -45,7 +46,7 @@ namespace HeavyHaulers.Editor
         [MenuItem("Heavy Haulers/Release/Generate Complete Atbara Game Scene")]
         public static void Generate()
         {
-            if (!File.Exists(ManifestPath) || !File.Exists(HeightmapPath) || !File.Exists(RoadsPath))
+            if (!File.Exists(ManifestPath) || !File.Exists(HeightmapPath) || !File.Exists(RoadsPath) || !File.Exists(BuildingsPath))
             {
                 EditorUtility.DisplayDialog("Atbara GIS data missing",
                     "The published Atbara GIS manifest, Float32 heightmap and road vectors must exist in the project before generation.",
@@ -74,6 +75,7 @@ namespace HeavyHaulers.Editor
                 Validate(manifest);
                 Terrain terrain = CreateTerrain(manifest);
                 CreateRoadNetwork(manifest, terrain);
+                CreateBuildingMasses(manifest, terrain);
                 CreateEnvironment();
                 CreateReleaseCamera();
 
@@ -326,6 +328,189 @@ namespace HeavyHaulers.Editor
                 else if (ch == ']' && --depth == 0) return i;
             }
             return -1;
+        }
+
+        private static void CreateBuildingMasses(Manifest manifest, Terrain terrain)
+        {
+            string json = File.ReadAllText(BuildingsPath);
+            Dictionary<string, RoadBucket> buckets = new Dictionary<string, RoadBucket>();
+            Match featureArray = Regex.Match(json, "\"features\"\\s*:\\s*\\[");
+            if (!featureArray.Success) throw new InvalidDataException("The OSM building GeoJSON has no features array.");
+
+            int index = featureArray.Index + featureArray.Length;
+            int depth = 0;
+            bool inString = false, escaped = false;
+            int start = -1;
+            for (int i = index; i < json.Length; i++)
+            {
+                char ch = json[i];
+                if (inString)
+                {
+                    if (escaped) escaped = false;
+                    else if (ch == '\\\\') escaped = true;
+                    else if (ch == '"') inString = false;
+                    continue;
+                }
+                if (ch == '"') { inString = true; continue; }
+                if (ch == '{')
+                {
+                    if (depth == 0) start = i;
+                    depth++;
+                }
+                else if (ch == '}' && depth > 0)
+                {
+                    depth--;
+                    if (depth == 0 && start >= 0)
+                    {
+                        AddBuildingFeature(json.Substring(start, i - start + 1), manifest, terrain, buckets);
+                        start = -1;
+                    }
+                }
+                else if (ch == ']' && depth == 0) break;
+            }
+
+            foreach (KeyValuePair<string, RoadBucket> pair in buckets)
+            {
+                if (pair.Value.vertices.Count < 3) continue;
+                string path = GeneratedRoot + "/RoadMeshes/Atbara_Buildings_" + pair.Key + ".asset";
+                Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (mesh == null) { mesh = new Mesh { name = "Atbara " + pair.Key + " Building Masses" }; AssetDatabase.CreateAsset(mesh, path); }
+                mesh.Clear();
+                mesh.indexFormat = IndexFormat.UInt32;
+                mesh.SetVertices(pair.Value.vertices);
+                mesh.SetTriangles(pair.Value.triangles, 0, true);
+                mesh.RecalculateBounds();
+                mesh.RecalculateNormals();
+
+                GameObject buildings = new GameObject("OSM Building Footprints - " + pair.Key);
+                buildings.AddComponent<MeshFilter>().sharedMesh = mesh;
+                buildings.AddComponent<MeshRenderer>().sharedMaterial = BuildingMaterial(pair.Key);
+                buildings.AddComponent<MeshCollider>().sharedMesh = mesh;
+                buildings.isStatic = true;
+            }
+        }
+
+        private static void AddBuildingFeature(string feature, Manifest manifest, Terrain terrain,
+            Dictionary<string, RoadBucket> buckets)
+        {
+            Match buildingTag = Regex.Match(feature, "\"building\"\\s*:\\s*\"([^\"]+)\"");
+            if (!buildingTag.Success || buildingTag.Groups[1].Value == "no") return;
+
+            Match geometryType = Regex.Match(feature,
+                "\"geometry\"\\s*:\\s*\\{\\s*\"type\"\\s*:\\s*\"([^\"]+)\"");
+            if (!geometryType.Success) return;
+            bool multi = geometryType.Groups[1].Value == "MultiPolygon";
+            if (!multi && geometryType.Groups[1].Value != "Polygon") return;
+
+            Match coordinates = Regex.Match(feature, "\"coordinates\"\\s*:\\s*\\[");
+            if (!coordinates.Success) return;
+            int coordinateOpen = coordinates.Index + coordinates.Length - 1;
+            int ringOpen = feature.IndexOf('[', coordinateOpen + 1);
+            if (multi && ringOpen >= 0) ringOpen = feature.IndexOf('[', ringOpen + 1);
+            if (ringOpen < 0) return;
+            int ringClose = FindMatchingBracket(feature, ringOpen);
+            if (ringClose <= ringOpen) return;
+
+            MatchCollection points = Regex.Matches(feature.Substring(ringOpen, ringClose - ringOpen + 1),
+                "\\[\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)");
+            if (points.Count < 4) return;
+
+            if (!WorldGeographicProjection.TryProjectUtm(manifest.origin.latitude, manifest.origin.longitude,
+                36, true, out double originE, out double originN)) return;
+
+            List<Vector3> footprint = new List<Vector3>(points.Count);
+            for (int i = 0; i < points.Count; i++)
+            {
+                double lon = double.Parse(points[i].Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+                double lat = double.Parse(points[i].Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
+                if (!WorldGeographicProjection.TryProjectUtm(lat, lon, 36, true, out double e, out double n)) continue;
+                Vector3 point = new Vector3((float)(e - originE), 0f, (float)(n - originN));
+                if (footprint.Count == 0 || (point - footprint[footprint.Count - 1]).sqrMagnitude > 0.01f)
+                    footprint.Add(point);
+            }
+            if (footprint.Count > 3 && (footprint[0] - footprint[footprint.Count - 1]).sqrMagnitude < 0.01f)
+                footprint.RemoveAt(footprint.Count - 1);
+            if (footprint.Count < 3) return;
+
+            float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
+            Vector3 center = Vector3.zero;
+            foreach (Vector3 p in footprint)
+            {
+                minX = Mathf.Min(minX, p.x); maxX = Mathf.Max(maxX, p.x);
+                minZ = Mathf.Min(minZ, p.z); maxZ = Mathf.Max(maxZ, p.z);
+                center += p;
+            }
+            center /= footprint.Count;
+            if (maxX - minX < 2f || maxZ - minZ < 2f || maxX - minX > 220f || maxZ - minZ > 220f)
+                return;
+
+            float height = 4f;
+            Match heightTag = Regex.Match(feature, "\"height\"\\s*:\\s*\"?([0-9]+(?:\\.[0-9]+)?)");
+            if (heightTag.Success)
+                float.TryParse(heightTag.Groups[1].Value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out height);
+            else
+            {
+                Match levels = Regex.Match(feature, "\"building:levels\"\\s*:\\s*\"?([0-9]+)");
+                if (levels.Success && int.TryParse(levels.Groups[1].Value, out int floorCount))
+                    height = Mathf.Clamp(floorCount * 3.2f, 3f, 45f);
+            }
+            height = Mathf.Clamp(height, 2.5f, 60f);
+            float ground = terrain.SampleHeight(center) + terrain.transform.position.y;
+            string kind = BuildingKind(buildingTag.Groups[1].Value);
+            if (!buckets.TryGetValue(kind, out RoadBucket bucket))
+            {
+                bucket = new RoadBucket();
+                buckets.Add(kind, bucket);
+            }
+
+            int count = footprint.Count;
+            int first = bucket.vertices.Count;
+            for (int i = 0; i < count; i++)
+                bucket.vertices.Add(new Vector3(footprint[i].x, ground, footprint[i].z));
+            for (int i = 0; i < count; i++)
+                bucket.vertices.Add(new Vector3(footprint[i].x, ground + height, footprint[i].z));
+            int topCenter = bucket.vertices.Count;
+            bucket.vertices.Add(new Vector3(center.x, ground + height, center.z));
+
+            for (int i = 0; i < count; i++)
+            {
+                int next = (i + 1) % count;
+                int b0 = first + i, b1 = first + next;
+                int t0 = first + count + i, t1 = first + count + next;
+                bucket.triangles.Add(b0); bucket.triangles.Add(t0); bucket.triangles.Add(b1);
+                bucket.triangles.Add(b1); bucket.triangles.Add(t0); bucket.triangles.Add(t1);
+                bucket.triangles.Add(b1); bucket.triangles.Add(t0); bucket.triangles.Add(b0);
+                bucket.triangles.Add(t1); bucket.triangles.Add(t0); bucket.triangles.Add(b1);
+                bucket.triangles.Add(topCenter); bucket.triangles.Add(t0); bucket.triangles.Add(t1);
+                bucket.triangles.Add(topCenter); bucket.triangles.Add(t1); bucket.triangles.Add(t0);
+            }
+        }
+
+        private static string BuildingKind(string value)
+        {
+            if (value.Contains("industrial") || value.Contains("warehouse") || value.Contains("hangar")) return "Industrial";
+            if (value.Contains("commercial") || value.Contains("retail") || value.Contains("office") || value.Contains("shop")) return "Commercial";
+            if (value.Contains("house") || value.Contains("residential") || value.Contains("apartments") ||
+                value.Contains("detached") || value.Contains("semidetached")) return "Residential";
+            return "General";
+        }
+
+        private static Material BuildingMaterial(string kind)
+        {
+            string path = GeneratedRoot + "/Materials/Building_" + kind + ".mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) throw new InvalidOperationException("No supported shader is available for building materials.");
+            Color color = kind == "Industrial" ? new Color(0.47f, 0.45f, 0.40f) :
+                kind == "Commercial" ? new Color(0.68f, 0.59f, 0.45f) :
+                kind == "Residential" ? new Color(0.76f, 0.67f, 0.52f) :
+                new Color(0.63f, 0.58f, 0.48f);
+            mat = new Material(shader) { name = "Building_" + kind, color = color };
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
         }
 
         private static float RoadWidth(string kind)
