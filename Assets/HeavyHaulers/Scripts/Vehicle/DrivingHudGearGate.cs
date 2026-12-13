@@ -121,7 +121,11 @@ namespace HeavyHaulers.Vehicle
                 bool available = showSelector && reverse != null;
                 reverseButton.gameObject.SetActive(available);
                 reverseButton.interactable = available && vehicle != null && vehicle.SpeedKph <= 1f;
-                if (available) PlaceAtDefinition(reverseButton, reverse);
+                if (available)
+                {
+                    PlaceAtDefinition(reverseButton, reverse);
+                    SetSelectorLabelColor(reverseButton, vehicle != null && vehicle.CurrentGear == -1);
+                }
             }
             if (neutralButton != null)
             {
@@ -129,7 +133,11 @@ namespace HeavyHaulers.Vehicle
                 bool available = showSelector && neutral != null;
                 neutralButton.gameObject.SetActive(available);
                 neutralButton.interactable = available;
-                if (available) PlaceAtDefinition(neutralButton, neutral);
+                if (available)
+                {
+                    PlaceAtDefinition(neutralButton, neutral);
+                    SetSelectorLabelColor(neutralButton, vehicle != null && vehicle.CurrentGear == 0);
+                }
             }
 
             int count = profile == null ? 0 : Mathf.Clamp(profile.forwardGears, 0, gearButtons == null ? 0 : gearButtons.Length);
@@ -146,7 +154,10 @@ namespace HeavyHaulers.Vehicle
                     PlaceAtDefinition(button, position);
                 Text label = button.GetComponentInChildren<Text>();
                 if (label != null)
+                {
                     label.text = gear.ToString();
+                    label.color = vehicle != null && vehicle.CurrentGear == gear ? AccentColor : Color.white;
+                }
             }
 
             if (realisticButton != null)
@@ -155,6 +166,15 @@ namespace HeavyHaulers.Vehicle
                 economyButton.interactable = vehicle != null &&
                     (!vehicle.IsEasyMode || vehicle.CurrentEasyDriveProfile != EasyDriveProfile.Economy) &&
                     vehicle.SpeedKph <= 1f;
+        }
+
+        private static readonly Color AccentColor = new Color(0.95f, 0.68f, 0.16f, 1f);
+
+        private static void SetSelectorLabelColor(Button button, bool selected)
+        {
+            Text label = button == null ? null : button.GetComponentInChildren<Text>();
+            if (label != null)
+                label.color = selected ? AccentColor : Color.white;
         }
 
         private static TruckGearboxShiftPosition FindPosition(
