@@ -163,7 +163,7 @@ namespace HeavyHaulers.Vehicle
                     new TruckFleetSpecification(
                         "man-tgs-8x4-medium-height-tipper", "MAN TGS 35.400 8x4 BB CH", 4, 2, 8, 4, 4, "8x4",
                         null, "MAN D1556LF17", 9.037f, 394.5f, 1800f, 12,
-                        "MAN TipMatic 12-speed automated manual; factory ratios and two reverse ratios documented in the 2022 Medium Height Tipper sheet",
+                        "MAN TipMatic 12-speed automated manual (default); optional factory-listed 16-speed manual transmission. Exact manual gearbox code on the 2022 build is not named in the public sheet.",
                         3.7f, "Single-reduction rear tandem drive axles; cross-axle and inter-axle differential lock hardware",
                         430, 300f, null, null,
                         "Dual-circuit pneumatic EBS/ABS service brakes with disc foundation brakes; rear spring parking brakes; air dryer",
