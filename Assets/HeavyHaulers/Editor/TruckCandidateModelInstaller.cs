@@ -691,6 +691,12 @@ namespace HeavyHaulers.Editor
             chassisCollider.center = root.transform.InverseTransformPoint(chassisBounds.center);
             chassisCollider.size = chassisBounds.size;
 
+            if (dumpBodyPivot == null)
+                throw new InvalidOperationException("MAN dump-body pivot is missing from the runtime rig.");
+            BoxCollider dumpBodyCollider = dumpBodyPivot.gameObject.AddComponent<BoxCollider>();
+            dumpBodyCollider.center = dumpBodyPivot.InverseTransformPoint(dumpBodyBounds.center);
+            dumpBodyCollider.size = dumpBodyBounds.size;
+
             List<WheelCollider> allWheels = wheelMeshes.Select(wheel => collidersByWheel[wheel]).ToList();
             foreach (WheelCollider wheel in allWheels)
             {
