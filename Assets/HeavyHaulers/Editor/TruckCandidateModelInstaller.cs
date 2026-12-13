@@ -778,14 +778,20 @@ namespace HeavyHaulers.Editor
                 0f,
                 (longitudinallySortedWheels[0].transform.localPosition.z +
                  longitudinallySortedWheels[1].transform.localPosition.z) * 0.5f);
-            Vector3 rearAxleCenter = new Vector3(
-                (longitudinallySortedWheels[6].transform.localPosition.x +
-                 longitudinallySortedWheels[7].transform.localPosition.x) * 0.5f,
+            Vector3 secondSteerAxleCenter = new Vector3(
+                (longitudinallySortedWheels[2].transform.localPosition.x +
+                 longitudinallySortedWheels[3].transform.localPosition.x) * 0.5f,
                 0f,
-                (longitudinallySortedWheels[6].transform.localPosition.z +
-                 longitudinallySortedWheels[7].transform.localPosition.z) * 0.5f);
+                (longitudinallySortedWheels[2].transform.localPosition.z +
+                 longitudinallySortedWheels[3].transform.localPosition.z) * 0.5f);
+            Vector3 firstDriveAxleCenter = new Vector3(
+                (longitudinallySortedWheels[4].transform.localPosition.x +
+                 longitudinallySortedWheels[5].transform.localPosition.x) * 0.5f,
+                0f,
+                (longitudinallySortedWheels[4].transform.localPosition.z +
+                 longitudinallySortedWheels[5].transform.localPosition.z) * 0.5f);
             profile.FindPropertyRelative("wheelbaseMetres").floatValue =
-                Mathf.Max(0.1f, Vector3.Distance(frontAxleCenter, rearAxleCenter));
+                Mathf.Max(0.1f, Vector3.Distance(secondSteerAxleCenter, firstDriveAxleCenter));
             profile.FindPropertyRelative("trackWidthMetres").floatValue =
                 Mathf.Max(0.1f, Mathf.Abs(longitudinallySortedWheels[0].transform.localPosition.x -
                     longitudinallySortedWheels[1].transform.localPosition.x));
