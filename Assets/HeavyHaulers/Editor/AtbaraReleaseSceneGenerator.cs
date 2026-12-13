@@ -177,6 +177,8 @@ namespace HeavyHaulers.Editor
                 AssetDatabase.CreateAsset(data, assetPath);
             }
 
+            ConfigureDesertTerrainLayer(data);
+
             if (!WorldGeographicProjection.TryProjectUtm(manifest.origin.latitude, manifest.origin.longitude,
                 36, true, out double originEasting, out double originNorthing))
                 throw new InvalidOperationException("The Atbara origin could not be projected to UTM zone 36N.");
@@ -194,6 +196,60 @@ namespace HeavyHaulers.Editor
             terrainObject.GetComponent<Terrain>().heightmapPixelError = 8f;
             terrainObject.GetComponent<Terrain>().drawInstanced = true;
             return terrainObject.GetComponent<Terrain>();
+        }
+
+        private static void ConfigureDesertTerrainLayer(TerrainData data)
+        {
+            const string texturePath = GeneratedRoot + "/Materials/Atbara_Desert_Surface.asset";
+            const string layerPath = GeneratedRoot + "/Materials/Atbara_Desert_TerrainLayer.terrainlayer";
+
+            Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (texture == null)
+            {
+                const int resolution = 256;
+                texture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, true, false)
+                {
+                    name = "Atbara_Desert_Surface",
+                    wrapMode = TextureWrapMode.Repeat,
+                    filterMode = FilterMode.Bilinear,
+                    anisoLevel = 2
+                };
+
+                Color[] pixels = new Color[resolution * resolution];
+                for (int y = 0; y < resolution; y++)
+                {
+                    for (int x = 0; x < resolution; x++)
+                    {
+                        float broad = Mathf.PerlinNoise(x * 0.018f, y * 0.018f);
+                        float fine = Mathf.PerlinNoise(x * 0.075f + 17.3f, y * 0.075f + 8.1f);
+                        float shade = Mathf.Clamp(0.88f + (broad - 0.5f) * 0.13f + (fine - 0.5f) * 0.045f, 0.78f, 0.98f);
+                        pixels[y * resolution + x] = new Color(0.72f * shade, 0.61f * shade, 0.43f * shade, 1f);
+                    }
+                }
+
+                texture.SetPixels(pixels);
+                texture.Apply(true, false);
+                AssetDatabase.CreateAsset(texture, texturePath);
+            }
+
+            TerrainLayer layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(layerPath);
+            if (layer == null)
+            {
+                layer = new TerrainLayer { name = "Atbara Desert Sand" };
+                AssetDatabase.CreateAsset(layer, layerPath);
+            }
+
+            layer.diffuseTexture = texture;
+            layer.tileSize = new Vector2(48f, 48f);
+            layer.tileOffset = Vector2.zero;
+            layer.metallic = 0f;
+            layer.smoothness = 0.04f;
+            EditorUtility.SetDirty(layer);
+
+            data.terrainLayers = new[] { layer };
+            data.baseMapResolution = 1024;
+            data.SetBaseMapDirty();
+            EditorUtility.SetDirty(data);
         }
 
         private static void CreateRoadNetwork(Manifest manifest, Terrain terrain)
@@ -619,8 +675,8 @@ namespace HeavyHaulers.Editor
             camera.fieldOfView = 58f;
             camera.nearClipPlane = 0.3f;
             camera.farClipPlane = 80000f;
-            cameraObject.transform.position = cityOffset + new Vector3(0f, 650f, -950f);
-            cameraObject.transform.rotation = Quaternion.Euler(28f, 0f, 0f);
+            cameraObject.transform.position = cityOffset + new Vector3(0f, 220f, -360f);
+            cameraObject.transform.rotation = Quaternion.Euler(31f, 0f, 0f);
             cameraObject.AddComponent<AudioListener>();
         }
 
