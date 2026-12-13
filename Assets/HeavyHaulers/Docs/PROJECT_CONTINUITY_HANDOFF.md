@@ -361,3 +361,15 @@ Paste this into a new conversation if needed:
 - Shacman: the selected FAST 12JSD200T-B is manual; secondary documentation indicates L/H range selection, but exact reverse positions and gate coordinates still require the FAST manual.
 - Hino: ZF16S training material describes a four-position main gate, two ranges and splitter switch; exact Hino build and gearbox suffix remain to be confirmed. Renault's ZF16S1830 remains a research candidate, not a confirmed installed gearbox.
 - Source-only documentation/research. No gameplay code, UI, Unity, build, tests or device checks were changed/run. Other screen-8 instructions remain frozen until the owner supplies the new UI file and instructions.
+
+
+## 2026-12-13 — Driving mode clarification (Pattern mode / Easy mode)
+
+- Owner clarified that the in-game MANUAL/AUTO toggle is a player convenience mode, not a change to the truck's physical gearbox type.
+- MANUAL / Pattern mode: player operates the actual installed gearbox selector pattern and its real controls, regardless of the physical gearbox category. Do not invent an H-pattern for an automatic/AMT; represent its real selector/control method. Clutch requirements follow the installed transmission.
+- AUTO / Easy mode: player uses a simplified forward-neutral-reverse (D/N/R concept) selector. The game automatically operates the installed gearbox's actual gears and ratios internally; it does not replace the gearbox or its ratios.
+- Easy mode adds an Economy / High Performance drive-profile selector, visible only in Easy mode. Economy favors efficient shifts without lugging; High Performance holds useful RPM longer and downshifts more readily for response. Both remain within engine, gearbox and safety limits.
+- Automatic shift decisions must be truck-specific and consider engine RPM/operating range, load, speed demand and grade; do not impose one arbitrary RPM threshold or claim provisional values are factory shift points.
+- Mode switching must preserve physical gearbox configuration and pass all gear changes through the same transmission safety validation. Truck/gearbox rebinding refreshes both pattern data and Easy-mode shift strategy.
+- Updated [GEAR_SHIFT_PATTERN_RESEARCH_AND_COMPATIBILITY.md](GEAR_SHIFT_PATTERN_RESEARCH_AND_COMPATIBILITY.md), commit [63dd8dbda6a602693c0bdc5f324682767f48e719](https://github.com/mbr911/Heavy-Haulers/commit/63dd8dbda6a602693c0bdc5f324682767f48e719).
+- Documentation/design clarification only. No runtime code, HUD layout, Unity build, tests or device validation changed. Other screen-8 instructions remain frozen pending the owner's next UI file and instructions.
