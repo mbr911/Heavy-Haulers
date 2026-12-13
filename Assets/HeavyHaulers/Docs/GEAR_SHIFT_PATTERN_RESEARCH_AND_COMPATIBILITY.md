@@ -184,3 +184,14 @@ When the selected gearbox uses a Low/High range change, the pattern/UI must repr
 4. Bind the visible range indicator and the lever's valid paths to the same authoritative gearbox range state.
 5. Keep separate driveline controls distinct: for example, the DAF's optional two-speed rear-axle L/H switch is an axle-ratio control, not automatically a gearbox range selector.
 6. Verify each truck's exact gearbox/control variant before assigning either method. This note is a design requirement for later implementation; it does not authorize changing the current HUD or gameplay code now.
+
+
+### Reusable UI behavior for all knob-mounted range switches
+
+The neutral-gated, on-demand Low/High switch is a **reusable UI interaction pattern for every supported gearbox whose verified physical control is a separate switch mounted on the gear knob**. It is not a Shacman-specific feature and must not be hard-coded to one truck or gearbox.
+
+- Implement the interaction as a shared, data-driven UI capability. Each gearbox definition opts into it only when its exact installed control arrangement is verified as a knob-mounted range switch.
+- For every opted-in gearbox, reveal the same reusable switch interaction when the lever reaches that gearbox's valid neutral corridor; use that gearbox's own neutral geometry, range labels/states and interlock rules.
+- The shared UI behavior must not imply that all gearboxes use the same switch shape, labels, neutral path or transition conditions. Those remain gearbox-specific data.
+- Shacman F3000 / FAST 12JSD200T-B is a candidate for this capability only. Do not enable it for Shacman until its exact knob/control arrangement and range-change procedure are confirmed from an authoritative source.
+- Any other launch or future truck gearbox verified to use the same physical knob-switch method should reuse this interaction without creating a truck-specific UI implementation.
