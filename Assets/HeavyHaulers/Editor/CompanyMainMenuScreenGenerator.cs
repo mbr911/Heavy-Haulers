@@ -46,7 +46,7 @@ namespace HeavyHaulers.Editor
                 new Vector2(30f, -150f), new Vector2(-30f, -35f));
             title.color = new Color(0.96f, 0.68f, 0.2f, 1f);
 
-            Text subtitle = MakeText(panel, "Subtitle", "DAF 1600 F218  |  COMPANY CAREER",
+            Text subtitle = MakeText(panel, "Subtitle", "MAN TGS 8×4  |  COMPANY CAREER",
                 20, TextAnchor.MiddleCenter, new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(25f, -205f), new Vector2(-25f, -155f));
             subtitle.color = new Color(0.76f, 0.72f, 0.65f, 1f);
