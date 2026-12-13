@@ -955,7 +955,12 @@ namespace HeavyHaulers.Vehicle
 
             int previousSplitter = selectedGearboxSplitterIndex;
             selectedGearboxSplitterIndex = splitterIndex;
-            if (currentGear > 0)
+            if (currentGear == -1 && splitterIndex != 0)
+            {
+                currentGear = 0;
+                shiftTimer = 0f;
+            }
+            else if (currentGear > 0)
             {
                 TruckGearboxShiftPosition previousPosition = null;
                 TruckGearboxShiftPosition[] positions = installedGearboxShiftPattern.positions;
