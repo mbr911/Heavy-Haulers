@@ -76,46 +76,14 @@ def feature_name(tags: dict[str, str]) -> str | None:
 
 
 def iter_features(path: Path) -> Iterator[dict[str, Any]]:
-    """Stream Feature objects from a FeatureCollection without loading the whole file."""
-    decoder = json.JSONDecoder()
+    """Read the FeatureCollection; the published multipolygon file is about 68 MB."""
     with path.open("r", encoding="utf-8") as stream:
-        prefix = ""
-        while True:
-            char = stream.read(1)
-            if not char:
-                raise ValueError(f"{path} is not a valid GeoJSON FeatureCollection.")
-            prefix += char
-            if '"features"' in prefix:
-                break
-        while True:
-            char = stream.read(1)
-            if not char:
-                raise ValueError(f"Unexpected end of GeoJSON while reading {path}.")
-            if char == "[":
-                break
-
-        buffer = ""
-        while True:
-            char = stream.read(1)
-            if not char:
-                break
-            if char in " \r\n\t,":
-                continue
-            if char == "]":
-                break
-            buffer = char
-            while True:
-                try:
-                    feature, end = decoder.raw_decode(buffer)
-                    buffer = buffer[end:]
-                    if isinstance(feature, dict):
-                        yield feature
-                    break
-                except json.JSONDecodeError:
-                    chunk = stream.read(1024 * 1024)
-                    if not chunk:
-                        raise ValueError(f"Could not decode a GeoJSON feature in {path}.")
-                    buffer += chunk
+        collection = json.load(stream)
+    if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
+        raise ValueError(f"{path} is not a valid GeoJSON FeatureCollection.")
+    for feature in collection["features"]:
+        if isinstance(feature, dict):
+            yield feature
 
 
 def main() -> int:
