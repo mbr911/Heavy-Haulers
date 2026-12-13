@@ -116,3 +116,20 @@ Place the full `AtbaraGIS` folder under the repository's ignored `Temp` director
 - This is a source-code correction only. The currently published heightmap remains the earlier geographic-coordinate export until the owner pulls the latest branch, reruns `Run_Atbara_Unity_Conversion.bat`, and republishes the Unity conversion output.
 - Do not import the earlier heightmap as Unity Terrain: its horizontal georeferencing is in degrees, not metres. Do not treat the 17.735 N / 33.9 E origin elevation sample as production-confirmed; the explicit confirmation gate remains in place.
 - The next terrain-authoring step still needs a connected playable-area boundary and chunk strategy. The full acquisition bounding rectangle is not itself an approved playable polygon. No Unity, build, test, validator or device operation was run.
+
+
+## Owner-approved Atbara launch scope — 2026-12-13
+
+The owner approved the conceptual first-release scope shown on the supplied Google Maps satellite screenshot:
+
+- Launch gameplay is limited to Atbara's north-bank urban area.
+- The River Nile north bank is the conceptual southern edge.
+- The south bank is excluded from launch gameplay but its source GIS data is retained for future expansion.
+- The north/east/west limits follow the connected north-bank urban footprint and required approach roads; they must be digitized from georeferenced GIS sources, not guessed from the unscaled screenshot.
+
+Implementation:
+- Scope configuration: `Assets/HeavyHaulers/World/Atbara/atbara_launch_area_scope.json`.
+- `Tools/GIS/convert_atbara_for_unity.py` now reads this configuration and writes the approved scope, pending-boundary state, and activation gates into the generated Unity GIS manifest.
+- Vector clipping, DEM clipping, chunk registration, and launch-map activation remain explicitly disabled until a connected georeferenced polygon is digitized and reviewed.
+- The full acquisition rectangle remains preparation/source coverage only; it is not the playable area.
+- No Unity Editor, tests, build, validator, or device operation was run.
