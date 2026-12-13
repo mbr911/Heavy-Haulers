@@ -54,6 +54,10 @@ namespace HeavyHaulers.Editor
                     Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
 
                     if (marker == null) issues.Add("Missing TruckCandidateModelMarker.");
+                    if (i == 1 && marker != null && marker.FactoryReferenceId != "vinish-man-tgs-8x4-medium-height-tipper-uk-2022")
+                        issues.Add("Vinish is missing its MAN TGS 8x4 research-only reference link.");
+                    if (i == 0 && marker != null && !string.IsNullOrWhiteSpace(marker.FactoryReferenceId))
+                        issues.Add("Tevy must not inherit Vinish MAN reference metadata.");
                     if (rig == null) issues.Add("Missing TruckCandidateRigDescriptor.");
                     if (lodGroup == null)
                         issues.Add("Missing LODGroup.");
