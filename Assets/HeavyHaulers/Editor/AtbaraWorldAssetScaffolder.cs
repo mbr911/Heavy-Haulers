@@ -98,7 +98,7 @@ namespace HeavyHaulers.Editor
 
         private static T Create<T>(string path) where T : ScriptableObject
         {
-            T asset = CreateInstance<T>();
+            T asset = ScriptableObject.CreateInstance<T>();
             AssetDatabase.CreateAsset(asset, path);
             return asset;
         }
