@@ -5,8 +5,8 @@ namespace HeavyHaulers.Vehicle
     /// <summary>
     /// Keeps a split barrel/rod visual aligned between two articulated mounting transforms.
     /// Rod extension is geometry-driven and must be calibrated against the imported model.
+    /// Multiple instances are required because a truck rig can contain several hydraulic actuators.
     /// </summary>
-    [DisallowMultipleComponent]
     public sealed class TruckHydraulicActuatorVisual : MonoBehaviour
     {
         [SerializeField] private Transform barrelAnchor;
