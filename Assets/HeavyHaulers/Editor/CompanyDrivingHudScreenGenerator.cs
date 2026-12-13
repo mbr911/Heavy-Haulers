@@ -33,39 +33,62 @@ namespace HeavyHaulers.Editor
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
-            Button cameraButton = CreateButton(root.transform, "CameraToggleButton", "CAM: EXTERNAL",
-                new Vector2(0.82f, 0.94f), new Vector2(160f, 58f));
-            Button pauseButton = CreateButton(root.transform, "PauseButton", "PAUSE",
-                new Vector2(0.95f, 0.94f), new Vector2(112f, 58f));
+            Button cameraButton = CreateRoundButton(root.transform, "CameraToggleButton", "◉",
+                new Vector2(0.77f, 0.94f));
+            Button interfaceButton = CreateRoundButton(root.transform, "InterfaceToggleButton", "◫",
+                new Vector2(0.77f, 0.84f));
+            Button pauseButton = CreateRoundButton(root.transform, "PauseButton", "Ⅱ",
+                new Vector2(0.77f, 0.74f));
 
             RectTransform pausePanel = CreateRect("PausePanel", root.transform,
-                new Vector2(0.30f, 0.22f), new Vector2(0.70f, 0.78f),
+                new Vector2(0.25f, 0.12f), new Vector2(0.75f, 0.88f),
                 Vector2.zero, Vector2.zero);
             Image pauseBackdrop = pausePanel.gameObject.AddComponent<Image>();
             pauseBackdrop.color = new Color(0.055f, 0.06f, 0.065f, 0.97f);
-            Text pauseTitle = CreateText(pausePanel, "PauseTitle", "PAUSED", 38,
-                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.84f), new Vector2(560f, 76f));
+            CreateText(pausePanel, "PauseTitle", "PAUSED", 34,
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.92f), new Vector2(560f, 64f));
             Button resumeButton = CreateButton(pausePanel, "ResumeButton", "RESUME",
-                new Vector2(0.5f, 0.64f), new Vector2(500f, 86f));
+                new Vector2(0.5f, 0.78f), new Vector2(500f, 66f));
             Button settingsButton = CreateButton(pausePanel, "PauseSettingsButton", "SETTINGS",
-                new Vector2(0.5f, 0.43f), new Vector2(500f, 86f));
-            Button returnButton = CreateButton(pausePanel, "ReturnToHubButton", "RETURN TO COMPANY",
-                new Vector2(0.5f, 0.22f), new Vector2(500f, 86f));
-            Text pauseSaveStatus = CreateText(pausePanel, "SaveStatus", "", 16,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.08f), new Vector2(520f, 32f));
+                new Vector2(0.5f, 0.65f), new Vector2(500f, 66f));
+            Button layoutButton = CreateButton(pausePanel, "PauseLayoutButton", "BUTTON LAYOUT",
+                new Vector2(0.5f, 0.52f), new Vector2(500f, 66f));
+            Button contractDetailsButton = CreateButton(pausePanel, "PauseContractDetailsButton", "CONTRACT DETAILS",
+                new Vector2(0.5f, 0.39f), new Vector2(500f, 66f));
+            Button mainMenuButton = CreateButton(pausePanel, "PauseMainMenuButton", "MAIN MENU · SAVE",
+                new Vector2(0.5f, 0.26f), new Vector2(500f, 66f));
+            Button exitButton = CreateButton(pausePanel, "PauseExitButton", "QUIT",
+                new Vector2(0.5f, 0.13f), new Vector2(500f, 66f));
+            Text pauseSaveStatus = CreateText(pausePanel, "SaveStatus", "", 15,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.045f), new Vector2(520f, 28f));
             pausePanel.gameObject.SetActive(false);
             DrivingPauseMenuController pauseController = root.AddComponent<DrivingPauseMenuController>();
             SetObject(pauseController, "pausePanel", pausePanel.gameObject);
             SetObject(pauseController, "pauseButton", pauseButton);
             SetObject(pauseController, "resumeButton", resumeButton);
             SetObject(pauseController, "settingsButton", settingsButton);
-            SetObject(pauseController, "returnToHubButton", returnButton);
+            SetObject(pauseController, "layoutButton", layoutButton);
+            SetObject(pauseController, "contractDetailsButton", contractDetailsButton);
+            SetObject(pauseController, "mainMenuButton", mainMenuButton);
+            SetObject(pauseController, "exitButton", exitButton);
             SetObject(pauseController, "saveStatusText", pauseSaveStatus);
+            SetObject(pauseController, "layoutEditor", Object.FindAnyObjectByType<HudLayoutEditorUI>());
 
-            Text speed = CreateText(root.transform, "Speed", "HUD speed unavailable", 38,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.94f), new Vector2(330f, 72f));
-            Text rpm = CreateText(root.transform, "RPM", "HUD RPM unavailable", 22,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.875f), new Vector2(250f, 42f));
+            RectTransform dialRoot = CreateRect("SpeedDial", root.transform,
+                new Vector2(0.5f, 0.08f), new Vector2(0.5f, 0.08f),
+                new Vector2(-170f, 0f), new Vector2(170f, 270f));
+            Image dialArc = dialRoot.gameObject.AddComponent<Image>();
+            dialArc.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            dialArc.type = Image.Type.Filled;
+            dialArc.fillMethod = Image.FillMethod.Radial360;
+            dialArc.fillOrigin = (int)Image.Origin360.Top;
+            dialArc.fillAmount = 0.78f;
+            dialArc.color = new Color(1f, 1f, 1f, 0.16f);
+            dialArc.raycastTarget = false;
+            Text speed = CreateText(dialRoot, "Speed", "HUD speed unavailable", 38,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.48f), new Vector2(310f, 72f));
+            Text rpm = CreateText(dialRoot, "RPM", "HUD RPM unavailable", 22,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.73f), new Vector2(250f, 42f));
             Text gear = CreateText(root.transform, "Gear", "N", 34,
                 TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.79f), new Vector2(120f, 54f));
             Text fuel = CreateText(root.transform, "Fuel", "HUD fuel unavailable", 18,
@@ -123,27 +146,47 @@ namespace HeavyHaulers.Editor
             TruckSteeringWheelTouchInput steeringWheel = steeringArea.gameObject
                 .AddComponent<TruckSteeringWheelTouchInput>();
             steeringWheel.Configure(null, steeringArea, wheelVisual);
-            Button gearUp = CreateButton(root.transform, "GearUp", "＋", new Vector2(0.83f, 0.28f), new Vector2(92f, 72f));
-            Button gearDown = CreateButton(root.transform, "GearDown", "－", new Vector2(0.83f, 0.18f), new Vector2(92f, 72f));
-            Button reverse = CreateButton(root.transform, "Reverse", "R", new Vector2(0.91f, 0.28f), new Vector2(76f, 72f));
-            Button neutral = CreateButton(root.transform, "Neutral", "N", new Vector2(0.91f, 0.18f), new Vector2(76f, 72f));
-            Button mode = CreateButton(root.transform, "TransmissionMode", "AUTO / MANUAL",
-                new Vector2(0.83f, 0.08f), new Vector2(190f, 54f));
+            RectTransform gateRoot = CreateRect("GearGate", root.transform,
+                new Vector2(0.62f, 0.43f), new Vector2(0.62f, 0.43f),
+                new Vector2(-190f, -145f), new Vector2(190f, 145f));
+            Button[] gearButtons = new Button[16];
+            for (int i = 0; i < gearButtons.Length; i++)
+            {
+                int column = i % 4;
+                int row = i / 4;
+                Vector2 anchor = new Vector2(0.2f + column * 0.2f, 0.78f - row * 0.2f);
+                gearButtons[i] = CreateSelectorButton(gateRoot, "Gear_" + (i + 1),
+                    (i + 1).ToString(), anchor, new Vector2(58f, 44f));
+            }
+            Button rangeButton = CreateSelectorButton(gateRoot, "RangeSwitch", "H/L",
+                new Vector2(0.5f, 0.98f), new Vector2(74f, 34f));
+            Text rangeLabel = CreateText(gateRoot, "RangeLabel", "", 13,
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.89f), new Vector2(90f, 24f));
+            Button realisticButton = CreateSelectorButton(gateRoot, "RealisticMode", "REAL",
+                new Vector2(0.38f, 0.04f), new Vector2(86f, 38f));
+            Button economyButton = CreateSelectorButton(gateRoot, "EconomyMode", "ECO",
+                new Vector2(0.62f, 0.04f), new Vector2(86f, 38f));
             Button horn = CreateButton(root.transform, "HornButton", "HORN",
                 new Vector2(0.47f, 0.23f), new Vector2(104f, 64f));
             Text gearStatus = CreateText(root.transform, "GearStatus", "--", 18,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.91f, 0.08f), new Vector2(80f, 44f));
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.62f, 0.22f), new Vector2(100f, 32f));
 
             TruckTouchDrivingInput touch = root.AddComponent<TruckTouchDrivingInput>();
-            SetObject(touch, "gearUpButton", gearUp);
-            SetObject(touch, "gearDownButton", gearDown);
-            SetObject(touch, "reverseButton", reverse);
-            SetObject(touch, "neutralButton", neutral);
-            SetObject(touch, "transmissionModeButton", mode);
             SetObject(touch, "hornButton", horn);
             SetObject(touch, "gearStatusText", gearStatus);
-            SetObject(touch, "transmissionModeText", CreateText(root.transform, "ModeStatus", "--", 16,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.91f, 0.125f), new Vector2(150f, 32f)));
+            DrivingHudGearGate gearGate = root.AddComponent<DrivingHudGearGate>();
+            SetObject(gearGate, "touchInput", touch);
+            SetObject(gearGate, "gateRoot", gateRoot.gameObject);
+            SetObject(gearGate, "rangeButton", rangeButton);
+            SetObject(gearGate, "rangeLabel", rangeLabel);
+            SetObject(gearGate, "realisticButton", realisticButton);
+            SetObject(gearGate, "economyButton", economyButton);
+            SerializedObject gateData = new SerializedObject(gearGate);
+            SerializedProperty gearArray = gateData.FindProperty("gearButtons");
+            gearArray.arraySize = gearButtons.Length;
+            for (int i = 0; i < gearButtons.Length; i++)
+                gearArray.GetArrayElementAtIndex(i).objectReferenceValue = gearButtons[i];
+            gateData.ApplyModifiedPropertiesWithoutUndo();
 
             Slider throttle = CreateSlider(root.transform, "Throttle", new Vector2(0.95f, 0.52f),
                 new Vector2(72f, 250f), Slider.Direction.BottomToTop);
@@ -161,18 +204,16 @@ namespace HeavyHaulers.Editor
             SetPedal(pedalArray.GetArrayElementAtIndex(2), TruckPedalKind.Clutch, clutch);
             pedalData.ApplyModifiedPropertiesWithoutUndo();
 
-            Button raise = CreateButton(root.transform, "RaiseDumpBody", "RAISE", new Vector2(0.12f, 0.24f), new Vector2(150f, 64f));
-            Button lower = CreateButton(root.transform, "LowerDumpBody", "LOWER", new Vector2(0.12f, 0.15f), new Vector2(150f, 64f));
+            Button dumpToggle = CreateDumpIconButton(root.transform, new Vector2(0.12f, 0.18f));
             Button parking = CreateButton(root.transform, "ParkingBrake", "PARK", new Vector2(0.12f, 0.07f), new Vector2(150f, 54f));
             Text dumpState = CreateText(root.transform, "DumpBodyAvailability", "", 15,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.12f, 0.32f), new Vector2(300f, 34f));
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.12f, 0.27f), new Vector2(300f, 34f));
             Text parkAvailability = CreateText(root.transform, "ParkingBrakeAvailability", "", 14,
                 TextAnchor.MiddleLeft, TextColor, new Vector2(0.12f, 0.035f), new Vector2(300f, 30f));
             Text parkState = CreateText(root.transform, "ParkingBrakeState", "", 14,
                 TextAnchor.MiddleLeft, Accent, new Vector2(0.12f, 0.105f), new Vector2(300f, 30f));
             ContextAwareVehicleHUD contextual = root.AddComponent<ContextAwareVehicleHUD>();
-            SetObject(contextual, "raiseDumpBodyButton", raise);
-            SetObject(contextual, "lowerDumpBodyButton", lower);
+            SetObject(contextual, "dumpBodyToggleButton", dumpToggle);
             SetObject(contextual, "parkingBrakeButton", parking);
             SetObject(contextual, "dumpBodyAvailabilityText", dumpState);
             SetObject(contextual, "parkingBrakeAvailabilityText", parkAvailability);
@@ -190,13 +231,19 @@ namespace HeavyHaulers.Editor
             SetObject(binder, "steeringWheelTouchInput", steeringWheel);
             SetObject(binder, "pedalInput", pedals);
 
+            DrivingHudLayoutModeController layoutMode = root.AddComponent<DrivingHudLayoutModeController>();
+            SetObject(layoutMode, "dialRoot", dialRoot);
+            SetObject(layoutMode, "toggleButton", interfaceButton);
+            SetObject(layoutMode, "speedText", speed);
+            SetObject(layoutMode, "rpmText", rpm);
+
             HudLayoutCustomizer layoutCustomizer = root.AddComponent<HudLayoutCustomizer>();
             SerializedObject layoutData = new SerializedObject(layoutCustomizer);
             SerializedProperty layoutControls = layoutData.FindProperty("controls");
             RectTransform throttleRect = throttle.GetComponent<RectTransform>();
             RectTransform brakeRect = brake.GetComponent<RectTransform>();
             RectTransform clutchRect = clutch.GetComponent<RectTransform>();
-            layoutControls.arraySize = 16;
+            layoutControls.arraySize = 18;
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(0), "steering_wheel",
                 steeringArea, steeringAreaImage, new Vector2(180f, 180f), new Vector2(420f, 420f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(1), "throttle",
@@ -229,6 +276,10 @@ namespace HeavyHaulers.Editor
                 mapAnchor, null, new Vector2(120f, 120f), new Vector2(500f, 500f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(15), "horn",
                 horn.GetComponent<RectTransform>(), horn.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(16), "interface_toggle",
+                interfaceButton.GetComponent<RectTransform>(), interfaceButton.GetComponent<Image>());
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(17), "dump_toggle",
+                dumpToggle.GetComponent<RectTransform>(), dumpToggle.GetComponent<Image>());
             layoutData.ApplyModifiedPropertiesWithoutUndo();
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
@@ -347,6 +398,68 @@ namespace HeavyHaulers.Editor
             slider.targetGraphic = handle;
             slider.value = 0f;
             return slider;
+        }
+
+        private static Button CreateRoundButton(Transform parent, string name, string glyph, Vector2 anchor)
+        {
+            RectTransform rect = CreateRect(name, parent, anchor, anchor,
+                new Vector2(-34f, -34f), new Vector2(34f, 34f));
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(0.08f, 0.09f, 0.1f, 0.58f);
+            image.raycastTarget = true;
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            CreateText(rect, "Icon", glyph, 25, TextAnchor.MiddleCenter, TextColor,
+                Vector2.one * 0.5f, new Vector2(64f, 64f));
+            return button;
+        }
+
+        private static Button CreateSelectorButton(Transform parent, string name, string label,
+            Vector2 anchor, Vector2 size)
+        {
+            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
+            rect.sizeDelta = size;
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(0f, 0f, 0f, 0f);
+            image.raycastTarget = true;
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            CreateText(rect, "Label", label, 20, TextAnchor.MiddleCenter, TextColor,
+                Vector2.one * 0.5f, size);
+            return button;
+        }
+
+        private static Button CreateDumpIconButton(Transform parent, Vector2 anchor)
+        {
+            RectTransform rect = CreateRect("DumpBodyToggle", parent, anchor, anchor,
+                new Vector2(-38f, -38f), new Vector2(38f, 38f));
+            Image background = rect.gameObject.AddComponent<Image>();
+            background.color = new Color(0.08f, 0.09f, 0.1f, 0.58f);
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+
+            RectTransform body = CreateRect("TipperBox", rect, new Vector2(0.18f, 0.43f),
+                new Vector2(0.76f, 0.78f), Vector2.zero, Vector2.zero);
+            body.localRotation = Quaternion.Euler(0f, 0f, -12f);
+            Image bodyImage = body.gameObject.AddComponent<Image>();
+            bodyImage.color = TextColor;
+            bodyImage.raycastTarget = false;
+            RectTransform cab = CreateRect("Cab", rect, new Vector2(0.68f, 0.22f),
+                new Vector2(0.88f, 0.58f), Vector2.zero, Vector2.zero);
+            Image cabImage = cab.gameObject.AddComponent<Image>();
+            cabImage.color = TextColor;
+            cabImage.raycastTarget = false;
+            for (int i = 0; i < 2; i++)
+            {
+                RectTransform wheel = CreateRect("Wheel_" + i, rect,
+                    new Vector2(i == 0 ? 0.28f : 0.72f, 0.08f),
+                    new Vector2(i == 0 ? 0.28f : 0.72f, 0.08f),
+                    new Vector2(-7f, -7f), new Vector2(7f, 7f));
+                Image wheelImage = wheel.gameObject.AddComponent<Image>();
+                wheelImage.color = Accent;
+                wheelImage.raycastTarget = false;
+            }
+            return button;
         }
 
         private static Button CreateButton(Transform parent, string name, string label,
