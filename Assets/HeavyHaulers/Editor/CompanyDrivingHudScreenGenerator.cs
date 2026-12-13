@@ -71,6 +71,7 @@ namespace HeavyHaulers.Editor
             pausePanel.gameObject.SetActive(false);
             DrivingPauseMenuController pauseController = root.AddComponent<DrivingPauseMenuController>();
             SetObject(pauseController, "pausePanel", pausePanel.gameObject);
+            SetObject(pauseController, "pauseTitleText", pauseTitle);
             SetObject(pauseController, "pauseButton", pauseButton);
             SetObject(pauseController, "resumeButton", resumeButton);
             SetObject(pauseController, "settingsButton", settingsButton);
