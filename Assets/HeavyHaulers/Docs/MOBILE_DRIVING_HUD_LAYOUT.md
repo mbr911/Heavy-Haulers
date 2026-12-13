@@ -46,7 +46,8 @@ The owner's uploaded `HeavyHaulers_UI_Design_Book.html`, screen 8 (Driving HUD),
 - Three circular icon-only controls sit immediately left of the minimap: camera view cycle, HUD layout toggle, and pause.
 - The speed/RPM dial is normally bottom-centred. The layout toggle moves only this dial into a compact upper-left position; mission title and progress stay fixed at the top centre.
 - Dump-body operation is a single icon-only tipper control. It toggles raise/lower according to the current body state and retains the stopped-vehicle interlock.
-- The gear selector has no surrounding panel or background. It is authored from the active truck's actual forward-gear count and, when a manufacturer-verified multi-range shift definition exists, displays only positions for the selected range. H/L is shown only for such a verified range definition; no range pattern is fabricated for a truck whose gearbox data does not provide one.
+- The gear selector has no surrounding panel or background. It is authored from the active truck's actual forward-gear count, with R and N positions. When a manufacturer-verified multi-range shift definition exists, it displays only positions for the selected range. H/L is shown only for such a verified range definition; no range pattern is fabricated for a truck whose gearbox data does not provide one.
+- The speed and RPM arcs are live: speed scale derives from top-gear ratio, final drive and wheel radius; RPM fill derives from idle and redline.
 - REAL selects the Realistic driver-assist mode; ECO selects Easy mode with the Economy profile. Neither changes the truck's installed physical gearbox.
 - Pause menu actions: Resume, Settings, Button Layout, Contract Details, Main Menu (save first), and Quit (save first). Pausing sets `Time.timeScale` to zero.
 - Camera control cycles the existing cab/external views; it does not introduce a new camera mode.
