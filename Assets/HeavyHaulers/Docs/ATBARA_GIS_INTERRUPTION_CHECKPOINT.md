@@ -133,3 +133,27 @@ Implementation:
 - Vector clipping, DEM clipping, chunk registration, and launch-map activation remain explicitly disabled until a connected georeferenced polygon is digitized and reviewed.
 - The full acquisition rectangle remains preparation/source coverage only; it is not the playable area.
 - No Unity Editor, tests, build, validator, or device operation was run.
+
+
+## North-bank boundary analysis tooling — 2026-12-13
+
+After the owner approved the conceptual north-bank launch scope, a diagnostic-only tool was added:
+
+- `Tools/GIS/analyze_atbara_launch_boundary.py`
+- It reads the published multipolygon and line GeoJSON layers.
+- It extracts candidate river/water polygons and administrative/settlement polygons with source IDs and WGS84 bounds.
+- It counts land-use categories and separates `highway` features from railway, power, waterway and other non-road line features.
+- It writes review artifacts only under ignored `Temp/AtbaraGIS/analysis`.
+
+Run on the PC when the repository and GIS payload are available:
+
+```powershell
+python Tools/GIS/analyze_atbara_launch_boundary.py
+```
+
+Expected local outputs:
+- `atbara_launch_boundary_analysis.json`
+- `atbara_river_polygon_candidates.geojson`
+- `atbara_admin_settlement_candidates.geojson`
+
+This tool has **not** been run. No candidate has been accepted as the final boundary. No GIS clipping, terrain placement, chunk registration, Unity operation, test, build, or device check was performed. The next engineering step is to inspect the generated candidates against the owner-approved north-bank scope, then create and review a connected georeferenced polygon before enabling clipping.
