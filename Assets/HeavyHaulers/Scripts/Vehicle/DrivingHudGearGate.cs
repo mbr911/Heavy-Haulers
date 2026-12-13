@@ -144,7 +144,7 @@ namespace HeavyHaulers.Vehicle
             int activeRange = hasRanges && vehicle != null ? vehicle.SelectedGearboxRangeIndex : -1;
             if (reverseButton != null)
             {
-                TruckGearboxShiftPosition reverse = FindPosition(pattern, -1, activeRange);
+                TruckGearboxShiftPosition reverse = FindPosition(pattern, -1, activeRange, vehicle == null ? -1 : vehicle.SelectedGearboxSplitterIndex);
                 bool available = showSelector && reverse != null;
                 reverseButton.gameObject.SetActive(available);
                 reverseButton.interactable = available && vehicle != null && vehicle.SpeedKph <= 1f;
@@ -157,7 +157,7 @@ namespace HeavyHaulers.Vehicle
 
             if (neutralButton != null)
             {
-                TruckGearboxShiftPosition neutral = FindPosition(pattern, 0, activeRange);
+                TruckGearboxShiftPosition neutral = FindPosition(pattern, 0, activeRange, vehicle == null ? -1 : vehicle.SelectedGearboxSplitterIndex);
                 bool available = showSelector && neutral != null;
                 neutralButton.gameObject.SetActive(available);
                 neutralButton.interactable = available;
@@ -175,7 +175,7 @@ namespace HeavyHaulers.Vehicle
                 Button button = gearButtons[i];
                 if (button == null) continue;
                 int gear = i + 1;
-                TruckGearboxShiftPosition position = FindPosition(pattern, gear, activeRange);
+                TruckGearboxShiftPosition position = FindPosition(pattern, gear, activeRange, vehicle == null ? -1 : vehicle.SelectedGearboxSplitterIndex);
                 bool available = showSelector && gear <= count && position != null;
                 button.gameObject.SetActive(available);
                 button.interactable = available;
@@ -308,14 +308,15 @@ namespace HeavyHaulers.Vehicle
         }
 
         private static TruckGearboxShiftPosition FindPosition(
-            TruckGearboxShiftPatternDefinition pattern, int gear, int range)
+            TruckGearboxShiftPatternDefinition pattern, int gear, int range, int splitter)
         {
             if (pattern == null || pattern.positions == null)
                 return null;
             for (int i = 0; i < pattern.positions.Length; i++)
             {
                 TruckGearboxShiftPosition position = pattern.positions[i];
-                if (position != null && position.gearNumber == gear && position.rangeIndex == range)
+                if (position != null && position.gearNumber == gear && position.rangeIndex == range &&
+                    (position.splitterIndex < 0 || position.splitterIndex == splitter))
                     return position;
             }
             return null;
