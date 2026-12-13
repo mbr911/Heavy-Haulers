@@ -11,6 +11,7 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private TruckVehicleController vehicle;
         [SerializeField] private Text speedText;
+        [SerializeField] private Text speedUnitText;
         [SerializeField] private Text engineRpmText;
         [SerializeField] private Text gearText;
         [SerializeField] private Text fuelText;
@@ -53,7 +54,8 @@ namespace HeavyHaulers.Vehicle
         {
             if (vehicle == null)
             {
-                SetLocalized(speedText, "HUD speed unavailable");
+                if (speedText != null) speedText.text = "—";
+                if (speedUnitText != null) speedUnitText.text = "km/h";
                 SetLocalized(engineRpmText, "HUD RPM unavailable");
                 SetLocalized(gearText, "HUD gear unavailable");
                 SetLocalized(fuelText, "HUD fuel unavailable");
@@ -68,8 +70,9 @@ namespace HeavyHaulers.Vehicle
 
             float speed = IsFinite(vehicle.SpeedKph) ? Mathf.Max(0f, vehicle.SpeedKph) : 0f;
             float rpm = IsFinite(vehicle.EngineRpm) ? Mathf.Max(0f, vehicle.EngineRpm) : 0f;
-            SetLocalized(speedText, "HUD speed: {0} km/h", speed.ToString("0.0"));
-            SetLocalized(engineRpmText, "HUD RPM: {0}", rpm.ToString("0"));
+            if (speedText != null) speedText.text = speed.ToString("0");
+            if (speedUnitText != null) speedUnitText.text = "km/h";
+            if (engineRpmText != null) engineRpmText.text = rpm.ToString("0") + " rpm";
             SetLocalized(gearText, "HUD gear: {0} | {1}", FormatGear(vehicle.CurrentGear),
                 vehicle.IsAutomaticTransmission ? "Automatic" : "Manual");
 
