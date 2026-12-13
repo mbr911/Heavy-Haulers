@@ -51,6 +51,8 @@ namespace HeavyHaulers.Vehicle
 
         public void Pause()
         {
+            if (layoutEditor != null)
+                layoutEditor.SetEditMode(false);
             SaveCareer();
             Time.timeScale = 0f;
             if (pausePanel != null)
@@ -112,7 +114,8 @@ namespace HeavyHaulers.Vehicle
 
         private void ReturnToMainMenu()
         {
-            SaveCareer();
+            if (!SaveCareer())
+                return;
             if (pausePanel != null)
                 pausePanel.SetActive(false);
             Time.timeScale = 1f;
@@ -122,7 +125,8 @@ namespace HeavyHaulers.Vehicle
 
         private void ExitGame()
         {
-            SaveCareer();
+            if (!SaveCareer())
+                return;
             Time.timeScale = 1f;
             Application.Quit();
         }
