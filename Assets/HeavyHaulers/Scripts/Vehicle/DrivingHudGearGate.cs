@@ -245,7 +245,7 @@ namespace HeavyHaulers.Vehicle
             return anchorPosition + rect.anchoredPosition;
         }
 
-        private static void ConsiderPosition(Button button, int gear, Vector2 point,
+        private void ConsiderPosition(Button button, int gear, Vector2 point,
             ref Button nearest, ref int nearestGear, ref float nearestDistance)
         {
             if (button == null || !button.gameObject.activeSelf || !button.interactable)
