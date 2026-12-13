@@ -772,12 +772,6 @@ namespace HeavyHaulers.Editor
                 allWheels.Average(wheel => wheel.radius);
             WheelCollider[] longitudinallySortedWheels = allWheels
                 .OrderByDescending(wheel => wheel.transform.localPosition.z).ToArray();
-            Vector3 frontAxleCenter = new Vector3(
-                (longitudinallySortedWheels[0].transform.localPosition.x +
-                 longitudinallySortedWheels[1].transform.localPosition.x) * 0.5f,
-                0f,
-                (longitudinallySortedWheels[0].transform.localPosition.z +
-                 longitudinallySortedWheels[1].transform.localPosition.z) * 0.5f);
             Vector3 secondSteerAxleCenter = new Vector3(
                 (longitudinallySortedWheels[2].transform.localPosition.x +
                  longitudinallySortedWheels[3].transform.localPosition.x) * 0.5f,
