@@ -137,8 +137,8 @@ namespace HeavyHaulers.Editor
             SetObject(bootstrapData, "deliveryNavigationCatalog",
                 AssetDatabase.LoadAssetAtPath<RoadNetworkCatalog>(DeliveryRoadCatalogPath));
             SetString(bootstrapData, "deliveryRouteId", "atbara-delivery-target");
-            SetBool(bootstrapData, "initializeOnStart", false);
-            SetBool(bootstrapData, "createCareerWhenNoSaveExists", false);
+            SetBool(bootstrapData, "initializeOnStart", true);
+            SetBool(bootstrapData, "createCareerWhenNoSaveExists", true);
             SetLong(bootstrapData, "startingFunds", 250000L);
             SetString(bootstrapData, "starterTruckId", ManTruckId);
             SetBool(bootstrapData, "initializeMaterialStockpiles", true);
