@@ -38,6 +38,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private EasyDriveProfile easyDriveProfile = EasyDriveProfile.Economy;
         private TruckGearboxShiftPatternDefinition installedGearboxShiftPattern;
         private int selectedGearboxRangeIndex;
+        private int selectedGearboxSplitterIndex;
         [SerializeField, Range(0f, 1f)] private float clutchInput;
         [SerializeField, Range(0.5f, 0.98f)] private float automaticUpshiftRpmFraction = 0.84f;
         [SerializeField, Range(0.1f, 0.8f)] private float automaticDownshiftRpmFraction = 0.38f;
@@ -129,6 +130,7 @@ namespace HeavyHaulers.Vehicle
         public EasyDriveProfile CurrentEasyDriveProfile => easyDriveProfile;
         public TruckGearboxShiftPatternDefinition ActiveGearboxShiftPattern => installedGearboxShiftPattern;
         public int SelectedGearboxRangeIndex => selectedGearboxRangeIndex;
+        public int SelectedGearboxSplitterIndex => selectedGearboxSplitterIndex;
         public bool HasVerifiedGearboxShiftPattern => installedGearboxShiftPattern != null &&
             installedGearboxShiftPattern.TryValidateForRuntime(out _);
         public bool HasVerifiedManualOverride => HasVerifiedGearboxShiftPattern &&
@@ -918,6 +920,7 @@ namespace HeavyHaulers.Vehicle
                 return false;
             installedGearboxShiftPattern = pattern;
             selectedGearboxRangeIndex = 0;
+            selectedGearboxSplitterIndex = 0;
             return true;
         }
 
@@ -941,6 +944,59 @@ namespace HeavyHaulers.Vehicle
             return true;
         }
 
+        public bool TrySetGearboxSplitter(int splitterIndex)
+        {
+            if (!HasVerifiedGearboxShiftPattern ||
+                installedGearboxShiftPattern.splitterLabels == null ||
+                splitterIndex < 0 || splitterIndex >= installedGearboxShiftPattern.splitterLabels.Length)
+                return false;
+            if (selectedGearboxSplitterIndex == splitterIndex)
+                return true;
+
+            int previousSplitter = selectedGearboxSplitterIndex;
+            selectedGearboxSplitterIndex = splitterIndex;
+            if (currentGear > 0)
+            {
+                TruckGearboxShiftPosition previousPosition = null;
+                TruckGearboxShiftPosition[] positions = installedGearboxShiftPattern.positions;
+                for (int i = 0; i < positions.Length; i++)
+                {
+                    TruckGearboxShiftPosition candidate = positions[i];
+                    if (candidate != null && candidate.gearNumber == currentGear &&
+                        candidate.rangeIndex == selectedGearboxRangeIndex &&
+                        candidate.splitterIndex == previousSplitter)
+                    {
+                        previousPosition = candidate;
+                        break;
+                    }
+                }
+
+                bool shifted = false;
+                if (previousPosition != null)
+                {
+                    for (int i = 0; i < positions.Length; i++)
+                    {
+                        TruckGearboxShiftPosition candidate = positions[i];
+                        if (candidate != null && candidate.rangeIndex == selectedGearboxRangeIndex &&
+                            candidate.splitterIndex == splitterIndex &&
+                            Vector2.SqrMagnitude(candidate.normalizedPosition - previousPosition.normalizedPosition) < 0.0001f)
+                        {
+                            currentGear = candidate.gearNumber;
+                            shiftTimer = shiftDuration;
+                            shifted = true;
+                            break;
+                        }
+                    }
+                }
+                if (!shifted)
+                {
+                    currentGear = 0;
+                    shiftTimer = 0f;
+                }
+            }
+            return true;
+        }
+
         private bool IsGearAvailableInSelectedRange(int gear)
         {
             if (!HasVerifiedGearboxShiftPattern ||
@@ -952,7 +1008,8 @@ namespace HeavyHaulers.Vehicle
             {
                 TruckGearboxShiftPosition position = positions[i];
                 if (position != null && position.gearNumber == gear &&
-                    position.rangeIndex == selectedGearboxRangeIndex)
+                    position.rangeIndex == selectedGearboxRangeIndex &&
+                    (position.splitterIndex < 0 || position.splitterIndex == selectedGearboxSplitterIndex))
                     return true;
             }
             return false;
