@@ -155,3 +155,32 @@ The owner clarified that the in-game MANUAL/AUTO selector is a **player convenie
 - Easy mode's shift controller must request gear changes through the same transmission validation path as Pattern mode; it must not write gear numbers around the vehicle controller's safety checks.
 - Engine RPM shift points and Economy/High Performance calibration must be derived from each truck's engine/gearbox operating data. Where exact data is missing, keep tunable values explicitly provisional and validate them in Unity; do not describe them as factory shift points.
 - This clarification authorizes documenting and preparing the compatibility design. It does not authorize changing the rest of the driving HUD before the new UI reference arrives.
+
+
+## 10. Owner note — range selection through the neutral gate or a separate knob switch
+
+When the selected gearbox uses a Low/High range change, the pattern/UI must reproduce the **actual control method of that exact gearbox**. Do not assume every ZF or multi-range gearbox uses the same mechanism.
+
+### A. Range change routed through the neutral gate
+
+- Some gearbox patterns perform the Low/High range transition by moving the lever through a designated neutral corridor/path rather than operating a separate range switch.
+- The drawn gate must therefore encode the real neutral-corridor geometry for each range state. Where the documented pattern requires it, the Low-range neutral corridor can be wider than the High-range corridor at the corresponding lever position; do not draw one uniform neutral lane by default.
+- The width, shape, alignment and valid transition path are gearbox-specific data, not decorative UI choices. The pattern must make the required movement understandable and constrain touch/drag input to the valid path.
+- The transition logic must know the current range and accept the Low/High change only through the documented neutral path and its mechanical interlocks. Do not change range merely because the lever visually crossed an arbitrary line.
+
+### B. Range change using a separate switch on top of the gear lever
+
+- For a gearbox whose real control is a Low/High switch mounted on the gear knob, represent it as a separate interactive control, not as an invented widening/extra branch of the H-gate.
+- While the player is dragging the lever and it enters the gearbox's valid neutral corridor, reveal the range switch above the gear lever/knob in the UI.
+- The player can then select Low or High using that switch. Keep the switch available only while the lever is in the valid neutral position/corridor and the gearbox permits the range change; hide or disable it when the lever leaves neutral or the transition is otherwise prohibited.
+- The UI must visibly communicate the active range and the pending/selected state. Commit the range change through the same gearbox validation/interlock path as every other selector action.
+- The exact reveal timing, placement, touch target and visual treatment belong to the driving-HUD/UI code. The range state, valid-neutral requirement and transition permission belong to the gearbox/pattern data and transmission-control logic. Keep those responsibilities separate.
+
+### Implementation checklist for the future pattern/UI pass
+
+1. Add an explicit range-control method to each gearbox definition, such as `neutral_gate_path` or `knob_switch`; do not infer it from the manufacturer name alone.
+2. For `neutral_gate_path`, store separate Low/High neutral-corridor geometry where the exact pattern requires different widths or paths.
+3. For `knob_switch`, expose the Low/High switch only when the lever reaches the documented neutral corridor and the gearbox interlocks allow a range change.
+4. Bind the visible range indicator and the lever's valid paths to the same authoritative gearbox range state.
+5. Keep separate driveline controls distinct: for example, the DAF's optional two-speed rear-axle L/H switch is an axle-ratio control, not automatically a gearbox range selector.
+6. Verify each truck's exact gearbox/control variant before assigning either method. This note is a design requirement for later implementation; it does not authorize changing the current HUD or gameplay code now.
