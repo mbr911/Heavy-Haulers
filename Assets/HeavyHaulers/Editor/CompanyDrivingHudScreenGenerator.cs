@@ -187,9 +187,16 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.5f, 0.5f), new Vector2(54f, 44f));
             Button neutralSelector = CreateSelectorButton(selectorPositionsRoot, "NeutralSelector", "N",
                 new Vector2(0.5f, 0.5f), new Vector2(54f, 44f));
-            Button rangeButton = CreateSelectorButton(selectorPositionsRoot, "RangeSwitch", "H/L",
+            RectTransform selectorDot = CreateRect("SelectorDot", selectorPositionsRoot,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(-11f, -11f), new Vector2(11f, 11f));
+            Image selectorDotImage = selectorDot.gameObject.AddComponent<Image>();
+            selectorDotImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            selectorDotImage.color = Accent;
+            selectorDotImage.raycastTarget = false;
+            Button rangeButton = CreateSelectorButton(gateRoot, "RangeSwitch", "H/L",
                 new Vector2(0.5f, 0.98f), new Vector2(74f, 34f));
-            Text rangeLabel = CreateText(selectorPositionsRoot, "RangeLabel", "", 13,
+            Text rangeLabel = CreateText(gateRoot, "RangeLabel", "", 13,
                 TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.89f), new Vector2(90f, 24f));
             Button realisticButton = CreateSelectorButton(gateRoot, "RealisticMode", "REAL",
                 new Vector2(0.38f, 0.04f), new Vector2(86f, 38f));
@@ -203,7 +210,9 @@ namespace HeavyHaulers.Editor
             Image gearKnobImage = gearKnob.gameObject.AddComponent<Image>();
             gearKnobImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
             gearKnobImage.color = new Color(0.08f, 0.09f, 0.1f, 0.58f);
-            gearKnobImage.raycastTarget = false;
+            gearKnobImage.raycastTarget = true;
+            Button gearKnobButton = gearKnob.gameObject.AddComponent<Button>();
+            gearKnobButton.targetGraphic = gearKnobImage;
             Text gearStatus = CreateText(gearKnob, "GearStatus", "N", 22,
                 TextAnchor.MiddleCenter, Accent, Vector2.one * 0.5f, new Vector2(72f, 72f));
 
@@ -215,11 +224,14 @@ namespace HeavyHaulers.Editor
             SetObject(gearGate, "gateRoot", gateRoot.gameObject);
             SetObject(gearGate, "selectorPositionsRoot", selectorPositionsRoot.gameObject);
             SetObject(gearGate, "rangeButton", rangeButton);
+            SetObject(gearGate, "selectorDot", selectorDotImage);
             SetObject(gearGate, "reverseButton", reverseSelector);
             SetObject(gearGate, "neutralButton", neutralSelector);
             SetObject(gearGate, "rangeLabel", rangeLabel);
             SetObject(gearGate, "realisticButton", realisticButton);
             SetObject(gearGate, "economyButton", economyButton);
+            DrivingHudSelectorHandle selectorHandle = gearKnob.gameObject.AddComponent<DrivingHudSelectorHandle>();
+            SetObject(selectorHandle, "gearGate", gearGate);
             SerializedObject gateData = new SerializedObject(gearGate);
             SerializedProperty gearArray = gateData.FindProperty("gearButtons");
             gearArray.arraySize = gearButtons.Length;
