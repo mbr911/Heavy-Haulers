@@ -176,6 +176,10 @@ namespace HeavyHaulers.Editor
                 gearButtons[i] = CreateSelectorButton(gateRoot, "Gear_" + (i + 1),
                     (i + 1).ToString(), anchor, new Vector2(58f, 44f));
             }
+            Button reverseSelector = CreateSelectorButton(gateRoot, "ReverseSelector", "R",
+                new Vector2(0.08f, 0.48f), new Vector2(54f, 44f));
+            Button neutralSelector = CreateSelectorButton(gateRoot, "NeutralSelector", "N",
+                new Vector2(0.92f, 0.48f), new Vector2(54f, 44f));
             Button rangeButton = CreateSelectorButton(gateRoot, "RangeSwitch", "H/L",
                 new Vector2(0.5f, 0.98f), new Vector2(74f, 34f));
             Text rangeLabel = CreateText(gateRoot, "RangeLabel", "", 13,
@@ -202,6 +206,8 @@ namespace HeavyHaulers.Editor
             SetObject(gearGate, "touchInput", touch);
             SetObject(gearGate, "gateRoot", gateRoot.gameObject);
             SetObject(gearGate, "rangeButton", rangeButton);
+            SetObject(gearGate, "reverseButton", reverseSelector);
+            SetObject(gearGate, "neutralButton", neutralSelector);
             SetObject(gearGate, "rangeLabel", rangeLabel);
             SetObject(gearGate, "realisticButton", realisticButton);
             SetObject(gearGate, "economyButton", economyButton);
