@@ -373,3 +373,12 @@ Paste this into a new conversation if needed:
 - Mode switching must preserve physical gearbox configuration and pass all gear changes through the same transmission safety validation. Truck/gearbox rebinding refreshes both pattern data and Easy-mode shift strategy.
 - Updated [GEAR_SHIFT_PATTERN_RESEARCH_AND_COMPATIBILITY.md](GEAR_SHIFT_PATTERN_RESEARCH_AND_COMPATIBILITY.md), commit [63dd8dbda6a602693c0bdc5f324682767f48e719](https://github.com/mbr911/Heavy-Haulers/commit/63dd8dbda6a602693c0bdc5f324682767f48e719).
 - Documentation/design clarification only. No runtime code, HUD layout, Unity build, tests or device validation changed. Other screen-8 instructions remain frozen pending the owner's next UI file and instructions.
+
+
+## 2026-12-13 — Gearbox Low/High range-control UI note
+
+- Added an owner requirement to the gear-pattern design document distinguishing two real Low/High mechanisms: (1) a range transition routed through the neutral gate, which may require different Low/High neutral-corridor widths/paths for the exact gearbox; and (2) a separate Low/High knob switch, which must appear in the HUD when the lever reaches the valid neutral corridor and remain usable only while the gearbox interlocks permit the change.
+- Responsibility split: gearbox data/transmission logic defines the control method, neutral validity, range state and interlocks; driving-HUD code handles showing/positioning/interacting with the knob switch and range indicator.
+- Do not generalize either mechanism to all ZF boxes. Confirm the exact gearbox/control variant first. Keep the DAF optional two-speed rear-axle switch distinct from gearbox range selection.
+- Documentation only. No gameplay/UI code was changed and no Unity build/test was run.
+- Design note commit: [7e7f30fa6957459e6a794e38c71bd523d27e8435](https://github.com/mbr911/Heavy-Haulers/commit/7e7f30fa6957459e6a794e38c71bd523d27e8435).
