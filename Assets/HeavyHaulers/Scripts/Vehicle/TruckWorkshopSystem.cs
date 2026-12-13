@@ -275,6 +275,13 @@ namespace HeavyHaulers.Vehicle
                     if (!TryGetPart(dafPart.partId, out _))
                         catalogue.Add(dafPart);
             }
+            if (vehicle != null && vehicle.Profile != null &&
+                string.Equals(vehicle.Profile.truckId, "man-tgs-8x4-medium-height-tipper", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (TruckWorkshopPart manPart in CreateManGearboxOptions())
+                    if (!TryGetPart(manPart.partId, out _))
+                        catalogue.Add(manPart);
+            }
             if (useStarterPrototypeCatalogue)
             {
                 TruckWorkshopPart[] starterParts = CreateStarterPrototypeCatalogue();
@@ -416,6 +423,8 @@ namespace HeavyHaulers.Vehicle
                 return string.IsNullOrWhiteSpace(installed) ? "ural-gearbox-zf-9s1310to" : installed;
             if (string.Equals(truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase))
                 return string.IsNullOrWhiteSpace(installed) ? "daf-gearbox-ak5-35-2" : installed;
+            if (string.Equals(truckId, "man-tgs-8x4-medium-height-tipper", StringComparison.OrdinalIgnoreCase))
+                return string.IsNullOrWhiteSpace(installed) ? "man-gearbox-tipmatic-12" : installed;
             return string.Empty;
         }
 
@@ -582,6 +591,129 @@ namespace HeavyHaulers.Vehicle
                 "The May 1971 DAF F1600 factory instruction book lists this ratio as an axle option; the selected F218 axle build has not been identified.");
             part.configuredFinalDriveRatio = ratio;
             return part;
+        }
+
+        private static TruckWorkshopPart[] CreateManGearboxOptions()
+        {
+            return new[]
+            {
+                new TruckWorkshopPart
+                {
+                    partId = "man-gearbox-tipmatic-12",
+                    displayName = "MAN TipMatic 12-speed automated manual",
+                    slotId = "gearbox-assembly",
+                    category = TruckPartCategory.Gearbox,
+                    description = "Factory-selected launch gearbox. Automated clutch control with electronic right-hand stalk; manual override is available through the driving-mode controls.",
+                    fitmentNote = "MAN TGS 35.400 8x4 BB CH, May 2022 factory sheet: 12-speed TipMatic automated, ratios 12.92 / 9.98 / 7.67 / 5.94 / 4.57 / 3.53 / 2.83 / 2.19 / 1.68 / 1.30 / 1.00 / 0.77; reverse 12.03 and 9.92. The controller currently models the first reverse ratio only.",
+                    compatibleTruckIds = new[] { "man-tgs-8x4-medium-height-tipper" },
+                    purchaseCost = 0f,
+                    prototypeGameplayPart = false,
+                    configurationOnly = true,
+                    priceRequiresQuote = true,
+                    configuredGearboxModel = "MAN TipMatic 12-speed automated manual",
+                    configuredGearboxClutchRequirement = TruckGearboxClutchRequirement.NoClutch,
+                    configuredForwardGearCount = 12,
+                    configuredForwardGearRatios = new[] { 12.92f, 9.98f, 7.67f, 5.94f, 4.57f, 3.53f, 2.83f, 2.19f, 1.68f, 1.30f, 1.00f, 0.77f },
+                    configuredReverseGearRatio = 12.03f
+                },
+                new TruckWorkshopPart
+                {
+                    partId = "man-gearbox-zf-16s222-od",
+                    displayName = "ZF 16S222 OD - 16-speed manual",
+                    slotId = "gearbox-assembly",
+                    category = TruckPartCategory.Gearbox,
+                    description = "Alternative manual gearbox configuration listed for the TGS 8x4 tipper family. Uses a four-position H-gate with low/high range and splitter states; requires clutch input.",
+                    fitmentNote = "MAN's May 2022 TGS 8x4 Medium Height Tipper sheet lists an optional 16-speed manual transmission (+69 kg) but does not identify its exact gearbox code. The ZF 16S222 OD ratios below are taken from MAN's earlier TGS 35.400 8x4 Heavy Duty Tipper specification (13.80 / 11.54 / 9.49 / 7.93 / 6.53 / 5.46 / 4.57 / 3.82 / 3.02 / 2.53 / 2.08 / 1.74 / 1.43 / 1.20 / 1.00 / 0.84; reverse low 12.92, high 10.80). Treat this as the sourced 16S222 OD reference configuration, not proof that every 2022 chassis used this exact gearbox code. The controller models low reverse only; the high reverse is retained in this note.",
+                    compatibleTruckIds = new[] { "man-tgs-8x4-medium-height-tipper" },
+                    purchaseCost = 0f,
+                    prototypeGameplayPart = false,
+                    configurationOnly = true,
+                    priceRequiresQuote = true,
+                    configuredGearboxModel = "ZF 16S222 OD",
+                    configuredGearboxClutchRequirement = TruckGearboxClutchRequirement.RequiresClutch,
+                    configuredForwardGearCount = 16,
+                    configuredForwardGearRatios = new[] { 13.80f, 11.54f, 9.49f, 7.93f, 6.53f, 5.46f, 4.57f, 3.82f, 3.02f, 2.53f, 2.08f, 1.74f, 1.43f, 1.20f, 1.00f, 0.84f },
+                    configuredReverseGearRatio = 12.92f,
+                    gearboxShiftPattern = CreateMan16SpeedShiftPattern()
+                }
+            };
+        }
+
+        private static TruckGearboxShiftPatternDefinition CreateMan16SpeedShiftPattern()
+        {
+            TruckGearboxShiftPosition[] positions = new TruckGearboxShiftPosition[20];
+            Vector2[] gate =
+            {
+                new Vector2(0.30f, 0.72f),
+                new Vector2(0.30f, 0.28f),
+                new Vector2(0.70f, 0.72f),
+                new Vector2(0.70f, 0.28f)
+            };
+            string[] rangeLabels = { "LOW · SPLITTER LOW", "LOW · SPLITTER HIGH", "HIGH · SPLITTER LOW", "HIGH · SPLITTER HIGH" };
+            int index = 0;
+            for (int range = 0; range < 4; range++)
+            {
+                for (int slot = 0; slot < 4; slot++)
+                {
+                    int gear = range * 4 + slot + 1;
+                    positions[index++] = new TruckGearboxShiftPosition
+                    {
+                        positionId = "gear-" + gear,
+                        gearNumber = gear,
+                        normalizedPosition = gate[slot],
+                        rangeIndex = range,
+                        splitterIndex = range % 2
+                    };
+                }
+                positions[index++] = new TruckGearboxShiftPosition
+                {
+                    positionId = "neutral-" + range,
+                    gearNumber = 0,
+                    normalizedPosition = new Vector2(0.50f, 0.50f),
+                    rangeIndex = range,
+                    splitterIndex = range % 2
+                };
+            }
+            positions[index++] = new TruckGearboxShiftPosition
+            {
+                positionId = "reverse-low",
+                gearNumber = -1,
+                normalizedPosition = new Vector2(0.12f, 0.28f),
+                rangeIndex = 0,
+                splitterIndex = 0
+            };
+
+            TruckGearboxNeutralCorridor[] corridors = new TruckGearboxNeutralCorridor[4];
+            for (int i = 0; i < corridors.Length; i++)
+                corridors[i] = new TruckGearboxNeutralCorridor
+                {
+                    rangeIndex = i,
+                    points = new[] { new Vector2(0.30f, 0.50f), new Vector2(0.70f, 0.50f) },
+                    normalizedHalfWidth = 0.055f
+                };
+
+            return new TruckGearboxShiftPatternDefinition
+            {
+                gearboxModel = "ZF 16S222 OD",
+                selectorTopology = TruckGearboxSelectorTopology.MultiRangePattern,
+                evidence = TruckGearboxPatternEvidence.Verified,
+                sourceReference = "MAN TGS operator handbook: ZF 16 S manual selector, range-change and splitter controls; MAN TGS 8x4 16S222 OD shift/ratio sheet.",
+                evidenceNote = "Four physical H-gate positions are combined with two range states and two splitter states. The in-game range control cycles the four documented combinations while stationary.",
+                rangeControlMethod = TruckGearboxRangeControlMethod.KnobSwitch,
+                rangeLabels = rangeLabels,
+                splitterLabels = new[] { "SPLITTER LOW", "SPLITTER HIGH" },
+                hasReverseLock = true,
+                supportsManualOverride = true,
+                positions = positions,
+                gateTracks = new[]
+                {
+                    new TruckGearboxGateTrack { trackId = "left", start = new Vector2(0.30f, 0.28f), end = new Vector2(0.30f, 0.72f), normalizedWidth = 0.035f },
+                    new TruckGearboxGateTrack { trackId = "right", start = new Vector2(0.70f, 0.28f), end = new Vector2(0.70f, 0.72f), normalizedWidth = 0.035f },
+                    new TruckGearboxGateTrack { trackId = "cross", start = new Vector2(0.30f, 0.50f), end = new Vector2(0.70f, 0.50f), normalizedWidth = 0.035f },
+                    new TruckGearboxGateTrack { trackId = "reverse", start = new Vector2(0.12f, 0.28f), end = new Vector2(0.30f, 0.28f), normalizedWidth = 0.035f }
+                },
+                neutralCorridors = corridors
+            };
         }
 
         private static TruckWorkshopPart CreateUralGearboxOption(
