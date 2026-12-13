@@ -377,12 +377,20 @@ namespace HeavyHaulers.Editor
                 catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
                 AssetDatabase.CreateAsset(catalog, CatalogPath);
             }
+            GameObject manPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab");
             SerializedObject data = new SerializedObject(catalog);
             SerializedProperty entries = data.FindProperty("entries");
-            entries.arraySize = 1;
+            entries.arraySize = manPrefab == null ? 1 : 2;
             SerializedProperty entry = entries.GetArrayElementAtIndex(0);
             SetString(entry, "truckId", TruckId);
             SetObject(entry, "prefab", truckPrefab);
+            if (manPrefab != null)
+            {
+                SerializedProperty manEntry = entries.GetArrayElementAtIndex(1);
+                SetString(manEntry, "truckId", "man-tgs-8x4-medium-height-tipper");
+                SetObject(manEntry, "prefab", manPrefab);
+            }
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(catalog);
             return catalog;
