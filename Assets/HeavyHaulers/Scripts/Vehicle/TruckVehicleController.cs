@@ -1400,7 +1400,7 @@ namespace HeavyHaulers.Vehicle
             float engineTorque = throttle > 0.001f
                 ? (revLimiterActive ? 0f : EvaluateEngineTorque())
                 : Mathf.Min(engineBrakingTorqueNm * workshopEngineBrakeMultiplier, engineRpm * 0.08f);
-            float clutchEngagement = automaticTransmission ? 1f : 1f - clutchInput;
+            float clutchEngagement = easyModeEnabled ? 1f : 1f - clutchInput;
             if (powertrainConditionSystem != null && throttle > 0.001f)
             {
                 engineTorque *= powertrainConditionSystem.EngineTorqueAvailability *
