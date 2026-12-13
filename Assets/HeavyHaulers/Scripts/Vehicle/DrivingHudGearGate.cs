@@ -13,6 +13,7 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private TruckTouchDrivingInput touchInput;
         [SerializeField] private GameObject gateRoot;
+        [SerializeField] private GameObject selectorPositionsRoot;
         [SerializeField] private Button[] gearButtons;
         [SerializeField] private Button rangeButton;
         [SerializeField] private Button reverseButton;
@@ -88,7 +89,7 @@ namespace HeavyHaulers.Vehicle
             TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
             TruckPhysicsProfile profile = vehicle == null ? null : vehicle.Profile;
             bool manual = vehicle != null && !vehicle.IsEasyMode;
-            bool hasPattern = vehicle != null && vehicle.HasVerifiedGearboxShiftPattern;
+            bool hasPattern = vehicle != null && vehicle.HasVerifiedManualOverride;
             TruckGearboxShiftPatternDefinition pattern = hasPattern ? vehicle.ActiveGearboxShiftPattern : null;
             bool hasRanges = pattern != null &&
                 pattern.rangeControlMethod != TruckGearboxRangeControlMethod.None &&
@@ -97,27 +98,38 @@ namespace HeavyHaulers.Vehicle
             if (gateRoot != null)
                 gateRoot.SetActive(profile != null);
 
+            bool showSelector = manual && hasPattern;
+            if (selectorPositionsRoot != null)
+                selectorPositionsRoot.SetActive(showSelector);
+
             if (rangeButton != null)
             {
-                rangeButton.gameObject.SetActive(manual && hasRanges);
-                rangeButton.interactable = manual && hasRanges && vehicle != null && vehicle.SpeedKph < 0.1f;
+                rangeButton.gameObject.SetActive(showSelector && hasRanges);
+                rangeButton.interactable = showSelector && hasRanges && vehicle != null && vehicle.SpeedKph < 0.1f;
             }
             if (rangeLabel != null)
             {
                 rangeLabel.text = hasRanges
                     ? pattern.rangeLabels[Mathf.Clamp(vehicle.SelectedGearboxRangeIndex, 0, pattern.rangeLabels.Length - 1)]
                     : string.Empty;
-                rangeLabel.gameObject.SetActive(manual && hasRanges);
+                rangeLabel.gameObject.SetActive(showSelector && hasRanges);
             }
+            int activeRange = hasRanges && vehicle != null ? vehicle.SelectedGearboxRangeIndex : -1;
             if (reverseButton != null)
             {
-                reverseButton.gameObject.SetActive(manual && profile != null);
-                reverseButton.interactable = manual && vehicle != null && vehicle.SpeedKph <= 1f;
+                TruckGearboxShiftPosition reverse = FindPosition(pattern, -1, activeRange);
+                bool available = showSelector && reverse != null;
+                reverseButton.gameObject.SetActive(available);
+                reverseButton.interactable = available && vehicle != null && vehicle.SpeedKph <= 1f;
+                if (available) PlaceAtDefinition(reverseButton, reverse);
             }
             if (neutralButton != null)
             {
-                neutralButton.gameObject.SetActive(manual && profile != null);
-                neutralButton.interactable = manual && vehicle != null;
+                TruckGearboxShiftPosition neutral = FindPosition(pattern, 0, activeRange);
+                bool available = showSelector && neutral != null;
+                neutralButton.gameObject.SetActive(available);
+                neutralButton.interactable = available;
+                if (available) PlaceAtDefinition(neutralButton, neutral);
             }
 
             int count = profile == null ? 0 : Mathf.Clamp(profile.forwardGears, 0, gearButtons == null ? 0 : gearButtons.Length);
@@ -126,11 +138,12 @@ namespace HeavyHaulers.Vehicle
                 Button button = gearButtons[i];
                 if (button == null) continue;
                 int gear = i + 1;
-                bool available = manual && gear <= count;
-                if (available && hasRanges)
-                    available = IsGearInRange(pattern, gear, vehicle.SelectedGearboxRangeIndex);
+                TruckGearboxShiftPosition position = FindPosition(pattern, gear, activeRange);
+                bool available = showSelector && gear <= count && position != null;
                 button.gameObject.SetActive(available);
                 button.interactable = available;
+                if (available)
+                    PlaceAtDefinition(button, position);
                 Text label = button.GetComponentInChildren<Text>();
                 if (label != null)
                     label.text = gear.ToString();
@@ -144,16 +157,28 @@ namespace HeavyHaulers.Vehicle
                     vehicle.SpeedKph <= 1f;
         }
 
-        private static bool IsGearInRange(TruckGearboxShiftPatternDefinition pattern, int gear, int range)
+        private static TruckGearboxShiftPosition FindPosition(
+            TruckGearboxShiftPatternDefinition pattern, int gear, int range)
         {
-            if (pattern == null || pattern.positions == null) return false;
+            if (pattern == null || pattern.positions == null)
+                return null;
             for (int i = 0; i < pattern.positions.Length; i++)
             {
                 TruckGearboxShiftPosition position = pattern.positions[i];
                 if (position != null && position.gearNumber == gear && position.rangeIndex == range)
-                    return true;
+                    return position;
             }
-            return false;
+            return null;
+        }
+
+        private static void PlaceAtDefinition(Button button, TruckGearboxShiftPosition position)
+        {
+            RectTransform rect = button == null ? null : button.GetComponent<RectTransform>();
+            if (rect == null || position == null)
+                return;
+            rect.anchorMin = rect.anchorMax = position.normalizedPosition;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
         }
 
         private void SelectGear(int gear)
@@ -181,7 +206,7 @@ namespace HeavyHaulers.Vehicle
         {
             TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
             TruckGearboxShiftPatternDefinition pattern = vehicle == null ? null : vehicle.ActiveGearboxShiftPattern;
-            if (vehicle == null || !vehicle.HasVerifiedGearboxShiftPattern || pattern == null ||
+            if (vehicle == null || !vehicle.HasVerifiedManualOverride || pattern == null ||
                 pattern.rangeLabels == null || pattern.rangeLabels.Length < 2)
                 return;
 
