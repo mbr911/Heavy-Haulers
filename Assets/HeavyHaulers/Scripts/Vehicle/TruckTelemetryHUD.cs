@@ -56,7 +56,7 @@ namespace HeavyHaulers.Vehicle
             {
                 if (speedText != null) speedText.text = "—";
                 if (speedUnitText != null) speedUnitText.text = "km/h";
-                SetLocalized(engineRpmText, "HUD RPM unavailable");
+                if (engineRpmText != null) engineRpmText.text = "— rpm";
                 SetLocalized(gearText, "HUD gear unavailable");
                 SetLocalized(fuelText, "HUD fuel unavailable");
                 SetFill(fuelLevelFill, 0f);
