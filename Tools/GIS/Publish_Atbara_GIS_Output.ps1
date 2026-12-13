@@ -1,11 +1,11 @@
 # Publish the locally generated Atbara GIS data without disturbing other local work.
 $ErrorActionPreference = "Stop"
 
-$repo = (Resolve-Path (Join-Path $PSScriptRoot "..\\..\\")).Path
-$processed = Join-Path $repo "Temp\\AtbaraGIS\\processed"
-$unityImport = Join-Path $repo "Temp\\AtbaraGIS\\unity_import"
-$projectAssets = Join-Path $repo "Assets\\HeavyHaulers"
-$destination = Join-Path $projectAssets "World\\Atbara\\GISData"
+$repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\")).Path
+$processed = Join-Path $repo "Temp\AtbaraGIS\processed"
+$unityImport = Join-Path $repo "Temp\AtbaraGIS\unity_import"
+$projectAssets = Join-Path $repo "Assets\HeavyHaulers"
+$destination = Join-Path $projectAssets "World\Atbara\GISData"
 
 function Require-Command($name) {
     if (-not (Get-Command $name -ErrorAction SilentlyContinue)) {
@@ -14,9 +14,9 @@ function Require-Command($name) {
 }
 
 function Copy-TreeWithoutOverwrite([string]$sourceRoot, [string]$targetRoot) {
-    $sourcePrefix = (Resolve-Path -LiteralPath $sourceRoot).Path.TrimEnd('\\')
+    $sourcePrefix = (Resolve-Path -LiteralPath $sourceRoot).Path.TrimEnd([char]92)
     foreach ($sourceFile in Get-ChildItem -LiteralPath $sourceRoot -File -Recurse) {
-        $relativePath = $sourceFile.FullName.Substring($sourcePrefix.Length).TrimStart('\\', '/')
+        $relativePath = $sourceFile.FullName.Substring($sourcePrefix.Length).TrimStart([char[]]@([char]92, [char]47))
         $targetFile = Join-Path $targetRoot $relativePath
         if (Test-Path -LiteralPath $targetFile) {
             $sourceHash = (Get-FileHash -LiteralPath $sourceFile.FullName -Algorithm SHA256).Hash
