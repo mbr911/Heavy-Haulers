@@ -334,10 +334,12 @@ namespace HeavyHaulers.Editor
                 if (sourceForward.sqrMagnitude < 0.001f)
                     throw new InvalidOperationException("Could not determine the front-to-rear direction from named wheel groups.");
 
-                Vector3 localForward = modelInstance.transform.InverseTransformDirection(sourceForward.normalized);
-                Quaternion correction = Quaternion.FromToRotation(localForward, Vector3.forward);
+                // sourceForward is measured in world space from the rear axle toward the front axle.
+                // Apply the correction in that same space; mixing a local-space direction with a
+                // parent-space rotation leaves FBX models whose longitudinal axis is not local +Z unchanged.
+                Quaternion worldCorrection = Quaternion.FromToRotation(sourceForward.normalized, Vector3.forward);
                 foreach (GameObject lodModel in modelInstances)
-                    lodModel.transform.localRotation = correction * lodModel.transform.localRotation;
+                    lodModel.transform.rotation = worldCorrection * lodModel.transform.rotation;
 
                 // Cache renderers before moving each LOD bed under the shared dump-body pivot.
                 Renderer[][] lodRenderers = modelInstances
@@ -349,27 +351,16 @@ namespace HeavyHaulers.Editor
                 wheels = FindWheelRoots(modelInstance.transform);
                 Vector3 frontAxleCenter = GetAxleCenter(wheels, index, true);
                 Vector3 rearAxleCenter = GetAxleCenter(wheels, index, false);
+                float frontToRearAlignment = Vector3.Dot(
+                    frontAxleCenter - rearAxleCenter, Vector3.forward);
 
-                // Some FBX exports retain a reversed root basis after the initial axis correction.
-                // If the named front/rear axles are reversed, rotate every LOD around the vertical axis once.
-                if (frontAxleCenter.z <= rearAxleCenter.z)
-                {
-                    Quaternion reverseCorrection = Quaternion.AngleAxis(180f, Vector3.up);
-                    foreach (GameObject lodModel in modelInstances)
-                        lodModel.transform.localRotation = reverseCorrection * lodModel.transform.localRotation;
-
-                    wheels = FindWheelRoots(modelInstance.transform);
-                    frontAxleCenter = GetAxleCenter(wheels, index, true);
-                    rearAxleCenter = GetAxleCenter(wheels, index, false);
-                }
-
-                if (frontAxleCenter.z <= rearAxleCenter.z)
+                if (frontToRearAlignment <= 0.001f)
                 {
                     throw new InvalidOperationException(
                         CandidateNames[index] + " axle normalization failed. Front Z=" +
                         frontAxleCenter.z.ToString("F3") + ", rear Z=" +
                         rearAxleCenter.z.ToString("F3") +
-                        ". The named axle groups are not aligned with the model's longitudinal axis.");
+                        ". The world-space axle correction did not align the named front axle toward +Z.");
                 }
 
                 // Cache all LOD wheel transforms before moving shared articulation/tailgate parts between LOD roots.
