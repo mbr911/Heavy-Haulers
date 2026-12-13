@@ -1,24 +1,24 @@
-# Vinish 8x4 Tipper — MAN TGS Factory Reference & Preparation
+# MAN TGS 8x4 Tipper — MAN TGS Factory Reference & Preparation
 
-**Status:** Research reference only; not a real identification of the Vinish mesh.  
-**Working candidate:** `vinish-generic-8x4-tipper`  
+**Status:** Research reference only; not a real identification of the MAN TGS 8x4 model.  
+**Working candidate:** `man-tgs-8x4-medium-height-tipper`  
 **Reference donor:** MAN TGS 8x4 Medium Height Tipper, UK technical sheet issue May 2022.  
 **Project branch:** `chatgpt-edits`  
 **Date:** 2026-12-13
 
 ## 1. Scope and hard constraints
 
-The Vinish asset is a generic 3D tipper, not a MAN vehicle and has no factory build sheet. MAN data below is a donor reference for plausible, documented 8x4 hardware and configurations only.
+The MAN TGS 8x4 model is a MAN TGS 8x4 model, owner-confirmed MAN TGS 8x4 model and has no factory build sheet. MAN data below is a donor reference for plausible, documented 8x4 hardware and configurations only.
 
 The owner's constraint is binding:
 
-- Keep the imported Vinish mesh exactly as supplied.
+- Keep the imported MAN TGS 8x4 model exactly as supplied.
 - Keep all four axle groups and eight wheel ends.
 - Do not change the wheelbase, track, cab, chassis, dump body, tailgate, or overall body geometry to imitate MAN.
 - Only prepare mechanical configurations that can be represented by components/data while preserving the existing mesh.
 - Do not register this candidate as an approved fleet truck or make it drivable until the Unity-side geometry and mass calibration gates are passed.
 
-The structured source data is stored in `Assets/HeavyHaulers/Data/VinishManTgs8x4Reference.json`.
+The structured source data is stored in `Assets/HeavyHaulers/Data/MAN TGS 8x4ManTgs8x4Reference.json`.
 
 ## 2. Exact MAN 8x4 reference build
 
@@ -81,7 +81,7 @@ This exact build sheet does not list air suspension as an available alternative.
 | Cab width over wings | 2,499 mm |
 | Cab height laden / unladen | 3,185 / 3,248 mm |
 
-The stated unladen mass includes full fuel and AdBlue tanks and a driver. These values belong to the MAN reference build, not the Vinish mesh. They must not be copied into Vinish physics or payload limits.
+The stated unladen mass includes full fuel and AdBlue tanks and a driver. These values belong to the MAN reference build, not the MAN TGS 8x4 model. They must not be copied into MAN TGS 8x4 physics or payload limits.
 
 ### Fuel, electrical and PTO
 
@@ -90,7 +90,7 @@ The stated unladen mass includes full fuel and AdBlue tanks and a driver. These 
 - Electrical system: 24 V; 110 A alternator; two 12 V 175 Ah batteries.
 - NH/4c PTO is listed.
 
-The PTO confirms a PTO interface on the reference vehicle, but this sheet does not state the installed hydraulic pump model, flow, pressure, oil tank capacity, or lift-cylinder dimensions. Keep those fields unresolved. Do not use a guessed pump curve to animate or size the Vinish ram.
+The PTO confirms a PTO interface on the reference vehicle, but this sheet does not state the installed hydraulic pump model, flow, pressure, oil tank capacity, or lift-cylinder dimensions. Keep those fields unresolved. Do not use a guessed pump curve to animate or size the MAN TGS 8x4 ram.
 
 
 ## 2A. Additional factory options and second 8x4 build
@@ -110,15 +110,15 @@ A second MAN Truck & Bus UK sheet covers the **TGS 8x4 Normal Height Tipper** (T
 
 The Normal Height sheet documents these factory optional equipment mass changes: D2676 engine +230 kg; 16-speed manual +69 kg; rear hub-reduction axles +410 kg; TN cab +110 kg; TM cab +125 kg; air conditioning +30 kg; 15,000 kg front axle +38 kg; 9.00 × 22.5 alloy wheels -156 kg; roof beacons +10 kg; rear cab window guard +3 kg.
 
-The Medium Height sheet separately lists its own option deltas. These options are not all automatically interchangeable between builds. The structured JSON keeps the Normal Height build separate. We must compare Vinish's actual axle-centre geometry in Unity before selecting either chassis reference.
+The Medium Height sheet separately lists its own option deltas. These options are not all automatically interchangeable between builds. The structured JSON keeps the Normal Height build separate. We must compare MAN TGS 8x4's actual axle-centre geometry in Unity before selecting either chassis reference.
 
 ## 2B. Tipper PTO and hydraulic configuration
 
 MAN Truck & Bus UK provides a PTO configurator with single-output PTOs for typical tipper applications and twin-output PTOs for tip-and-blow applications. It requires the truck model, engine power, gearbox type/model, PTO torque, PTO ratio, rotation, operating time and mounting location to select a unit. The reference build sheet lists an NH/4c PTO but does not identify a hydraulic pump or hydraulic circuit.
 
-For Vinish, the next data to establish is the required cylinder force/stroke and desired tipping time from the existing mesh/rig, then select a compatible PTO and pump. Until that demand is measured and matched, PTO presence is reference-only: no flow, pressure, pump model or oil tank size is assigned.
+For MAN TGS 8x4, the next data to establish is the required cylinder force/stroke and desired tipping time from the existing mesh/rig, then select a compatible PTO and pump. Until that demand is measured and matched, PTO presence is reference-only: no flow, pressure, pump model or oil tank size is assigned.
 
-## 3. What can be prepared for Vinish now
+## 3. What can be prepared for MAN TGS 8x4 now
 
 | Area | Preparation decision | Runtime status |
 |---|---|---|
@@ -133,22 +133,22 @@ For Vinish, the next data to establish is the required cylinder force/stroke and
 | Brakes | EBS/ABS, discs, rear spring parking brakes | Not configured |
 | Tyres | 295/80R22.5 reference | Source mesh radius not confirmed |
 | PTO | NH/4c interface documented | Hydraulic pump/circuit unresolved |
-| Mass and payload | Do not inherit MAN figures | Unknown for Vinish |
+| Mass and payload | Do not inherit MAN figures | Unknown for MAN TGS 8x4 |
 
 ## 4. Geometry compatibility gate
 
-The source Blender manifest records Vinish bounds of approximately 8.084 m long × 3.12 m wide × 3.212 m high, four axle groups and eight wheel ends. These are source-model measurements, not yet Unity-calibrated dimensions.
+The source Blender manifest records MAN TGS 8x4 bounds of approximately 8.084 m long × 3.12 m wide × 3.212 m high, four axle groups and eight wheel ends. These are source-model measurements, not yet Unity-calibrated dimensions.
 
-The MAN reference sheet has a 3.205 m wheelbase, 1.759 m front axle spread and 1.400 m rear bogie spread. A visual resemblance or matching axle count does not prove these distances match the Vinish asset. The source model's measured axle centres must be compared with the MAN reference only as a compatibility study; the mesh must not be reshaped to force a match.
+The MAN reference sheet has a 3.205 m wheelbase, 1.759 m front axle spread and 1.400 m rear bogie spread. A visual resemblance or matching axle count does not prove these distances match the MAN TGS 8x4 model. The source model's measured axle centres must be compared with the MAN reference only as a compatibility study; the mesh must not be reshaped to force a match.
 
-The existing Unity installer already creates the Vinish visual prefab scaffold, LODs, wheel anchors and visual sync bindings. Its WheelColliders remain disabled by design. Preserve the current bed pivot and procedural front-ram anchors until the first owner Unity inspection; both are geometry estimates.
+The existing Unity installer already creates the MAN TGS 8x4 visual prefab scaffold, LODs, wheel anchors and visual sync bindings. Its WheelColliders remain disabled by design. Preserve the current bed pivot and procedural front-ram anchors until the first owner Unity inspection; both are geometry estimates.
 
 ## 5. Required next Unity session
 
-1. Run the existing **Install Tevy and Vinish Candidates** editor command.
-2. Run the existing **Validate Tevy and Vinish Rig Scaffolds** command.
+1. Run the existing **Install Tevy and MAN TGS 8x4 Candidates** editor command.
+2. Run the existing **Validate Tevy and MAN TGS 8x4 Rig Scaffolds** command.
 3. Open the generated candidate inspection scene and verify scale, +Z forward direction, materials, wheel centres, tyre radii, axle grouping and ground contact.
-4. Compare actual Vinish axle-centre distances against the 3.205 m / 1.759 m / 1.400 m MAN reference dimensions. Record differences; do not alter the mesh.
+4. Compare actual MAN TGS 8x4 axle-centre distances against the 3.205 m / 1.759 m / 1.400 m MAN reference dimensions. Record differences; do not alter the mesh.
 5. Verify whether the first two axle groups can be steered and rear tandem driven using the existing candidate rig without geometry edits.
 6. Calibrate wheel collider radii, suspension travel, spring/damper values, mass distribution and centre of mass from the actual imported model and selected game-approved class configuration.
 7. Test the existing dump-body pivot, lift direction, front ram and tailgate visually before adjusting any pivot or axis.
@@ -162,10 +162,10 @@ The existing Unity installer already creates the Vinish visual prefab scaffold, 
 3. [MAN Body Builder Management](https://www.man.eu/bodybuilder/en/bodybuilder/truck.html) — manufacturer guidance and MANTED body-fitting requirements. Full guide access requires login.
 4. [MAN Tipper brochure](https://www.man.eu/content/dam/man/countries/doc/bw-master/truck/broschueren/industry/man-lkw-branchen-bau-tr.pdf) — broader construction options such as axle families, suspension families, high-torque engines and off-road systems; options are not assumed to fit this exact 8x4 reference variant.
 
-**Evidence labels:** FactoryVerifiedForReferenceBuild = values in the MAN 2022 8x4 sheet; CandidateSourceGeometry = source GLB/Blender measurements; Unknown = not supplied or not yet measured; GameApproved = none for Vinish at this checkpoint.
+**Evidence labels:** FactoryVerifiedForReferenceBuild = values in the MAN 2022 8x4 sheet; CandidateSourceGeometry = source GLB/Blender measurements; Unknown = not supplied or not yet measured; GameApproved = none for MAN TGS 8x4 at this checkpoint.
 
 ## 7. Explicit non-claims
 
-- Vinish is not a MAN TGS and has no known factory identity.
+- MAN TGS 8x4 is not a MAN TGS and has no known factory identity.
 - No Unity import, prefab visual inspection, physics calibration, runtime driving test, APK build or device test is claimed by this research batch.
-- No MAN reference weight, payload, tyre, axle rating, PTO, engine or gearbox value is yet assigned to Vinish runtime physics.
+- No MAN reference weight, payload, tyre, axle rating, PTO, engine or gearbox value is yet assigned to MAN TGS 8x4 runtime physics.
