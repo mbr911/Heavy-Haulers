@@ -41,8 +41,8 @@ namespace HeavyHaulers.Vehicle
             float angleSpan = sweepAngleDegrees * fillAmount;
             for (int i = 0; i < count; i++)
             {
-                float a0 = startAngleDegrees + angleSpan * i / count;
-                float a1 = startAngleDegrees + angleSpan * (i + 1) / count;
+                float a0 = startAngleDegrees - angleSpan * i / count;
+                float a1 = startAngleDegrees - angleSpan * (i + 1) / count;
                 AddArcSegment(vh, outerRadius, innerRadius, a0, a1);
             }
         }
