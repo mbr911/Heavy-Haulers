@@ -157,3 +157,17 @@ Expected local outputs:
 - `atbara_admin_settlement_candidates.geojson`
 
 This tool has **not** been run. No candidate has been accepted as the final boundary. No GIS clipping, terrain placement, chunk registration, Unity operation, test, build, or device check was performed. The next engineering step is to inspect the generated candidates against the owner-approved north-bank scope, then create and review a connected georeferenced polygon before enabling clipping.
+
+
+## Windows without Python — PowerShell boundary analysis alternative — 2026-12-13
+
+The user attempted `python Tools/GIS/analyze_atbara_launch_boundary.py` and `py --version`; neither Python nor the Python launcher is available in the current PowerShell environment.
+
+A native Windows PowerShell alternative was added:
+- `Tools/GIS/Analyze-AtbaraLaunchBoundary.ps1`
+- Run from the repository root:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File Tools/GIS/Analyze-AtbaraLaunchBoundary.ps1`
+- It writes the same three diagnostic review artifacts under `Temp/AtbaraGIS/analysis`.
+- It reads the GeoJSON layers with PowerShell's built-in JSON support; allow time and memory for the large multipolygon and line layers.
+
+No Python installation is required for this alternative. The original Python analyzer remains available. The PowerShell tool has not been run on the user's PC; no output counts or candidate geometry have been verified yet. It remains diagnostic only and does not approve a boundary, clip data, or activate the map.
