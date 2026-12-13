@@ -926,7 +926,7 @@ namespace HeavyHaulers.Vehicle
 
         public bool TrySetGearboxRange(int rangeIndex)
         {
-            if (SpeedKph >= 0.1f || !HasVerifiedGearboxShiftPattern ||
+            if (SpeedKph >= 0.1f || currentGear != 0 || !HasVerifiedGearboxShiftPattern ||
                 installedGearboxShiftPattern.rangeControlMethod == TruckGearboxRangeControlMethod.None ||
                 installedGearboxShiftPattern.rangeLabels == null ||
                 rangeIndex < 0 || rangeIndex >= installedGearboxShiftPattern.rangeLabels.Length)
