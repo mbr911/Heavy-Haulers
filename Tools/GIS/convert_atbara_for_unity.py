@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "Temp" / "AtbaraGIS"
 INPUT = WORK / "processed"
 OUTPUT = WORK / "unity_import"
+WORKING = WORK / "working"
 GPKG = INPUT / "atbara_ad_damar_abu_saffar.gpkg"
 DEM = INPUT / "atbara_ad_damar_abu_saffar_fabdem_v1-2.tif"
 MANIFEST = INPUT / "acquisition_manifest.json"
@@ -40,6 +41,7 @@ def main() -> int:
     gdalinfo = tool("gdalinfo")
     gdallocationinfo = tool("gdallocationinfo")
     gdal_translate = tool("gdal_translate")
+    gdalwarp = tool("gdalwarp")
 
     for path in (GPKG, DEM, MANIFEST):
         if not path.is_file():
@@ -89,23 +91,40 @@ def main() -> int:
     if not (origin_elevation == origin_elevation and abs(origin_elevation) != float("inf")):
         raise RuntimeError("DEM origin sample is not a finite elevation value.")
 
+    # Project the DEM into metric UTM coordinates before creating Unity terrain data.
+    # Keep this intermediate in the ignored working directory; it is not a publishable asset.
+    WORKING.mkdir(parents=True, exist_ok=True)
+    projected_dem = WORKING / "atbara_dem_utm36n.tif"
+    run([
+        gdalwarp, "-overwrite", "-t_srs", "EPSG:32636", "-r", "bilinear",
+        "-dstnodata", "-9999", "-of", "GTiff", str(DEM), str(projected_dem),
+    ])
+
     heightmap_raw = terrain_dir / "atbara_heightmap_float32.raw"
     run([
         gdal_translate, "-of", "ENVI", "-ot", "Float32",
         "-outsize", "2049", "2049", "-r", "bilinear",
-        str(DEM), str(heightmap_raw),
+        str(projected_dem), str(heightmap_raw),
     ])
-    heightmap_info = json.loads(run([gdalinfo, "-json", str(heightmap_raw)]))
+    heightmap_info = json.loads(run([gdalinfo, "-stats", "-json", str(heightmap_raw)]))
     heightmap_band = (heightmap_info.get("bands") or [{}])[0]
     heightmap_metadata = {
         "file": str(heightmap_raw.relative_to(ROOT)).replace("\\", "/"),
         "header_file": str(heightmap_raw.with_suffix(".hdr").relative_to(ROOT)).replace("\\", "/"),
-        "width": heightmap_info.get("size", [None, None])[0],
-        "height": heightmap_info.get("size", [None, None])[1],
-        "geotransform": heightmap_info.get("geoTransform"),
+        "width": heightmap_width,
+        "height": heightmap_height,
+        "geotransform": heightmap_transform,
+        "coordinate_reference": "EPSG:32636",
+        "bounds_utm_metres": {
+            "min_easting": heightmap_transform[0],
+            "max_easting": heightmap_transform[0] + heightmap_width * heightmap_transform[1],
+            "max_northing": heightmap_transform[3],
+            "min_northing": heightmap_transform[3] + heightmap_height * heightmap_transform[5],
+        },
         "coordinate_system": heightmap_info.get("coordinateSystem", {}).get("wkt"),
         "minimum_elevation_metres": heightmap_band.get("minimum"),
         "maximum_elevation_metres": heightmap_band.get("maximum"),
+        "no_data_value": heightmap_band.get("noDataValue", -9999),
         "sample_format": "IEEE Float32 little-endian ENVI",
         "resampling": "Bilinear; 2049 x 2049 samples",
         "vertical_datum": source_manifest.get("elevation", {}).get("vertical_datum", "EGM2008 (EPSG:3855)"),
@@ -132,7 +151,7 @@ def main() -> int:
             "height": raster_info.get("size", [None, None])[1],
             "bands": len(raster_info.get("bands", [])),
             "coordinate_system": raster_info.get("coordinateSystem", {}).get("wkt"),
-            "processing_note": "Source DEM retained unchanged; Unity-ready Float32 heightmap is exported separately.",
+            "processing_note": "Source DEM retained unchanged; Unity-ready Float32 heightmap is reprojected to metric UTM zone 36N before export.",
         },
         "unity_heightmap": heightmap_metadata,
         "vector_layers": exported,
