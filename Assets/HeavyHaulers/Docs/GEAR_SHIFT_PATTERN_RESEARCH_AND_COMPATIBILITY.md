@@ -266,3 +266,11 @@ The first runtime slice now separates the player's driving mode from the install
 - The current DAF and Ural gearbox options are marked RequiresClutch, and restoring the current fleet factory configuration restores the clutch-required state. The currently selected six launch trucks remain manual; no automatic/AMT gearbox is being claimed.
 - REALISTIC applies clutch-pedal gating only when the installed gearbox physically requires a clutch. EASY assists the clutch only on clutch-equipped gearboxes. Both modes retain the same gearbox ratios and pass gear changes through TrySetGear safety validation.
 - EASY Neutral is now held explicitly: throttle input alone cannot engage first gear. Forward must be selected through the EASY selector; Neutral and Reverse remain separate selector actions. Reverse-speed and raised-dump-body validation still applies.
+
+## 15. Data-driven selector pattern foundation
+
+- Added TruckGearboxShiftPatternDefinition with selector topology, evidence status/source, normalized lever positions and tracks, neutral-corridor geometry, range-control method, range/splitter labels, reverse-lock and manual-override flags.
+- Pattern definitions are stored on the selected TruckWorkshopPart and rebound to TruckVehicleController when the gearbox assembly changes. A pattern whose gearbox ID does not match the selected assembly is rejected.
+- The runtime exposes HasVerifiedGearboxShiftPattern / HasVerifiedRealisticSelector. A pattern is eligible for a REALISTIC gate only when its evidence is Verified and all position, track, neutral, range and splitter references pass validation. Unverified or provisional patterns cannot be treated as usable selector layouts.
+- No pattern has been assigned to the launch fleet in this batch. Existing research still contains unresolved exact-build gates; this schema deliberately prevents guessed H-patterns or range controls from appearing as final.
+- This is data/runtime plumbing only. The visual gate renderer, constrained touch-path resolver, knob-switch widget and range/splitter HUD remain pending verified pattern data and the owner's next UI design reference.
