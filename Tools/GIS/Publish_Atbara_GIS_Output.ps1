@@ -24,7 +24,7 @@ function Get-TreeCopyPlan([string]$sourceRoot, [string]$targetRoot, [string]$rep
         }
         $relativePath = $sourceFile.FullName.Substring($sourcePrefix.Length).TrimStart([char[]]@([char]92, [char]47))
         $targetFile = Join-Path $targetRoot $relativePath
-        $normalizedRelativePath = $relativePath -replace "\\\\", "/"
+        $normalizedRelativePath = $relativePath -replace "\\", "/"
         $repoRelativePath = $repoRelativeRoot.TrimEnd("/") + "/" + $normalizedRelativePath
         $plan += [pscustomobject]@{
             Source = $sourceFile.FullName
