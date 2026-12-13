@@ -33,9 +33,9 @@
     "geotransform": [
       568789.387552336,
       26.0300083259001,
-      -0.0,
+      0,
       1992791.69086807,
-      -0.0,
+      0,
       -30.9207625784179
     ],
     "coordinate_reference": "EPSG:32636",
@@ -46,9 +46,9 @@
       "min_northing": 1929435.0483448918
     },
     "coordinate_system": "PROJCRS[\"WGS 84 / UTM zone 36N\",\n    BASEGEOGCRS[\"WGS 84\",\n        DATUM[\"World Geodetic System 1984\",\n            ELLIPSOID[\"WGS 84\",6378137,298.257223563,\n                LENGTHUNIT[\"metre\",1]]],\n        PRIMEM[\"Greenwich\",0,\n            ANGLEUNIT[\"degree\",0.0174532925199433]],\n        ID[\"EPSG\",4326]],\n    CONVERSION[\"UTM zone 36N\",\n        METHOD[\"Transverse Mercator\",\n            ID[\"EPSG\",9807]],\n        PARAMETER[\"Latitude of natural origin\",0,\n            ANGLEUNIT[\"Degree\",0.0174532925199433],\n            ID[\"EPSG\",8801]],\n        PARAMETER[\"Longitude of natural origin\",33,\n            ANGLEUNIT[\"Degree\",0.0174532925199433],\n            ID[\"EPSG\",8802]],\n        PARAMETER[\"Scale factor at natural origin\",0.9996,\n            SCALEUNIT[\"unity\",1],\n            ID[\"EPSG\",8805]],\n        PARAMETER[\"False easting\",500000,\n            LENGTHUNIT[\"metre\",1],\n            ID[\"EPSG\",8806]],\n        PARAMETER[\"False northing\",0,\n            LENGTHUNIT[\"metre\",1],\n            ID[\"EPSG\",8807]]],\n    CS[Cartesian,2],\n        AXIS[\"(E)\",east,\n            ORDER[1],\n            LENGTHUNIT[\"metre\",1]],\n        AXIS[\"(N)\",north,\n            ORDER[2],\n            LENGTHUNIT[\"metre\",1]],\n    ID[\"EPSG\",32636]]",
-    "minimum_elevation_metres": 338.0,
+    "minimum_elevation_metres": 338,
     "maximum_elevation_metres": 469.842,
-    "no_data_value": -9999.0,
+    "no_data_value": -9999,
     "sample_format": "IEEE Float32 little-endian ENVI",
     "resampling": "Bilinear; 2049 x 2049 samples",
     "vertical_datum": "EGM2008 (EPSG:3855)"
@@ -84,5 +84,20 @@
   "source_licences": {
     "OpenStreetMap": "ODbL 1.0",
     "FABDEM": "CC BY-NC-SA 4.0"
+  },
+  "launch_area": {
+    "area_id": "atbara_north_bank_mvp",
+    "display_name_ar": "عطبرة - الضفة الشمالية",
+    "display_name_en": "Atbara North Bank",
+    "approval_status": "approved_concept_pending_georeferenced_boundary",
+    "southern_bank": "excluded_from_launch_scope_retained_for_future_expansion",
+    "geometry_type": "Polygon",
+    "coordinate_reference": "EPSG:4326",
+    "boundary_file": null,
+    "boundary_status": "pending_digitization_from_georeferenced_gis_sources",
+    "vector_clip_applied": false,
+    "terrain_clip_applied": false,
+    "playable_world_activation_allowed": false,
+    "note": "The north-bank launch scope is approved conceptually. The full acquisition coverage remains source/preparation data, not a playable boundary, until a connected georeferenced polygon is digitized and reviewed."
   }
 }
