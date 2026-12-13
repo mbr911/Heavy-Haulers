@@ -36,7 +36,7 @@ namespace HeavyHaulers.Vehicle
             if (topGearRatio > 0.001f && profile.finalDriveRatio > 0.001f && profile.wheelRadiusMetres > 0.001f)
             {
                 float wheelRpm = profile.redlineRpm / (topGearRatio * profile.finalDriveRatio);
-                theoreticalMaxKph = wheelRpm * (2f * Mathf.PI * profile.wheelRadiusMetres) * 60f / 1000f * 3.6f;
+                theoreticalMaxKph = wheelRpm * (2f * Mathf.PI * profile.wheelRadiusMetres) * 60f / 1000f;
             }
 
             if (speedArc != null)
