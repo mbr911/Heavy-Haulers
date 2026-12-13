@@ -15,25 +15,55 @@ function Require-Command([string]$name) {
     }
 }
 
-function Copy-TreeWithoutOverwrite([string]$sourceRoot, [string]$targetRoot) {
+function Get-TreeCopyPlan([string]$sourceRoot, [string]$targetRoot, [string]$repoRelativeRoot) {
     $sourcePrefix = (Resolve-Path -LiteralPath $sourceRoot).Path.TrimEnd([char]92)
+    $plan = @()
     foreach ($sourceFile in Get-ChildItem -LiteralPath $sourceRoot -File -Recurse) {
         if ($sourceFile.Length -ge $maxFileBytes) {
             throw "Unity-ready file exceeds the safe GitHub file limit (95 MB): $($sourceFile.FullName). Nothing was staged."
         }
         $relativePath = $sourceFile.FullName.Substring($sourcePrefix.Length).TrimStart([char[]]@([char]92, [char]47))
         $targetFile = Join-Path $targetRoot $relativePath
-        if (Test-Path -LiteralPath $targetFile) {
-            $sourceHash = (Get-FileHash -LiteralPath $sourceFile.FullName -Algorithm SHA256).Hash
-            $targetHash = (Get-FileHash -LiteralPath $targetFile -Algorithm SHA256).Hash
-            if ($sourceHash -ne $targetHash) {
-                throw "A different file already exists at $targetFile. Nothing was overwritten; inspect this file before retrying."
-            }
-            continue
+        $normalizedRelativePath = $relativePath -replace "\\\\", "/"
+        $repoRelativePath = $repoRelativeRoot.TrimEnd("/") + "/" + $normalizedRelativePath
+        $plan += [pscustomobject]@{
+            Source = $sourceFile.FullName
+            Target = $targetFile
+            RepoPath = $repoRelativePath
         }
-        $targetDirectory = Split-Path -Parent $targetFile
+    }
+    return $plan
+}
+
+function Assert-SafeReplacement($item, [string]$baseCommit) {
+    if (-not (Test-Path -LiteralPath $item.Target)) { return }
+
+    $sourceHash = (Get-FileHash -LiteralPath $item.Source -Algorithm SHA256).Hash
+    $targetHash = (Get-FileHash -LiteralPath $item.Target -Algorithm SHA256).Hash
+    if ($sourceHash -eq $targetHash) { return }
+
+    $spec = $baseCommit + ":" + $item.RepoPath
+    $trackedBlob = (git -C $repo rev-parse $spec 2>$null).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $trackedBlob) {
+        throw "A different untracked file already exists at $($item.Target). Nothing was overwritten."
+    }
+
+    $targetBlob = (git -C $repo hash-object -- $item.Target).Trim()
+    if ($LASTEXITCODE -ne 0 -or $targetBlob -ne $trackedBlob) {
+        throw "A different locally modified file exists at $($item.Target). Nothing was overwritten."
+    }
+}
+
+function Apply-CopyPlan($plan) {
+    foreach ($item in $plan) {
+        $sourceHash = (Get-FileHash -LiteralPath $item.Source -Algorithm SHA256).Hash
+        if (Test-Path -LiteralPath $item.Target) {
+            $targetHash = (Get-FileHash -LiteralPath $item.Target -Algorithm SHA256).Hash
+            if ($sourceHash -eq $targetHash) { continue }
+        }
+        $targetDirectory = Split-Path -Parent $item.Target
         New-Item -ItemType Directory -Force -Path $targetDirectory | Out-Null
-        Copy-Item -LiteralPath $sourceFile.FullName -Destination $targetFile
+        Copy-Item -LiteralPath $item.Source -Destination $item.Target -Force
     }
 }
 
@@ -73,18 +103,21 @@ if ($LASTEXITCODE -ne 0 -or -not $base) { throw "Could not resolve the latest re
 
 # Copy only converted runtime inputs and attribution. The 1.7 GB FABDEM archive,
 # PBF, GeoPackage, original DEM and handoff ZIP remain under ignored Temp/AtbaraGIS.
-New-Item -ItemType Directory -Force -Path $unityDestination | Out-Null
-Copy-TreeWithoutOverwrite $unityImport $unityDestination
+$copyPlan = @(Get-TreeCopyPlan $unityImport $unityDestination "Assets/HeavyHaulers/World/Atbara/GISData/unity_import")
 $attributionTarget = Join-Path $destination "ATTRIBUTION.txt"
-if (Test-Path -LiteralPath $attributionTarget) {
-    $sourceHash = (Get-FileHash -LiteralPath $attributionSource -Algorithm SHA256).Hash
-    $targetHash = (Get-FileHash -LiteralPath $attributionTarget -Algorithm SHA256).Hash
-    if ($sourceHash -ne $targetHash) {
-        throw "A different attribution file already exists at $attributionTarget. Nothing was overwritten."
-    }
-} else {
-    Copy-Item -LiteralPath $attributionSource -Destination $attributionTarget
+$copyPlan += [pscustomobject]@{
+    Source = $attributionSource
+    Target = $attributionTarget
+    RepoPath = "Assets/HeavyHaulers/World/Atbara/GISData/ATTRIBUTION.txt"
 }
+
+# Preflight every collision before changing any destination file.
+foreach ($item in $copyPlan) {
+    Assert-SafeReplacement $item $base
+}
+
+New-Item -ItemType Directory -Force -Path $unityDestination | Out-Null
+Apply-CopyPlan $copyPlan
 
 # Stage only the two approved Unity-ready paths in an isolated index.
 $tempIndex = Join-Path $env:TEMP ("hh-gis-index-" + [guid]::NewGuid().ToString("N"))
