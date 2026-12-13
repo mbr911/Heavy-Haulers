@@ -131,7 +131,7 @@ namespace HeavyHaulers.Vehicle
             Text label = cameraToggleButton == null
                 ? null : cameraToggleButton.GetComponentInChildren<Text>();
             if (label != null)
-                label.text = cabView ? "CAM: CAB" : "CAM: EXTERNAL";
+                label.text = cabView ? "▣" : "◉";
         }
     }
 }
