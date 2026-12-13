@@ -1,14 +1,14 @@
 # MAN TGS 8x4 Tipper — MAN TGS Factory Reference & Preparation
 
-**Status:** Research reference only; not a real identification of the MAN TGS 8x4 model.  
-**Working candidate:** `man-tgs-8x4-medium-height-tipper`  
+**Status:** Owner-confirmed MAN TGS 8×4 model; approved fleet entry and runtime prefab authoring are committed. Unity prefab generation and Play Mode validation remain pending.  
+**Selected runtime reference build:** `TGS 35.400 8x4 BB CH` — MAN TGS 8×4 Medium Height Tipper, UK technical sheet, May 2022.  
 **Reference donor:** MAN TGS 8x4 Medium Height Tipper, UK technical sheet issue May 2022.  
 **Project branch:** `chatgpt-edits`  
 **Date:** 2026-12-13
 
 ## 1. Scope and hard constraints
 
-The MAN TGS 8x4 model is a MAN TGS 8x4 model, owner-confirmed MAN TGS 8x4 model and has no factory build sheet. MAN data below is a donor reference for plausible, documented 8x4 hardware and configurations only.
+The owner confirmed that the imported model is a MAN TGS 8×4. The exact VIN/build code of the imported asset is not supplied; the selected TGS 35.400 8×4 BB CH is the documented reference configuration used for its initial runtime setup.
 
 The owner's constraint is binding:
 
@@ -16,9 +16,11 @@ The owner's constraint is binding:
 - Keep all four axle groups and eight wheel ends.
 - Do not change the wheelbase, track, cab, chassis, dump body, tailgate, or overall body geometry to imitate MAN.
 - Only prepare mechanical configurations that can be represented by components/data while preserving the existing mesh.
-- Do not register this candidate as an approved fleet truck or make it drivable until the Unity-side geometry and mass calibration gates are passed.
+- MAN TGS 8×4 is now included in `TruckFleetSpecifications` as an approved fleet vehicle.
+- The editor installer authors its runtime Rigidbody, chassis/bed collision, eight enabled WheelColliders, four axle groups, powertrain, pneumatic disc-brake model/ABS, fuel, dump controls, identity and workshop components.
+- The Atbara release-scene generator now installs the MAN asset package automatically when the runtime prefab is missing, then registers the MAN prefab in the generated garage catalog.
 
-The structured source data is stored in `Assets/HeavyHaulers/Data/MAN TGS 8x4ManTgs8x4Reference.json`.
+The structured source data is stored in `Assets/HeavyHaulers/Data/MAN_TGS_8x4_MediumHeight_2022_Reference.json`.
 
 ## 2. Exact MAN 8x4 reference build
 
@@ -81,7 +83,7 @@ This exact build sheet does not list air suspension as an available alternative.
 | Cab width over wings | 2,499 mm |
 | Cab height laden / unladen | 3,185 / 3,248 mm |
 
-The stated unladen mass includes full fuel and AdBlue tanks and a driver. These values belong to the MAN reference build, not the MAN TGS 8x4 model. They must not be copied into MAN TGS 8x4 physics or payload limits.
+The stated unladen mass includes full fuel and AdBlue tanks and a driver. The runtime authoring uses 9,697 kg as the selected reference-build baseline. The 32,000 kg UK legal GVW less that kerb mass is only a gross-mass budget; it is not a certified payload rating for the imported completed body. Actual body tare, axle load split and payload acceptance remain provisional until Unity geometry and mass validation.
 
 ### Fuel, electrical and PTO
 
@@ -90,7 +92,7 @@ The stated unladen mass includes full fuel and AdBlue tanks and a driver. These 
 - Electrical system: 24 V; 110 A alternator; two 12 V 175 Ah batteries.
 - NH/4c PTO is listed.
 
-The PTO confirms a PTO interface on the reference vehicle, but this sheet does not state the installed hydraulic pump model, flow, pressure, oil tank capacity, or lift-cylinder dimensions. Keep those fields unresolved. Do not use a guessed pump curve to animate or size the MAN TGS 8x4 ram.
+The PTO confirms a PTO interface on the reference vehicle, but this sheet does not state the installed hydraulic pump model, flow, pressure, oil tank capacity, or lift-cylinder dimensions. Those values remain unresolved; the current procedural ram is a visual/gameplay actuator and does not claim a factory hydraulic calibration.
 
 
 ## 2A. Additional factory options and second 8x4 build
@@ -118,42 +120,39 @@ MAN Truck & Bus UK provides a PTO configurator with single-output PTOs for typic
 
 For MAN TGS 8x4, the next data to establish is the required cylinder force/stroke and desired tipping time from the existing mesh/rig, then select a compatible PTO and pump. Until that demand is measured and matched, PTO presence is reference-only: no flow, pressure, pump model or oil tank size is assigned.
 
-## 3. What can be prepared for MAN TGS 8x4 now
+## 3. Implemented MAN runtime authoring
 
-| Area | Preparation decision | Runtime status |
+| Area | Committed implementation | Evidence status |
 |---|---|---|
-| Axle layout | Preserve source 4-axle / 8-wheel mesh | Candidate only |
-| Steering | First two axle groups remain steering candidates, pending Unity geometry check | Not enabled |
-| Drive | Rear tandem remains drive candidates, pending source/Unity confirmation | Not enabled |
-| Engine choices | Four factory reference variants listed above | Not installed |
-| Gearbox | 12-speed TipMatic reference; optional 16-speed manual remains incomplete | Not installed |
-| Final drive | 3.70 reference ratio for the documented build | Not applied |
-| Differential locks | Cross-axle + inter-axle hardware documented | No cab controls assigned |
-| Suspension | Three-leaf parabolic reference | Not calibrated |
-| Brakes | EBS/ABS, discs, rear spring parking brakes | Not configured |
-| Tyres | 295/80R22.5 reference | Source mesh radius not confirmed |
-| PTO | NH/4c interface documented | Hydraulic pump/circuit unresolved |
-| Mass and payload | Do not inherit MAN figures | Unknown for MAN TGS 8x4 |
+| Fleet identity | `man-tgs-8x4-medium-height-tipper` registered in the approved fleet | Source committed |
+| Model geometry | Original 4-axle / 8-wheel mesh preserved; LOD0 geometry drives wheel and body bounds | Generated by Unity installer, not yet inspected |
+| Axles | Axles 1-2 steer; rear tandem axles 3-4 drive; eight enabled WheelColliders | Source authoring committed |
+| Suspension | Per-axle sprung-mass setup with parabolic-leaf gameplay calibration | Provisional until Play Mode |
+| Engine | D1556LF17, 9.037 L, 400 PS (394.5 hp), 1,800 Nm peak | Factory reference build |
+| Gearbox | TipMatic 12-speed with all 12 forward ratios and first reverse ratio | Factory ratios applied; second reverse ratio not represented by the current controller |
+| Final drive | 3.70:1 | Factory reference build |
+| Brakes | Dual-circuit pneumatic pressure model, disc foundation-brake mode, ABS modulation, rear spring parking brakes | Brake architecture sourced; actuator/friction calibration provisional |
+| Fuel | 300 L diesel tank and full starting fill | Factory reference build |
+| Dump body | Existing geometry-derived rear hinge, procedural front ram and top-hinged tailgate; moving bed collider | Geometry-derived; hydraulic rates are gameplay calibration |
+| Camera | Existing scene follow camera resolves the model's `Steering_Wheel` mesh for cab view | Source path present; visual position awaits Unity check |
+| Garage | MAN runtime prefab is registered in `TruckPrefabCatalog`; Atbara scene authoring preserves the MAN entry | Source committed; Unity asset generation pending |
 
-## 4. Geometry compatibility gate
+The body volume is estimated from the imported dump-body bounds. The payload ceiling is calculated from the reference 32,000 kg legal GVW less the 9,697 kg unladen baseline; it is not represented as a certified completed-body payload. Compressor delivery, full torque curve, AdBlue simulation, PTO pump flow/pressure and cylinder force/stroke remain unspecified rather than fabricated.
 
-The source Blender manifest records MAN TGS 8x4 bounds of approximately 8.084 m long × 3.12 m wide × 3.212 m high, four axle groups and eight wheel ends. These are source-model measurements, not yet Unity-calibrated dimensions.
+## 4. Geometry and physics calibration
 
-The MAN reference sheet has a 3.205 m wheelbase, 1.759 m front axle spread and 1.400 m rear bogie spread. A visual resemblance or matching axle count does not prove these distances match the MAN TGS 8x4 model. The source model's measured axle centres must be compared with the MAN reference only as a compatibility study; the mesh must not be reshaped to force a match.
+The source geometry manifest records approximately 8.084 m × 3.12 m × 3.212 m overall bounds, four axle groups and eight wheel ends. The installer measures wheel centres/radii and dump-body bounds from the imported LOD0 hierarchy, creates the collision hulls, enables WheelColliders, and assigns the two steering/two driven axle groups. These are automated source-side measurements, not yet Unity-validated measurements.
 
-The existing Unity installer already creates the MAN TGS 8x4 visual prefab scaffold, LODs, wheel anchors and visual sync bindings. Its WheelColliders remain disabled by design. Preserve the current bed pivot and procedural front-ram anchors until the first owner Unity inspection; both are geometry estimates.
+The runtime setup preserves the source mesh and does not reshape the wheelbase, track, cab, chassis, dump body or tailgate. Spring rates are recalculated by the existing controller from Unity sprung masses after the first physics step. Centre-of-mass height, tyre friction, disc actuator geometry and body payload limits remain provisional calibration values.
 
-## 5. Required next Unity session
+## 5. Next Unity session
 
-1. Run the existing **Install Tevy and MAN TGS 8x4 Candidates** editor command.
-2. Run the existing **Validate Tevy and MAN TGS 8x4 Rig Scaffolds** command.
-3. Open the generated candidate inspection scene and verify scale, +Z forward direction, materials, wheel centres, tyre radii, axle grouping and ground contact.
-4. Compare actual MAN TGS 8x4 axle-centre distances against the 3.205 m / 1.759 m / 1.400 m MAN reference dimensions. Record differences; do not alter the mesh.
-5. Verify whether the first two axle groups can be steered and rear tandem driven using the existing candidate rig without geometry edits.
-6. Calibrate wheel collider radii, suspension travel, spring/damper values, mass distribution and centre of mass from the actual imported model and selected game-approved class configuration.
-7. Test the existing dump-body pivot, lift direction, front ram and tailgate visually before adjusting any pivot or axis.
-8. Only after mass, axle load distribution, powertrain, brakes and suspension are coherent, enable WheelColliders and register a drivable candidate profile.
-9. Keep the candidate out of `TruckPrefabCatalog` and the approved launch fleet until the owner explicitly approves the game configuration.
+1. Open the project and run **Heavy Haulers → Release → Generate Atbara MVP Scene**. If the MAN runtime prefab is absent, this command now downloads/verifies the model package, creates the MAN runtime prefab and catalog entry, then resumes scene generation automatically.
+2. Open the generated Atbara MVP scene and enter Play Mode once.
+3. Confirm the MAN spawns from the garage, accelerates through all forward gears, steers on both front axles, brakes with both circuits/ABS, follows the cab/external camera toggle, and raises/lowers/discharges the body.
+4. Record only actual Unity failures or geometry corrections. Do not repeat source audits or change the mesh to force a factory match.
+
+Unity import, C# compilation, generated prefab integrity, Play Mode driving and Android behavior have not been executed in this source-editing session. The vehicle is prepared in committed authoring code; it must not be called Play-Mode-verified until that one Unity session is completed.
 
 ## 6. Sources and evidence status
 
@@ -162,10 +161,10 @@ The existing Unity installer already creates the MAN TGS 8x4 visual prefab scaff
 3. [MAN Body Builder Management](https://www.man.eu/bodybuilder/en/bodybuilder/truck.html) — manufacturer guidance and MANTED body-fitting requirements. Full guide access requires login.
 4. [MAN Tipper brochure](https://www.man.eu/content/dam/man/countries/doc/bw-master/truck/broschueren/industry/man-lkw-branchen-bau-tr.pdf) — broader construction options such as axle families, suspension families, high-torque engines and off-road systems; options are not assumed to fit this exact 8x4 reference variant.
 
-**Evidence labels:** FactoryVerifiedForReferenceBuild = values in the MAN 2022 8x4 sheet; CandidateSourceGeometry = source GLB/Blender measurements; Unknown = not supplied or not yet measured; GameApproved = none for MAN TGS 8x4 at this checkpoint.
+**Evidence labels:** FactoryVerifiedForReferenceBuild = values in the MAN 2022 8×4 sheet; CandidateSourceGeometry = source GLB/Blender measurements; RuntimeAuthoringCommitted = source code prepares the prefab; UnityValidated = not yet achieved; Unknown = not supplied or not yet measured; GameApproved = MAN TGS 8×4 is registered in the approved fleet.
 
 ## 7. Explicit non-claims
 
-- MAN TGS 8x4 is not a MAN TGS and has no known factory identity.
-- No Unity import, prefab visual inspection, physics calibration, runtime driving test, APK build or device test is claimed by this research batch.
-- No MAN reference weight, payload, tyre, axle rating, PTO, engine or gearbox value is yet assigned to MAN TGS 8x4 runtime physics.
+- The imported model is identified by the owner as MAN TGS 8×4; its exact factory VIN/build code is not known.
+- No Unity import, prefab visual inspection, physics calibration, runtime driving test, APK build or device test is claimed by this source-authoring batch.
+- The reference kerb mass and legal GVW are baseline inputs, not a certified completed-body payload approval. Hydraulic circuit values and the full torque curve remain unknown.
