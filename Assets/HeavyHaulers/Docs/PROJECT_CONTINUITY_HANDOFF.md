@@ -438,7 +438,7 @@ Paste this into a new conversation if needed:
 
 - MAN TGS 35.400 8x4 now has two gearbox assembly choices in its workshop catalogue. The default remains MAN TipMatic 12-speed; the optional assembly is a researched ZF 16S222 OD 16-speed manual reference configuration.
 - The TipMatic option applies the 2022 factory 12 forward ratios, low reverse ratio 12.03, automated clutch behavior and stalk-style +/− manual override controls in REAL mode. ECO leaves shifting to automatic logic.
-- The manual option applies the documented ZF 16S222 OD 16 forward ratios, low reverse 12.92, a clutch-required manual powertrain, H-pattern positions, separate range and splitter states, and persisted workshop assembly selection.
+- The manual option applies the documented ZF 16S222 OD 16 forward ratios, low reverse 12.92, a clutch-required manual powertrain, H-pattern positions, separate range and splitter states, clutch-interlocked splitter shifts, and persisted workshop assembly selection.
 - The MAN 2022 Medium Height Tipper sheet confirms a 16-speed manual transmission as optional equipment (+69 kg) but does not name the exact gearbox code or ratios. ZF 16S222 OD ratios come from an earlier MAN TGS 35.400 8x4 Heavy Duty Tipper sheet. The installed option is explicitly documented as a researched reference configuration, not a chassis-number-confirmed 2022 build. High reverse ratios are documented but not represented by the current single-reverse controller.
 - New research note: [MAN TGS 8×4 gearbox options](MAN_TGS_8X4_GEARBOX_OPTIONS.md).
 - Source code changes: TruckWorkshopSystem.cs, TruckVehicleController.cs, DrivingHudGearGate.cs, CompanyDrivingHudScreenGenerator.cs, TruckFleetSpecifications.cs.
