@@ -91,6 +91,9 @@ More cities and truck models; advanced employee/accounting simulation; rescue/wi
 - Audio source files and editor authoring assignments are committed, but the Unity scene has not been generated and import/playback has not been tested. Do not say audio is heard or fully validated.
 - Known remaining audio gaps from the audio plan include a matched gearbox/clutch cue, a verified full hydraulic recording, suspension/underbody impact coverage, more complete gravel/concrete/mortar discharge, shutdown behavior, and final UI/pause/mute acceptance checks. Prioritize only gaps that materially affect the first playable experience.
 
+
+- **Driving HUD screen 8 reference update (2026-12-13):** the owner's uploaded `HeavyHaulers_UI_Design_Book.html` screen 8 is now the authoritative driving HUD reference. Source updates add three circular icon controls left of the minimap, a compact/full speed dial toggle with fixed mission title/progress, an icon-only dump-body toggle, data-driven gear selector/range filtering, REAL/ECO assist controls, and a six-action pause menu with save-before-main-menu/quit and `Time.timeScale = 0`. The H/L switch is shown only when the active truck has a manufacturer-verified multi-range selector definition; the UI does not invent a range split. Contract details return to the previous screen. Source code and docs are committed; the generated HUD prefab, Unity compilation, Play Mode, layout fit, pause/resume and device touch behavior have not been run or verified.
+
 ## 6. First Unity/PC session — do not run without owner authorization
 
 The owner currently cannot use the PC and has explicitly prohibited Unity execution, builds, tests, validators and device checks until permission is given.
