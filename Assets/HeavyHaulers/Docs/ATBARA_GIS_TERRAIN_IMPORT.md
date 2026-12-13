@@ -67,10 +67,10 @@ Do not run Unity, tests, builds, validators or device checks without the owner's
 The approved conceptual scope is recorded in `Assets/HeavyHaulers/World/Atbara/atbara_launch_area_scope.json`. To prepare the exact georeferenced boundary without guessing from the unscaled screenshot, run this diagnostic on the PC after the repository and published GIS payload are available:
 
 ```powershell
-python Tools/GIS/analyze_atbara_launch_boundary.py
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools/GIS/Analyze-AtbaraLaunchBoundary.ps1
 ```
 
-The tool reads the published `vectors/03_multipolygons.geojson` and `vectors/01_lines.geojson` and writes local, ignored review files under `Temp/AtbaraGIS/analysis`:
+The Windows PowerShell tool reads the published `vectors/03_multipolygons.geojson` and `vectors/01_lines.geojson` and writes local, ignored review files under `Temp/AtbaraGIS/analysis`. A Python implementation is also available for machines with Python installed: `python Tools/GIS/analyze_atbara_launch_boundary.py`.
 
 - `atbara_launch_boundary_analysis.json`: counts of river polygons, administrative/settlement polygons, land-use categories, highway classes, and non-road line classes.
 - `atbara_river_polygon_candidates.geojson`: candidate water/river polygons with source IDs and WGS84 bounds.
