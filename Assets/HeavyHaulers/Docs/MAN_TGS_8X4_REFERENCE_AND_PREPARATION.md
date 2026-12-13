@@ -168,3 +168,15 @@ Unity import, C# compilation, generated prefab integrity, Play Mode driving and 
 - The imported model is identified by the owner as MAN TGS 8×4; its exact factory VIN/build code is not known.
 - No Unity import, prefab visual inspection, physics calibration, runtime driving test, APK build or device test is claimed by this source-authoring batch.
 - The reference kerb mass and legal GVW are baseline inputs, not a certified completed-body payload approval. Hydraulic circuit values and the full torque curve remain unknown.
+
+
+## 8. Gearbox options committed after the reference preparation
+
+The workshop now exposes both gearbox assemblies for this same MAN TGS 35.400 8×4:
+
+- **MAN TipMatic 12-speed** remains the default. It uses the 2022 factory ratios, automated clutch behavior and right-hand stalk-style manual override controls.
+- **ZF 16S222 OD 16-speed manual reference configuration** is selectable in the gearbox assembly slot. It applies the sourced 16-speed ratio set, clutch pedal requirement, four-position H-gate and independent range/splitter controls. The manual gearbox adds the factory-listed 69 kg mass difference.
+
+The 2022 sheet confirms an optional 16-speed manual transmission but does not state the gearbox code or ratios. ZF 16S222 OD is the best-documented earlier TGS 35.400 8×4 manual reference found, so the implementation records that provenance and does not claim a chassis-number-confirmed 2022 installation. Full detail and sources: [MAN TGS 8×4 gearbox options](MAN_TGS_8X4_GEARBOX_OPTIONS.md).
+
+The new controls and workshop selection are committed source code only. Unity compilation, prefab regeneration, selector operation, save/restore and vehicle driving remain untested.
