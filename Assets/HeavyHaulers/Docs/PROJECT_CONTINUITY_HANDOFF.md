@@ -392,3 +392,11 @@ Paste this into a new conversation if needed:
 - The mode toggle does not alter gearbox hardware, ratios or transmission type, and does not force a gear change. Both assisted and direct requests must use the same transmission validation/safety path.
 - **UI implementation boundary:** this batch records the functional change description only. The next full UI design file/instructions are still required before deciding exact layout, visual styling, sizing, animation or changing any other HUD elements. Do not modify speed/RPM arcs, fuel/air, pedals, steering, minimap, prompts or general screen composition as part of this gear-mode task.
 - **Code boundary:** no driving controller, gearbox data model, runtime UI, Unity scene or prefab was changed in this documentation batch. Runtime implementation still requires verified per-gearbox data and the next authorized UI pass; no Unity build or gameplay test was run.
+
+
+## 2026-12-13 — Driving mode labels corrected
+
+- Owner specified the exact player-facing mode names: **REALISTIC** and **EASY**. Replace the former MANUAL/AUTO mode labels in the driving UI and related UI descriptions with REALISTIC/EASY.
+- REALISTIC retains direct interaction with the actual installed gearbox selector/pattern and its real controls; it does not mean the physical gearbox must be manual.
+- EASY retains the simplified Forward/Neutral/Reverse selector and internal assisted operation of the same installed gearbox; it does not mean the physical gearbox becomes automatic. Economy / High Performance remains visible only in EASY.
+- This is a naming correction only. It does not change gearbox behavior, ratios, safety rules, the agreed UI scope, or the requirement to wait for the next full UI design reference before altering other HUD elements.
