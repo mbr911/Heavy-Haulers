@@ -268,6 +268,7 @@ namespace HeavyHaulers.Editor
             changed |= importer.importAnimation;
             changed |= importer.importCameras;
             changed |= importer.importLights;
+            // Unity 6 uses materialImportMode and separate mesh optimization flags.
             changed |= importer.materialImportMode != (importMaterials
                 ? ModelImporterMaterialImportMode.ImportStandard
                 : ModelImporterMaterialImportMode.None);
