@@ -14,6 +14,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private GameObject selectorPositionsRoot;
         [SerializeField] private Button[] gearButtons;
         [SerializeField] private Button rangeButton;
+        [SerializeField] private Button tipMaticUpshiftButton;
+        [SerializeField] private Button tipMaticDownshiftButton;
         [SerializeField] private Button reverseButton;
         [SerializeField] private Button neutralButton;
         [SerializeField] private Text rangeLabel;
@@ -34,6 +36,10 @@ namespace HeavyHaulers.Vehicle
         {
             if (rangeButton != null)
                 rangeButton.onClick.AddListener(CycleRange);
+            if (tipMaticUpshiftButton != null)
+                tipMaticUpshiftButton.onClick.AddListener(ShiftTipMaticUp);
+            if (tipMaticDownshiftButton != null)
+                tipMaticDownshiftButton.onClick.AddListener(ShiftTipMaticDown);
             if (realisticButton != null)
                 realisticButton.onClick.AddListener(SelectRealistic);
             if (economyButton != null)
@@ -44,6 +50,8 @@ namespace HeavyHaulers.Vehicle
         private void OnDestroy()
         {
             if (rangeButton != null) rangeButton.onClick.RemoveListener(CycleRange);
+            if (tipMaticUpshiftButton != null) tipMaticUpshiftButton.onClick.RemoveListener(ShiftTipMaticUp);
+            if (tipMaticDownshiftButton != null) tipMaticDownshiftButton.onClick.RemoveListener(ShiftTipMaticDown);
             if (realisticButton != null) realisticButton.onClick.RemoveListener(SelectRealistic);
             if (economyButton != null) economyButton.onClick.RemoveListener(SelectEconomy);
         }
@@ -70,6 +78,8 @@ namespace HeavyHaulers.Vehicle
             TruckPhysicsProfile profile = vehicle == null ? null : vehicle.Profile;
             bool manual = vehicle != null && !vehicle.IsEasyMode;
             bool hasPattern = vehicle != null && vehicle.HasVerifiedManualOverride;
+            bool tipMatic = IsTipMaticSelected(vehicle);
+            bool showTipMaticControls = manual && tipMatic;
             TruckGearboxShiftPatternDefinition pattern = hasPattern ? vehicle.ActiveGearboxShiftPattern : null;
             bool hasRanges = pattern != null &&
                 pattern.rangeControlMethod != TruckGearboxRangeControlMethod.None &&
@@ -91,13 +101,26 @@ namespace HeavyHaulers.Vehicle
             {
                 rangeButton.gameObject.SetActive(showSelector && hasRanges);
                 rangeButton.interactable = showSelector && hasRanges && vehicle != null && vehicle.SpeedKph < 0.1f;
+                Text rangeButtonText = rangeButton.GetComponentInChildren<Text>();
+                if (rangeButtonText != null)
+                    rangeButtonText.text = pattern != null && pattern.rangeLabels != null && pattern.rangeLabels.Length > 2 ? "R/S" : "H/L";
+            }
+            if (tipMaticUpshiftButton != null)
+            {
+                tipMaticUpshiftButton.gameObject.SetActive(showTipMaticControls);
+                tipMaticUpshiftButton.interactable = showTipMaticControls && vehicle != null && vehicle.CurrentGear < profile.forwardGears;
+            }
+            if (tipMaticDownshiftButton != null)
+            {
+                tipMaticDownshiftButton.gameObject.SetActive(showTipMaticControls);
+                tipMaticDownshiftButton.interactable = showTipMaticControls && vehicle != null && vehicle.CurrentGear > 0;
             }
             if (rangeLabel != null)
             {
-                rangeLabel.text = hasRanges
+                rangeLabel.text = showTipMaticControls ? "TIPMATIC · MANUAL OVERRIDE" : hasRanges
                     ? pattern.rangeLabels[Mathf.Clamp(vehicle.SelectedGearboxRangeIndex, 0, pattern.rangeLabels.Length - 1)]
                     : string.Empty;
-                rangeLabel.gameObject.SetActive(showSelector && hasRanges);
+                rangeLabel.gameObject.SetActive((showSelector && hasRanges) || showTipMaticControls);
             }
 
             int activeRange = hasRanges && vehicle != null ? vehicle.SelectedGearboxRangeIndex : -1;
@@ -307,6 +330,35 @@ namespace HeavyHaulers.Vehicle
 
             int next = (vehicle.SelectedGearboxRangeIndex + 1) % pattern.rangeLabels.Length;
             vehicle.TrySetGearboxRange(next);
+            Refresh();
+        }
+
+        private bool IsTipMaticSelected(TruckVehicleController vehicle)
+        {
+            if (vehicle == null) return false;
+            TruckWorkshopSystem workshop = vehicle.GetComponent<TruckWorkshopSystem>();
+            return workshop != null && string.Equals(
+                workshop.GetSelectedGearboxOptionId(), "man-gearbox-tipmatic-12",
+                System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void ShiftTipMaticUp()
+        {
+            TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
+            if (vehicle == null || vehicle.IsEasyMode || !IsTipMaticSelected(vehicle)) return;
+            int nextGear = vehicle.CurrentGear <= 0 ? 1 : Mathf.Min(vehicle.Profile.forwardGears, vehicle.CurrentGear + 1);
+            touchInput.SelectGear(nextGear);
+            Refresh();
+        }
+
+        private void ShiftTipMaticDown()
+        {
+            TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
+            if (vehicle == null || vehicle.IsEasyMode || !IsTipMaticSelected(vehicle)) return;
+            if (vehicle.CurrentGear > 1)
+                touchInput.SelectGear(vehicle.CurrentGear - 1);
+            else if (vehicle.CurrentGear == 1)
+                touchInput.SelectNeutral();
             Refresh();
         }
 
