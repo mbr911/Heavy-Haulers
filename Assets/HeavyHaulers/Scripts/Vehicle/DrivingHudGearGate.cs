@@ -29,6 +29,7 @@ namespace HeavyHaulers.Vehicle
 
         private TruckVehicleController cachedVehicle;
         private TruckGearboxShiftPatternDefinition cachedTrackPattern;
+        private bool cachedTracksVisible;
         private bool isShifting;
         private float nextRefresh;
 
@@ -95,9 +96,11 @@ namespace HeavyHaulers.Vehicle
                 gateRoot.SetActive(profile != null);
 
             bool showSelector = manual && hasPattern;
-            if (gateTracksGraphic != null && pattern != cachedTrackPattern)
+            if (gateTracksGraphic != null &&
+                (pattern != cachedTrackPattern || showSelector != cachedTracksVisible))
             {
                 cachedTrackPattern = pattern;
+                cachedTracksVisible = showSelector;
                 gateTracksGraphic.SetTracks(showSelector && pattern != null ? pattern.gateTracks : null);
             }
             if (selectorPositionsRoot != null)
