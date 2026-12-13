@@ -641,7 +641,7 @@ namespace HeavyHaulers.Vehicle
 
         private static TruckGearboxShiftPatternDefinition CreateMan16SpeedShiftPattern()
         {
-            TruckGearboxShiftPosition[] positions = new TruckGearboxShiftPosition[20];
+            TruckGearboxShiftPosition[] positions = new TruckGearboxShiftPosition[21];
             Vector2[] gate =
             {
                 new Vector2(0.30f, 0.72f),
@@ -649,30 +649,34 @@ namespace HeavyHaulers.Vehicle
                 new Vector2(0.70f, 0.72f),
                 new Vector2(0.70f, 0.28f)
             };
-            string[] rangeLabels = { "LOW · SPLITTER LOW", "LOW · SPLITTER HIGH", "HIGH · SPLITTER LOW", "HIGH · SPLITTER HIGH" };
+            string[] rangeLabels = { "LOW RANGE", "HIGH RANGE" };
+            string[] splitterLabels = { "SPLITTER LOW", "SPLITTER HIGH" };
             int index = 0;
-            for (int range = 0; range < 4; range++)
+            for (int range = 0; range < 2; range++)
             {
-                for (int slot = 0; slot < 4; slot++)
+                for (int splitter = 0; splitter < 2; splitter++)
                 {
-                    int gear = range * 4 + slot + 1;
+                    for (int slot = 0; slot < 4; slot++)
+                    {
+                        int gear = range * 8 + splitter * 4 + slot + 1;
+                        positions[index++] = new TruckGearboxShiftPosition
+                        {
+                            positionId = "gear-" + gear,
+                            gearNumber = gear,
+                            normalizedPosition = gate[slot],
+                            rangeIndex = range,
+                            splitterIndex = splitter
+                        };
+                    }
                     positions[index++] = new TruckGearboxShiftPosition
                     {
-                        positionId = "gear-" + gear,
-                        gearNumber = gear,
-                        normalizedPosition = gate[slot],
+                        positionId = "neutral-" + range + "-" + splitter,
+                        gearNumber = 0,
+                        normalizedPosition = new Vector2(0.50f, 0.50f),
                         rangeIndex = range,
-                        splitterIndex = range % 2
+                        splitterIndex = splitter
                     };
                 }
-                positions[index++] = new TruckGearboxShiftPosition
-                {
-                    positionId = "neutral-" + range,
-                    gearNumber = 0,
-                    normalizedPosition = new Vector2(0.50f, 0.50f),
-                    rangeIndex = range,
-                    splitterIndex = range % 2
-                };
             }
             positions[index++] = new TruckGearboxShiftPosition
             {
@@ -683,7 +687,7 @@ namespace HeavyHaulers.Vehicle
                 splitterIndex = 0
             };
 
-            TruckGearboxNeutralCorridor[] corridors = new TruckGearboxNeutralCorridor[4];
+            TruckGearboxNeutralCorridor[] corridors = new TruckGearboxNeutralCorridor[2];
             for (int i = 0; i < corridors.Length; i++)
                 corridors[i] = new TruckGearboxNeutralCorridor
                 {
@@ -698,10 +702,10 @@ namespace HeavyHaulers.Vehicle
                 selectorTopology = TruckGearboxSelectorTopology.MultiRangePattern,
                 evidence = TruckGearboxPatternEvidence.Verified,
                 sourceReference = "MAN TGS operator handbook: ZF 16 S manual selector, range-change and splitter controls; MAN TGS 8x4 16S222 OD shift/ratio sheet.",
-                evidenceNote = "Four physical H-gate positions are combined with two range states and two splitter states. The in-game range control cycles the four documented combinations while stationary.",
+                evidenceNote = "Four physical H-gate positions are combined with two range states and two splitter states. Range changes require neutral/stationary operation; splitter preselection is represented by its separate control.",
                 rangeControlMethod = TruckGearboxRangeControlMethod.KnobSwitch,
                 rangeLabels = rangeLabels,
-                splitterLabels = new[] { "SPLITTER LOW", "SPLITTER HIGH" },
+                splitterLabels = splitterLabels,
                 hasReverseLock = true,
                 supportsManualOverride = true,
                 positions = positions,
