@@ -200,13 +200,17 @@ namespace HeavyHaulers.Editor
             selectorDotImage.color = Accent;
             selectorDotImage.raycastTarget = false;
             Button rangeButton = CreateSelectorButton(gateRoot, "RangeSwitch", "H/L",
-                new Vector2(0.5f, 0.98f), new Vector2(74f, 34f));
+                new Vector2(0.34f, 0.98f), new Vector2(74f, 34f));
+            Button splitterButton = CreateSelectorButton(gateRoot, "SplitterSwitch", "SPLIT",
+                new Vector2(0.66f, 0.98f), new Vector2(74f, 34f));
             Button tipMaticUpshift = CreateSelectorButton(gateRoot, "TipMaticUpshift", "+",
                 new Vector2(0.5f, 0.68f), new Vector2(62f, 46f));
             Button tipMaticDownshift = CreateSelectorButton(gateRoot, "TipMaticDownshift", "−",
                 new Vector2(0.5f, 0.32f), new Vector2(62f, 46f));
             Text rangeLabel = CreateText(gateRoot, "RangeLabel", "", 13,
-                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.89f), new Vector2(90f, 24f));
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.34f, 0.89f), new Vector2(120f, 24f));
+            Text splitterLabel = CreateText(gateRoot, "SplitterLabel", "", 13,
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.66f, 0.89f), new Vector2(120f, 24f));
             Button realisticButton = CreateSelectorButton(gateRoot, "RealisticMode", "REAL",
                 new Vector2(0.38f, 0.04f), new Vector2(86f, 38f));
             Button economyButton = CreateSelectorButton(gateRoot, "EconomyMode", "ECO",
@@ -233,6 +237,8 @@ namespace HeavyHaulers.Editor
             SetObject(gearGate, "gateRoot", gateRoot.gameObject);
             SetObject(gearGate, "selectorPositionsRoot", selectorPositionsRoot.gameObject);
             SetObject(gearGate, "rangeButton", rangeButton);
+            SetObject(gearGate, "splitterButton", splitterButton);
+            SetObject(gearGate, "splitterLabel", splitterLabel);
             SetObject(gearGate, "tipMaticUpshiftButton", tipMaticUpshift);
             SetObject(gearGate, "tipMaticDownshiftButton", tipMaticDownshift);
             SetObject(gearGate, "selectorDot", selectorDotImage);
