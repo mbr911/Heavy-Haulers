@@ -89,3 +89,21 @@ No actual Atbara terrain, road meshes, feature assets, or playable map have been
 - Do not alter truck physics, gearbox, brakes, suspension, or truck identities unless explicitly requested.
 - Preserve existing systems; extend them.
 - Keep the Atbara launch map offline-capable, with source attribution/licence retained.
+
+## Critical publication-size correction — 2026-12-13
+
+The original publisher copied the entire `processed` directory into the Unity project and used Git LFS. That would include large source/intermediate files such as the FABDEM archive, source DEM, PBF, GeoPackage and handoff ZIP. This is not the agreed delivery policy and must not be used.
+
+The corrected publisher now follows a strict split:
+
+- Keep the complete local working set at `Temp/AtbaraGIS` (including `source`, `processed`, and `unity_import`). The repository already ignores `Temp/`, so these files are not committed.
+- Publish only `Temp/AtbaraGIS/unity_import` into `Assets/HeavyHaulers/World/Atbara/GISData/unity_import`, plus the small `ATTRIBUTION.txt` file.
+- Never copy or stage `processed`, the handoff ZIP, PBF, GeoPackage, original FABDEM raster, or the original 1.76 GB FABDEM bundle.
+- The publisher rejects any Unity-ready output file at or above 95 MB and stages only the exact `unity_import` and `ATTRIBUTION.txt` paths in its isolated Git index. Git LFS is not required for this publication.
+- The project `.gitignore` additionally excludes any old local `GISData/source` and `GISData/processed` folders, as a second safety barrier.
+
+The local source package is retained for provenance and future regeneration; it is not part of the GitHub payload. Do not delete it.
+
+### Corrected next action
+
+Place the full `AtbaraGIS` folder under the repository's ignored `Temp` directory. Do not move any of its internal folders out, rename them, or delete the large archive. Pull the latest `chatgpt-edits` changes before running the publisher. Verify the publisher reports that only Unity conversion files were uploaded.
