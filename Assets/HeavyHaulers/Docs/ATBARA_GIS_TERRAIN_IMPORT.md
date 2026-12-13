@@ -60,3 +60,20 @@ The conversion sampled the configured origin (17.735 N, 33.9 E) at 370.470 metre
 ## Verification policy
 
 Do not run Unity, tests, builds, validators or device checks without the owner's explicit authorization. The importer is authored but has not been executed in Unity.
+
+
+## North-bank boundary evidence preparation
+
+The approved conceptual scope is recorded in `Assets/HeavyHaulers/World/Atbara/atbara_launch_area_scope.json`. To prepare the exact georeferenced boundary without guessing from the unscaled screenshot, run this diagnostic on the PC after the repository and published GIS payload are available:
+
+```powershell
+python Tools/GIS/analyze_atbara_launch_boundary.py
+```
+
+The tool reads the published `vectors/03_multipolygons.geojson` and `vectors/01_lines.geojson` and writes local, ignored review files under `Temp/AtbaraGIS/analysis`:
+
+- `atbara_launch_boundary_analysis.json`: counts of river polygons, administrative/settlement polygons, land-use categories, highway classes, and non-road line classes.
+- `atbara_river_polygon_candidates.geojson`: candidate water/river polygons with source IDs and WGS84 bounds.
+- `atbara_admin_settlement_candidates.geojson`: candidate administrative and settlement polygons with source IDs and WGS84 bounds.
+
+This is evidence gathering only. It does not select a riverbank, construct the final north-bank polygon, clip vectors or terrain, register chunks, or activate the map. Inspect candidate geometries against the approved screenshot and source data before setting `boundary_file` and enabling any clipping.
