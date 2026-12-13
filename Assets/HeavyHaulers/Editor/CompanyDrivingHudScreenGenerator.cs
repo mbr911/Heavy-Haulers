@@ -427,7 +427,7 @@ namespace HeavyHaulers.Editor
             data.FindProperty("thickness").floatValue = thickness;
             data.FindProperty("radiusInset").floatValue = radiusInset;
             data.FindProperty("fillAmount").floatValue = fillAmount;
-            data.FindProperty("startAngleDegrees").floatValue = 135f;
+            data.FindProperty("startAngleDegrees").floatValue = 225f;
             data.FindProperty("sweepAngleDegrees").floatValue = 270f;
             data.ApplyModifiedPropertiesWithoutUndo();
             return arc;
