@@ -31,7 +31,16 @@ def tool(name: str) -> str:
 
 def run(args: list[str]) -> str:
     print("+ " + " ".join(args), flush=True)
-    result = subprocess.run(args, check=True, capture_output=True, text=True)
+    try:
+        result = subprocess.run(args, check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as error:
+        if error.stdout:
+            print(error.stdout, file=sys.stdout, flush=True)
+        if error.stderr:
+            print(error.stderr, file=sys.stderr, flush=True)
+        raise
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, flush=True)
     return result.stdout
 
 
@@ -102,7 +111,7 @@ def main() -> int:
 
     heightmap_raw = terrain_dir / "atbara_heightmap_float32.raw"
     run([
-        gdal_translate, "-overwrite", "-of", "ENVI", "-ot", "Float32",
+        gdal_translate, "-of", "ENVI", "-ot", "Float32",
         "-outsize", "2049", "2049", "-r", "bilinear",
         str(projected_dem), str(heightmap_raw),
     ])
