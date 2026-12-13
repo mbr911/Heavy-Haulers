@@ -81,10 +81,13 @@ namespace HeavyHaulers.Vehicle
                 pattern.rangeLabels != null && pattern.rangeLabels.Length > 1;
 
             if (gateRoot != null)
-                gateRoot.SetActive(manual && profile != null);
+                gateRoot.SetActive(profile != null);
 
             if (rangeButton != null)
+            {
                 rangeButton.gameObject.SetActive(manual && hasRanges);
+                rangeButton.interactable = manual && hasRanges && vehicle != null && vehicle.SpeedKph < 0.1f;
+            }
             if (rangeLabel != null)
             {
                 rangeLabel.text = hasRanges
@@ -110,10 +113,11 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (realisticButton != null)
-                realisticButton.interactable = vehicle != null && vehicle.IsEasyMode;
+                realisticButton.interactable = vehicle != null && vehicle.IsEasyMode && vehicle.SpeedKph <= 1f;
             if (economyButton != null)
                 economyButton.interactable = vehicle != null &&
-                    (!vehicle.IsEasyMode || vehicle.CurrentEasyDriveProfile != EasyDriveProfile.Economy);
+                    (!vehicle.IsEasyMode || vehicle.CurrentEasyDriveProfile != EasyDriveProfile.Economy) &&
+                    vehicle.SpeedKph <= 1f;
         }
 
         private static bool IsGearInRange(TruckGearboxShiftPatternDefinition pattern, int gear, int range)
@@ -151,7 +155,7 @@ namespace HeavyHaulers.Vehicle
         private void SelectRealistic()
         {
             TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
-            if (vehicle != null)
+            if (vehicle != null && vehicle.SpeedKph <= 1f)
                 vehicle.SetDrivingMode(TruckDrivingMode.Realistic);
             Refresh();
         }
@@ -159,7 +163,7 @@ namespace HeavyHaulers.Vehicle
         private void SelectEconomy()
         {
             TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
-            if (vehicle != null)
+            if (vehicle != null && vehicle.SpeedKph <= 1f)
             {
                 vehicle.SetDrivingMode(TruckDrivingMode.Easy);
                 vehicle.SetEasyDriveProfile(EasyDriveProfile.Economy);
