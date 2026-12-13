@@ -28,3 +28,7 @@ Thumbs.db
 
 # Generated review packages
 ReviewPackages/
+
+# Keep local Atbara source/intermediate data out of the Unity project and Git
+Assets/HeavyHaulers/World/Atbara/GISData/source/
+Assets/HeavyHaulers/World/Atbara/GISData/processed/
