@@ -17,6 +17,8 @@ namespace HeavyHaulers.Editor
         private const string ReleaseBase =
             "https://github.com/mbr911/heavy-haulers-model-review/releases/download/truck-model-candidates-2026-12-12-v6/";
         private const string Root = "Assets/HeavyHaulers/Vehicles/ExternalCandidates";
+        private const string RuntimeCatalogPath = "Assets/HeavyHaulers/Generated/MVP/TruckPrefabCatalog.asset";
+        private const string ManTruckId = "man-tgs-8x4-medium-height-tipper";
         private static readonly DownloadItem[] Package =
         {
             new DownloadItem("dump-truck-v1-lod0.fbx", "Tevy/Models/dump-truck-v1-lod0.fbx"),
@@ -81,7 +83,7 @@ namespace HeavyHaulers.Editor
             EditorGUILayout.LabelField("External truck candidate installer", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Uses the checked-in package when available, or downloads the six FBX LOD files and geometry manifest from the permanent v6 release. It verifies SHA-256 before import. " +
-                "It creates three-level LOD prefabs, disabled wheel anchors, Tevy articulated steering/hydraulic visuals, MAN TGS 8×4 tailgate/procedural ram controls and shared moving-part pivots. MAN TGS 8×4 uses the selected 2022 factory reference build. Candidates remain outside the approved launch fleet.",
+                "It creates three-level LOD prefabs, geometry-derived wheel rigs, Tevy articulated steering/hydraulic visuals, and a fully assembled MAN TGS 8×4 runtime prefab with enabled wheel physics, powertrain, pneumatic disc brakes/ABS, fuel, dump controls, persistence and garage-catalog registration.",
                 MessageType.Info);
             EditorGUILayout.LabelField("Status", status);
             using (new EditorGUI.DisabledScope(downloading))
@@ -189,11 +191,11 @@ namespace HeavyHaulers.Editor
                 AssetDatabase.Refresh();
 
                 downloading = false;
-                status = "Imported six FBX LOD files and created two three-level candidate rig prefabs with disabled wheel colliders. Unity calibration and runtime verification are still required.";
-                Debug.Log("[Heavy Haulers] Candidate model package installed. Three-level LOD rig scaffolds are ready for Unity inspection; no drivetrain or factory specifications were assigned.");
+                status = "Imported six FBX LOD files, created both visual rigs, and assembled the MAN TGS 8×4 runtime prefab and fleet catalog entry. Unity import/runtime validation is still required.";
+                Debug.Log("[Heavy Haulers] Candidate package installed. MAN TGS 8×4 now has a configured runtime prefab, sourced powertrain, enabled axle physics, disc-brake model, fuel, dump controls and fleet catalog registration. Unity runtime validation remains pending.");
                 EditorUtility.DisplayDialog("Candidate models installed",
-                    "All six LOD FBX files and the manifest were checksum-verified and imported. Candidate prefabs now contain model-specific steering, hydraulic, tailgate and dump-body rig scaffolds plus disabled wheel anchors. " +
-                    "They are not yet drivable and are not registered in the launch fleet.", "OK");
+                    "All six LOD FBX files and the manifest were checksum-verified and imported. MAN TGS 8×4 now has a runtime Rigidbody, chassis collider, eight enabled WheelColliders, two steering axles, two driven rear axles, engine/TipMatic profile, dual-circuit air brakes with disc foundation behavior and ABS, 300 L fuel, dump/tailgate controls, workshop identity and a fleet catalog entry. " +
+                    "The source geometry and handling still require Unity Play Mode validation.", "OK");
             }
             catch (Exception exception)
             {
@@ -607,7 +609,17 @@ namespace HeavyHaulers.Editor
                     SetTransformArray(item.FindPropertyRelative("wheelMeshes"), axleGroups[i].wheels);
                     SetWheelColliderArray(item.FindPropertyRelative("wheelColliders"), axleGroups[i].wheels, collidersByWheel);
                 }
+                for (int i = 0; i < axleArray.arraySize; i++)
+                {
+                    SerializedProperty axle = axleArray.GetArrayElementAtIndex(i);
+                    axle.FindPropertyRelative("targetStaticDeflectionMetres").floatValue = 0.12f;
+                    axle.FindPropertyRelative("springRateMultiplier").floatValue = 1f;
+                    axle.FindPropertyRelative("dampingRatio").floatValue = 0.75f;
+                }
                 rigSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+                if (index == 1)
+                    ConfigureManRuntimePrefab(root, modelInstance, wheels, collidersByWheel, dumpBodyBounds, dumpPivot, dumpController);
 
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPaths[index]);
                 GameObject savedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[index]);
@@ -631,8 +643,19 @@ namespace HeavyHaulers.Editor
                       savedPrefab.GetComponents<TruckHydraulicActuatorVisual>().Length == 12
                     : savedPrefab.GetComponent<TruckTipperTailgateController>() != null &&
                       savedPrefab.GetComponent<TruckProceduralHydraulicActuator>() != null);
+                bool manRuntimeRigPresent = index == 0 || (savedPrefab != null &&
+                    savedPrefab.GetComponent<Rigidbody>() != null &&
+                    savedPrefab.GetComponent<BoxCollider>() != null &&
+                    savedPrefab.GetComponent<TruckVehicleController>() != null &&
+                    savedPrefab.GetComponent<TruckAirBrakeSystem>() != null &&
+                    savedPrefab.GetComponent<TruckAbsController>() != null &&
+                    savedPrefab.GetComponent<TruckFuelSystem>() != null &&
+                    savedPrefab.GetComponent<TruckInstanceIdentity>() != null &&
+                    savedPrefab.GetComponent<TruckWorkshopSystem>() != null &&
+                    savedRig.AxleGroups.All(axle => axle != null && axle.wheelColliders.Length == 2 &&
+                        axle.wheelColliders.All(wheel => wheel != null && wheel.enabled)));
                 if (savedMarker == null || savedRig == null || savedLodGroup == null ||
-                    savedDumpController == null || !wheelVisualRigPresent || !steeringRigPresent ||
+                    savedDumpController == null || !wheelVisualRigPresent || !steeringRigPresent || !manRuntimeRigPresent ||
                     savedMarker.WheelMeshes.Length != expectedWheelCount ||
                     savedRig.AxleGroups.Length != (index == 0 ? 3 : 4) ||
                     savedLodGroup.GetLODs().Length != 3 ||
@@ -644,6 +667,204 @@ namespace HeavyHaulers.Editor
             {
                 DestroyImmediate(root);
             }
+        }
+
+        private static void ConfigureManRuntimePrefab(
+            GameObject root,
+            GameObject modelInstance,
+            List<Transform> wheelMeshes,
+            Dictionary<Transform, WheelCollider> collidersByWheel,
+            Bounds dumpBodyBounds,
+            Transform dumpBodyPivot,
+            TruckDumpBodyController dumpController)
+        {
+            if (root == null || modelInstance == null || wheelMeshes == null || wheelMeshes.Count != 8)
+                throw new InvalidOperationException("MAN TGS 8×4 runtime authoring requires the complete eight-wheel model rig.");
+
+            Bounds modelBounds = GetRendererBounds(modelInstance.transform);
+            Bounds chassisBounds = GetRendererBoundsExcluding(modelInstance.transform, dumpBodyPivot, wheelMeshes);
+            Rigidbody body = root.AddComponent<Rigidbody>();
+            body.mass = 9697f;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            body.maxAngularVelocity = 2.5f;
+
+            BoxCollider chassisCollider = root.AddComponent<BoxCollider>();
+            chassisCollider.center = root.transform.InverseTransformPoint(chassisBounds.center);
+            chassisCollider.size = chassisBounds.size;
+
+            List<WheelCollider> allWheels = wheelMeshes.Select(wheel => collidersByWheel[wheel]).ToList();
+            foreach (WheelCollider wheel in allWheels)
+            {
+                wheel.enabled = true;
+                wheel.mass = 70f;
+                wheel.wheelDampingRate = 2f;
+                wheel.suspensionDistance = Mathf.Clamp(wheel.radius * 0.28f, 0.12f, 0.32f);
+                wheel.forceAppPointDistance = wheel.radius * 0.2f;
+                WheelFrictionCurve forward = wheel.forwardFriction;
+                forward.stiffness = 1.05f;
+                wheel.forwardFriction = forward;
+                WheelFrictionCurve sideways = wheel.sidewaysFriction;
+                sideways.stiffness = 1.1f;
+                wheel.sidewaysFriction = sideways;
+            }
+
+            TruckFuelSystem fuel = root.AddComponent<TruckFuelSystem>();
+            SerializedObject fuelData = new SerializedObject(fuel);
+            fuelData.FindProperty("tankCapacityLitres").floatValue = 300f;
+            fuelData.FindProperty("startingFuelLitres").floatValue = 300f;
+            fuelData.FindProperty("initialFillFraction").floatValue = 1f;
+            fuelData.ApplyModifiedPropertiesWithoutUndo();
+
+            TruckPowertrainConditionSystem condition = root.AddComponent<TruckPowertrainConditionSystem>();
+            TruckAirBrakeSystem brakes = root.AddComponent<TruckAirBrakeSystem>();
+            brakes.ConfigureDiscFoundationBrakes(0.19f, 0.19f, 0.38f, 0.38f);
+            brakes.ConfigureSpringBrakeFrontAxle(false);
+            root.AddComponent<TruckAbsController>();
+
+            TruckVehicleController vehicle = root.AddComponent<TruckVehicleController>();
+            SerializedObject vehicleData = new SerializedObject(vehicle);
+            SerializedProperty profile = vehicleData.FindProperty("profile");
+            profile.FindPropertyRelative("truckId").stringValue = ManTruckId;
+            profile.FindPropertyRelative("displayName").stringValue = "MAN TGS 35.400 8x4 BB CH";
+            profile.FindPropertyRelative("engineDisplacementLitres").floatValue = 9.037f;
+            profile.FindPropertyRelative("ratedPowerHp").floatValue = 394.5f;
+            profile.FindPropertyRelative("peakTorqueNm").floatValue = 1800f;
+            profile.FindPropertyRelative("idleRpm").floatValue = 600f;
+            profile.FindPropertyRelative("peakTorqueRpm").floatValue = 1250f;
+            profile.FindPropertyRelative("redlineRpm").floatValue = 1800f;
+            profile.FindPropertyRelative("forwardGears").intValue = 12;
+            profile.FindPropertyRelative("finalDriveRatio").floatValue = 3.7f;
+            profile.FindPropertyRelative("reverseGearRatio").floatValue = 12.03f;
+            profile.FindPropertyRelative("forwardGearRatios").arraySize = 12;
+            float[] ratios = { 12.92f, 9.98f, 7.67f, 5.94f, 4.57f, 3.53f, 2.83f, 2.19f, 1.68f, 1.30f, 1.00f, 0.77f };
+            for (int i = 0; i < ratios.Length; i++)
+                profile.FindPropertyRelative("forwardGearRatios").GetArrayElementAtIndex(i).floatValue = ratios[i];
+            profile.FindPropertyRelative("engineTorqueCurve").arraySize = 0;
+            profile.FindPropertyRelative("kerbMassKg").floatValue = 9697f;
+            // 32,000 kg UK legal GVW less the published 9,697 kg kerb mass is the upper gross-mass budget.
+            // The bodybuilder sheet does not separately certify the completed-body payload.
+            profile.FindPropertyRelative("maxPayloadMassKg").floatValue = 22303f;
+            float estimatedBodyCapacity = Mathf.Clamp(
+                Mathf.Max(0f, dumpBodyBounds.size.x - 0.18f) *
+                Mathf.Max(0f, dumpBodyBounds.size.z - 0.18f) *
+                Mathf.Max(0f, dumpBodyBounds.size.y * 0.62f), 1f, 35f);
+            profile.FindPropertyRelative("bodyCapacityCubicMetres").floatValue = estimatedBodyCapacity;
+            profile.FindPropertyRelative("bodyFillFactor").floatValue = 1f;
+            profile.FindPropertyRelative("wheelRadiusMetres").floatValue =
+                allWheels.Average(wheel => wheel.radius);
+            Vector3 frontAxleCenter = new Vector3(
+                (collidersByWheel[wheelMeshes[0]].transform.position.x + collidersByWheel[wheelMeshes[1]].transform.position.x) * 0.5f,
+                0f,
+                (collidersByWheel[wheelMeshes[0]].transform.position.z + collidersByWheel[wheelMeshes[1]].transform.position.z) * 0.5f);
+            Vector3 rearAxleCenter = new Vector3(
+                (collidersByWheel[wheelMeshes[6]].transform.position.x + collidersByWheel[wheelMeshes[7]].transform.position.x) * 0.5f,
+                0f,
+                (collidersByWheel[wheelMeshes[6]].transform.position.z + collidersByWheel[wheelMeshes[7]].transform.position.z) * 0.5f);
+            profile.FindPropertyRelative("wheelbaseMetres").floatValue =
+                Mathf.Max(0.1f, Vector3.Distance(frontAxleCenter, rearAxleCenter));
+            profile.FindPropertyRelative("trackWidthMetres").floatValue =
+                Mathf.Max(0.1f, Mathf.Abs(collidersByWheel[wheelMeshes[0]].transform.localPosition.x -
+                    collidersByWheel[wheelMeshes[1]].transform.localPosition.x));
+            profile.FindPropertyRelative("centerOfMassHeightMetres").floatValue =
+                Mathf.Clamp(modelBounds.size.y * 0.30f, 0.75f, 1.35f);
+            profile.FindPropertyRelative("aerodynamicDragCoefficient").floatValue = 0.8f;
+            profile.FindPropertyRelative("frontalAreaSquareMetres").floatValue =
+                Mathf.Max(1f, modelBounds.size.x * modelBounds.size.y);
+            profile.FindPropertyRelative("drivenAxles").intValue = 2;
+            profile.FindPropertyRelative("totalAxles").intValue = 4;
+            vehicleData.FindProperty("easyModeEnabled").boolValue = true;
+            vehicleData.FindProperty("installedGearboxRequiresClutch").boolValue = false;
+            vehicleData.FindProperty("steeringAngle").floatValue = 24f;
+            vehicleData.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject dumpData = new SerializedObject(dumpController);
+            dumpData.FindProperty("truck").objectReferenceValue = vehicle;
+            dumpData.FindProperty("dumpBodyPivot").objectReferenceValue = dumpBodyPivot;
+            dumpData.FindProperty("raiseDegreesPerSecond").floatValue = 6f;
+            dumpData.FindProperty("lowerDegreesPerSecond").floatValue = 9f;
+            dumpData.FindProperty("maximumDumpAngleDegrees").floatValue = 50f;
+            dumpData.FindProperty("dischargeStartAngleDegrees").floatValue = 22f;
+            dumpData.FindProperty("maximumDumpOperatingSpeedKph").floatValue = 0.5f;
+            dumpData.FindProperty("dischargeRateCubicMetresPerSecond").floatValue = 0.3f;
+            dumpData.ApplyModifiedPropertiesWithoutUndo();
+
+            TruckInstanceIdentity identity = root.AddComponent<TruckInstanceIdentity>();
+            TruckWorkshopSystem workshop = root.AddComponent<TruckWorkshopSystem>();
+            SerializedObject workshopData = new SerializedObject(workshop);
+            workshopData.FindProperty("vehicle").objectReferenceValue = vehicle;
+            workshopData.FindProperty("useStarterPrototypeCatalogue").boolValue = false;
+            workshopData.ApplyModifiedPropertiesWithoutUndo();
+
+            RegisterManPrefabInCatalog(
+                AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[1]) ??
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPaths[1]));
+        }
+
+        private static Bounds GetRendererBoundsExcluding(
+            Transform modelRoot, Transform excludedPivot, List<Transform> excludedWheels)
+        {
+            Renderer[] renderers = modelRoot.GetComponentsInChildren<Renderer>(true);
+            bool hasBounds = false;
+            Bounds bounds = new Bounds(modelRoot.position, Vector3.zero);
+            foreach (Renderer renderer in renderers)
+            {
+                if (renderer == null ||
+                    (excludedPivot != null && renderer.transform.IsChildOf(excludedPivot)) ||
+                    excludedWheels.Any(wheel => renderer.transform == wheel || renderer.transform.IsChildOf(wheel)))
+                    continue;
+
+                if (!hasBounds)
+                {
+                    bounds = renderer.bounds;
+                    hasBounds = true;
+                }
+                else
+                    bounds.Encapsulate(renderer.bounds);
+            }
+
+            if (!hasBounds)
+                throw new InvalidOperationException("MAN chassis/cab renderers could not be separated from the dump body and wheels.");
+            return bounds;
+        }
+
+        private static void RegisterManPrefabInCatalog(GameObject manPrefab)
+        {
+            if (manPrefab == null)
+                throw new InvalidOperationException("The MAN TGS 8×4 runtime prefab could not be loaded for catalog registration.");
+
+            EnsureFolder("Assets/HeavyHaulers/Generated/MVP");
+            TruckPrefabCatalog catalog = AssetDatabase.LoadAssetAtPath<TruckPrefabCatalog>(RuntimeCatalogPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<TruckPrefabCatalog>();
+                AssetDatabase.CreateAsset(catalog, RuntimeCatalogPath);
+            }
+
+            SerializedObject catalogData = new SerializedObject(catalog);
+            SerializedProperty entries = catalogData.FindProperty("entries");
+            int manIndex = -1;
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                SerializedProperty entry = entries.GetArrayElementAtIndex(i);
+                if (string.Equals(entry.FindPropertyRelative("truckId").stringValue, ManTruckId,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    manIndex = i;
+                    break;
+                }
+            }
+            if (manIndex < 0)
+            {
+                manIndex = entries.arraySize;
+                entries.arraySize++;
+            }
+            SerializedProperty manEntry = entries.GetArrayElementAtIndex(manIndex);
+            manEntry.FindPropertyRelative("truckId").stringValue = ManTruckId;
+            manEntry.FindPropertyRelative("prefab").objectReferenceValue = manPrefab;
+            catalogData.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
         }
 
         private static void ApplyLodMaterials(GameObject[] modelInstances, Renderer[][] lodRenderers)
