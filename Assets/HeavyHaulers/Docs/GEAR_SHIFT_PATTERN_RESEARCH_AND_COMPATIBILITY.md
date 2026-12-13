@@ -195,3 +195,41 @@ The neutral-gated, on-demand Low/High switch is a **reusable UI interaction patt
 - The shared UI behavior must not imply that all gearboxes use the same switch shape, labels, neutral path or transition conditions. Those remain gearbox-specific data.
 - Shacman F3000 / FAST 12JSD200T-B is a candidate for this capability only. Do not enable it for Shacman until its exact knob/control arrangement and range-change procedure are confirmed from an authoritative source.
 - Any other launch or future truck gearbox verified to use the same physical knob-switch method should reuse this interaction without creating a truck-specific UI implementation.
+
+
+## 11. Driving UI change description — approved behavior, layout still pending
+
+This section describes the functional UI changes implied by the owner's approved control-mode decisions. It is a behavior/content specification, not a final screen layout or visual mockup. Exact placement, sizing, colors, typography, animation and the rest of the driving HUD remain pending the next UI design reference.
+
+### Shared mode selector
+- Retain a clear player-facing mode choice labeled MANUAL and AUTO. These labels select the player's interaction style only; they never change the installed physical gearbox.
+- Switching modes must not silently shift the transmission. Preserve the current valid mechanical state and validate any required transition through the transmission's normal safety path.
+
+### MANUAL — real selector/pattern interaction
+- Replace a universal numbered-gear control with the active truck gearbox's verified selector interface.
+- When the player presses/holds the gear lever control, reveal that gearbox's own gate/selector guide. Constrain dragging to its valid tracks and commit only a valid selector position on release; then hide the guide.
+- For a conventional manual gearbox, show its verified lever gate, neutral corridor, reverse lock and any real range/splitter controls.
+- For an automatic/AMT gearbox, show its actual selector and operating controls instead of inventing an H-pattern.
+- Show a separate knob-mounted Low/High switch only for gearboxes verified to use that physical control, and only while the lever is in the valid neutral corridor and interlocks permit the change. Reuse the same interaction component across all qualifying gearboxes, while loading each gearbox's own labels, neutral geometry and rules.
+- If Low/High is selected through a special neutral-gate path, represent that gearbox's own Low/High neutral corridor geometry; do not show a separate knob switch.
+- Keep the DAF optional two-speed rear-axle control distinct from gearbox range selection.
+- Do not add generic +/- controls. Show them only when the installed transmission has a verified manual-override control that genuinely supports them.
+- Clutch prompts/controls appear only when required by the installed gearbox and its current operating action.
+
+### AUTO — assisted/easy selector
+- Replace the detailed gear gate with a simplified Forward / Neutral / Reverse selector (D/N/R concept).
+- Add a drive-profile selector visible only in this mode: Economy and High Performance.
+- Economy requests efficient, safe shifts and avoids lugging; High Performance keeps the engine in its useful response range longer and requests downshifts sooner when power is needed.
+- The UI must not imply that AUTO has converted the truck to a physical automatic gearbox. The actual gear and ratio remain those of the installed transmission and are managed internally by the assist controller.
+- Do not show the detailed MANUAL gate or the Economy/High Performance selector while the other mode is active.
+
+### Visual/state feedback
+- The selected mode must be unambiguous.
+- Show the currently active physical gear/range/splitter state in a way that follows the active gearbox data; do not assume one universal set of states.
+- During a blocked range change or invalid selector action, communicate that the action is unavailable rather than accepting an invalid state.
+- Keep this change limited to gear-selection and its directly related state feedback. Do not alter speed/RPM arcs, fuel/air indicators, pedals, steering, minimap, prompts, camera, HUD composition or general visual style without the next UI file and explicit instructions.
+
+### Deferred visual decisions
+- Final control placement, dimensions, touch-target sizes, visual style, transitions and exact screen composition.
+- Whether the mode selector or gear-state feedback occupies a particular screen region.
+- Any other screen-8/HUD redesign outside the gear-selection controls described above.
