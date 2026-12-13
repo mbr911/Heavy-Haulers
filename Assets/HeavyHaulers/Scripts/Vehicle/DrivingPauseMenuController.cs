@@ -10,6 +10,7 @@ namespace HeavyHaulers.Vehicle
     public sealed class DrivingPauseMenuController : MonoBehaviour
     {
         [SerializeField] private GameObject pausePanel;
+        [SerializeField] private Text pauseTitleText;
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button settingsButton;
@@ -21,6 +22,17 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private CompanyCareerScreenRouter screenRouter;
         [SerializeField] private HudLayoutEditorUI layoutEditor;
         [SerializeField] private SettingsScreenUI settingsUI;
+
+        private void OnEnable()
+        {
+            PlayerTextLocalization.LanguageChanged += RefreshLabels;
+            RefreshLabels();
+        }
+
+        private void OnDisable()
+        {
+            PlayerTextLocalization.LanguageChanged -= RefreshLabels;
+        }
 
         private void Awake()
         {
@@ -70,6 +82,24 @@ namespace HeavyHaulers.Vehicle
             SetSaveStatus(saved ? "Progress saved." :
                 garage == null ? "Career save service is unavailable." : "Save failed: " + error);
             return saved;
+        }
+
+        private void RefreshLabels()
+        {
+            if (pauseTitleText != null)
+                PlayerTextLocalization.Set(pauseTitleText, "PAUSED");
+            SetButtonLabel(resumeButton, "Resume");
+            SetButtonLabel(settingsButton, "Settings");
+            SetButtonLabel(layoutButton, "Button Layout");
+            SetButtonLabel(contractDetailsButton, "Contract Details");
+            SetButtonLabel(mainMenuButton, "Main Menu · Save");
+            SetButtonLabel(exitButton, "Quit");
+        }
+
+        private static void SetButtonLabel(Button button, string key)
+        {
+            if (button != null)
+                PlayerTextLocalization.Set(button.GetComponentInChildren<Text>(), key);
         }
 
         private void SetSaveStatus(string message)
