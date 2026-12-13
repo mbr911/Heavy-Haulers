@@ -30,6 +30,7 @@ namespace HeavyHaulers.Vehicle
         private TruckAudioController audioController;
 
         public bool HasVerifiedRealisticSelector => vehicle != null && vehicle.HasVerifiedGearboxShiftPattern;
+        public TruckVehicleController Vehicle => vehicle;
 
         [Header("Feedback")]
         [SerializeField] private Text gearStatusText;
@@ -211,6 +212,13 @@ namespace HeavyHaulers.Vehicle
         private void HandleShiftDown() => ShiftDown();
         private void HandleSelectReverse() => SelectReverse();
         private void HandleSelectNeutral() => SelectNeutral();
+
+        public bool SelectGear(int gear)
+        {
+            bool selected = vehicle != null && !vehicle.IsEasyMode && vehicle.TrySetGear(gear);
+            RefreshFeedback();
+            return selected;
+        }
 
         public bool ShiftUp()
         {
