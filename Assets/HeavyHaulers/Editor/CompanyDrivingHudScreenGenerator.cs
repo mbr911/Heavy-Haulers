@@ -80,14 +80,14 @@ namespace HeavyHaulers.Editor
             RectTransform dialRoot = CreateRect("SpeedDial", root.transform,
                 new Vector2(0.5f, 0.08f), new Vector2(0.5f, 0.08f),
                 new Vector2(-170f, 0f), new Vector2(170f, 270f));
-            Image dialArc = dialRoot.gameObject.AddComponent<Image>();
-            dialArc.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
-            dialArc.type = Image.Type.Filled;
-            dialArc.fillMethod = Image.FillMethod.Radial360;
-            dialArc.fillOrigin = (int)Image.Origin360.Top;
-            dialArc.fillAmount = 0.78f;
-            dialArc.color = new Color(1f, 1f, 1f, 0.16f);
-            dialArc.raycastTarget = false;
+            CreateArcGraphic(dialRoot, "SpeedArcBackground",
+                new Color(1f, 1f, 1f, 0.20f), 9f, 0f, 1f);
+            CreateArcGraphic(dialRoot, "RpmArcBackground",
+                new Color(0.95f, 0.68f, 0.16f, 0.20f), 7f, 22f, 1f);
+            DrivingHudArcGraphic speedArc = CreateArcGraphic(dialRoot, "SpeedArc",
+                new Color(1f, 1f, 1f, 0.96f), 9f, 0f, 0f);
+            DrivingHudArcGraphic rpmArc = CreateArcGraphic(dialRoot, "RpmArc",
+                new Color(0.95f, 0.68f, 0.16f, 0.98f), 7f, 22f, 0f);
             Text speed = CreateText(dialRoot, "Speed", "HUD speed unavailable", 38,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.48f), new Vector2(310f, 72f));
             Text rpm = CreateText(dialRoot, "RPM", "HUD RPM unavailable", 22,
@@ -247,6 +247,10 @@ namespace HeavyHaulers.Editor
             SetObject(binder, "touchDrivingInput", touch);
             SetObject(binder, "steeringWheelTouchInput", steeringWheel);
             SetObject(binder, "pedalInput", pedals);
+            DrivingHudTelemetryArcs dialTelemetry = root.AddComponent<DrivingHudTelemetryArcs>();
+            SetObject(dialTelemetry, "hudBinder", binder);
+            SetObject(dialTelemetry, "speedArc", speedArc);
+            SetObject(dialTelemetry, "rpmArc", rpmArc);
 
             DrivingHudLayoutModeController layoutMode = root.AddComponent<DrivingHudLayoutModeController>();
             SetObject(layoutMode, "dialRoot", dialRoot);
@@ -286,7 +290,7 @@ namespace HeavyHaulers.Editor
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(11), "interface_toggle",
                 interfaceButton.GetComponent<RectTransform>(), interfaceButton.GetComponent<Image>());
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(12), "speed_dial",
-                dialRoot, dialArc, new Vector2(180f, 120f), new Vector2(420f, 320f));
+                dialRoot, speedArc, new Vector2(180f, 120f), new Vector2(420f, 320f));
             layoutData.ApplyModifiedPropertiesWithoutUndo();
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
@@ -409,6 +413,24 @@ namespace HeavyHaulers.Editor
             slider.targetGraphic = handle;
             slider.value = 0f;
             return slider;
+        }
+
+        private static DrivingHudArcGraphic CreateArcGraphic(Transform parent, string name,
+            Color color, float thickness, float radiusInset, float fillAmount)
+        {
+            RectTransform rect = CreateRect(name, parent, Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero);
+            DrivingHudArcGraphic arc = rect.gameObject.AddComponent<DrivingHudArcGraphic>();
+            arc.color = color;
+            arc.raycastTarget = false;
+            SerializedObject data = new SerializedObject(arc);
+            data.FindProperty("thickness").floatValue = thickness;
+            data.FindProperty("radiusInset").floatValue = radiusInset;
+            data.FindProperty("fillAmount").floatValue = fillAmount;
+            data.FindProperty("startAngleDegrees").floatValue = 135f;
+            data.FindProperty("sweepAngleDegrees").floatValue = 270f;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            return arc;
         }
 
         private static Button CreateRoundButton(Transform parent, string name, string glyph, Vector2 anchor)
