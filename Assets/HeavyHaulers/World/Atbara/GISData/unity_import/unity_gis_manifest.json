@@ -1,0 +1,80 @@
+{
+  "region": "Atbara–Ad-Damar–Abu Saffar, River Nile State, Sudan",
+  "coordinate_reference": {
+    "source_vectors": "EPSG:4326",
+    "runtime_horizontal": "EPSG:32636",
+    "vertical_datum": "EGM2008 (EPSG:3855)",
+    "unity_axes": {
+      "x": "UTM easting metres",
+      "y": "elevation metres relative to origin",
+      "z": "UTM northing metres"
+    }
+  },
+  "origin": {
+    "latitude": 17.735,
+    "longitude": 33.9,
+    "elevation_metres": 370.470001220703,
+    "elevation_sampled_from": "Temp/AtbaraGIS/processed/atbara_ad_damar_abu_saffar_fabdem_v1-2.tif",
+    "confirmation_required_before_production": true
+  },
+  "elevation_raster": {
+    "file": "Temp/AtbaraGIS/processed/atbara_ad_damar_abu_saffar_fabdem_v1-2.tif",
+    "width": 1801,
+    "height": 2053,
+    "bands": 1,
+    "coordinate_system": "GEOGCRS[\"WGS 84\",\n    ENSEMBLE[\"World Geodetic System 1984 ensemble\",\n        MEMBER[\"World Geodetic System 1984 (Transit)\"],\n        MEMBER[\"World Geodetic System 1984 (G730)\"],\n        MEMBER[\"World Geodetic System 1984 (G873)\"],\n        MEMBER[\"World Geodetic System 1984 (G1150)\"],\n        MEMBER[\"World Geodetic System 1984 (G1674)\"],\n        MEMBER[\"World Geodetic System 1984 (G1762)\"],\n        MEMBER[\"World Geodetic System 1984 (G2139)\"],\n        MEMBER[\"World Geodetic System 1984 (G2296)\"],\n        ELLIPSOID[\"WGS 84\",6378137,298.257223563,\n            LENGTHUNIT[\"metre\",1]],\n        ENSEMBLEACCURACY[2.0]],\n    PRIMEM[\"Greenwich\",0,\n        ANGLEUNIT[\"degree\",0.0174532925199433]],\n    CS[ellipsoidal,2],\n        AXIS[\"geodetic latitude (Lat)\",north,\n            ORDER[1],\n            ANGLEUNIT[\"degree\",0.0174532925199433]],\n        AXIS[\"geodetic longitude (Lon)\",east,\n            ORDER[2],\n            ANGLEUNIT[\"degree\",0.0174532925199433]],\n    USAGE[\n        SCOPE[\"Horizontal component of 3D system.\"],\n        AREA[\"World.\"],\n        BBOX[-90,-180,90,180]],\n    ID[\"EPSG\",4326]]",
+    "processing_note": "Source DEM retained unchanged; Unity-ready Float32 heightmap is exported separately."
+  },
+  "unity_heightmap": {
+    "file": "Temp/AtbaraGIS/unity_import/terrain/atbara_heightmap_float32.raw",
+    "header_file": "Temp/AtbaraGIS/unity_import/terrain/atbara_heightmap_float32.hdr",
+    "width": 2049,
+    "height": 2049,
+    "geotransform": [
+      33.6498611111111,
+      0.0002441570413752,
+      -0.0,
+      18.0201388888889,
+      -0.0,
+      -0.0002783200477198
+    ],
+    "coordinate_system": "GEOGCRS[\"WGS 84\",\n    DATUM[\"World Geodetic System 1984\",\n        ELLIPSOID[\"WGS 84\",6378137,298.257223563,\n            LENGTHUNIT[\"metre\",1]]],\n    PRIMEM[\"Greenwich\",0,\n        ANGLEUNIT[\"degree\",0.0174532925199433]],\n    CS[ellipsoidal,2],\n        AXIS[\"latitude\",north,\n            ORDER[1],\n            ANGLEUNIT[\"degree\",0.0174532925199433]],\n        AXIS[\"longitude\",east,\n            ORDER[2],\n            ANGLEUNIT[\"degree\",0.0174532925199433]],\n    ID[\"EPSG\",4326]]",
+    "minimum_elevation_metres": null,
+    "maximum_elevation_metres": null,
+    "sample_format": "IEEE Float32 little-endian ENVI",
+    "resampling": "Bilinear; 2049 x 2049 samples",
+    "vertical_datum": "EGM2008 (EPSG:3855)"
+  },
+  "vector_layers": [
+    {
+      "source_layer": "points",
+      "file": "Temp/AtbaraGIS/unity_import/vectors/00_points.geojson",
+      "coordinate_reference": "EPSG:4326"
+    },
+    {
+      "source_layer": "lines",
+      "file": "Temp/AtbaraGIS/unity_import/vectors/01_lines.geojson",
+      "coordinate_reference": "EPSG:4326"
+    },
+    {
+      "source_layer": "multilinestrings",
+      "file": "Temp/AtbaraGIS/unity_import/vectors/02_multilinestrings.geojson",
+      "coordinate_reference": "EPSG:4326"
+    },
+    {
+      "source_layer": "multipolygons",
+      "file": "Temp/AtbaraGIS/unity_import/vectors/03_multipolygons.geojson",
+      "coordinate_reference": "EPSG:4326"
+    },
+    {
+      "source_layer": "other_relations",
+      "file": "Temp/AtbaraGIS/unity_import/vectors/04_other_relations.geojson",
+      "coordinate_reference": "EPSG:4326"
+    }
+  ],
+  "attribution_file": "Temp/AtbaraGIS/processed/ATTRIBUTION.txt",
+  "source_licences": {
+    "OpenStreetMap": "ODbL 1.0",
+    "FABDEM": "CC BY-NC-SA 4.0"
+  }
+}

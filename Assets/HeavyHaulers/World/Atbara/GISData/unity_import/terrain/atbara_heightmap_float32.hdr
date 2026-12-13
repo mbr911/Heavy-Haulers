@@ -1,0 +1,17 @@
+ENVI
+description = {
+D:\HeavyHaulers-Work\Heavy-Haulers\Temp\AtbaraGIS\unity_import\terrain\atbara_heightmap_float32.raw}
+samples = 2049
+lines   = 2049
+bands   = 1
+header offset = 0
+file type = ENVI Standard
+data type = 4
+interleave = bsq
+byte order = 0
+map info = {Geographic Lat/Lon, 1, 1, 33.6498611111111, 18.0201388888889, 0.000244157041375197, 0.000278320047719755,WGS-84}
+coordinate system string = {GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]}
+band names = {
+Band 1}
+data ignore value = -9999
+default bands = {1}
