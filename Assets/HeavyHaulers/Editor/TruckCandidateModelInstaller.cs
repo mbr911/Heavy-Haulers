@@ -80,8 +80,8 @@ namespace HeavyHaulers.Editor
         {
             EditorGUILayout.LabelField("External truck candidate installer", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Uses the checked-in package when available, or downloads the six FBX LOD files and geometry manifest from the permanent v5 release. It verifies SHA-256 before import. " +
-                "It creates three-level LOD prefabs, disabled wheel anchors, Tevy articulated steering/hydraulic visuals, Vinish tailgate/procedural ram controls and shared moving-part pivots. It does not invent engine, gearbox, brake, payload or unconfirmed drive specifications, and it does not add these candidates to the approved launch fleet.",
+                "Uses the checked-in package when available, or downloads the six FBX LOD files and geometry manifest from the permanent v6 release. It verifies SHA-256 before import. " +
+                "It creates three-level LOD prefabs, disabled wheel anchors, Tevy articulated steering/hydraulic visuals, Vinish tailgate/procedural ram controls and shared moving-part pivots. Vinish is linked to a MAN TGS 8x4 research reference only; the generic mesh is not identified as a MAN and no MAN values are applied to runtime physics. Candidates remain outside the approved launch fleet.",
                 MessageType.Info);
             EditorGUILayout.LabelField("Status", status);
             using (new EditorGUI.DisabledScope(downloading))
@@ -520,10 +520,14 @@ namespace HeavyHaulers.Editor
                 SerializedObject markerSerialized = new SerializedObject(marker);
                 markerSerialized.FindProperty("candidateId").stringValue = CandidateIds[index];
                 markerSerialized.FindProperty("displayName").stringValue = CandidateNames[index];
+                markerSerialized.FindProperty("factoryReferenceId").stringValue = index == 1
+                    ? "vinish-man-tgs-8x4-medium-height-tipper-uk-2022"
+                    : string.Empty;
                 markerSerialized.FindProperty("readinessNote").stringValue =
                     "Three-level mobile LOD candidate rig. WheelCollider anchors are present but disabled. " +
                     "Tevy articulation and source hydraulic anchors are mapped. Vinish uses a generated front ram and geometry-estimated bed pivot. " +
-                    "Axle drive roles, suspension, brakes, engine, gearbox and payload still require a game-spec decision and Unity calibration.";
+                    "Vinish links to MAN TGS 8x4 UK 2022 factory reference data for research only; the generic mesh is not a MAN identity and no reference values are applied to runtime physics. " +
+                    "Axle drive roles, suspension, brakes, engine, gearbox, payload and hydraulic circuit still require compatibility checks and Unity calibration.";
                 SetTransformArray(markerSerialized.FindProperty("wheelMeshes"), wheels);
                 SetTransformArray(markerSerialized.FindProperty("dumpBodyMeshes"), new List<Transform> { dumpBody });
                 SetTransformArray(markerSerialized.FindProperty("hydraulicMeshes"), hydraulics);
@@ -975,8 +979,9 @@ namespace HeavyHaulers.Editor
             notes.AppendLine("- Confirm imported scale, orientation, LOD transitions and texture appearance in Unity.");
             notes.AppendLine("- Confirm wheel collider centres/radii and the generated axle groups against the imported geometry.");
             notes.AppendLine("- Confirm the Tevy source bed pivot and calibrate the estimated Vinish rear-bottom dump-body pivot; connect hydraulic actuation geometry.");
-            notes.AppendLine("- Confirm exact real-world truck identity and matching factory powertrain, axle, brake and payload specifications.");
-            notes.AppendLine("- Build dedicated physics profiles and production prefabs only after those inputs are established.");
+            notes.AppendLine("- Vinish has a research-only MAN TGS 8x4 reference link; compare actual Unity axle-centre geometry against the Medium Height and Normal Height factory builds without reshaping the mesh.");
+            notes.AppendLine("- Do not treat the generic Vinish mesh as a MAN identity or copy MAN engine, gearbox, mass, payload or axle ratings into runtime physics.");
+            notes.AppendLine("- Select a game-approved reference configuration and build dedicated physics profiles only after geometry, mass, payload, brake, suspension and PTO/hydraulic inputs are established.");
             notes.AppendLine("- Keep both candidates outside the approved launch fleet until their vehicle specifications and handling are approved.");
             notes.AppendLine();
             notes.AppendLine("This installer does not claim that Unity import, prefab generation, runtime, physics or device tests have passed.");
