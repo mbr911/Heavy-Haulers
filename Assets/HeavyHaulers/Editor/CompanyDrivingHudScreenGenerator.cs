@@ -201,6 +201,10 @@ namespace HeavyHaulers.Editor
             selectorDotImage.raycastTarget = false;
             Button rangeButton = CreateSelectorButton(gateRoot, "RangeSwitch", "H/L",
                 new Vector2(0.5f, 0.98f), new Vector2(74f, 34f));
+            Button tipMaticUpshift = CreateSelectorButton(gateRoot, "TipMaticUpshift", "+",
+                new Vector2(0.5f, 0.68f), new Vector2(62f, 46f));
+            Button tipMaticDownshift = CreateSelectorButton(gateRoot, "TipMaticDownshift", "−",
+                new Vector2(0.5f, 0.32f), new Vector2(62f, 46f));
             Text rangeLabel = CreateText(gateRoot, "RangeLabel", "", 13,
                 TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.89f), new Vector2(90f, 24f));
             Button realisticButton = CreateSelectorButton(gateRoot, "RealisticMode", "REAL",
@@ -229,6 +233,8 @@ namespace HeavyHaulers.Editor
             SetObject(gearGate, "gateRoot", gateRoot.gameObject);
             SetObject(gearGate, "selectorPositionsRoot", selectorPositionsRoot.gameObject);
             SetObject(gearGate, "rangeButton", rangeButton);
+            SetObject(gearGate, "tipMaticUpshiftButton", tipMaticUpshift);
+            SetObject(gearGate, "tipMaticDownshiftButton", tipMaticDownshift);
             SetObject(gearGate, "selectorDot", selectorDotImage);
             SetObject(gearGate, "gateTracksGraphic", gateTracks);
             SetObject(gearGate, "reverseButton", reverseSelector);
