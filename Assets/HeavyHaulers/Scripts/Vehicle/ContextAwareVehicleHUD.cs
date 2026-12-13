@@ -17,6 +17,7 @@ namespace HeavyHaulers.Vehicle
         [Header("Contextual controls")]
         [SerializeField] private Button raiseDumpBodyButton;
         [SerializeField] private Button lowerDumpBodyButton;
+        [SerializeField] private Button dumpBodyToggleButton;
         [SerializeField] private Button parkingBrakeButton;
 
         [Header("Availability feedback")]
@@ -39,6 +40,8 @@ namespace HeavyHaulers.Vehicle
                 raiseDumpBodyButton.onClick.AddListener(RaiseDumpBody);
             if (lowerDumpBodyButton != null)
                 lowerDumpBodyButton.onClick.AddListener(LowerDumpBody);
+            if (dumpBodyToggleButton != null)
+                dumpBodyToggleButton.onClick.AddListener(ToggleDumpBody);
             if (parkingBrakeButton != null)
                 parkingBrakeButton.onClick.AddListener(ToggleParkingBrake);
 
@@ -60,6 +63,8 @@ namespace HeavyHaulers.Vehicle
                 raiseDumpBodyButton.onClick.RemoveListener(RaiseDumpBody);
             if (lowerDumpBodyButton != null)
                 lowerDumpBodyButton.onClick.RemoveListener(LowerDumpBody);
+            if (dumpBodyToggleButton != null)
+                dumpBodyToggleButton.onClick.RemoveListener(ToggleDumpBody);
             if (parkingBrakeButton != null)
                 parkingBrakeButton.onClick.RemoveListener(ToggleParkingBrake);
         }
@@ -77,6 +82,7 @@ namespace HeavyHaulers.Vehicle
             {
                 SetButton(raiseDumpBodyButton, false, false);
                 SetButton(lowerDumpBodyButton, false, false);
+                SetButton(dumpBodyToggleButton, false, false);
                 SetButton(parkingBrakeButton, false, false);
                 SetText(dumpBodyAvailabilityText, "Vehicle controller is unavailable.");
                 SetText(parkingBrakeAvailabilityText, string.Empty);
@@ -103,6 +109,8 @@ namespace HeavyHaulers.Vehicle
 
             SetButton(raiseDumpBodyButton, showRaise, canRaise);
             SetButton(lowerDumpBodyButton, showLower, canLower);
+            SetButton(dumpBodyToggleButton, showRaise || showLower,
+                stopped && (showRaise ? canRaise : canLower));
 
             if (!showRaise && !showLower)
                 SetText(dumpBodyAvailabilityText, string.Empty);
@@ -140,6 +148,24 @@ namespace HeavyHaulers.Vehicle
         {
             if (dumpBody != null && dumpBody.CanBeginLower(out _))
                 dumpBody.SetRaiseCommand(false);
+            RefreshControls();
+        }
+
+        private void ToggleDumpBody()
+        {
+            if (dumpBody == null || vehicle == null ||
+                vehicle.SpeedKph > Mathf.Max(0f, stationarySpeedKph))
+                return;
+
+            if (dumpBody.IsLowered)
+            {
+                if (dumpBody.CanBeginRaise(out _))
+                    dumpBody.SetRaiseCommand(true);
+            }
+            else if (dumpBody.CanBeginLower(out _))
+            {
+                dumpBody.SetRaiseCommand(false);
+            }
             RefreshControls();
         }
 
