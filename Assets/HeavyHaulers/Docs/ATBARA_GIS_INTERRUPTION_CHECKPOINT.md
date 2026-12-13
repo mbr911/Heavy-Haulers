@@ -107,3 +107,12 @@ The local source package is retained for provenance and future regeneration; it 
 ### Corrected next action
 
 Place the full `AtbaraGIS` folder under the repository's ignored `Temp` directory. Do not move any of its internal folders out, rename them, or delete the large archive. Pull the latest `chatgpt-edits` changes before running the publisher. Verify the publisher reports that only Unity conversion files were uploaded.
+
+
+## Metric heightmap export correction — 2026-12-13
+
+- After the first successful GIS publication, the committed Unity heightmap manifest was reviewed for the next terrain-integration step. It showed the raw heightmap was still georeferenced in EPSG:4326 degrees, even though the runtime world uses UTM metres (EPSG:32636). The original source DEM remains geographic and is retained unchanged.
+- Updated `Tools/GIS/convert_atbara_for_unity.py` to require `gdalwarp`, reproject the DEM to EPSG:32636 in the ignored `Temp/AtbaraGIS/working` directory, then export the Float32 ENVI heightmap from that metric raster. The manifest now records the projected transform, UTM bounds, no-data value and computed elevation statistics.
+- This is a source-code correction only. The currently published heightmap remains the earlier geographic-coordinate export until the owner pulls the latest branch, reruns `Run_Atbara_Unity_Conversion.bat`, and republishes the Unity conversion output.
+- Do not import the earlier heightmap as Unity Terrain: its horizontal georeferencing is in degrees, not metres. Do not treat the 17.735 N / 33.9 E origin elevation sample as production-confirmed; the explicit confirmation gate remains in place.
+- The next terrain-authoring step still needs a connected playable-area boundary and chunk strategy. The full acquisition bounding rectangle is not itself an approved playable polygon. No Unity, build, test, validator or device operation was run.
