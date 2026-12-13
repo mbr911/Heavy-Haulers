@@ -400,3 +400,13 @@ Paste this into a new conversation if needed:
 - REALISTIC retains direct interaction with the actual installed gearbox selector/pattern and its real controls; it does not mean the physical gearbox must be manual.
 - EASY retains the simplified Forward/Neutral/Reverse selector and internal assisted operation of the same installed gearbox; it does not mean the physical gearbox becomes automatic. Economy / High Performance remains visible only in EASY.
 - This is a naming correction only. It does not change gearbox behavior, ratios, safety rules, the agreed UI scope, or the requirement to wait for the next full UI design reference before altering other HUD elements.
+
+## 2026-12-13 — REALISTIC / EASY runtime foundation
+
+- Added TruckDrivingMode and EasyDriveProfile as separate player-control concepts; neither changes the installed gearbox identity or ratios.
+- TruckVehicleController stores EASY/REALISTIC independently from the legacy serialized automaticTransmission field (migration preserved with FormerlySerializedAs). EASY provides assisted clutch operation and internal shifts; REALISTIC retains direct clutch/gear engagement.
+- EASY shift decisions account for the active engine's idle/peak-torque/redline values, throttle demand, payload fraction and uphill demand. Economy and High Performance use different game-assist shift bands; these are not factory shift points.
+- TruckTouchDrivingInput displays REALISTIC/EASY, disables the old generic up/down buttons in EASY, and exposes SelectForward() for the future Forward/Neutral/Reverse EASY selector.
+- Added bilingual localization keys for REALISTIC, EASY, Economy and High Performance.
+- Runtime source foundation only: no scene/UI layout changes, no real gate or range/splitter implementation, and no per-gearbox pattern data added because exact configurations remain partly unverified. No Unity compile/build/runtime/device test was possible in this pass.
+- Code files: TruckDrivingMode.cs, TruckDrivingMode.cs.meta, TruckVehicleController.cs, TruckTouchDrivingInput.cs, PlayerText.csv, GEAR_SHIFT_PATTERN_RESEARCH_AND_COMPATIBILITY.md.
