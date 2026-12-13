@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace HeavyHaulers.Vehicle
 {
     /// <summary>
-    /// Lightweight external follow camera for the first playable mobile build.
+    /// External follow and model-anchored cab camera for the first playable mobile build.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TruckFollowCamera : MonoBehaviour
