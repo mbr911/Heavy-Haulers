@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEngine;
 
 namespace HeavyHaulers.Editor
 {
@@ -22,9 +23,9 @@ namespace HeavyHaulers.Editor
             settings.quality = 0.68f;
             settings.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
             settings.sampleRateOverride = 32000;
+            settings.preloadAudioData = true;
             importer.defaultSampleSettings = settings;
             importer.loadInBackground = true;
-            importer.preloadAudioData = true;
 
             string normalizedPath = assetPath.Replace('\\', '/');
             if (normalizedPath.Contains("/Spatial/") || normalizedPath.Contains("/OneShots/") ||
