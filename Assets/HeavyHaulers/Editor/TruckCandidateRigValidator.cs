@@ -18,11 +18,11 @@ namespace HeavyHaulers.Editor
             "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab"
         };
 
-        [MenuItem("Heavy Haulers/Assets/Validate Tevy and MAN TGS 8x4 Rig Scaffolds")]
+        [MenuItem("Heavy Haulers/Assets/Validate Tevy and MAN TGS 8x4 Rigs")]
         public static void ValidateCandidateRigs()
         {
             StringBuilder report = new StringBuilder();
-            report.AppendLine("# Truck candidate rig scaffold validation");
+            report.AppendLine("# Truck runtime rig structural validation");
             report.AppendLine();
             report.AppendLine("Structural prefab check only; it does not validate handling, factory specifications, suspension calibration or runtime behaviour.");
             report.AppendLine();
@@ -106,8 +106,10 @@ namespace HeavyHaulers.Editor
                         issues.Add("Expected " + expectedWheels + " wheel mesh roots; found " + marker.WheelMeshes.Length + ".");
                     if (colliders.Length != expectedWheels)
                         issues.Add("Expected " + expectedWheels + " WheelCollider anchors; found " + colliders.Length + ".");
-                    if (colliders.Any(w => w.enabled))
-                        issues.Add("One or more candidate WheelColliders are enabled before calibration.");
+                    if (i == 0 && colliders.Any(w => w.enabled))
+                        issues.Add("Tevy visual-candidate WheelColliders must remain disabled.");
+                    if (i == 1 && colliders.Any(w => !w.enabled))
+                        issues.Add("Every MAN TGS 8×4 production WheelCollider must be enabled.");
                     if (colliders.Any(w => !IsFinite(w.radius) || w.radius < 0.2f || w.radius > 1.5f))
                         issues.Add("One or more WheelCollider radii are invalid or outside the supported candidate range.");
                     if (colliders.Any(w => !IsFinite(w.suspensionDistance) ||
@@ -312,8 +314,40 @@ namespace HeavyHaulers.Editor
                         issues.Add("No dump-body mesh/root was classified.");
                     if (renderers.Length == 0)
                         issues.Add("No renderers were found in the prefab.");
-                    if (prefab.GetComponent<TruckVehicleController>() != null)
-                        issues.Add("Candidate was incorrectly given a production TruckVehicleController before factory data approval.");
+                    TruckVehicleController runtimeVehicle = prefab.GetComponent<TruckVehicleController>();
+                    if (i == 0 && runtimeVehicle != null)
+                        issues.Add("Tevy visual candidate must not contain a production TruckVehicleController.");
+                    if (i == 1)
+                    {
+                        if (runtimeVehicle == null || runtimeVehicle.Profile == null)
+                            issues.Add("MAN TGS 8×4 is missing its runtime TruckVehicleController/profile.");
+                        else
+                        {
+                            TruckPhysicsProfile profile = runtimeVehicle.Profile;
+                            if (profile.truckId != "man-tgs-8x4-medium-height-tipper" ||
+                                profile.forwardGears != 12 || profile.forwardGearRatios == null ||
+                                profile.forwardGearRatios.Length != 12 ||
+                                Mathf.Abs(profile.finalDriveRatio - 3.7f) > 0.001f)
+                                issues.Add("MAN runtime profile does not match the selected D1556/TipMatic 12-speed/3.70 reference setup.");
+                            if (profile.totalAxles != 4 || profile.drivenAxles != 2)
+                                issues.Add("MAN runtime profile does not specify four axles with two driven rear axles.");
+                        }
+
+                        TruckAirBrakeSystem airBrakes = prefab.GetComponent<TruckAirBrakeSystem>();
+                        if (airBrakes == null || airBrakes.FoundationBrakeType != TruckFoundationBrakeType.Disc ||
+                            prefab.GetComponent<TruckAbsController>() == null)
+                            issues.Add("MAN runtime pneumatic disc brakes and ABS are incomplete.");
+                        TruckFuelSystem fuel = prefab.GetComponent<TruckFuelSystem>();
+                        if (fuel == null || Mathf.Abs(fuel.TankCapacityLitres - 300f) > 0.01f)
+                            issues.Add("MAN runtime 300 L diesel fuel system is missing or misconfigured.");
+                        if (prefab.GetComponent<Rigidbody>() == null || prefab.GetComponent<BoxCollider>() == null ||
+                            prefab.GetComponent<TruckInstanceIdentity>() == null ||
+                            prefab.GetComponent<TruckWorkshopSystem>() == null)
+                            issues.Add("MAN runtime Rigidbody, chassis collider, identity or workshop persistence component is missing.");
+                        if (rig != null && rig.DumpBodyPivot != null &&
+                            rig.DumpBodyPivot.GetComponent<BoxCollider>() == null)
+                            issues.Add("MAN moving dump body is missing its collision hull.");
+                    }
 
                     Bounds bounds = new Bounds();
                     if (renderers.Length > 0)
@@ -336,7 +370,9 @@ namespace HeavyHaulers.Editor
 
                     report.AppendLine("- Prefab: " + path);
                     report.AppendLine("- Wheel meshes: " + (marker == null ? 0 : marker.WheelMeshes.Length));
-                    report.AppendLine("- WheelCollider anchors: " + colliders.Length + " (all disabled: " + colliders.All(w => !w.enabled) + ")");
+                    report.AppendLine("- WheelCollider anchors: " + colliders.Length +
+                        (i == 1 ? " (all enabled: " + colliders.All(w => w.enabled) + ")" :
+                            " (all disabled: " + colliders.All(w => !w.enabled) + ")"));
                     report.AppendLine("- Prefab root scale: " + prefab.transform.localScale.ToString("F4"));
                     foreach (WheelCollider wheelCollider in colliders.OrderBy(wheel => wheel.name, StringComparer.Ordinal))
                     {
