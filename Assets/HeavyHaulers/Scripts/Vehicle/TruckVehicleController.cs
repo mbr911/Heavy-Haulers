@@ -1311,12 +1311,9 @@ namespace HeavyHaulers.Vehicle
             if (!easyModeEnabled || shiftTimer > 0f || profile == null)
                 return;
 
+            // Forward engagement is an explicit EASY selector action; throttle alone must never leave Neutral.
             if (currentGear == 0)
-            {
-                if (throttle > 0.05f && SpeedKph <= reverseEngageSpeedKph)
-                    TrySetGear(1);
                 return;
-            }
 
             if (currentGear < 1)
                 return;
