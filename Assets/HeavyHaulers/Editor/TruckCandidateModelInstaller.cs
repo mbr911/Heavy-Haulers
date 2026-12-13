@@ -70,6 +70,7 @@ namespace HeavyHaulers.Editor
         private UnityWebRequest activeRequest;
         private UnityWebRequestAsyncOperation activeOperation;
         private bool downloading;
+        private Action installCompleted;
         private string status = "Package not installed.";
 
         [MenuItem("Heavy Haulers/Assets/Install MAN TGS 8x4 Truck")]
@@ -99,6 +100,13 @@ namespace HeavyHaulers.Editor
                 else
                     EditorUtility.DisplayDialog("Not installed", "Install the candidate package first.", "OK");
             }
+        }
+
+        public static void InstallForReleaseBuild(Action completed)
+        {
+            TruckCandidateModelInstaller window = GetWindow<TruckCandidateModelInstaller>("Truck Candidates");
+            window.installCompleted = completed;
+            window.BeginInstall();
         }
 
         private void BeginInstall()
@@ -154,6 +162,7 @@ namespace HeavyHaulers.Editor
                 activeRequest = null;
                 activeOperation = null;
                 downloading = false;
+                installCompleted = null;
                 status = "Download failed: " + error;
                 Debug.LogError("[Heavy Haulers] Candidate package download failed: " + item.FileName + " — " + error);
                 EditorUtility.DisplayDialog("Candidate download failed",
@@ -196,10 +205,14 @@ namespace HeavyHaulers.Editor
                 EditorUtility.DisplayDialog("Candidate models installed",
                     "All six LOD FBX files and the manifest were checksum-verified and imported. MAN TGS 8×4 now has a runtime Rigidbody, chassis collider, eight enabled WheelColliders, two steering axles, two driven rear axles, engine/TipMatic profile, dual-circuit air brakes with disc foundation behavior and ABS, 300 L fuel, dump/tailgate controls, workshop identity and a fleet catalog entry. " +
                     "The source geometry and handling still require Unity Play Mode validation.", "OK");
+                Action completed = installCompleted;
+                installCompleted = null;
+                completed?.Invoke();
             }
             catch (Exception exception)
             {
                 downloading = false;
+                installCompleted = null;
                 status = "Import failed: " + exception.Message;
                 Debug.LogException(exception);
                 EditorUtility.DisplayDialog("Candidate import failed", exception.Message, "OK");
