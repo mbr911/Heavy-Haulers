@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "recordId": "vinish-man-tgs-8x4-medium-height-tipper-uk-2022",
-  "candidateId": "vinish-generic-8x4-tipper",
-  "candidateName": "Vinish generic 8x4 tipper",
+  "recordId": "man-tgs-8x4-medium-height-tipper-uk-2022",
+  "candidateId": "man-tgs-8x4-medium-height-tipper",
+  "candidateName": "MAN TGS 8x4 Medium Height Tipper",
   "referenceManufacturer": "MAN Truck & Bus",
   "referenceModelFamily": "MAN TGS",
   "referenceBuildFamily": "TGS 8x4 Medium Height Tipper (BB CH)",
@@ -16,7 +16,7 @@
     "allowWheelbaseOrTrackReshape": false,
     "allowDumpBodyReshape": false,
     "allowCabReshape": false,
-    "notes": "Use this factory build only as a mechanical reference. Do not reshape or replace the generic Vinish mesh to imitate MAN body geometry."
+    "notes": "Use this factory build only as a mechanical reference. Do not reshape or replace the MAN TGS 8x4 model to imitate MAN body geometry."
   },
   "candidateGeometry": {
     "sourceAxleGroups": 4,
@@ -211,7 +211,7 @@
     "16-speed manual gear ratios and selector pattern",
     "Hub-reduction ratio and exact axle code",
     "Exact hydraulic pump, flow, pressure, oil tank and cylinder geometry",
-    "Vinish kerb mass, GVW, payload and body capacity",
+    "MAN TGS 8x4 kerb mass, GVW, payload and body capacity",
     "Per-axle mass distribution and centre of gravity"
   ],
   "sources": [
@@ -371,7 +371,7 @@
       "engineVariantsSharedWithPrimaryReference": true,
       "gearboxRatiosSharedWithPrimaryReference": true,
       "sourceUrl": "https://www.man-bodybuilder.co.uk/specs/pdf/2022/TGS/8x4-Normal-Height-Tipper.pdf",
-      "status": "AlternativeFactoryBuild_NotGeometryMatchedToVinish",
+      "status": "AlternativeFactoryBuild_NotGeometryMatchedToMAN TGS 8x4",
       "optionalEquipment": [
         {
           "item": "D2676 engine",
@@ -435,6 +435,6 @@
     "flowLitresPerMinute": null,
     "pressureBar": null,
     "sourceUrl": "https://www.man-bodybuilder.co.uk/pto/",
-    "status": "FactorySelectionToolAvailable_ExactVinishHydraulicDemandUnknown"
+    "status": "FactorySelectionToolAvailable_ExactMAN TGS 8x4HydraulicDemandUnknown"
   }
 }
