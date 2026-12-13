@@ -250,10 +250,18 @@ The first runtime slice now separates the player's driving mode from the install
 
 - Added TruckDrivingMode (Realistic, Easy) and EasyDriveProfile (Economy, HighPerformance) as separate concepts.
 - Preserved existing serialized scene values with FormerlySerializedAs("automaticTransmission"); old scenes retain their prior assist-mode selection when migrated.
-- REALISTIC requires the existing clutch input before a gear change and keeps manual gear engagement under direct player control. EASY provides clutch assistance and internal gear selection while retaining the same gear count and ratios.
+- REALISTIC uses the installed gearbox's actual clutch requirement: clutch input is required only when that gearbox physically has a clutch. EASY provides clutch assistance only for clutch-equipped gearboxes and internally selects gears while retaining the same gear count and ratios.
 - EASY shift strategy uses the active truck profile's idle, peak-torque and redline RPM, plus throttle demand, payload fraction and uphill demand. Economy and High Performance apply different shift bands; these are game-assist calibrations, not factory shift points.
 - EASY disables the legacy generic gear-up/gear-down controls. The input component exposes a Forward selector method alongside Neutral and Reverse for wiring to the approved D/N/R-style EASY interface.
 - Mode labels use REALISTIC and EASY. Economy / High Performance profile state is exposed through the vehicle controller for later HUD wiring.
 - Mode switching does not alter the installed gearbox, its ratios or the current selected gear. Gear requests continue through TrySetGear, preserving reverse-speed and raised-dump-body restrictions.
 
 **Implementation boundary:** source-code foundation only. The new UI layout, visible profile selector, real gearbox gate, range/splitter controls and touch-drag resolver remain pending the next UI design reference and verified per-gearbox data. No Unity compile, scene wiring, build, gameplay test or device test was run.
+
+
+## 14. Workshop integration — physical clutch requirement
+
+- Added TruckGearboxClutchRequirement (Unspecified / RequiresClutch / NoClutch) to workshop gearbox options.
+- Applying a configured gearbox now requires an explicit clutch-control value and passes it to TruckVehicleController.ConfigureInstalledGearboxClutch. An unspecified value is rejected rather than inferred.
+- The current DAF and Ural gearbox options are marked RequiresClutch, and restoring the current fleet factory configuration restores the clutch-required state. The currently selected six launch trucks remain manual; no automatic/AMT gearbox is being claimed.
+- REALISTIC applies clutch-pedal gating only when the installed gearbox physically requires a clutch. EASY assists the clutch only on clutch-equipped gearboxes. Both modes retain the same gearbox ratios and pass gear changes through TrySetGear safety validation.
