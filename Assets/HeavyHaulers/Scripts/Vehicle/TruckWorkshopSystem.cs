@@ -27,6 +27,13 @@ namespace HeavyHaulers.Vehicle
         MountingAdapter
     }
 
+    public enum TruckGearboxClutchRequirement
+    {
+        Unspecified = 0,
+        RequiresClutch = 1,
+        NoClutch = 2
+    }
+
     public enum TruckPartVisualFidelity
     {
         GameplayPrototype,
@@ -69,6 +76,7 @@ namespace HeavyHaulers.Vehicle
         public bool addsTurbocharger;
         [Header("Factory powertrain configuration")]
         public string configuredGearboxModel;
+        public TruckGearboxClutchRequirement configuredGearboxClutchRequirement;
         public int configuredForwardGearCount;
         public float[] configuredForwardGearRatios = Array.Empty<float>();
         public float configuredReverseGearRatio;
@@ -427,15 +435,30 @@ namespace HeavyHaulers.Vehicle
             if (TryGetPart(optionId, out TruckWorkshopPart option) &&
                 option.configurationOnly && option.configuredForwardGearCount > 0)
             {
+                if (option.configuredGearboxClutchRequirement == TruckGearboxClutchRequirement.Unspecified)
+                {
+                    Debug.LogError($"[Workshop] {name}: gearbox {option.configuredGearboxModel} has no sourced clutch-control requirement.", this);
+                    return;
+                }
                 if (!vehicle.TryConfigureTransmission(option.configuredForwardGearCount,
                     option.configuredForwardGearRatios, out string error, option.configuredReverseGearRatio))
+                {
                     Debug.LogError($"[Workshop] {name}: gearbox configuration could not be applied. {error}", this);
+                    return;
+                }
+                bool requiresClutch = option.configuredGearboxClutchRequirement == TruckGearboxClutchRequirement.RequiresClutch;
+                if (!vehicle.ConfigureInstalledGearboxClutch(requiresClutch))
+                    Debug.LogError($"[Workshop] {name}: installed gearbox clutch requirement could not be applied while moving.", this);
                 return;
             }
             if (TruckFleetSpecifications.TryGet(truckId, out TruckFleetSpecification factory) &&
-                factory.ForwardGears.HasValue &&
-                !vehicle.TryConfigureTransmission(factory.ForwardGears.Value, null, out string restoreError))
-                Debug.LogError($"[Workshop] {name}: factory gearbox configuration could not be restored. {restoreError}", this);
+                factory.ForwardGears.HasValue)
+            {
+                if (!vehicle.TryConfigureTransmission(factory.ForwardGears.Value, null, out string restoreError))
+                    Debug.LogError($"[Workshop] {name}: factory gearbox configuration could not be restored. {restoreError}", this);
+                else if (!vehicle.ConfigureInstalledGearboxClutch(true))
+                    Debug.LogError($"[Workshop] {name}: factory gearbox clutch requirement could not be restored while moving.", this);
+            }
         }
 
         private void ApplySelectedDafEngineConfiguration()
@@ -522,6 +545,7 @@ namespace HeavyHaulers.Vehicle
                 "DAF F1600 five-speed gearbox family. Published forward and reverse ratios are applied numerically. The 1.00 fifth is the documented direct set; a separate overdrive fifth is not enabled without its exact ratio and matching F218 build identification.",
                 note);
             part.configuredGearboxModel = model;
+            part.configuredGearboxClutchRequirement = TruckGearboxClutchRequirement.RequiresClutch;
             part.configuredForwardGearCount = 5;
             part.configuredForwardGearRatios = new[] { 7.65f, 4.03f, 2.26f, 1.42f, 1.00f };
             part.configuredReverseGearRatio = 6.86f;
@@ -565,6 +589,7 @@ namespace HeavyHaulers.Vehicle
                 configurationOnly = true,
                 priceRequiresQuote = true,
                 configuredGearboxModel = gearboxModel,
+                configuredGearboxClutchRequirement = TruckGearboxClutchRequirement.RequiresClutch,
                 configuredForwardGearCount = forwardGears,
                 configuredForwardGearRatios = Array.Empty<float>()
             };
