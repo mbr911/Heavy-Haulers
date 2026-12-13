@@ -494,7 +494,8 @@ namespace HeavyHaulers.Editor
                     : null;
                 if (index == 1 && tailgatePivot == null)
                     throw new InvalidOperationException(
-                        "The MAN TGS 8×4 top-hung tailgate assembly was not found. Expected a hierarchy name containing Tailgate, Tail_Gate, RearGate or a tailgate hinge/pivot label.");
+                        "The MAN TGS 8×4 top-hung tailgate assembly was not found by semantic name. " +
+                        BuildManTailgateDiagnostic(dumpBody));
                 if (index == 1)
                 {
                     for (int lod = 1; lod < modelInstances.Length; lod++)
@@ -1143,6 +1144,44 @@ namespace HeavyHaulers.Editor
             serialized.FindProperty("rodAnchor").objectReferenceValue = rod;
             serialized.FindProperty("localCylinderAxis").vector3Value = Vector3.up;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static string BuildManTailgateDiagnostic(Transform dumpBody)
+        {
+            Renderer[] renderers = dumpBody.GetComponentsInChildren<Renderer>(true);
+            StringBuilder diagnostic = new StringBuilder();
+            diagnostic.Append("Dump-body hierarchy contains ").Append(renderers.Length)
+                .Append(" renderers. Renderer nodes (name | local position | world bounds size): ");
+
+            int limit = Mathf.Min(renderers.Length, 36);
+            for (int i = 0; i < limit; i++)
+            {
+                Renderer renderer = renderers[i];
+                if (i > 0) diagnostic.Append("; ");
+                diagnostic.Append(GetHierarchyPath(renderer.transform))
+                    .Append(" | ")
+                    .Append(renderer.transform.localPosition.ToString("F2"))
+                    .Append(" | ")
+                    .Append(renderer.bounds.size.ToString("F2"));
+            }
+
+            if (renderers.Length > limit)
+                diagnostic.Append("; ... ").Append(renderers.Length - limit).Append(" more renderer nodes");
+            diagnostic.Append(". This diagnostic is used to identify the source model's actual tailgate mesh name.");
+            return diagnostic.ToString();
+        }
+
+        private static string GetHierarchyPath(Transform item)
+        {
+            List<string> names = new List<string>();
+            Transform current = item;
+            while (current != null)
+            {
+                names.Add(current.name);
+                current = current.parent;
+            }
+            names.Reverse();
+            return string.Join("/", names.ToArray());
         }
 
         private static Transform FindManTailgatePivot(Transform root)
