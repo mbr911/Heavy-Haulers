@@ -88,7 +88,7 @@ namespace HeavyHaulers.Editor
                 new Color(1f, 1f, 1f, 0.96f), 9f, 0f, 0f);
             DrivingHudArcGraphic rpmArc = CreateArcGraphic(dialRoot, "RpmArc",
                 new Color(0.95f, 0.68f, 0.16f, 0.98f), 7f, 22f, 0f);
-            Text speed = CreateText(dialRoot, "Speed", "HUD speed unavailable", 38,
+            Text speed = CreateText(dialRoot, "Speed", "—", 38,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.48f), new Vector2(310f, 72f));
             Text rpm = CreateText(dialRoot, "RPM", "— rpm", 22,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.73f), new Vector2(250f, 42f));
@@ -108,8 +108,6 @@ namespace HeavyHaulers.Editor
             SetObject(missionHUD, "progressFill", missionProgressFill);
             SetObject(missionHUD, "contractBoard", Object.FindAnyObjectByType<CompanyContractBoard>());
             SetObject(missionHUD, "saveSystem", Object.FindAnyObjectByType<CompanySaveSystem>());
-            Text gear = CreateText(root.transform, "Gear", "N", 34,
-                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.79f), new Vector2(120f, 54f));
             Text fuel = CreateText(root.transform, "Fuel", "HUD fuel unavailable", 18,
                 TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.72f), new Vector2(260f, 40f));
             Image fuelFill = CreateImage(root.transform, "FuelLevelFill", new Vector2(0.08f, 0.685f),
@@ -132,7 +130,7 @@ namespace HeavyHaulers.Editor
             SetObject(telemetry, "speedText", speed);
             SetObject(telemetry, "speedUnitText", speedUnit);
             SetObject(telemetry, "engineRpmText", rpm);
-            SetObject(telemetry, "gearText", gear);
+            
             SetObject(telemetry, "fuelText", fuel);
             SetObject(telemetry, "fuelLevelFill", fuelFill);
             SetObject(telemetry, "payloadText", payload);
@@ -188,8 +186,14 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.62f, 0.04f), new Vector2(86f, 38f));
             Button horn = CreateButton(root.transform, "HornButton", "HORN",
                 new Vector2(0.47f, 0.23f), new Vector2(104f, 64f));
-            Text gearStatus = CreateText(root.transform, "GearStatus", "--", 18,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.62f, 0.22f), new Vector2(100f, 32f));
+            RectTransform gearKnob = CreateRect("GearKnob", root.transform,
+                new Vector2(0.62f, 0.22f), new Vector2(0.62f, 0.22f),
+                new Vector2(-36f, -36f), new Vector2(36f, 36f));
+            Image gearKnobImage = gearKnob.gameObject.AddComponent<Image>();
+            gearKnobImage.color = new Color(0.08f, 0.09f, 0.1f, 0.58f);
+            gearKnobImage.raycastTarget = false;
+            Text gearStatus = CreateText(gearKnob, "GearStatus", "N", 22,
+                TextAnchor.MiddleCenter, Accent, Vector2.one * 0.5f, new Vector2(72f, 72f));
 
             TruckTouchDrivingInput touch = root.AddComponent<TruckTouchDrivingInput>();
             SetObject(touch, "hornButton", horn);
