@@ -973,7 +973,7 @@ namespace HeavyHaulers.Editor
             notes.AppendLine("| Candidate | Candidate prefab | Rig scaffold | Status |");
             notes.AppendLine("|---|---|---|---|");
             for (int i = 0; i < PrefabPaths.Length; i++)
-                notes.AppendLine("| " + CandidateNames[i] + " | " + PrefabPaths[i] + " | 3 LODs + disabled WheelColliders + axle groups | Not drivable; factory data pending |");
+                notes.AppendLine("| " + CandidateNames[i] + " | " + PrefabPaths[i] + " | 3 LODs + disabled WheelColliders + four axle groups | Visual rig only; runtime drive integration pending |");
             notes.AppendLine();
             notes.AppendLine("## Remaining work");
             notes.AppendLine("- Confirm imported scale, orientation, LOD transitions and texture appearance in Unity.");
