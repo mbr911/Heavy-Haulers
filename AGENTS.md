@@ -3,7 +3,7 @@
 These instructions apply to every task and response in this repository.
 
 ## Goal
-Build a near-complete game around one truck only: DAF 1600 F218. First make the complete playable loop work:
+Build a near-complete game around one truck only: MAN TGS 8×4. DAF is not the starter truck and must not be substituted. First make the complete playable loop work:
 
 Main Menu → Career → Hub (Workshop, Garage, Contracts) → Loading → Driving → Delivery → Reward → Save → Continue.
 
@@ -46,7 +46,7 @@ If the same repair fails twice, stop. State the likely root cause, what was trie
 - Driving controls are contextual: show a control only when the truck has the corresponding equipment and its use is currently possible.
 
 ## Work order and exit gates
-1. Clean localization and drive the DAF in a test scene.
+1. Clean localization and drive the MAN TGS 8×4 in a test scene.
 2. Connect the complete gameplay loop through one Editor tool that generates the scenes.
 3. Implement UI in the design-book order, Workshop first.
 4. Android.
