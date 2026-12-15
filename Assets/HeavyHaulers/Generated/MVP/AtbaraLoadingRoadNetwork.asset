@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a11ce00000000000000000000000002f, type: 3}
+  m_Name: AtbaraLoadingRoadNetwork
+  m_EditorClassIdentifier: HeavyHaulers.Runtime::HeavyHaulers.World.RoadNetworkCatalog
+  routes:
+  - routeId: atbara-loading-target
+    startRegionId: atbara
+    endRegionId: atbara
+    isTwoWay: 1
+    sections:
+    - {fileID: 1662445416076119199, guid: 4a6a297d5e1d74d4a891f421996cc048, type: 3}
+  connections: []
+  junctions: []

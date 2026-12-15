@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using HeavyHaulers.UI;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -30,6 +31,24 @@ namespace HeavyHaulers.Vehicle
         {
             categorySlotFilter = slotId;
             Refresh();
+        }
+
+        /// <summary>
+        /// Reports whether the truck catalogue contains any row for this slot, so the screen can
+        /// open on a category that actually has parts. Rows are not instantiated.
+        /// </summary>
+        public bool HasPartsForSlot(string slotId)
+        {
+            if (workshop == null)
+                return false;
+            foreach (TruckWorkshopPart part in workshop.Catalogue)
+            {
+                if (part == null || string.IsNullOrWhiteSpace(part.partId))
+                    continue;
+                if (string.Equals(part.slotId, slotId, System.StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
         }
 
         private void OnEnable()
@@ -64,20 +83,28 @@ namespace HeavyHaulers.Vehicle
 
                 Button button = Instantiate(partButtonPrefab, contentRoot);
                 button.interactable = preview.IsValid && !selectedConfiguration;
-                Text label = button.GetComponentInChildren<Text>();
-                if (label != null)
+                WorkshopPartRowStyle rowStyle = button.GetComponent<WorkshopPartRowStyle>();
+                if (rowStyle != null)
                 {
-                    string state = selectedConfiguration
-                        ? "SELECTED - current configuration"
-                        : installed ? "INSTALLED - inspect removal" : "Available";
-                    string availability = preview.IsValid ? string.Empty : " - unavailable";
-                    string price = part.configurationOnly
-                        ? "Configuration option"
-                        : preview.IsValid
-                            ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
-                            : "Price / fitment unavailable";
-                    PlayerTextLocalization.Set(label, "workshop.part.row",
-                        part.displayName, part.category.ToString(), price, state, availability);
+                    rowStyle.Bind(part.displayName, part.description, installed || selectedConfiguration);
+                }
+                else
+                {
+                    Text label = button.GetComponentInChildren<Text>();
+                    if (label != null)
+                    {
+                        string state = selectedConfiguration
+                            ? "SELECTED - current configuration"
+                            : installed ? "INSTALLED - inspect removal" : "Available";
+                        string availability = preview.IsValid ? string.Empty : " - unavailable";
+                        string price = part.configurationOnly
+                            ? "Configuration option"
+                            : preview.IsValid
+                                ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
+                                : "Price / fitment unavailable";
+                        PlayerTextLocalization.Set(label, "workshop.part.row",
+                            part.displayName, part.category.ToString(), price, state, availability);
+                    }
                 }
 
                 bool removeInstalledPart = installed;

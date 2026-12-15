@@ -1,25 +1,40 @@
-using System.Collections.Generic;
+using HeavyHaulers.UI;
 using HeavyHaulers.Vehicle;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace HeavyHaulers.Editor
 {
     /// <summary>
-    /// Generates the approved screen 4 workshop UI prefab and wires the existing workshop components.
+    /// Generates the reference screen 04 (Workshop) with the exact rectangles from
+    /// Docs/UI_Reference/ui_layout_1920x1080.json at a 1920x1080 canvas.
+    /// Every rect below is the JSON value minus its parent origin; do not tune by eye.
     /// </summary>
     public static class WorkshopScreenGenerator
     {
+        public const string ScreenId = "04_workshop";
         private const string OutputFolder = "Assets/HeavyHaulers/Generated/UI/Workshop";
         private const string PrefabPath = OutputFolder + "/WorkshopScreen.prefab";
-        private static readonly Color Background = new Color(0.12f, 0.11f, 0.10f, 0.98f);
-        private static readonly Color Panel = new Color(0.19f, 0.17f, 0.15f, 0.96f);
-        private static readonly Color Border = new Color(0.36f, 0.32f, 0.27f, 1f);
-        private static readonly Color Amber = new Color(0.94f, 0.66f, 0.18f, 1f);
-        private static readonly Color TextColor = new Color(0.95f, 0.92f, 0.86f, 1f);
-        private static readonly Color Muted = new Color(0.68f, 0.63f, 0.55f, 1f);
+
+        // Palette: Docs/UI_Reference/README_UI_REFERENCE.md (exact).
+        private static readonly Color Bg = Hex("1f1c19");
+        private static readonly Color Panel = new Color(40f / 255f, 35f / 255f, 30f / 255f, 0.88f);
+        private static readonly Color Line = Hex("5b5144");
+        private static readonly Color TextPrimary = Hex("f2ebdc");
+        private static readonly Color Muted = Hex("aa9e88");
+        private static readonly Color Amber = Hex("f0a82e");
+        private static readonly Color ButtonBg = Hex("38332c");
+        private static readonly Color BarBg = Hex("3a352e");
+        private static readonly Color OnAmber = Hex("2b1c04");
+        private static readonly Color Truck = new Color(217f / 255f, 201f / 255f, 166f / 255f, 0.55f);
+
+        private const int HeadingSize = 36;
+        private const int BodySize = 30;
+        private const int MutedSize = 25;
+        private const int TagSize = 22;
+        private const int PinSize = 27;
 
         [MenuItem("Heavy Haulers/UI/Generate Screen 4 - Workshop")]
         public static void Generate()
@@ -36,40 +51,22 @@ namespace HeavyHaulers.Editor
             CanvasScaler scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
+            RectTransform canvasRect = (RectTransform)root.transform;
+            canvasRect.anchorMin = Vector2.zero;
+            canvasRect.anchorMax = Vector2.one;
+            canvasRect.offsetMin = Vector2.zero;
+            canvasRect.offsetMax = Vector2.zero;
 
-            RectTransform background = CreateRect("Background", root.transform,
-                new Vector2(0f, 0f), Vector2.one, Vector2.zero, Vector2.zero);
-            AddImage(background, Background);
+            RectTransform background = Fullscreen(root.transform, "Background", Bg);
 
-            RectTransform header = CreateRect("Header", background,
-                new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(24f, -112f), new Vector2(-24f, -20f));
-            AddImage(header, Panel);
-            Text title = CreateText(header, "WorkshopTitle", "workshop.screen.title",
-                40, TextAnchor.MiddleRight, TextColor);
-            Stretch(title.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(18f, 0f), new Vector2(-190f, 0f));
-            Button closeButton = CreateButton(header, "CloseButton", "workshop.screen.close", 24);
-            Anchor(closeButton.GetComponent<RectTransform>(), new Vector2(0f, 0.5f),
-                new Vector2(0f, 0.5f), new Vector2(18f, -27f), new Vector2(170f, 27f));
+            // --- Right column: component groups (JSON 0-6) ---
+            RectTransform categories = PanelAt(background, "CategoriesPanel", 0,
+                1510f, 43f, 367f, 995f);
+            Text title = TextAt(categories, "WorkshopTitle", 1, 25f, 24f, 317f, 48f,
+                "workshop.screen.title", HeadingSize, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
 
-            RectTransform body = CreateRect("Body", background,
-                Vector2.zero, Vector2.one, new Vector2(24f, 24f), new Vector2(-24f, -132f));
-            HorizontalLayoutGroup bodyLayout = body.gameObject.AddComponent<HorizontalLayoutGroup>();
-            bodyLayout.spacing = 16f;
-            bodyLayout.padding = new RectOffset(0, 0, 0, 0);
-            bodyLayout.childControlWidth = true;
-            bodyLayout.childControlHeight = true;
-            bodyLayout.childForceExpandWidth = false;
-            bodyLayout.childForceExpandHeight = true;
-
-            RectTransform categories = CreatePanel("Categories", body, 250f);
-            VerticalLayoutGroup categoryLayout = categories.gameObject.AddComponent<VerticalLayoutGroup>();
-            ConfigureVertical(categoryLayout, 12);
-            Text categoriesTitle = CreateText(categories, "CategoriesTitle", "workshop.screen.categories", 24,
-                TextAnchor.MiddleRight, TextColor, 62f);
-            Button[] categoryButtons = new Button[4];
             string[] categoryKeys =
             {
                 "workshop.screen.category.engine",
@@ -77,88 +74,97 @@ namespace HeavyHaulers.Editor
                 "workshop.screen.category.axle",
                 "workshop.screen.category.final_drive"
             };
+            float[] categoryY = { 92f, 188f, 284f, 379f };
+            Button[] categoryButtons = new Button[4];
             for (int i = 0; i < categoryButtons.Length; i++)
             {
-                categoryButtons[i] = CreateButton(categories, "Category_" + i, categoryKeys[i], 22);
-                categoryButtons[i].GetComponent<LayoutElement>().preferredHeight = 76f;
+                categoryButtons[i] = ButtonAt(categories, "Category_" + i, 2 + i,
+                    25f, categoryY[i], 317f, 78f, categoryKeys[i], BodySize, FontStyle.Normal,
+                    ButtonBg, Line, TextPrimary, TextAnchor.MiddleRight, out Image border, out Image fill);
+                WorkshopCategoryButtonStyle style = categoryButtons[i].gameObject
+                    .AddComponent<WorkshopCategoryButtonStyle>();
+                SetObject(style, "borderImage", border);
+                SetObject(style, "fillImage", fill);
+                SetObject(style, "label", categoryButtons[i].GetComponentInChildren<Text>());
             }
 
-            RectTransform centre = CreatePanel("PartSelection", body, 790f);
-            LayoutElement centreElement = centre.gameObject.AddComponent<LayoutElement>();
-            centreElement.flexibleWidth = 1f;
-            VerticalLayoutGroup centreLayout = centre.gameObject.AddComponent<VerticalLayoutGroup>();
-            ConfigureVertical(centreLayout, 12);
+            Button closeButton = ButtonAt(categories, "CloseButton", 6,
+                25f, 883f, 317f, 78f, "workshop.screen.close", BodySize, FontStyle.Normal,
+                ButtonBg, Line, TextPrimary, TextAnchor.MiddleRight, out _, out _);
+            CanvasGroup closeGroup = closeButton.gameObject.AddComponent<CanvasGroup>();
+            closeGroup.alpha = 0.4f; // .x class in the reference
 
-            RectTransform preview = CreatePanel("TruckPreview", centre, -1f);
-            preview.gameObject.AddComponent<LayoutElement>().preferredHeight = 350f;
-            VerticalLayoutGroup previewLayout = preview.gameObject.AddComponent<VerticalLayoutGroup>();
-            ConfigureVertical(previewLayout, 6);
-            CreateText(preview, "TruckName", "workshop.screen.truck_name", 30,
-                TextAnchor.MiddleCenter, TextColor, 58f);
-            Text previewNote = CreateText(preview, "TruckPreviewNote", "workshop.screen.preview_note",
-                19, TextAnchor.MiddleCenter, Muted, 42f);
-            Text factoryReference = CreateText(preview, "FactoryReference", "workshop.screen.factory_reference", 16,
-                TextAnchor.MiddleCenter, Muted, 34f);
-            CreateTruckSketch(preview);
+            // --- Centre column: truck preview (JSON 7-12) ---
+            RectTransform preview = PanelAt(background, "PreviewPanel", 7,
+                647f, 43f, 828f, 212f);
+            BuildTruckSketch(preview);
 
-            RectTransform listPanel = CreatePanel("PartsListPanel", centre, -1f);
-            LayoutElement listElement = listPanel.gameObject.AddComponent<LayoutElement>();
-            listElement.flexibleHeight = 1f;
-            VerticalLayoutGroup listLayout = listPanel.gameObject.AddComponent<VerticalLayoutGroup>();
-            ConfigureVertical(listLayout, 10);
-            Text partsListTitle = CreateText(listPanel, "PartsListTitle", "workshop.screen.options", 24,
-                TextAnchor.MiddleRight, TextColor, 54f);
-            RectTransform viewport = CreateRect("PartsViewport", listPanel,
-                Vector2.zero, Vector2.one, new Vector2(8f, 8f), new Vector2(-8f, -64f));
+            // --- Centre column: option list (JSON 13-19) ---
+            RectTransform listPanel = PanelAt(background, "PartsListPanel", 13,
+                647f, 278f, 828f, 759f);
+            Text listTitle = TextAt(listPanel, "PartsListTitle", 14, 25f, 25f, 778f, 48f,
+                "workshop.screen.category.engine", HeadingSize, FontStyle.Bold, TextPrimary,
+                TextAnchor.MiddleRight);
+
+            RectTransform viewport = RectAt(listPanel, "PartsViewport", 25f, 84f, 778f, 650f);
             viewport.gameObject.AddComponent<RectMask2D>();
-            viewport.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            ScrollRect scroll = listPanel.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            RectTransform content = CreateRect("PartsContent", viewport,
-                new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 0f), new Vector2(0f, 0f));
-            VerticalLayoutGroup contentLayout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            ConfigureVertical(contentLayout, 8);
+            RectTransform content = RectAt(viewport, "PartsContent", 0f, 0f, 778f, 0f);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;
+            content.anchoredPosition = Vector2.zero;
+            VerticalLayoutGroup listLayout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            listLayout.spacing = 9f;
+            listLayout.childControlWidth = true;
+            listLayout.childControlHeight = false;
+            listLayout.childForceExpandWidth = true;
+            listLayout.childForceExpandHeight = false;
             ContentSizeFitter fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            ScrollRect scroll = listPanel.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
             scroll.content = content;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
 
-            RectTransform comparison = CreatePanel("Comparison", body, 690f);
-            VerticalLayoutGroup comparisonLayout = comparison.gameObject.AddComponent<VerticalLayoutGroup>();
-            ConfigureVertical(comparisonLayout, 10);
-            Text comparisonTitle = CreateText(comparison, "ComparisonTitle", "workshop.screen.comparison", 28,
-                TextAnchor.MiddleRight, TextColor, 58f);
-            Text partTitle = CreateText(comparison, "PartTitle", "workshop.screen.select_part",
-                23, TextAnchor.MiddleRight, Amber, 56f);
-            Text partDetails = CreateText(comparison, "PartDetails", "workshop.screen.select_part_hint",
-                17, TextAnchor.UpperRight, TextColor, 150f);
-            RectTransform metricViewport = CreateRect("MetricViewport", comparison,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            metricViewport.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            VerticalLayoutGroup metricLayout = metricViewport.gameObject.AddComponent<VerticalLayoutGroup>();
-            ConfigureVertical(metricLayout, 8);
-            Text status = CreateText(comparison, "Status", "workshop.screen.not_in_workshop",
-                16, TextAnchor.MiddleRight, Muted, 62f);
-            RectTransform actions = CreateRect("Actions", comparison,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            actions.gameObject.AddComponent<LayoutElement>().preferredHeight = 76f;
-            HorizontalLayoutGroup actionLayout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-            actionLayout.spacing = 10f;
-            actionLayout.childControlWidth = true;
-            actionLayout.childControlHeight = true;
-            actionLayout.childForceExpandWidth = true;
-            actionLayout.childForceExpandHeight = true;
-            Button applyButton = CreateButton(actions, "ApplyButton", "workshop.screen.apply", 19);
-            Button removeButton = CreateButton(actions, "RemoveButton", "workshop.screen.remove", 19);
-            Button restoreButton = CreateButton(actions, "RestoreDefaultButton", "workshop.screen.restore_default", 19);
+            // --- Left column: comparison (JSON 20-32) ---
+            RectTransform comparison = PanelAt(background, "ComparisonPanel", 20,
+                43f, 43f, 569f, 995f);
+            Text comparisonTitle = TextAt(comparison, "ComparisonTitle", 21, 24f, 24f, 519f, 48f,
+                "workshop.screen.comparison", HeadingSize, FontStyle.Bold, TextPrimary,
+                TextAnchor.MiddleRight);
 
-            RectTransform templates = CreateRect("Templates", root.transform,
-                Vector2.zero, Vector2.zero, new Vector2(-5000f, -5000f), new Vector2(-4600f, -4600f));
-            Button partButtonPrefab = CreateButton(templates, "PartButtonTemplate", "Available", 18);
-            partButtonPrefab.GetComponent<LayoutElement>().preferredHeight = 72f;
-            TruckWorkshopMetricRowUI metricRowPrefab = CreateMetricRow(templates);
+            // JSON 22-29: four label/bar pairs, 73 px pitch (126, 199, 272, 345) inside 67..403.
+            RectTransform metrics = RectAt(comparison, "MetricsRoot", 24f, 83f, 519f, 277f);
+            metrics.gameObject.AddComponent<RectMask2D>();
+            VerticalLayoutGroup metricsLayout = metrics.gameObject.AddComponent<VerticalLayoutGroup>();
+            metricsLayout.spacing = 0f;
+            metricsLayout.childControlWidth = false;
+            metricsLayout.childControlHeight = false;
+            metricsLayout.childForceExpandWidth = false;
+            metricsLayout.childForceExpandHeight = false;
+            metricsLayout.childAlignment = TextAnchor.UpperLeft;
+            Text partDetails = TextAt(comparison, "PartDetails", 30, 24f, 375f, 519f, 28f,
+                "workshop.screen.select_part_hint", MutedSize, FontStyle.Normal, Muted,
+                TextAnchor.UpperRight);
+            partDetails.verticalOverflow = VerticalWrapMode.Overflow;
+
+            Text status = RectText(comparison, "StatusText", 24f, 700f, 519f, 60f, string.Empty,
+                TagSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
+
+            Button applyButton = ButtonAt(comparison, "ApplyButton", 31,
+                24f, 796f, 519f, 78f, "workshop.screen.apply", BodySize, FontStyle.Bold,
+                Amber, Amber, OnAmber, TextAnchor.MiddleRight, out _, out _);
+            Button restoreButton = ButtonAt(comparison, "RestoreDefaultButton", 32,
+                24f, 883f, 519f, 78f, "workshop.screen.restore_default", BodySize, FontStyle.Normal,
+                ButtonBg, Line, TextPrimary, TextAnchor.MiddleRight, out _, out _);
+
+            // --- Dynamic prefabs (kept outside the canvas) ---
+            RectTransform templates = RectAt(root.transform, "Templates", -6000f, -6000f, 10f, 10f);
+            Button partRowPrefab = BuildPartRowPrefab(templates);
+            TruckWorkshopMetricRowUI metricRowPrefab = BuildMetricRowPrefab(templates);
 
             TruckWorkshopComparisonPanel comparisonPanel =
                 comparison.gameObject.AddComponent<TruckWorkshopComparisonPanel>();
@@ -166,57 +172,61 @@ namespace HeavyHaulers.Editor
                 listPanel.gameObject.AddComponent<TruckWorkshopPartListUI>();
             WorkshopScreenController controller = root.AddComponent<WorkshopScreenController>();
 
-            SetObject(comparisonPanel, "rowsRoot", metricViewport);
+            SetObject(comparisonPanel, "rowsRoot", metrics);
             SetObject(comparisonPanel, "metricRowPrefab", metricRowPrefab);
-            SetObject(comparisonPanel, "partTitle", partTitle);
             SetObject(comparisonPanel, "partDetails", partDetails);
             SetObject(comparisonPanel, "statusText", status);
             SetObject(comparisonPanel, "installButton", applyButton);
-            SetObject(comparisonPanel, "removeButton", removeButton);
+            SetObject(comparisonPanel, "removeButton", null);
 
             SetObject(controller, "partList", partList);
             SetObject(controller, "comparisonPanel", comparisonPanel);
             SetObject(controller, "closeButton", closeButton);
             SetObject(controller, "restoreDefaultButton", restoreButton);
             SetObject(controller, "partRowsRoot", content);
-            SetObject(controller, "partButtonPrefab", partButtonPrefab);
+            SetObject(controller, "partButtonPrefab", partRowPrefab);
             SetObject(controller, "statusText", status);
+            SetObject(controller, "partsListTitle", listTitle);
             SetArray(controller, "categoryButtons", categoryButtons);
             SetArray(controller, "localizedTexts", new[]
             {
-                title, closeButton.GetComponentInChildren<Text>(), categoriesTitle,
-                categoryButtons[0].GetComponentInChildren<Text>(), categoryButtons[1].GetComponentInChildren<Text>(),
-                categoryButtons[2].GetComponentInChildren<Text>(), categoryButtons[3].GetComponentInChildren<Text>(),
-                preview.GetComponentInChildren<Text>(), previewNote, factoryReference, partsListTitle,
-                comparisonTitle, partTitle, partDetails, applyButton.GetComponentInChildren<Text>(),
-                removeButton.GetComponentInChildren<Text>(), restoreButton.GetComponentInChildren<Text>()
+                title, closeButton.GetComponentInChildren<Text>(),
+                categoryButtons[0].GetComponentInChildren<Text>(),
+                categoryButtons[1].GetComponentInChildren<Text>(),
+                categoryButtons[2].GetComponentInChildren<Text>(),
+                categoryButtons[3].GetComponentInChildren<Text>(),
+                comparisonTitle, applyButton.GetComponentInChildren<Text>(),
+                restoreButton.GetComponentInChildren<Text>()
             });
             SetStringArray(controller, "localizationKeys", new[]
             {
-                "workshop.screen.title", "workshop.screen.close", "workshop.screen.categories",
+                "workshop.screen.title", "workshop.screen.close",
                 categoryKeys[0], categoryKeys[1], categoryKeys[2], categoryKeys[3],
-                "workshop.screen.truck_name", "workshop.screen.preview_note",
-                "workshop.screen.factory_reference", "workshop.screen.options",
-                "workshop.screen.comparison", "workshop.screen.select_part",
-                "workshop.screen.select_part_hint", "workshop.screen.apply", "workshop.screen.remove",
+                "workshop.screen.comparison", "workshop.screen.apply",
                 "workshop.screen.restore_default"
             });
 
             SetObject(partList, "contentRoot", content);
-            SetObject(partList, "partButtonPrefab", partButtonPrefab);
+            SetObject(partList, "partButtonPrefab", partRowPrefab);
             SetObject(partList, "comparisonPanel", comparisonPanel);
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            string listTitleName = listTitle.name;
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            foreach (WorkshopScreenController existing in Object.FindObjectsByType<WorkshopScreenController>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (existing != null && existing.gameObject.name == "WorkshopScreen")
+                    Undo.DestroyObjectImmediate(existing.gameObject);
+            }
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Workshop Screen");
 
-            // The workshop UI must never cover gameplay when the scene starts.
-            // Only the physical workshop trigger is allowed to open it.
+            // The screen must never cover gameplay on its own; the physical workshop trigger opens it.
             instance.SetActive(false);
 
             TruckWorkshopZone zone = Object.FindAnyObjectByType<TruckWorkshopZone>();
@@ -230,8 +240,8 @@ namespace HeavyHaulers.Editor
             else
             {
                 Debug.LogWarning(
-                    "[Heavy Haulers] Screen 4 was generated inactive because this scene has no TruckWorkshopZone. " +
-                    "Add/assign a physical workshop trigger before testing installation.", instance);
+                    "[Heavy Haulers] Screen 4 was generated inactive because this scene has no " +
+                    "TruckWorkshopZone. Add a physical workshop trigger before testing.", instance);
             }
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
@@ -240,221 +250,316 @@ namespace HeavyHaulers.Editor
                     typeof(EventSystem), typeof(StandaloneInputModule));
                 Undo.RegisterCreatedObjectUndo(eventSystem, "Create UI Event System");
             }
+
             Selection.activeGameObject = instance;
-            Debug.Log("[Heavy Haulers] Screen 4 workshop prefab generated and added to the open scene at " + PrefabPath);
+            Debug.Log("[Heavy Haulers] Reference screen 04 generated at " + PrefabPath +
+                " (" + listTitleName + ").", instance);
         }
 
-        private static void CreateTruckSketch(Transform parent)
-        {
-            RectTransform sketch = CreateRect("DAF1600F218Sketch", parent,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            sketch.gameObject.AddComponent<LayoutElement>().preferredHeight = 130f;
+        // ---------- reference geometry ----------
 
-            Color truckColor = new Color(0.78f, 0.70f, 0.55f, 1f);
-            Color dark = new Color(0.10f, 0.10f, 0.09f, 1f);
-            CreateShape(sketch, "Chassis", new Vector2(0.53f, 0.36f), new Vector2(660f, 10f), dark);
-            CreateShape(sketch, "DumpBody", new Vector2(0.65f, 0.61f), new Vector2(420f, 46f), truckColor);
-            CreateShape(sketch, "Cab", new Vector2(0.24f, 0.59f), new Vector2(150f, 66f), truckColor);
-            CreateShape(sketch, "CabRoof", new Vector2(0.22f, 0.84f), new Vector2(88f, 20f), truckColor);
-            CreateShape(sketch, "FrontBumper", new Vector2(0.13f, 0.34f), new Vector2(42f, 12f), dark);
-            CreateOverlayText(sketch, "FrontWheel", "●", new Vector2(0.20f, 0.16f), new Vector2(54f, 54f), 54, dark);
-            CreateOverlayText(sketch, "RearWheelA", "●", new Vector2(0.64f, 0.16f), new Vector2(54f, 54f), 54, dark);
-            CreateOverlayText(sketch, "RearWheelB", "●", new Vector2(0.78f, 0.16f), new Vector2(54f, 54f), 54, dark);
-            CreatePin(sketch, "EnginePin", "1", new Vector2(0.24f, 0.76f));
-            CreatePin(sketch, "GearboxPin", "2", new Vector2(0.42f, 0.43f));
-            CreatePin(sketch, "AxlePin", "3", new Vector2(0.68f, 0.43f));
-            CreatePin(sketch, "FinalDrivePin", "4", new Vector2(0.82f, 0.72f));
+        private static void BuildTruckSketch(RectTransform preview)
+        {
+            RectTransform sketch = RectAt(preview, "TruckSketch", 43f, 30f, 742f, 150f);
+            sketch.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 8);
+            sketch.gameObject.AddComponent<RectMask2D>();
+            sketch.GetComponent<RectTransform>().sizeDelta = new Vector2(742f, 150f);
+
+            // SVG symbol 300x110 rendered into the 742x150 box (preserveAspectRatio meet on width).
+            const float scale = 742f / 300f;
+            const float offsetY = (150f - 110f * scale) * 0.5f;
+            CreateShape(sketch, "Cab", 8f, 20f, 72f, 50f, scale, offsetY);
+            CreateShape(sketch, "Body", 86f, 26f, 186f, 38f, scale, offsetY);
+            CreateShape(sketch, "Chassis", 8f, 64f, 266f, 8f, scale, offsetY);
+            CreateWheel(sketch, "FrontWheel", 48f, 86f, 20f, scale, offsetY);
+            CreateWheel(sketch, "RearWheelA", 214f, 86f, 20f, scale, offsetY);
+            CreateWheel(sketch, "RearWheelB", 240f, 86f, 20f, scale, offsetY);
+
+            CreatePin(preview, "EnginePin", 9, 141f, 116f, "1");
+            CreatePin(preview, "GearboxPin", 10, 290f, 151f, "2");
+            CreatePin(preview, "AxlePin", 11, 653f, 164f, "3");
+            CreatePin(preview, "FinalDrivePin", 12, 546f, 126f, "4");
         }
 
-        private static void CreateShape(Transform parent, string name, Vector2 anchor,
-            Vector2 size, Color color)
+        private static void CreateShape(Transform parent, string name, float x, float y,
+            float w, float h, float scale, float offsetY)
         {
-            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
-            rect.sizeDelta = size;
-            Image image = AddImage(rect, color);
-            image.raycastTarget = false;
+            RectTransform rect = RectAt(parent, name, x * scale, y * scale + offsetY, w * scale, h * scale);
+            AddImage(rect, Truck, UiSpriteFactory.Button, Image.Type.Sliced);
         }
 
-        private static void CreateOverlayText(Transform parent, string name, string value,
-            Vector2 anchor, Vector2 size, int fontSize, Color color)
+        private static void CreateWheel(Transform parent, string name, float cx, float cy, float r,
+            float scale, float offsetY)
         {
-            RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
-            rect.sizeDelta = size;
-            Text text = rect.gameObject.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = fontSize;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = color;
-            text.text = value;
-            text.raycastTarget = false;
+            RectTransform rect = RectAt(parent, name, (cx - r) * scale, (cy - r) * scale + offsetY,
+                r * 2f * scale, r * 2f * scale);
+            AddImage(rect, Truck, UiSpriteFactory.Circle, Image.Type.Simple);
         }
 
-        private static void CreatePin(Transform parent, string name, string number, Vector2 anchor)
+        private static void CreatePin(Transform parent, string name, int index, float x, float y, string label)
         {
-            RectTransform pin = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
-            pin.sizeDelta = new Vector2(38f, 38f);
-            Image image = AddImage(pin, Amber);
-            image.type = Image.Type.Sliced;
-            image.raycastTarget = false;
-            CreateOverlayText(pin, "Number", number, new Vector2(0.5f, 0.5f),
-                new Vector2(38f, 38f), 18, new Color(0.15f, 0.12f, 0.08f, 1f));
+            RectTransform pin = RectAt(parent, name, x, y, 43f, 43f);
+            pin.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, index);
+            AddImage(pin, Amber, UiSpriteFactory.Circle, Image.Type.Simple);
+            Text text = RectText(pin, "PinLabel", 0f, 0f, 43f, 43f, label, PinSize,
+                FontStyle.Bold, OnAmber, TextAnchor.MiddleCenter);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
-        private static TruckWorkshopMetricRowUI CreateMetricRow(Transform parent)
+        private static Button BuildPartRowPrefab(Transform templates)
         {
-            RectTransform row = CreateRect("MetricRowTemplate", parent,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 8f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = true;
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
-            Text label = CreateText(row, "MetricLabel", "Engine", 15, TextAnchor.MiddleRight, TextColor);
-            Text beforeAfter = CreateText(row, "BeforeAfter", "— → —", 15, TextAnchor.MiddleCenter, TextColor);
-            Text delta = CreateText(row, "Delta", "—", 15, TextAnchor.MiddleCenter, Amber);
-            Text interpretation = CreateText(row, "Interpretation", "", 13, TextAnchor.MiddleRight, Muted);
-            GameObject barObject = new GameObject("DeltaBar", typeof(RectTransform), typeof(Image));
-            barObject.transform.SetParent(row, false);
-            Image bar = barObject.GetComponent<Image>();
-            bar.type = Image.Type.Filled;
-            bar.fillMethod = Image.FillMethod.Horizontal;
-            TruckWorkshopMetricRowUI metric = row.gameObject.AddComponent<TruckWorkshopMetricRowUI>();
-            SetObject(metric, "metricLabel", label);
-            SetObject(metric, "beforeAfterLabel", beforeAfter);
-            SetObject(metric, "deltaLabel", delta);
-            SetObject(metric, "interpretationText", interpretation);
-            SetObject(metric, "deltaBar", bar);
-            return metric;
-        }
+            RectTransform row = RectAt(templates, "PartRowTemplate", 0f, 0f, 778f, 112f);
+            Image border = AddImage(row, Line, UiSpriteFactory.Button, Image.Type.Sliced);
+            border.raycastTarget = false;
 
-        private static RectTransform CreatePanel(string name, Transform parent, float preferredWidth)
-        {
-            RectTransform rect = CreateRect(name, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            AddImage(rect, Panel);
-            if (preferredWidth > 0f)
-                rect.gameObject.AddComponent<LayoutElement>().preferredWidth = preferredWidth;
-            return rect;
-        }
+            RectTransform fillRect = Fullscreen(row, "Fill", ButtonBg, UiSpriteFactory.Button);
+            Image fill = fillRect.GetComponent<Image>();
+            fillRect.offsetMin = new Vector2(1f, 1f);
+            fillRect.offsetMax = new Vector2(-1f, -1f);
 
-        private static Button CreateButton(Transform parent, string name, string key, int fontSize)
-        {
-            RectTransform rect = CreateRect(name, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            Image image = AddImage(rect, new Color(0.22f, 0.20f, 0.17f, 1f));
-            image.raycastTarget = true;
-            rect.gameObject.AddComponent<LayoutElement>();
-            Button button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            ColorBlock colors = button.colors;
-            colors.normalColor = new Color(0.22f, 0.20f, 0.17f, 1f);
-            colors.highlightedColor = new Color(0.31f, 0.28f, 0.22f, 1f);
-            colors.selectedColor = Amber;
-            colors.pressedColor = Amber;
-            button.colors = colors;
-            CreateText(rect, "Label", key, fontSize, TextAnchor.MiddleCenter, TextColor);
+            Text nameText = RectText(row, "Name", 26f, 18f, 540f, 40f, string.Empty,
+                BodySize, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
+            Text detailText = RectText(row, "Detail", 28f, 59f, 722f, 34f, string.Empty,
+                MutedSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
+            detailText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            detailText.verticalOverflow = VerticalWrapMode.Truncate;
+
+            RectTransform tag = RectAt(row, "InstalledTag", 575f, 26f, 77f, 32f);
+            Image tagBorder = AddImage(tag, Amber, UiSpriteFactory.Bar, Image.Type.Sliced);
+            tagBorder.raycastTarget = false;
+            RectTransform tagFill = Fullscreen(tag, "Fill", new Color(0f, 0f, 0f, 0f));
+            tagFill.offsetMin = new Vector2(1f, 1f);
+            tagFill.offsetMax = new Vector2(-1f, -1f);
+            tagFill.GetComponent<Image>().raycastTarget = false;
+            Text tagText = RectText(tag, "Label", 0f, 0f, 77f, 32f, string.Empty,
+                TagSize, FontStyle.Normal, Amber, TextAnchor.MiddleCenter);
+            PlayerTextLocalization.Set(tagText, "workshop.screen.installed");
+            tag.gameObject.SetActive(false);
+
+            Button button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = fill;
+            WorkshopPartRowStyle style = row.gameObject.AddComponent<WorkshopPartRowStyle>();
+            SetObject(style, "borderImage", border);
+            SetObject(style, "fillImage", fill);
+            SetObject(style, "nameText", nameText);
+            SetObject(style, "detailText", detailText);
+            SetObject(style, "installedTag", tag.gameObject);
+            SetObject(style, "installedTagText", tagText);
             return button;
         }
 
-        private static Text CreateText(Transform parent, string name, string initialText,
-            int size, TextAnchor alignment, Color color, float preferredHeight = -1f)
+        private static TruckWorkshopMetricRowUI BuildMetricRowPrefab(Transform templates)
         {
-            RectTransform rect = CreateRect(name, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            Text text = rect.gameObject.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = size;
-            text.alignment = alignment;
-            text.color = color;
-            text.text = initialText;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.supportRichText = false;
-            if (preferredHeight > 0f)
-                rect.gameObject.AddComponent<LayoutElement>().preferredHeight = preferredHeight;
-            return text;
+            // JSON pitch: label at 0..34, bar at 40..58, next row 73 px lower.
+            RectTransform row = RectAt(templates, "MetricRowTemplate", 0f, 0f, 519f, 73f);
+            Text label = RectText(row, "MetricLabel", 0f, 0f, 519f, 34f, string.Empty,
+                MutedSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            RectTransform bar = RectAt(row, "MetricBar", 0f, 40f, 519f, 18f);
+            AddImage(bar, BarBg, UiSpriteFactory.Bar, Image.Type.Sliced);
+            RectTransform fillRect = RectAt(bar, "Fill", 0f, 0f, 519f, 18f);
+            Image fill = AddImage(fillRect, Amber, UiSpriteFactory.Bar, Image.Type.Filled);
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Right; // RTL bar grows from the right
+            fill.fillAmount = 0f;
+
+            TruckWorkshopMetricRowUI metric = row.gameObject.AddComponent<TruckWorkshopMetricRowUI>();
+            SetObject(metric, "metricLabel", label);
+            SetObject(metric, "deltaBar", fill);
+            // Exact reference palette instead of the older prototype colours.
+            SetColor(metric, "beneficialColor", Hex("8ab870"));
+            SetColor(metric, "adverseColor", Hex("d9573f"));
+            SetColor(metric, "neutralColor", Amber);
+            return metric;
         }
 
-        private static RectTransform CreateRect(string name, Transform parent,
-            Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        // ---------- primitives ----------
+
+        private static RectTransform Fullscreen(Transform parent, string name, Color color,
+            Sprite sprite = null)
         {
-            GameObject go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            RectTransform rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = offsetMin;
-            rect.offsetMax = offsetMax;
+            RectTransform rect = RectAt(parent, name, 0f, 0f, 1920f, 1080f);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            AddImage(rect, color, sprite);
             return rect;
         }
 
-        private static Image AddImage(RectTransform rect, Color color)
+        private static RectTransform PanelAt(Transform parent, string name, int index,
+            float x, float y, float w, float h)
         {
-            Image image = rect.gameObject.AddComponent<Image>();
+            RectTransform outer = RectAt(parent, name, x, y, w, h);
+            outer.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, index);
+            Image border = AddImage(outer, Line, UiSpriteFactory.Panel, Image.Type.Sliced);
+            border.raycastTarget = false;
+
+            RectTransform fillRect = RectAt(outer, "Fill", 1f, 1f, w - 2f, h - 2f);
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = new Vector2(1f, 1f);
+            fillRect.offsetMax = new Vector2(-1f, -1f);
+            Image fill = AddImage(fillRect, Panel, UiSpriteFactory.Panel, Image.Type.Sliced);
+            fill.raycastTarget = false;
+            return outer;
+        }
+
+        private static Button ButtonAt(Transform parent, string name, int index,
+            float x, float y, float w, float h, string key, int fontSize, FontStyle style,
+            Color fillColor, Color borderColor, Color textColor, TextAnchor anchor,
+            out Image borderImage, out Image fillImage)
+        {
+            RectTransform outer = RectAt(parent, name, x, y, w, h);
+            outer.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, index);
+            borderImage = AddImage(outer, borderColor, UiSpriteFactory.Button, Image.Type.Sliced);
+            borderImage.raycastTarget = false;
+
+            RectTransform fillRect = RectAt(outer, "Fill", 1f, 1f, w - 2f, h - 2f);
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = new Vector2(1f, 1f);
+            fillRect.offsetMax = new Vector2(-1f, -1f);
+            fillImage = AddImage(fillRect, fillColor, UiSpriteFactory.Button, Image.Type.Sliced);
+
+            Text label = RectText(outer, "Label", 27f, 0f, w - 54f, h, string.Empty,
+                fontSize, style, textColor, anchor);
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            PlayerTextLocalization.Set(label, key);
+
+            Button button = outer.gameObject.AddComponent<Button>();
+            button.targetGraphic = fillImage;
+            return button;
+        }
+
+        private static Text TextAt(Transform parent, string name, int index,
+            float x, float y, float w, float h, string key, int fontSize, FontStyle style,
+            Color color, TextAnchor anchor)
+        {
+            RectTransform rect = RectAt(parent, name, x, y, w, h);
+            rect.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, index);
+            Text text = AddText(rect, fontSize, style, color, anchor);
+            PlayerTextLocalization.Set(text, key);
+            return text;
+        }
+
+        private static Text RectText(Transform parent, string name, float x, float y, float w, float h,
+            string value, int fontSize, FontStyle style, Color color, TextAnchor anchor)
+        {
+            RectTransform rect = RectAt(parent, name, x, y, w, h);
+            Text text = AddText(rect, fontSize, style, color, anchor);
+            text.text = value;
+            return text;
+        }
+
+        private static RectTransform RectAt(Transform parent, string name,
+            float x, float y, float w, float h)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)go.transform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(x, -y);
+            rect.sizeDelta = new Vector2(w, h);
+            return rect;
+        }
+
+        private static Image AddImage(RectTransform rect, Color color, Sprite sprite = null,
+            Image.Type type = Image.Type.Simple)
+        {
+            Image image = rect.gameObject.GetComponent<Image>();
+            if (image == null)
+                image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.type = sprite != null ? type : Image.Type.Simple;
             image.color = color;
             return image;
         }
 
-        private static void ConfigureVertical(VerticalLayoutGroup layout, int spacing)
+        private static Text AddText(RectTransform rect, int fontSize, FontStyle style,
+            Color color, TextAnchor anchor)
         {
-            layout.spacing = spacing;
-            layout.padding = new RectOffset(14, 14, 14, 14);
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
+            Text text = rect.gameObject.GetComponent<Text>();
+            if (text == null)
+                text = rect.gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.fontStyle = style;
+            text.color = color;
+            text.alignment = anchor;
+            text.supportRichText = false;
+            text.raycastTarget = false;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.lineSpacing = 1f;
+            return text;
         }
 
-        private static void Stretch(RectTransform rect, Vector2 min, Vector2 max,
-            Vector2 offsetMin, Vector2 offsetMax)
+        private static Color Hex(string value)
         {
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = offsetMin;
-            rect.offsetMax = offsetMax;
-        }
-
-        private static void Anchor(RectTransform rect, Vector2 min, Vector2 max,
-            Vector2 offsetMin, Vector2 offsetMax)
-        {
-            Stretch(rect, min, max, offsetMin, offsetMax);
-        }
-
-        private static void SetObject(Object target, string propertyName, Object value)
-        {
-            SerializedObject serialized = new SerializedObject(target);
-            serialized.FindProperty(propertyName).objectReferenceValue = value;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void SetArray<T>(Object target, string propertyName, T[] values) where T : Object
-        {
-            SerializedObject serialized = new SerializedObject(target);
-            SerializedProperty property = serialized.FindProperty(propertyName);
-            property.arraySize = values.Length;
-            for (int i = 0; i < values.Length; i++)
-                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void SetStringArray(Object target, string propertyName, string[] values)
-        {
-            SerializedObject serialized = new SerializedObject(target);
-            SerializedProperty property = serialized.FindProperty(propertyName);
-            property.arraySize = values.Length;
-            for (int i = 0; i < values.Length; i++)
-                property.GetArrayElementAtIndex(i).stringValue = values[i];
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            ColorUtility.TryParseHtmlString("#" + value, out Color color);
+            return color;
         }
 
         private static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path))
                 return;
-            string parent = System.IO.Path.GetDirectoryName(path).Replace("\\", "/");
-            string folder = System.IO.Path.GetFileName(path);
-            if (!AssetDatabase.IsValidFolder(parent))
-                EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, folder);
+            int split = path.LastIndexOf('/');
+            string parent = path.Substring(0, split);
+            string leaf = path.Substring(split + 1);
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, leaf);
+        }
+
+        private static void SetObject(Object target, string field, Object value)
+        {
+            SerializedObject data = new SerializedObject(target);
+            SerializedProperty property = data.FindProperty(field);
+            if (property == null)
+                throw new System.InvalidOperationException("Missing serialized field " + field +
+                    " on " + target.GetType().Name);
+            property.objectReferenceValue = value;
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetArray(Object target, string field, Object[] values)
+        {
+            SerializedObject data = new SerializedObject(target);
+            SerializedProperty property = data.FindProperty(field);
+            if (property == null)
+                throw new System.InvalidOperationException("Missing serialized field " + field +
+                    " on " + target.GetType().Name);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetStringArray(Object target, string field, string[] values)
+        {
+            SerializedObject data = new SerializedObject(target);
+            SerializedProperty property = data.FindProperty(field);
+            if (property == null)
+                throw new System.InvalidOperationException("Missing serialized field " + field +
+                    " on " + target.GetType().Name);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).stringValue = values[i];
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetColor(Object target, string field, Color value)
+        {
+            SerializedObject data = new SerializedObject(target);
+            SerializedProperty property = data.FindProperty(field);
+            if (property == null)
+                throw new System.InvalidOperationException("Missing serialized field " + field +
+                    " on " + target.GetType().Name);
+            property.colorValue = value;
+            data.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

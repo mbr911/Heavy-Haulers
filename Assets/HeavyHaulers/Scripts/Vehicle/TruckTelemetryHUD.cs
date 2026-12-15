@@ -120,11 +120,11 @@ namespace HeavyHaulers.Vehicle
 
             var warningParts = new System.Collections.Generic.List<string>();
             if (vehicle.EngineOverheatWarning)
-                warningParts.Add(PlayerTextLocalization.Resolve("HUD warning engine overheat"));
+                warningParts.Add(PlayerTextLocalization.Display("HUD warning engine overheat"));
             if (vehicle.LowAirPressureWarning)
-                warningParts.Add(PlayerTextLocalization.Resolve("HUD warning low air pressure"));
+                warningParts.Add(PlayerTextLocalization.Display("HUD warning low air pressure"));
             if (!vehicle.HasFuel)
-                warningParts.Add(PlayerTextLocalization.Resolve("HUD warning out of fuel"));
+                warningParts.Add(PlayerTextLocalization.Display("HUD warning out of fuel"));
             if (warningParts.Count == 0)
                 SetLocalized(warningsText, string.Empty);
             else

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using HeavyHaulers.UI;
 
 namespace HeavyHaulers.Vehicle
 {
@@ -19,6 +20,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Transform partRowsRoot;
         [SerializeField] private Button partButtonPrefab;
         [SerializeField] private Text statusText;
+        [SerializeField] private Text partsListTitle;
         [SerializeField] private Text[] localizedTexts;
         [SerializeField] private string[] localizationKeys;
 
@@ -33,10 +35,19 @@ namespace HeavyHaulers.Vehicle
             "final-drive-ratio"
         };
 
+        private static readonly string[] CategoryTitleKeys =
+        {
+            "workshop.screen.category.engine",
+            "workshop.screen.category.gearbox",
+            "workshop.screen.category.axle",
+            "workshop.screen.category.final_drive"
+        };
+
         private TruckWorkshopSystem workshop;
 
         private void OnEnable()
         {
+            UiFontLibrary.Apply(transform);
             PlayerTextLocalization.LanguageChanged += RefreshLocalizedText;
             RefreshLocalizedText();
             if (closeButton != null)
@@ -52,7 +63,7 @@ namespace HeavyHaulers.Vehicle
                     categoryButtons[i].onClick.AddListener(categoryHandlers[i]);
             }
             BindWorkshop();
-            SelectCategory(0);
+            SelectInitialCategory();
             RefreshStatus();
             RefreshRestoreButton();
         }
@@ -104,12 +115,27 @@ namespace HeavyHaulers.Vehicle
                     partRowsRoot, partButtonPrefab);
         }
 
+        private void SelectInitialCategory()
+        {
+            for (int i = 0; i < CategorySlots.Length; i++)
+            {
+                if (partList != null && partList.HasPartsForSlot(CategorySlots[i]))
+                {
+                    SelectCategory(i);
+                    return;
+                }
+            }
+            SelectCategory(0);
+        }
+
         private void SelectCategory(int index)
         {
             if (index < 0 || index >= CategorySlots.Length)
                 return;
 
             selectedCategoryIndex = index;
+            if (partsListTitle != null)
+                PlayerTextLocalization.Set(partsListTitle, CategoryTitleKeys[index]);
             if (partList != null)
                 partList.SetCategorySlotFilter(CategorySlots[index]);
 
@@ -117,6 +143,13 @@ namespace HeavyHaulers.Vehicle
             {
                 if (categoryButtons[i] == null)
                     continue;
+                WorkshopCategoryButtonStyle style =
+                    categoryButtons[i].GetComponent<WorkshopCategoryButtonStyle>();
+                if (style != null)
+                {
+                    style.SetSelected(i == index);
+                    continue;
+                }
                 Image image = categoryButtons[i].GetComponent<Image>();
                 if (image != null)
                     image.color = i == index
@@ -200,6 +233,9 @@ namespace HeavyHaulers.Vehicle
                     if (localizedTexts[i] != null)
                         PlayerTextLocalization.Set(localizedTexts[i], localizationKeys[i]);
             }
+            if (partsListTitle != null && selectedCategoryIndex >= 0 &&
+                selectedCategoryIndex < CategoryTitleKeys.Length)
+                PlayerTextLocalization.Set(partsListTitle, CategoryTitleKeys[selectedCategoryIndex]);
             RefreshStatus();
         }
 

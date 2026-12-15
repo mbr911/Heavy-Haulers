@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heavy Haulers — UI Design Book</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f1c19;--pn:rgba(40,35,30,.88);--ln:#5b5144;--tx:#f2ebdc;--mu:#aa9e88;--am:#f0a82e;--ok:#8ab870;--bd:#d9573f}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 Cairo,"Segoe UI",Tahoma,sans-serif;padding:10px;max-width:1000px;margin:auto}
+html[lang=ar] en,html[lang=en] ar{display:none}
+nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:9}
+nav button{background:#38332c;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:4px 10px;font:inherit;font-size:13px}
+nav button.on{background:var(--am);color:#2b1c04;border-color:var(--am)}
+.w{container-type:inline-size;margin:8px 0}
+.f{position:relative;aspect-ratio:16/9;font-size:1.55cqw;line-height:1.35;overflow:hidden;border:1px solid var(--ln);border-radius:6px;background:linear-gradient(#46525c,#c59a66 56%,#7d6445 56%,#3d3226);display:flex;gap:1.2em;padding:1.4em}
+.p{background:var(--pn);border:1px solid var(--ln);border-radius:.5em;padding:.8em;backdrop-filter:blur(4px)}
+.b{display:block;width:100%;padding:.6em .9em;margin:.3em 0;background:#38332c;border:1px solid var(--ln);border-radius:.4em;color:var(--tx);font:inherit;text-align:start}
+.b.a{background:var(--am);border-color:var(--am);color:#2b1c04;font-weight:800}
+.b.x{opacity:.4}
+.b.d{border-color:var(--bd);color:#f3b3a6}
+.h{font-weight:800;font-size:1.2em;margin-bottom:.3em}
+.m{color:var(--mu);font-size:.85em}
+.bar{height:.6em;background:#3a352e;border-radius:.3em;overflow:hidden;margin:.2em 0 .5em}
+.bar i{display:block;height:100%;background:var(--am)}
+.bar.o i{background:var(--ok)}
+.col{display:flex;flex-direction:column}
+.g{display:grid;gap:.8em}
+.sp{flex:1;min-width:0}
+.tag{display:inline-block;border:1px solid var(--am);color:var(--am);border-radius:.3em;padding:0 .4em;font-size:.75em}
+.tk{width:100%;display:block}
+.row{display:flex;justify-content:space-between;gap:.5em}
+.sel{border-color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}
+.pin{position:absolute;width:1.6em;height:1.6em;border-radius:50%;background:var(--am);color:#2b1c04;font-weight:800;text-align:center;line-height:1.6em;font-size:.9em}
+.s{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--mu);direction:ltr;text-align:left;padding:4px 2px 12px}
+.abs{position:absolute}
+.arc{position:absolute;width:10em;height:10em;border-radius:50%;background:conic-gradient(from 230deg,#fff 0 70deg,rgba(255,255,255,.22) 70deg 260deg,transparent 260deg);-webkit-mask:radial-gradient(circle,transparent 67%,#000 69%);mask:radial-gradient(circle,transparent 67%,#000 69%)}
+.c{display:inline-block;min-width:1.8em;text-align:center;border:1px solid var(--ln);background:var(--pn);border-radius:.3em;padding:.1em .3em}
+.c.on{background:var(--am);color:#2b1c04;font-weight:800}
+.pd{position:absolute;bottom:1.4em;border-radius:.6em;border:1px solid rgba(255,255,255,.35);background:rgba(25,22,19,.3);text-align:center;padding-top:.5em;font-size:.75em;color:rgba(255,255,255,.75)}
+.t{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);font-weight:600}
+.bl{display:inline-block;width:6em;height:.3em;background:rgba(255,255,255,.3);border-radius:.2em;vertical-align:middle;overflow:hidden}
+.bl i{display:block;height:100%;background:#fff}
+.mm{position:absolute;right:1.2em;top:1.2em;width:12em;height:12em;-webkit-mask:radial-gradient(circle,#000 48%,transparent 70%);mask:radial-gradient(circle,#000 48%,transparent 70%)}
+.cx{position:absolute;border-radius:2em;border:1px solid rgba(255,255,255,.55);background:rgba(25,22,19,.45);color:#fff;font:inherit;font-size:.8em;padding:.5em 1.1em}
+.cx.a{background:var(--am);border-color:var(--am);color:#2b1c04;font-weight:800}
+#ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+#ctl button{background:#38332c;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:3px 9px;font:inherit}
+#ctl button.on{background:var(--am);color:#2b1c04}
+nav .pv{opacity:.7;border-style:dashed}
+.gl{background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);border:1px solid rgba(255,255,255,.32);box-shadow:0 .5em 1.4em rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.cx.gl{background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.07))}
+.sw{width:9.4em;height:9.4em;border-radius:50%;border:.55em solid rgba(255,255,255,.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 .5em 1.4em rgba(0,0,0,.3);background:radial-gradient(circle,rgba(255,255,255,.5) 0 12%,rgba(255,255,255,.12) 13% 17%,transparent 18%),linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.22)) center/100% 7% no-repeat,linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.22)) 50% 100%/7% 50% no-repeat}
+.sw i{position:absolute;left:calc(50% - .15em);top:-.5em;width:.3em;height:.9em;background:var(--am);border-radius:.2em}
+.stk{position:absolute;right:1.2em;bottom:1.4em;width:5.6em;display:flex;flex-direction:column;gap:.5em}
+.thr,.clu,.brk{border-radius:1em;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);touch-action:none;user-select:none}
+.thr{height:8.5em;border-color:rgba(240,168,46,.75)}
+.clu{height:2.6em;transition:height .2s ease;overflow:hidden}
+.stk.on .clu{height:6.5em;background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.14))}
+.brk{position:absolute;right:7.6em;bottom:1.4em;width:6.2em;height:5.8em}
+.knob{position:absolute;left:12em;bottom:2em;width:5.6em;height:5.6em;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.5em;font-weight:800;line-height:1;touch-action:none;user-select:none;color:#fff;font-size:1em}
+.knob span{font-size:1.9em}.knob small{font-size:.5em;font-weight:600;opacity:.7;letter-spacing:.12em}
+.gate{position:absolute;left:11.4em;bottom:11em;width:14em;height:14em;border-radius:1.2em;opacity:0;visibility:hidden;transform:translateY(.8em) scale(.9);transform-origin:20% 100%;transition:opacity .18s,transform .2s,visibility .18s;pointer-events:none}
+.gate.on{opacity:1;visibility:visible;transform:none}
+.gate svg{width:100%;height:100%}
+.gate circle{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.6);stroke-width:1.5}
+.gate text{fill:#fff;font:700 9px Cairo,sans-serif;text-anchor:middle}
+.gate [data-g].on circle{fill:#f0a82e;stroke:#f0a82e}.gate [data-g].on text{fill:#2b1c04}
+.gate.at #gM,.gate:not(.at) #gA{display:none}
+.dot{position:absolute;width:1.4em;height:1.4em;margin:-.7em;border-radius:50%;background:#fff;box-shadow:0 0 .9em 2px rgba(255,255,255,.7),0 0 0 .3em rgba(240,168,46,.55)}
+.dot.sn{transition:left .15s,top .15s}
+.gh{position:absolute;left:0;right:0;bottom:.4em;text-align:center;font-size:.8em;color:#ff8a70;opacity:0;transition:opacity .15s}.gh.w{opacity:1}
+.gk{position:absolute;left:.8em;top:.5em;font-size:.65em;color:rgba(255,255,255,.75);font-weight:700}
+.dial{position:absolute;left:50%;bottom:.5em;width:21em;height:21em;transform:translateX(-50%)}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dial .k{position:absolute;left:0;right:0;text-align:center}
+.dc{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:.5em}
+.dc .cx{position:static;font-size:.62em;padding:.3em .8em;white-space:nowrap}
+.lp{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:.4em;padding:0 .5em;font-size:.7em;font-weight:700;color:#fff;margin:0 .15em}.lp.bad{color:#ff8a70;border-color:#ff8a70}
+.mf{fill:none;stroke-width:4;stroke-linecap:round;transform-origin:center;transform-box:fill-box}
+.ped{--p:0;position:relative;overflow:hidden;transform-origin:50% 100%;transform:perspective(26em) rotateX(calc(var(--p)*24deg));filter:brightness(calc(1 - var(--p)*.22));transition:transform .06s}
+.ped .fl{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*100%);background:linear-gradient(0deg,rgba(240,168,46,.9),rgba(240,168,46,.3))}
+.ped small{position:relative}
+.nv{top:4.5em;left:50%;transform:translateX(-50%);font-size:.8em;white-space:nowrap;animation:nv 9s ease-in-out infinite}
+@keyframes nv{0%,8%{opacity:0}18%,62%{opacity:1}74%,100%{opacity:0}}
+.ped.brk{position:absolute}
+.nt{top:4.5em;left:50%;transform:translateX(-50%);font-size:.8em;white-space:nowrap;animation:nt .5s ease-out}@keyframes nt{from{opacity:0}to{opacity:1}}
+.air{--v:67.5;stroke-dasharray:var(--v) 100}.air.bad{stroke:#ff6a50}
+.seg{display:flex;border-radius:2em;overflow:hidden;font-size:.62em}
+.seg button{background:transparent;border:0;color:rgba(255,255,255,.8);font:inherit;font-weight:700;padding:.4em .9em;letter-spacing:.04em}
+.seg button.on{background:var(--am);color:#2b1c04}
+.easy{position:absolute;left:12em;bottom:1.4em;width:5.2em;display:flex;flex-direction:column;gap:.3em}
+.easy button{height:2.4em;border-radius:.9em;font:inherit;font-weight:800;color:#fff;border:1px solid rgba(255,255,255,.32);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.easy button.on{background:var(--am);color:#2b1c04;border-color:var(--am)}
+.mo{position:absolute;left:17.8em;bottom:1.4em;display:flex;flex-direction:column;gap:.3em}
+.mo button{border:1px solid rgba(255,255,255,.32);width:2.2em;height:2.2em;border-radius:50%;color:#fff;font:inherit;font-weight:800}
+.rng{display:flex;font-size:.62em;border-radius:2em;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .15s;border:1px solid #ff6a50;background:rgba(120,30,20,.55)}
+.rng.show{opacity:1;visibility:visible}.rng span{padding:.35em .9em;font-weight:800;color:#fff}.rng span.on{background:#ff6a50;color:#2b0d08}.rng.dis{filter:grayscale(1);opacity:.5}
+.unv{background:rgba(25,22,19,.72);border-radius:1.2em;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1em;font-size:.8em;line-height:1.4;color:#ffd7a0}
+.tg{border-radius:2em;color:#fff;font:inherit;font-size:.62em;font-weight:800;padding:.45em 1em;min-width:4.4em;letter-spacing:.05em;transition:opacity .15s}
+.tg.on{background:var(--am);color:#2b1c04;border-color:var(--am)}
+.hide{opacity:0;pointer-events:none}
+.gate [data-g].fl circle{fill:#fff;stroke:#fff}.gate [data-g].fl text{fill:#2b1c04}
+.gate{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;left:calc(14.8em - 6em)!important;width:12em!important;height:12em!important;bottom:10em!important;transform-origin:50% 100%}
+.gate svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.gk{display:none}
+.unv{background:none!important;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#hl,#tgs{left:14.8em!important;transform:translateX(-50%)}
+#tgs{pointer-events:none}#tgs>div{pointer-events:auto}#tgs>div.hide{pointer-events:none}
+.rb{width:2.6em;height:2.6em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;padding:0;font:inherit}
+.rb svg{width:1.3em;height:1.3em}
+.tb{position:absolute;left:1.4em;top:1.1em;display:none;align-items:center;gap:.9em;font-size:.78em;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);padding:.6em 1.4em;background:radial-gradient(ellipse at 45% 50%,rgba(0,0,0,.4),rgba(0,0,0,0) 72%);white-space:nowrap}
+.tb .bl{width:3em}
+.hud.cp .tb{display:flex}.hud.cp .dial svg,.hud.cp .dial .k{display:none}
+.pm{position:absolute;inset:0;z-index:9;background:rgba(10,8,6,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
+.pm .c2{width:20em;border-radius:1em;padding:1em}
+.ct{position:absolute;right:21em;top:5em;font-size:.8em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);opacity:0;transition:opacity .2s}.ct.show{opacity:1}
+body.all section:not(.x)::before{content:attr(data-n);display:block;font-weight:800;margin:18px 0 2px;color:var(--am);font-size:15px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="tk" viewBox="0 0 300 110"><path fill="currentColor" d="M8 70V36l14-16h50l8 18v32zM86 26h186v38H86zM8 64h266v8H8z"/><g fill="currentColor"><circle cx="48" cy="86" r="20"/><circle cx="214" cy="86" r="20"/><circle cx="240" cy="86" r="20"/></g></symbol></svg>
+<nav></nav>
+
+<!-- 1 -->
+<section data-n="1 Main menu"><div class="w"><div class="f">
+<div class="col" style="width:32%;justify-content:flex-end">
+<div class="h" style="font-size:2.2em;line-height:1.1;margin-bottom:.5em">Heavy Haulers</div>
+<button class="b a"><ar>متابعة المسيرة</ar><en>Continue career</en><div class="m"><ar>آخر حفظ: —</ar><en>Last save: —</en></div></button>
+<button class="b"><ar>مسيرة جديدة</ar><en>New career</en></button>
+<button class="b"><ar>الإعدادات</ar><en>Settings</en></button>
+<button class="b"><ar>خروج</ar><en>Quit</en></button>
+</div>
+<div class="sp" style="align-self:flex-end"><svg class="tk" style="color:#2b2119"><use href="#tk"/></svg></div>
+</div></div>
+<p class="s">Unity: MainMenu scene. Continue → CompanyCareerBootstrap.Load; disabled (.x) when no save file. New career asks confirm if a save exists (CreateNewCareer refuses to overwrite). Settings → screen 9. No language control on this screen: language is changed only in Settings. (The AR / EN button at the top of this page only previews the design; it is not part of the game.) Suggested mapping, verify in code.</p></section>
+
+<!-- 2 -->
+<section data-n="2 Hub" hidden><div class="w"><div class="f col">
+<div class="p row"><b><ar>شركتك</ar><en>Your company</en></b><span><ar>الرصيد</ar><en>Balance</en>: — SDG</span></div>
+<div style="display:flex;gap:1.2em;flex:1;min-height:0">
+<div class="g sp" style="grid-template-columns:1fr 1fr;align-content:start">
+<button class="b p"><div class="h"><ar>الورشة</ar><en>Workshop</en></div><div class="m"><ar>تخصيص الشاحنة</ar><en>Customize truck</en></div></button>
+<button class="b p"><div class="h"><ar>العقود</ar><en>Contracts</en></div><div class="m"><ar>اختر مهمة</ar><en>Pick a job</en></div></button>
+<button class="b p"><div class="h"><ar>الجراج</ar><en>Garage</en></div><div class="m"><ar>شاحناتك</ar><en>Your trucks</en></div></button>
+<button class="b a"><div class="h"><ar>ابدأ القيادة</ar><en>Start driving</en></div><div class="m" style="color:#2b1c04"><ar>إلى موقع التحميل</ar><en>To the loading site</en></div></button>
+</div>
+<div class="p" style="width:34%"><div class="h">DAF 1600 F218</div><svg class="tk" style="color:#d9c9a6;opacity:.8"><use href="#tk"/></svg>
+<div class="m"><ar>الوقود</ar><en>Fuel</en></div><div class="bar"><i style="width:60%"></i></div>
+<div class="m"><ar>التآكل</ar><en>Wear</en></div><div class="bar o"><i style="width:85%"></i></div></div>
+</div>
+<div class="p row"><span><ar>العقد النشط</ar><en>Active contract</en>: —</span><span class="tag">TEST_ONLY</span></div>
+</div></div>
+<p class="s">Unity: Hub scene. Tiles open TruckWorkshopPartListUI / CompanyContractBoardUI / TruckGarageUI. Start driving loads the game scene. Bar values bind to TruckFuelSystem and TruckPowertrainConditionSystem; the numbers shown are placeholders.</p></section>
+
+<!-- 3 -->
+<section data-n="3 Garage" hidden><div class="w"><div class="f">
+<div class="p col" style="width:36%"><div class="h"><ar>شاحناتك</ar><en>Your trucks</en></div>
+<button class="b sel">DAF 1600 F218 <span class="tag"><ar>نشطة</ar><en>Active</en></span></button>
+<button class="b x"><ar>خانة مغلقة</ar><en>Locked slot</en> <span class="m"><ar>شاحنات لاحقاً</ar><en>later trucks</en></span></button>
+<button class="b x"><ar>خانة مغلقة</ar><en>Locked slot</en></button></div>
+<div class="p sp col"><div class="h">DAF 1600 F218</div><svg class="tk" style="color:#d9c9a6;opacity:.85;max-height:40%"><use href="#tk"/></svg>
+<div class="row m"><span><ar>المحرك</ar><en>Engine</en></span><span>— (<ar>من الورشة</ar><en>from workshop</en>)</span></div>
+<div class="row m"><span><ar>ناقل الحركة</ar><en>Gearbox</en></span><span>—</span></div>
+<div class="row m"><span><ar>المحور</ar><en>Axle</en></span><span>—</span></div>
+<div class="row m"><span><ar>حمولة الصندوق</ar><en>Body capacity</en></span><span>— m³</span></div>
+<div style="margin-top:auto"><button class="b a"><ar>اجعلها الشاحنة النشطة</ar><en>Set as active truck</en></button><button class="b x"><ar>بيع (قريباً)</ar><en>Sell (later)</en></button></div></div>
+</div></div>
+<p class="s">Unity: TruckGarageUI + TruckGarageSpawnService. Only the DAF exists for now; locked slots are visual only. Spec values come from TruckFleetSpecifications; never type numbers by hand in the UI.</p></section>
+
+<!-- 4 -->
+<section data-n="4 Workshop" hidden><div class="w"><div class="f">
+<div class="p col" style="width:20%"><div class="h"><ar>الورشة</ar><en>Workshop</en></div>
+<button class="b sel"><ar>المحرك</ar><en>Engine</en></button><button class="b"><ar>ناقل الحركة</ar><en>Gearbox</en></button><button class="b"><ar>المحور</ar><en>Axle</en></button><button class="b"><ar>نسبة الدفع النهائي</ar><en>Final drive</en></button>
+<button class="b x" style="margin-top:auto"><ar>إغلاق</ar><en>Close</en></button></div>
+<div class="sp col" style="gap:.8em">
+<div class="p" style="position:relative;padding:1em 1.4em"><svg class="tk" style="color:#d9c9a6;opacity:.55"><use href="#tk"/></svg>
+<span class="pin" style="left:17%;top:55%">1</span><span class="pin" style="left:35%;top:72%">2</span><span class="pin" style="left:79%;top:78%">3</span><span class="pin" style="left:66%;top:60%">4</span></div>
+<div class="p sp"><div class="h"><ar>المحرك</ar><en>Engine</en></div>
+<button class="b sel"><b>DF615</b> <span class="tag"><ar>مركّب</ar><en>Installed</en></span><div class="m"><ar>سحب طبيعي</ar><en>Naturally aspirated</en></div></button>
+<button class="b"><b>DTD615</b><div class="m"><ar>بشاحن توربيني</ar><en>Turbocharged</en></div></button></div></div>
+<div class="p col" style="width:31%"><div class="h"><ar>المقارنة</ar><en>Compare</en></div>
+<div class="m"><ar>القدرة المقنّنة</ar><en>Rated power</en> ▲</div><div class="bar"><i style="width:55%"></i></div>
+<div class="m"><ar>أقصى عزم</ar><en>Peak torque</en> ▲</div><div class="bar"><i style="width:60%"></i></div>
+<div class="m"><ar>دورات أقصى عزم</ar><en>Peak-torque RPM</en> ●</div><div class="bar"><i style="width:45%"></i></div>
+<div class="m"><ar>حدّ الدوران</ar><en>Redline</en> ●</div><div class="bar"><i style="width:70%"></i></div>
+<div class="m" style="font-size:.7em">TruckWorkshopPreview</div>
+<div style="margin-top:auto"><button class="b a"><ar>تطبيق الخيار</ar><en>Apply option</en></button><button class="b"><ar>استعادة الافتراضي</ar><en>Restore default</en></button></div></div>
+</div></div>
+<p class="s">Unity: TruckWorkshopPartListUI (left + list) and TruckWorkshopComparisonPanel (right). Pins map to the 9 DAF options: 1 engine DF615/DTD615, 2 gearbox AK5-35/2 or S5-35/2, 3 axle 1635 TS/SS, 4 final drive 5.14/5.72/6.33. Bars are placeholders; real values and deltas come from the preview model. Opening/closing calls BeginWorkshopSession/EndWorkshopSession.</p></section>
+
+<!-- 5 -->
+<section data-n="5 Contracts" hidden><div class="w"><div class="f">
+<div class="p col sp"><div class="h"><ar>العقود المتاحة</ar><en>Available contracts</en></div>
+<button class="b sel"><div class="row"><b><ar>رمل</ar><en>Sand</en> — 6 m³</b><span class="tag">TEST_ONLY</span></div><div class="m"><ar>محطة التحميل ← موقع التسليم</ar><en>Loading station → Delivery site</en></div></button>
+<button class="b"><div class="row"><b><ar>ركام مجروش</ar><en>Crushed aggregate</en> — 12 m³</b><span class="tag">TEST_ONLY</span></div></button>
+<button class="b"><div class="row"><b><ar>خرسانة</ar><en>Concrete</en> — 18 m³</b><span class="tag">TEST_ONLY</span></div></button></div>
+<div class="p col" style="width:44%"><div class="h"><ar>تفاصيل العقد</ar><en>Contract details</en></div>
+<div class="row m"><span><ar>المادة</ar><en>Material</en></span><span><ar>رمل</ar><en>Sand</en></span></div>
+<div class="row m"><span><ar>الكمية المطلوبة</ar><en>Required</en></span><span>6 m³</span></div>
+<div class="row m"><span><ar>المكافأة</ar><en>Reward</en></span><span>— SDG</span></div>
+<div class="m" style="margin:.5em 0"><ar>أي شاحنة قلاب من جراجك تصلح. يمكنك تبديل الشاحنة أثناء العقد، والتقدم محفوظ للشركة.</ar><en>Any dump truck from your garage works. You can swap trucks mid-contract; progress belongs to the company.</en></div>
+<div style="margin-top:auto"><button class="b a"><ar>قبول العقد</ar><en>Accept contract</en></button><button class="b d"><ar>إلغاء العقد النشط</ar><en>Cancel active contract</en></button></div></div>
+</div></div>
+<p class="s">Unity: CompanyContractBoardUI. One active contract at a time; one material and one destination per contract. TEST_ONLY rows are placeholder test data in one file the owner will replace; do not invent real prices or places. Cancel must always work, including when the saved contract is missing from the catalogue.</p></section>
+
+<!-- 6 -->
+<section data-n="6 Loading" hidden><div class="w"><div class="f">
+<div class="p col" style="width:46%"><div class="h"><ar>محطة التحميل</ar><en>Loading station</en></div>
+<div class="m"><ar>المادة</ar><en>Material</en></div>
+<div style="display:flex;gap:.4em;flex-wrap:wrap;margin:.3em 0 .6em"><span class="c on"><ar>رمل</ar><en>Sand</en></span><span class="c"><ar>ركام</ar><en>Aggregate</en></span><span class="c"><ar>خرسانة</ar><en>Concrete</en></span><span class="c"><ar>طين/ملاط</ar><en>Mud mortar</en></span></div>
+<div class="row m"><span><ar>المخزون المتاح</ar><en>Stock</en></span><span>— m³</span></div>
+<div class="m"><ar>الكمية</ar><en>Amount</en></div><div class="bar"><i style="width:70%"></i></div>
+<div style="margin-top:auto"><button class="b a"><ar>تحميل</ar><en>Load</en></button><button class="b"><ar>إغلاق</ar><en>Close</en></button></div></div>
+<div class="p sp col"><div class="h"><ar>حمولة الشاحنة</ar><en>Truck load</en></div><svg class="tk" style="color:#d9c9a6;opacity:.8"><use href="#tk"/></svg>
+<div class="row m"><span><ar>حجم الصندوق</ar><en>Body volume</en></span><span>— / — m³</span></div><div class="bar o"><i style="width:70%"></i></div>
+<div class="row m"><span><ar>كتلة الحمولة</ar><en>Payload mass</en></span><span>— / — kg</span></div><div class="bar"><i style="width:92%"></i></div>
+<span class="tag"><ar>الحد الأول: الكتلة</ar><en>Limit reached first: mass</en></span></div>
+</div></div>
+<p class="s">Unity: MaterialLoadingStationUI. Show both limits; highlight whichever binds first (mass or volume). Requires MaterialLoadingStation.InitializeStockpile at scene start. Stock and prices are never typed in the UI.</p></section>
+
+<!-- 7 -->
+<section data-n="7 Delivery" hidden><div class="w"><div class="f" style="justify-content:center;align-items:center">
+<div class="p col" style="width:52%;text-align:center"><div class="h" style="font-size:1.8em"><ar>تم التسليم</ar><en>Delivered</en></div>
+<div class="row m"><span><ar>الكمية المسلّمة</ar><en>Delivered</en></span><span>6 / 6 m³</span></div><div class="bar o"><i style="width:100%"></i></div>
+<div class="row"><span><ar>المكافأة</ar><en>Reward</en></span><b style="color:var(--am)">+ — SDG</b></div>
+<div class="row m"><span><ar>الرصيد الجديد</ar><en>New balance</en></span><span>— SDG</span></div>
+<button class="b a"><ar>عقد جديد</ar><en>Next contract</en></button><button class="b"><ar>العودة إلى المركز</ar><en>Back to hub</en></button></div>
+</div></div>
+<p class="s">Unity: shown on ContractCompleted. Values read from CompanySaveSystem after the atomic completion commit. If the commit fails show an error panel with Retry; never show the reward before the commit succeeds.</p></section>
+
+<!-- 8 -->
+<section data-n="8 Driving HUD" hidden><div class="w"><div class="f hud" dir="ltr" style="padding:0;background:linear-gradient(#5a6872,#c9a46f 52%,#8d7050 52%,#4a3b2c)">
+<div class="abs t" data-v="moving stopped loading delivery warn" style="left:50%;top:1.2em;transform:translateX(-50%);text-align:center;font-size:.9em"><ar>رمل</ar><en>Sand</en> <span dir="ltr">0 / 6 m³</span><div class="bl" style="display:block;width:9em;margin:.3em auto 0"><i style="width:0"></i></div></div>
+<div class="abs t nv" data-v="moving warn"><ar>استمر — كم نحو موقع التسليم</ar><en>Continue — km to the delivery site</en></div>
+<div class="tb" id="tb"><span><b id="sn2" style="font-size:1.5em">0</b> km/h</span><span>RPM <span class="bl"><i id="ra2" style="width:25%;background:var(--am)"></i></span></span><span>⛽ <span class="bl"><i style="width:60%"></i></span></span><span>AIR <span class="bl"><i id="ab2" style="width:90%"></i></span></span><span class="lp" data-eq="hb" data-v="stopped loading delivery">P</span><span data-v="moving warn"><b style="color:var(--am)">↱</b> — m</span></div>
+<div class="abs" style="right:14.2em;top:1.4em;display:flex;gap:.6em"><button class="rb gl" id="cam" aria-label="camera"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 7h10a2 2 0 0 1 2 2v1.5l4-2.5v8l-4-2.5V15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/></svg></button><button class="rb gl" id="lt" aria-label="layout"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v3H3zM3 11h10v2H3zM3 16h14v2H3z"/></svg></button><button class="rb gl" id="pz" aria-label="pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
+<div class="ct" id="ct">Camera 1</div>
+<div class="mm"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="rgba(25,23,20,.6)"/><g fill="none" stroke="#e9e2d0" stroke-opacity=".55" stroke-width="2.4"><path d="M5 82Q38 64 50 50T96 22"/><path d="M50 50L44 100M50 50L20 8"/></g><path d="M50 50Q60 36 78 29" fill="none" stroke="#f0a82e" stroke-width="2.6"/><circle cx="78" cy="29" r="3.2" fill="#f0a82e"/><path d="M50 43l5 13-5-3-5 3z" fill="#fff"/></svg></div>
+<div class="sw abs" style="left:1.6em;bottom:1.4em"><i></i></div>
+<div class="dial"><svg viewBox="0 0 300 300">
+<path d="M66.6 223.4A118 118 0 1 1 233.4 223.4" pathLength="100" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="5" stroke-linecap="round"/>
+<path id="sa" d="M66.6 223.4A118 118 0 1 1 233.4 223.4" pathLength="100" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" style="stroke-dasharray:0 100"/>
+<path d="M82.1 207.9A96 96 0 1 1 217.9 207.9" pathLength="100" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="4" stroke-linecap="round"/>
+<path id="ra" d="M82.1 207.9A96 96 0 1 1 217.9 207.9" pathLength="100" fill="none" stroke="#f0a82e" stroke-width="4" stroke-linecap="round" style="stroke-dasharray:0 100"/>
+<path d="M82.1 207.9A96 96 0 1 1 217.9 207.9" pathLength="100" fill="none" stroke="rgba(217,87,63,.85)" stroke-width="4" stroke-dasharray="0 82 18 100"/>
+<circle cx="66.6" cy="223.4" r="21" fill="rgba(30,27,23,.5)" stroke="rgba(255,255,255,.3)"/><g transform="rotate(135 66.6 223.4)"><circle class="mf" cx="66.6" cy="223.4" r="15" pathLength="100" stroke="rgba(255,255,255,.2)" stroke-dasharray="75 100"/><circle class="mf "  cx="66.6" cy="223.4" r="15" pathLength="100" stroke="#fff" style="stroke-dasharray:45 100"/></g><text x="66.6" y="227" fill="#fff" font-size="11" text-anchor="middle">⛽</text>
+<circle cx="233.4" cy="223.4" r="21" fill="rgba(30,27,23,.5)" stroke="rgba(255,255,255,.3)"/><g transform="rotate(135 233.4 223.4)"><circle class="mf" cx="233.4" cy="223.4" r="15" pathLength="100" stroke="rgba(255,255,255,.2)" stroke-dasharray="75 100"/><circle class="mf air" id="airf" cx="233.4" cy="223.4" r="15" pathLength="100" stroke="#fff" style="stroke-dasharray:67.5 100"/></g><text x="233.4" y="226" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">AIR</text>
+</svg>
+<div class="k t" data-v="moving warn" style="top:24%;font-size:.8em"><b style="color:var(--am);font-size:1.6em;vertical-align:middle">↱</b> — m</div>
+<div class="k t" style="top:36%;font-size:3em;font-weight:800;line-height:1" id="sn">0</div><div class="k t" style="top:53%;font-size:.7em;opacity:.8">km/h</div>
+<div class="k" style="top:62%"><span class="lp bad" data-v="warn">▲ <ar>هواء</ar><en>AIR</en></span><span class="lp" data-eq="hb" data-v="stopped loading delivery">P</span></div>
+<div class="dc"><button class="cx gl" data-eq="hb" data-v="stopped loading delivery">Handbrake</button><button class="cx gl" data-eq="dl" data-v="moving stopped">Diff lock</button></div></div>
+<div class="gate" id="gate" style="z-index:5"><span class="gk" id="gm"></span><svg id="gsv" viewBox="0 0 100 100"></svg><div class="unv" id="unv" hidden><ar>نمط التعشيق لهذا القير غير مؤكد بعد. استخدم وضع EASY.</ar><en>The gate for this gearbox is not verified yet. Use EASY mode.</en></div><i class="dot"></i><span class="gh" id="gh"><ar>اضغط الكلتش</ar><en>Press the clutch</en></span></div>
+<div class="knob gl" id="knob"><span id="gl">N</span><small id="gcap">GEAR</small></div>
+<div class="abs" id="hl" style="bottom:8.2em"><div class="rng" id="rng"><span data-a="L" class="on">L</span><span data-a="H">H</span></div></div>
+<div class="abs" id="tgs" style="bottom:8.1em;display:flex;gap:.5em"><div id="rem" data-v="stopped loading delivery"><button class="tg gl" id="md">REAL</button></div><div id="hpw" hidden><button class="tg gl" id="sty">ECO</button></div></div>
+<div class="brk ped gl" id="brk" data-v="moving stopped loading delivery warn"><i class="fl" style="background:linear-gradient(0deg,rgba(217,87,63,.9),rgba(217,87,63,.3))"></i><small>Brake</small></div>
+<div class="stk" id="stk"><div class="thr ped gl" id="thr" data-v="moving stopped loading delivery warn"><i class="fl"></i><small>Throttle</small></div><div class="clu ped gl" id="clu" data-eq="man" data-v="moving stopped loading delivery warn"><i class="fl" style="background:linear-gradient(0deg,rgba(120,170,255,.9),rgba(120,170,255,.3))"></i><small>Clutch</small></div></div>
+<button class="cx a" data-v="loading" style="left:calc(50% - 3em);bottom:22.8em;font-size:1em;width:6em"><ar>تحميل</ar><en>Load</en></button>
+<div class="abs t nt" data-v="loading"><ar>اضغط «تحميل» لتعبئة الشاحنة</ar><en>Press Load to fill the truck</en></div><div class="abs t nt" data-v="delivery"><ar>ارفع الصندوق للتفريغ</ar><en>Raise the body to unload</en></div>
+<div class="abs" data-v="stopped delivery" style="right:7.6em;bottom:8.2em;width:6.2em"><div class="cx gl" style="position:static;display:flex;justify-content:space-between;align-items:center;border-radius:1em;padding:.5em .9em"><span>▲</span><svg viewBox="0 0 24 24" style="width:1.6em;height:1.6em"><g fill="currentColor"><path d="M3 8h13l-2 9H6z" transform="rotate(-16 9 13)"/><rect x="2" y="19" width="20" height="2" rx="1"/></g></svg><span>▼</span></div></div>
+<div class="pm" id="pm" hidden><div class="c2 gl"><div class="h" style="text-align:center"><ar>متوقف مؤقتاً</ar><en>Paused</en></div>
+<button dir="auto" class="b a" data-pm="r"><ar>متابعة</ar><en>Resume</en></button><button dir="auto" class="b"><ar>الإعدادات</ar><en>Settings</en></button><button dir="auto" class="b"><ar>تخطيط أزرار القيادة</ar><en>Controls layout</en></button><button dir="auto" class="b"><ar>تفاصيل العقد</ar><en>Contract details</en></button><button dir="auto" class="b"><ar>القائمة الرئيسية (مع الحفظ)</ar><en>Main menu (saves progress)</en></button><button dir="auto" class="b d"><ar>خروج من اللعبة</ar><en>Quit game</en></button></div></div>
+</div>
+<div id="ctl" dir="ltr"><button data-s="moving">Moving</button><button data-s="stopped">Stopped</button><button data-s="loading">At loading site</button><button data-s="delivery">At delivery site</button><button data-s="warn">Low air warning</button><label><input type="checkbox" id="hb" checked> Handbrake fitted</label><label><input type="checkbox" id="dl" checked> Diff lock fitted</label><label><input type="checkbox" id="man" checked> Clutch required by gearbox</label><label><input type="checkbox" id="rc"> Require clutch to engage</label><label><input type="checkbox" id="axl"> H/L switch fitted</label><label><input type="checkbox" id="mof"> Manual override supported</label><label>Gate <select id="pat"><option value="zf9">Verified sample (ZF 9S1310TO, Ural manual)</option><option value="unv">Unverified (DAF today)</option></select></label><label>Speed preview <input type="range" id="sp" min="0" max="100" value="0"></label></div></div>
+<p class="s">Dial (bottom centre): outer arc = speed; inner arc = RPM (red zone at the end); docked mini-gauges at the arc ends: fuel (left), air pressure (right, red when low). Inside: guidance symbol, speed, lamps (only when active). Handbrake and diff lock in a compact row below the dial. Notes and navigation: one slot under the mission line (navigation loops fade in/out about every 9 s; context notes such as "Raise the body to unload" fade in once and stay while relevant). The tipper control (▲ tipper-body icon ▼, no text) sits above the brake pedal. Pedals: finger position along the pedal = depth, the pedal tilts and fills with colour; clutch strip under the throttle expands when touched and lifts the throttle; sliding up releases it gradually.
+UPDATE: (1) The gate pop-up has NO frame or border (rails and nodes only) and shows ONLY the gears available in the current L/H position (columns without an available gear disappear and the rest re-space); the sample range split is a DEMO, real data comes from the gearbox definition. The pop-up, the H/L switch and the REAL/EASY + ECO/H-P toggles are all centred exactly on the lever's vertical axis. (2) Three small round buttons left of the minimap: camera (cycles the existing camera modes; the label is shown briefly), layout (moves the dial contents into a compact top-left bar; mission/trip data keeps its size and alignment), pause (opens the pause menu: Resume, Settings, Controls layout, Contract details, Main menu with save, Quit; physics paused). Compact bar uses a small but bold font with a soft scrim, no frame. GEAR CONTROL (the lever knob is used in both modes; modes never change the real gearbox). Two small toggles show the CURRENT state and flip on tap: REAL / EASY (above the lever, visible when stopped) and ECO / H/P (EASY only; lit = high performance, off = economy). Both fade out while the lever is being used and return when the shift is finished. REAL: hold the knob, the gate pops up slightly higher (data-driven from TruckGearboxShiftPatternDefinition; sample = documented ZF 9S1310TO gate; an unverified gearbox such as the DAF today shows a notice, never a guessed gate; no R/N/D here because all six launch trucks are manual). If the truck has an H/L switch: whenever the lever is anywhere in the neutral corridor the H/L switch appears directly above the knob (between knob and gate); lifting the finger in neutral does NOT hide the gate, so the player can flip H/L; the gate hides once a gear is engaged, and touching the lever again resumes normal behaviour. The switch is greyed unless gearbox conditions are met (e.g. clutch). The DAF red L/H switch drives the two-speed rear axle, not a gearbox range. Clutch only in REAL and only if the gearbox requires it. EASY: same knob and pop-up, with the automatic-style gate: R / N / D in a column; from D a side branch (to the right) leads to a second short rail, up = + and down = −, shown only if the gearbox truly supports manual override (label M while in the branch; + and − pulse and spring back to centre). The game shifts using the real ratios. Open question: which finger operates the H/L switch while the lever is held; and wheel vs lever both on the left (tilt steering, auto-centre while shifting, or accept). </p></section>
+
+<!-- 9 -->
+<section data-n="9 Settings" hidden><div class="w"><div class="f">
+<div class="p col sp"><div class="h"><ar>الإعدادات</ar><en>Settings</en></div>
+<div class="m"><ar>اللغة</ar><en>Language</en></div><div style="display:flex;gap:.5em"><button class="b a"><ar>العربية</ar><en>Arabic</en></button><button class="b">English</button></div>
+<div class="m"><ar>جودة الرسوم</ar><en>Graphics quality</en></div><div style="display:flex;gap:.5em"><button class="b">Low</button><button class="b a">Medium</button><button class="b">High</button></div>
+<div class="m"><ar>الصوت</ar><en>Sound</en></div><div class="bar"><i style="width:70%"></i></div>
+<div class="m"><ar>التحكم بالغيارات</ar><en>Gear control</en></div><div style="display:flex;gap:.5em"><button class="b a">REALISTIC</button><button class="b">EASY</button></div>
+<div class="m"><ar>شاشة القيادة</ar><en>Driving screen</en></div><div style="display:flex;gap:.5em"><button class="b a"><ar>كاملة</ar><en>Full</en></button><button class="b"><ar>مضغوطة</ar><en>Compact</en></button></div></div>
+<div class="p col" style="width:40%"><div class="h"><ar>أزرار القيادة</ar><en>Driving controls</en></div>
+<button class="b"><ar>تعديل مواضع الأزرار</ar><en>Edit button layout</en></button><button class="b"><ar>استعادة التخطيط الافتراضي</ar><en>Reset layout</en></button>
+<button class="b x" style="margin-top:auto"><ar>رجوع</ar><en>Back</en></button></div>
+</div></div>
+<p class="s">Unity: PlayerLanguageSelectionUI, MobileGraphicsSettings (preset names per its enum; first-launch default Medium in current code), HudLayoutEditorUI. Language and default direction are still open questions in Docs/OWNER_DECISIONS.md; Arabic glyph shaping is not solved yet.</p></section>
+
+<script>
+const S=[...document.querySelectorAll('section')],N=document.querySelector('nav');
+function show(i){S.forEach((s,k)=>s.hidden=k!=i);[...N.children].forEach((b,k)=>b.classList.toggle('on',k==i))}
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.n;b.onclick=()=>show(i);N.append(b)});
+const A=document.createElement('button');A.textContent='All 9 screens';A.className='pv';A.onclick=()=>{const on=!document.body.classList.contains('all');document.body.classList.toggle('all',on);A.textContent=on?'Single screen':'All 9 screens';if(on)S.forEach(x=>x.hidden=false);else show(0)};N.append(A);
+const L=document.createElement('button');L.textContent='Preview AR / EN';L.className='pv';L.onclick=()=>{const h=document.documentElement,a=h.lang=='ar';h.lang=a?'en':'ar';h.dir=a?'ltr':'rtl'};N.append(L);show(0);
+let ST='moving';function hud(){const t=ST=='warn'?['moving','warn']:[ST];document.querySelectorAll('.hud [data-v]').forEach(e=>{let ok=t.some(x=>e.dataset.v.split(' ').includes(x));const q=e.dataset.eq;if(q&&!document.getElementById(q).checked)ok=false;e.hidden=!ok});document.querySelectorAll('#ctl [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==ST))}
+document.getElementById('ctl').onclick=e=>{if(e.target.dataset.s)ST=e.target.dataset.s;hud()};hud();
+const $=id=>document.getElementById(id),G=$('gate'),D=G.querySelector('.dot'),K=$('knob'),GL=$('gl'),HT=$('gh'),stk=$('stk'),cl=$('clu'),MAN=$('man');
+const PAT={zf9:{n:'ZF 9S1310TO · documented',t:['C','2','4','6','8'],b:['R','1','3','5','7'],rg:{L:['C','R','1','2','3','4'],H:['3','4','5','6','7','8']}}};/* rg = DEMO split, not real gearbox data */
+const cp=(x,a,b)=>Math.min(b,Math.max(a,x)),near=(v,a)=>a.reduce((m,x)=>Math.abs(x-v)<Math.abs(m-v)?x:m);
+let U=[],PT=[],PB=[],RG='L',UM=.5,UB=.82,P=null,EASY=false,HP=false,stay=false,lf='',gear='N',u=.5,v=.5,clutch=false,drag=false,sx,sy,su,sv,ht;
+function setG(g){gear=g;GL.textContent=g;G.querySelectorAll('[data-g]').forEach(n=>n.classList.toggle('on',n.dataset.g==g))}
+function place(){D.style.left=u*100+'%';D.style.top=v*100+'%'}
+function node(x,y,t){return'<g data-g="'+t+'"><circle cx="'+x+'" cy="'+y+'" r="7"/><text x="'+x+'" y="'+(y+3)+'">'+t+'</text></g>'}
+function build(){P=PAT[$('pat').value]||null;const sv=$('gsv'),mo=$('mof').checked;$('unv').hidden=true;D.hidden=false;let h='';U=[];PT=[];PB=[];
+ if(EASY){$('gm').textContent='EASY';$('gcap').textContent='EASY';const m=UM*100,q=UB*100;
+  h='<path d="M'+m+' 15V69'+(mo?'M'+m+' 69H'+q+'M'+q+' 49V89':'')+'" stroke="rgba(255,255,255,.5)" stroke-width="2.6" stroke-linecap="round" fill="none"/>'+node(m,15,'R')+node(m,42,'N')+node(m,69,'D')+(mo?node(q,49,'+')+node(q,69,'M')+node(q,89,'−'):'')}
+ else if(P){$('gcap').textContent='GEAR';const f=$('axl').checked&&P.rg,av=new Set(f?P.rg[RG]:[...P.t,...P.b]),cols=P.t.map((_,i)=>i).filter(i=>av.has(P.t[i])||av.has(P.b[i])),n=cols.length;
+  const w0=n>=4?.1:.2,w1=n>=4?.8:.6;U=cols.map((_,k)=>n==1?.5:w0+w1*k/(n-1));PT=cols.map(i=>av.has(P.t[i])?P.t[i]:null);PB=cols.map(i=>av.has(P.b[i])?P.b[i]:null);const x=U.map(c=>c*100);
+  h='<path d="M'+x[0]+' 50H'+x[n-1]+x.map((c,k)=>'M'+c+' '+(PT[k]?20:50)+'V'+(PB[k]?80:50)).join('')+'" stroke="rgba(255,255,255,.5)" stroke-width="2.6" stroke-linecap="round" fill="none"/><g data-g="N"><circle cx="50" cy="50" r="4"/></g>';
+  x.forEach((c,k)=>{if(PT[k])h+=node(c,20,PT[k]);if(PB[k])h+=node(c,80,PB[k])})}
+ else{$('gm').textContent='UNVERIFIED';$('gcap').textContent='UNVERIFIED';$('unv').hidden=false;D.hidden=true}
+ sv.innerHTML=h;document.querySelectorAll('#rng span').forEach(x=>x.classList.toggle('on',x.dataset.a==RG));reset()}
+function reset(){u=EASY?UM:.5;v=EASY?.42:.5;stay=false;setG('N');place();busy();rngU()}
+function busy(){const b=G.classList.contains('on');$('rem').classList.toggle('hide',b);$('hpw').classList.toggle('hide',b)}
+function rngU(){const r=$('rng'),ok=$('axl').checked&&P&&!EASY&&G.classList.contains('on')&&Math.abs(v-.5)<.04;r.classList.toggle('show',!!ok);r.classList.toggle('dis',!!ok&&$('rc').checked&&!clutch)}
+function hint(){HT.classList.add('w');clearTimeout(ht);ht=setTimeout(()=>HT.classList.remove('w'),800)}
+function flash(t){const n=G.querySelector('[data-g="'+t+'"]');if(n){n.classList.add('fl');setTimeout(()=>n.classList.remove('fl'),260)}}
+function moveE(tu,tv){const mo=$('mof').checked;let g=gear;
+ if(u<=UM+.01){if(mo&&Math.abs(v-.69)<.05&&tu>UM+.05){u=cp(tu,UM,UB);v=.69}else{u=UM;v=cp(tv,.15,.69)}}
+ else if(u<UB-.02){v=.69;u=cp(tu,UM,UB)}
+ else{if(Math.abs(v-.69)<.05&&tu<UB-.06){u=cp(tu,UM,UB);v=.69}else{u=UB;v=cp(tv,.49,.89)}}
+ if(u<=UM+.01)g=v<.2?'R':Math.abs(v-.42)<.05?'N':v>.64?'D':gear;
+ else if(u>=UB-.02){g='M';if(v<.53){if(lf!='+'){lf='+';flash('+')}}else if(v>.85){if(lf!='−'){lf='−';flash('−')}}else lf=''}
+ setG(g);place()}
+function moveM(tu,tv){if(!P||!U.length)return;let g='N';const lo=U[0],hi=U[U.length-1],ci0=U.findIndex(x=>Math.abs(u-x)<.01),vl=k=>PT[k]?.2:.5,vh=k=>PB[k]?.8:.5;
+ if(Math.abs(v-.5)<.04){u=cp(u+cp(tu-u,-.1,.1),lo,hi);const k=U.findIndex(x=>Math.abs(u-x)<.05);if(k>=0&&Math.abs(tv-.5)>.05){u=U[k];v=cp(tv,vl(k),vh(k))}else v=.5}
+ else v=cp(tv,vl(ci0),vh(ci0));
+ const ci=U.findIndex(x=>Math.abs(u-x)<.01);
+ if(ci>=0&&Math.abs(v-.5)>.27){if($('rc').checked&&!clutch){v=.5+Math.sign(v-.5)*.2;hint()}else g=(v<.5?PT:PB)[ci]||'N'}
+ setG(g);place();rngU()}
+function release(){D.classList.add('sn');
+ if(EASY){if(u<=UM+.01){const n=near(v,[.15,.42,.69]);v=n;setG(n==.15?'R':n==.42?'N':'D')}else{const m=u>(UM+UB)/2;u=m?UB:UM;v=.69;setG(m?'M':'D')}lf=''}
+ else if(P){v=gear=='N'?.5:(PT.includes(gear)?.2:.8)}
+ place()}
+K.onpointerdown=e=>{K.setPointerCapture(e.pointerId);drag=true;stay=false;sx=e.clientX;sy=e.clientY;su=u;sv=v;D.classList.remove('sn');G.classList.add('on');busy();rngU()};
+K.onpointermove=e=>{if(!drag)return;const r=G.getBoundingClientRect(),a=su+(e.clientX-sx)/r.width*1.3,b=sv+(e.clientY-sy)/r.height*1.3;EASY?moveE(a,b):moveM(a,b)};
+K.onpointerup=K.onpointercancel=()=>{if(!drag)return;drag=false;release();
+ stay=!!($('axl').checked&&P&&!EASY&&gear=='N'&&Math.abs(v-.5)<.04);
+ if(!stay)G.classList.remove('on');busy();rngU()};
+function ped(el,min,onp){let on=false;const set=e=>{const r=el.getBoundingClientRect(),p=cp((e.clientY-r.top)/r.height,min,1);el.style.setProperty('--p',p);onp&&onp(p)};
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);on=true;if(el===cl){stk.classList.add('on');el.style.setProperty('--p',1);onp(1)}else set(e)};
+ el.onpointermove=e=>{if(on)set(e)};
+ el.onpointerup=el.onpointercancel=()=>{on=false;el.style.setProperty('--p',0);onp&&onp(0);if(el===cl)stk.classList.remove('on')}}
+ped($('thr'),.08);ped($('brk'),.08);ped(cl,0,p=>{clutch=p>.85;rngU()});
+function ui(){$('hpw').hidden=!EASY;if(EASY||!MAN.checked)cl.hidden=true;$('md').textContent=EASY?'EASY':'REAL';$('md').classList.toggle('on',EASY)}
+const _h=hud;hud=function(){_h();ui()};
+$('md').onclick=()=>{EASY=!EASY;G.classList.remove('on');stk.classList.remove('on');build();hud()};
+$('sty').onclick=()=>{HP=!HP;$('sty').textContent=HP?'H/P':'ECO';$('sty').classList.toggle('on',HP)};
+document.querySelectorAll('#rng span').forEach(b=>b.onclick=()=>{if($('rng').classList.contains('dis'))return;const st=stay;RG=b.dataset.a;build();stay=st;G.classList.add('on');busy();rngU()});
+$('pat').onchange=build;$('mof').onchange=build;MAN.onchange=hud;$('axl').onchange=build;build();hud();
+const air=()=>{const w=ST=='warn',a=$('airf');$('ab2').style.width=w?'12%':'90%';$('ab2').style.background=w?'#ff6a50':'#fff';a.style.strokeDasharray=(w?12:67.5)+' 100';a.classList.toggle('bad',w)};
+$('ctl').addEventListener('click',air);
+$('sp').oninput=e=>{const x=+e.target.value;$('sn2').textContent=Math.round(x);$('ra2').style.width=(25+(x%20)*3)+'%';$('sa').style.strokeDasharray=x+' 100';$('sn').textContent=Math.round(x);$('ra').style.strokeDasharray=(25+(x%20)*3)+' 100'};
+const HUD=document.querySelector('.hud'),cams=['Camera 1','Camera 2','Camera 3'];let ci2=0,ctt;
+$('cam').onclick=()=>{ci2=(ci2+1)%cams.length;const c=$('ct');c.textContent=cams[ci2];c.classList.add('show');clearTimeout(ctt);ctt=setTimeout(()=>c.classList.remove('show'),1200)};
+$('lt').onclick=()=>HUD.classList.toggle('cp');
+$('pz').onclick=()=>{$('pm').hidden=false};
+document.querySelector('[data-pm=r]').onclick=()=>{$('pm').hidden=true};
+</script>
+</body>
+</html>

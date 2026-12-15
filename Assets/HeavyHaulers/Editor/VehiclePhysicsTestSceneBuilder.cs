@@ -11,6 +11,9 @@ namespace HeavyHaulers.Editor
     public static class VehiclePhysicsTestSceneBuilder
     {
         private const string ScenePath = "Assets/HeavyHaulers/Scenes/VehiclePhysicsTest.unity";
+        private const string ManScenePath = "Assets/HeavyHaulers/Scenes/MAN_TGS_8x4_TestDrive.unity";
+        private const string ManPrefabPath =
+            "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab";
 
         [MenuItem("Heavy Haulers/Create Vehicle Physics Test Scene")]
         public static void CreateScene()
@@ -127,6 +130,75 @@ namespace HeavyHaulers.Editor
 
             Selection.activeGameObject = truck;
             Debug.Log("Heavy Haulers vehicle physics test scene created. Press Play; use W/Up throttle, A/D steering, Space/Down brake, S handbrake, E/Q shift, R reverse, F first gear, N neutral.");
+        }
+
+        [MenuItem("Heavy Haulers/Testing/Generate MAN TGS 8x4 Test Drive Scene")]
+        public static void CreateManTestScene()
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ManScenePath) != null &&
+                !EditorUtility.DisplayDialog("Rebuild MAN test scene?",
+                    "The existing MAN TGS 8x4 test drive scene will be replaced. Continue?", "Replace", "Cancel"))
+                return;
+
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ManPrefabPath);
+            if (prefab == null)
+            {
+                EditorUtility.DisplayDialog("MAN TGS 8x4 prefab missing",
+                    "Install the MAN TGS 8x4 candidate package before generating this scene.", "OK");
+                return;
+            }
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            GameObject sun = new GameObject("Sun");
+            Light light = sun.AddComponent<Light>();
+            light.type = LightType.Directional;
+            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Test Ground";
+            ground.AddComponent<SurfaceGripSurface>();
+            ground.transform.localScale = new Vector3(12f, 1f, 30f);
+
+            GameObject truck = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            truck.name = "MAN TGS 8x4 Test Truck";
+            LODGroup lodGroup = truck.GetComponent<LODGroup>();
+            if (lodGroup != null)
+                lodGroup.ForceLOD(0);
+
+            Renderer[] renderers = truck.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0)
+            {
+                EditorUtility.DisplayDialog("MAN TGS 8x4 prefab invalid",
+                    "The MAN TGS 8x4 prefab has no renderers to place on the test ground.", "OK");
+                return;
+            }
+
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+            truck.transform.position = new Vector3(0f, -bounds.min.y + 0.05f, 0f);
+
+            if (truck.GetComponent<PrototypeKeyboardInput>() == null)
+                truck.AddComponent<PrototypeKeyboardInput>();
+
+            GameObject localization = new GameObject("Player Localization");
+            localization.AddComponent<PlayerLocalizationBootstrap>();
+
+            GameObject cameraObject = new GameObject("Chase Camera");
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.tag = "MainCamera";
+            PrototypeCameraFollow follow = cameraObject.AddComponent<PrototypeCameraFollow>();
+            follow.SetTarget(truck.transform);
+            cameraObject.transform.position = new Vector3(0f, 6f, -12f);
+
+            EditorSceneManager.SaveScene(scene, ManScenePath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            Selection.activeGameObject = truck;
+            Debug.Log("Heavy Haulers MAN TGS 8x4 test drive scene created at " + ManScenePath +
+                      ". Press Play and use W/Up throttle, A/D steering, Space/Down brake, S handbrake, E/Q shift, R reverse, F first gear, N neutral.");
         }
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
+using HeavyHaulers.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -110,9 +111,11 @@ namespace HeavyHaulers.Vehicle
             Entry entry;
             if (!Entries.TryGetValue(key, out entry))
             {
-                entry = FindTemplateMatch(key, out arguments);
-                if (entry == null && key.IndexOf('\n') >= 0)
+                // Multi-line blocks are translated line by line; a single greedy placeholder would
+                // otherwise swallow every following line and leave it untranslated.
+                if (key.IndexOf('\n') >= 0 || key.IndexOf("\\n", StringComparison.Ordinal) >= 0)
                     return ResolveMultiline(key);
+                entry = FindTemplateMatch(key, out arguments);
             }
 
             if (entry != null)
@@ -156,21 +159,63 @@ namespace HeavyHaulers.Vehicle
                 Key = key,
                 Arguments = arguments == null ? Array.Empty<object>() : (object[])arguments.Clone()
             };
-            target.text = Resolve(key, arguments);
+            bool arabic = CurrentLanguage == PlayerInterfaceLanguage.Arabic;
+            if (arabic)
+            {
+                Font font = UiFontLibrary.ArabicCapableFont;
+                if (font != null)
+                    target.font = font;
+            }
+            target.text = Display(Resolve(key, arguments));
             setCount++;
             if ((setCount & 31) == 0)
                 RemoveStaleBindings();
         }
 
+        /// <summary>
+        /// Converts logical text into what legacy UI Text can draw. Arabic is shaped and ordered
+        /// right to left; every other language is returned unchanged.
+        /// </summary>
+        public static string Display(string resolved)
+        {
+            if (string.IsNullOrEmpty(resolved))
+                return resolved;
+            if (CurrentLanguage != PlayerInterfaceLanguage.Arabic)
+                return resolved;
+            return ArabicTextShaper.ToVisual(resolved);
+        }
+
+        /// <summary>
+        /// Assigns already localised text to a label that is not driven by a table key,
+        /// applying the Arabic font and shaping when needed.
+        /// </summary>
+        public static void SetDirect(Text target, string text)
+        {
+            if (target == null)
+                return;
+            if (CurrentLanguage == PlayerInterfaceLanguage.Arabic)
+            {
+                Font font = UiFontLibrary.ArabicCapableFont;
+                if (font != null)
+                    target.font = font;
+            }
+            target.text = Display(text ?? string.Empty);
+        }
 
 
 
+
+        /// <summary>
+        /// Translates each line of a multi-line block and keeps the original separators, whether they
+        /// are real line breaks or the literal two-character "\n" escape used by the text table.
+        /// </summary>
         private static string ResolveMultiline(string source)
         {
-            string[] lines = source.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
-            for (int i = 0; i < lines.Length; i++)
-                lines[i] = Resolve(lines[i]);
-            return string.Join("\n", lines);
+            string[] segments = Regex.Split(
+                source.Replace("\r\n", "\n").Replace('\r', '\n'), "(\n|\\\\n)");
+            for (int i = 0; i < segments.Length; i += 2)
+                segments[i] = Resolve(segments[i]);
+            return string.Concat(segments);
         }
 
         private static Entry FindTemplateMatch(string source, out object[] arguments)
@@ -253,7 +298,7 @@ namespace HeavyHaulers.Vehicle
                     continue;
                 }
 
-                binding.Key.text = Resolve(binding.Value.Key, binding.Value.Arguments);
+                binding.Key.text = Display(Resolve(binding.Value.Key, binding.Value.Arguments));
             }
 
             if (stale != null)
@@ -322,12 +367,7 @@ namespace HeavyHaulers.Vehicle
                 if (placeholderIndex >= 0)
                 {
                     entry.Prefix = entry.English.Substring(0, placeholderIndex);
-                    string pattern = "^" + Regex.Replace(
-                        Regex.Escape(entry.English),
-                        @"\\\{\d+\\\}",
-                        "(.+?)") + "$";
-                    entry.Pattern = new Regex(pattern, RegexOptions.CultureInvariant |
-                        RegexOptions.Singleline | RegexOptions.Compiled);
+                    entry.Pattern = BuildTemplatePattern(entry.English);
                     if (string.IsNullOrEmpty(entry.Prefix))
                     {
                         UnprefixedTemplateEntries.Add(entry);
@@ -344,6 +384,26 @@ namespace HeavyHaulers.Vehicle
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Turns an English template such as "Fuel: {0} L" into a regex with one capture per placeholder.
+        /// The template is split on placeholders: escaping the whole string would leave the closing brace
+        /// unescaped and no value could ever match.
+        /// </summary>
+        private static Regex BuildTemplatePattern(string english)
+        {
+            string[] literalParts = Regex.Split(english, @"\{\d+\}");
+            System.Text.StringBuilder pattern = new System.Text.StringBuilder("^");
+            for (int i = 0; i < literalParts.Length; i++)
+            {
+                if (i > 0)
+                    pattern.Append("(.+?)");
+                pattern.Append(Regex.Escape(literalParts[i]));
+            }
+            pattern.Append('$');
+            return new Regex(pattern.ToString(), RegexOptions.CultureInvariant |
+                RegexOptions.Singleline | RegexOptions.Compiled);
         }
 
         private static List<string> ParseCsvLine(string line)

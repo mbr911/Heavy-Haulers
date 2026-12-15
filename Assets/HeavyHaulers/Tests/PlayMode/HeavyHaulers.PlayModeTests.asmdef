@@ -1,0 +1,19 @@
+{
+  "name": "HeavyHaulers.PlayModeTests",
+  "rootNamespace": "HeavyHaulers.PlayModeTests",
+  "references": [
+    "HeavyHaulers.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

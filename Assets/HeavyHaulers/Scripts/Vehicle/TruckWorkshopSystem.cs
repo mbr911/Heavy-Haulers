@@ -1764,6 +1764,20 @@ namespace HeavyHaulers.Vehicle
                 if (exactUral && knownUralGearboxOption && !part.prototypeGameplayPart)
                     return true;
 
+                // The MAN TGS 8x4 launch and optional gearboxes are factory-listed for this exact
+                // chassis in the May 2022 sheet; they carry no separate measured interface record.
+                bool exactMan = string.Equals(truckId, "man-tgs-8x4-medium-height-tipper",
+                    StringComparison.OrdinalIgnoreCase);
+                bool knownManGearboxOption =
+                    (string.Equals(part.partId, "man-gearbox-tipmatic-12", StringComparison.OrdinalIgnoreCase) &&
+                     string.Equals(part.configuredGearboxModel, "MAN TipMatic 12-speed automated manual", StringComparison.Ordinal) &&
+                     part.configuredForwardGearCount == 12) ||
+                    (string.Equals(part.partId, "man-gearbox-zf-16s222-od", StringComparison.OrdinalIgnoreCase) &&
+                     string.Equals(part.configuredGearboxModel, "ZF 16S222 OD", StringComparison.Ordinal) &&
+                     part.configuredForwardGearCount == 16);
+                if (exactMan && knownManGearboxOption && !part.prototypeGameplayPart)
+                    return true;
+
                 // Other production gearbox configurations must pass the normal per-truck fitment-record path below.
                 if (part.prototypeGameplayPart || part.fitmentRecords == null || part.fitmentRecords.Length == 0)
                 {

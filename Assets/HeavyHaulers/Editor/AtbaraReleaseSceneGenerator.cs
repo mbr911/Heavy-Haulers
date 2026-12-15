@@ -6,10 +6,12 @@ using System.Text.RegularExpressions;
 using HeavyHaulers.World;
 using HeavyHaulers.Vehicle;
 using UnityEditor;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace HeavyHaulers.Editor
 {
@@ -27,6 +29,11 @@ namespace HeavyHaulers.Editor
         private const string HeightmapPath = GisRoot + "/terrain/atbara_heightmap_float32.raw";
         private const string RoadsPath = GisRoot + "/vectors/01_lines.geojson";
         private const string BuildingsPath = GisRoot + "/vectors/03_multipolygons.geojson";
+        private const float BuildingChunkMetres = 16384f;
+        private const float BuildingDetailRadiusMetres = 6000f;
+        private const string ManTruckId = "man-tgs-8x4-medium-height-tipper";
+        private const string ManPrefabPath =
+            "Assets/HeavyHaulers/Vehicles/ExternalCandidates/MAN_TGS_8x4/Prefabs/MAN_TGS_8x4.prefab";
 
         [Serializable] private sealed class Manifest { public Origin origin; public Heightmap unity_heightmap; }
         [Serializable] private sealed class Origin { public double latitude; public double longitude; public double elevation_metres; }
@@ -41,6 +48,14 @@ namespace HeavyHaulers.Editor
         {
             public readonly List<Vector3> vertices = new List<Vector3>();
             public readonly List<int> triangles = new List<int>();
+        }
+
+        private sealed class BuildingBucket
+        {
+            public readonly List<Vector3> vertices = new List<Vector3>();
+            public readonly List<int> triangles = new List<int>();
+            public readonly List<Vector2> uvs = new List<Vector2>();
+            public bool HasGeometry => vertices.Count > 0;
         }
 
         [MenuItem("Heavy Haulers/Release/Generate Complete Atbara Game Scene")]
@@ -65,6 +80,7 @@ namespace HeavyHaulers.Editor
                 EnsureFolder("Assets/HeavyHaulers/Generated");
                 EnsureFolder(GeneratedRoot);
                 EnsureFolder(GeneratedRoot + "/RoadMeshes");
+                EnsureFolder(GeneratedRoot + "/BuildingMeshes");
                 EnsureFolder(GeneratedRoot + "/Materials");
                 EnsureFolder(SceneFolder);
 
@@ -92,10 +108,12 @@ namespace HeavyHaulers.Editor
                     GameObject runtimeServices = GameObject.Find("Atbara MVP Career Services");
                     if (runtimeServices == null) throw new InvalidOperationException("MAN career services were not authored in the Atbara scene.");
                     runtimeServices.transform.position = cityOffset;
+                    EnsureRealManPrefabRegistered();
                     RelocateCareerObjects(cityOffset);
                     GameObject cityMarker = new GameObject("Atbara City Centre - OSM place node");
                     cityMarker.transform.position = cityOffset;
                     GenerateCareerScreens();
+                    WireGeneratedSceneScreens();
                     RegisterScene();
                     EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
                     EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), ScenePath);
@@ -291,6 +309,7 @@ namespace HeavyHaulers.Editor
                 else if (ch == ']' && depth == 0) break;
             }
 
+            int createdRoadMeshes = 0;
             foreach (KeyValuePair<string, RoadBucket> pair in buckets)
             {
                 if (pair.Value.vertices.Count < 4) continue;
@@ -312,7 +331,11 @@ namespace HeavyHaulers.Editor
                 MeshCollider collider = roadObject.AddComponent<MeshCollider>();
                 collider.sharedMesh = mesh;
                 roadObject.isStatic = true;
+                createdRoadMeshes++;
             }
+
+            if (createdRoadMeshes == 0)
+                throw new InvalidDataException("The OSM road GeoJSON produced no road meshes.");
         }
 
         private static void AddRoadFeature(string feature, Manifest manifest, Terrain terrain,
@@ -331,13 +354,38 @@ namespace HeavyHaulers.Editor
                 kind != "construction" && kind != "road") return;
 
             Match type = Regex.Match(feature, "\"geometry\"\\s*:\\s*\\{\\s*\"type\"\\s*:\\s*\"([^\"]+)\"");
-            if (!type.Success || type.Groups[1].Value != "LineString") return;
+            if (!type.Success) return;
+            string geometryType = type.Groups[1].Value;
+            if (geometryType != "LineString" && geometryType != "MultiLineString") return;
+
             Match coordinates = Regex.Match(feature, "\"coordinates\"\\s*:\\s*\\[");
             if (!coordinates.Success) return;
             int open = coordinates.Index + coordinates.Length - 1;
             int close = FindMatchingBracket(feature, open);
             if (close <= open) return;
             string coordinateText = feature.Substring(open + 1, close - open - 1);
+
+            if (geometryType == "LineString")
+            {
+                AddRoadLine(coordinateText, kind, manifest, terrain, buckets);
+                return;
+            }
+
+            // The published OSM export stores almost every highway as MultiLineString.
+            // Keep each nested line separate; flattening them would bridge unrelated roads.
+            for (int i = 0; i < coordinateText.Length; i++)
+            {
+                if (coordinateText[i] != '[') continue;
+                int lineClose = FindMatchingBracket(coordinateText, i);
+                if (lineClose <= i) break;
+                AddRoadLine(coordinateText.Substring(i + 1, lineClose - i - 1), kind, manifest, terrain, buckets);
+                i = lineClose;
+            }
+        }
+
+        private static void AddRoadLine(string coordinateText, string kind, Manifest manifest, Terrain terrain,
+            Dictionary<string, RoadBucket> buckets)
+        {
             MatchCollection points = Regex.Matches(coordinateText,
                 "\\[\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)");
             if (points.Count < 2) return;
@@ -400,10 +448,23 @@ namespace HeavyHaulers.Editor
             return -1;
         }
 
+        private sealed class BuildingStyle
+        {
+            public string kind;
+            public int variant;
+            public string layer;
+        }
+
         private static void CreateBuildingMasses(Manifest manifest, Terrain terrain)
         {
             string json = File.ReadAllText(BuildingsPath);
-            Dictionary<string, RoadBucket> buckets = new Dictionary<string, RoadBucket>();
+            Vector3 cityOffset = AtbaraCityOffset(manifest);
+            ClearGeneratedBuildingMeshes();
+            Dictionary<string, BuildingBucket> upper = new Dictionary<string, BuildingBucket>();
+            Dictionary<string, BuildingBucket> ground = new Dictionary<string, BuildingBucket>();
+            Dictionary<string, BuildingBucket> trim = new Dictionary<string, BuildingBucket>();
+            Dictionary<string, BuildingStyle> styles = new Dictionary<string, BuildingStyle>();
+
             Match featureArray = Regex.Match(json, "\"features\"\\s*:\\s*\\[");
             if (!featureArray.Success) throw new InvalidDataException("The OSM building GeoJSON has no features array.");
 
@@ -411,6 +472,7 @@ namespace HeavyHaulers.Editor
             int depth = 0;
             bool inString = false, escaped = false;
             int start = -1;
+            int buildingCount = 0;
             for (int i = index; i < json.Length; i++)
             {
                 char ch = json[i];
@@ -432,36 +494,65 @@ namespace HeavyHaulers.Editor
                     depth--;
                     if (depth == 0 && start >= 0)
                     {
-                        AddBuildingFeature(json.Substring(start, i - start + 1), manifest, terrain, buckets);
+                        AddBuildingFeature(json.Substring(start, i - start + 1), manifest, terrain, cityOffset,
+                            upper, ground, trim, styles, ref buildingCount);
                         start = -1;
                     }
                 }
                 else if (ch == ']' && depth == 0) break;
             }
 
-            foreach (KeyValuePair<string, RoadBucket> pair in buckets)
+            CreateBuildingMeshes(upper, styles, true);
+            CreateBuildingMeshes(ground, styles, true);
+            CreateBuildingMeshes(trim, styles, false);
+
+            if (buildingCount == 0)
+                throw new InvalidDataException("The OSM building GeoJSON produced no building geometry.");
+            Debug.Log("[Heavy Haulers] Generated " + buildingCount +
+                " map-derived Atbara buildings with facades, ground floors and roof edges.");
+        }
+
+        private static void ClearGeneratedBuildingMeshes()
+        {
+            string folder = GeneratedRoot + "/BuildingMeshes";
+            if (!Directory.Exists(folder)) return;
+            foreach (string path in Directory.GetFiles(folder, "Atbara_*.asset"))
+                AssetDatabase.DeleteAsset(path.Replace('\\', '/'));
+        }
+
+        private static void CreateBuildingMeshes(Dictionary<string, BuildingBucket> buckets,
+            Dictionary<string, BuildingStyle> styles, bool collider)
+        {
+            foreach (KeyValuePair<string, BuildingBucket> pair in buckets)
             {
-                if (pair.Value.vertices.Count < 3) continue;
-                string path = GeneratedRoot + "/RoadMeshes/Atbara_Buildings_" + pair.Key + ".asset";
+                if (!pair.Value.HasGeometry || !styles.TryGetValue(pair.Key, out BuildingStyle style)) continue;
+                string path = GeneratedRoot + "/BuildingMeshes/Atbara_" + pair.Key + ".asset";
                 Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                if (mesh == null) { mesh = new Mesh { name = "Atbara " + pair.Key + " Building Masses" }; AssetDatabase.CreateAsset(mesh, path); }
+                if (mesh == null)
+                {
+                    mesh = new Mesh { name = "Atbara " + pair.Key };
+                    AssetDatabase.CreateAsset(mesh, path);
+                }
                 mesh.Clear();
                 mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(pair.Value.vertices);
                 mesh.SetTriangles(pair.Value.triangles, 0, true);
+                mesh.SetUVs(0, pair.Value.uvs);
                 mesh.RecalculateBounds();
                 mesh.RecalculateNormals();
+                EditorUtility.SetDirty(mesh);
 
-                GameObject buildings = new GameObject("OSM Building Footprints - " + pair.Key);
+                GameObject buildings = new GameObject("OSM Buildings - " + pair.Key);
                 buildings.AddComponent<MeshFilter>().sharedMesh = mesh;
-                buildings.AddComponent<MeshRenderer>().sharedMaterial = BuildingMaterial(pair.Key);
-                buildings.AddComponent<MeshCollider>().sharedMesh = mesh;
+                buildings.AddComponent<MeshRenderer>().sharedMaterial = BuildingMaterial(style);
+                if (collider) buildings.AddComponent<MeshCollider>().sharedMesh = mesh;
                 buildings.isStatic = true;
             }
         }
 
-        private static void AddBuildingFeature(string feature, Manifest manifest, Terrain terrain,
-            Dictionary<string, RoadBucket> buckets)
+        private static void AddBuildingFeature(string feature, Manifest manifest, Terrain terrain, Vector3 cityOffset,
+            Dictionary<string, BuildingBucket> upper, Dictionary<string, BuildingBucket> ground,
+            Dictionary<string, BuildingBucket> trim, Dictionary<string, BuildingStyle> styles, ref int buildingCount)
         {
             Match buildingTag = Regex.Match(feature, "\"building\"\\s*:\\s*\"([^\"]+)\"");
             if (!buildingTag.Success || buildingTag.Groups[1].Value == "no") return;
@@ -475,18 +566,32 @@ namespace HeavyHaulers.Editor
             Match coordinates = Regex.Match(feature, "\"coordinates\"\\s*:\\s*\\[");
             if (!coordinates.Success) return;
             int coordinateOpen = coordinates.Index + coordinates.Length - 1;
-            int ringOpen = feature.IndexOf('[', coordinateOpen + 1);
-            if (multi && ringOpen >= 0) ringOpen = feature.IndexOf('[', ringOpen + 1);
-            if (ringOpen < 0) return;
-            int ringClose = FindMatchingBracket(feature, ringOpen);
-            if (ringClose <= ringOpen) return;
-
-            MatchCollection points = Regex.Matches(feature.Substring(ringOpen, ringClose - ringOpen + 1),
-                "\\[\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)");
-            if (points.Count < 4) return;
+            int coordinateClose = FindMatchingBracket(feature, coordinateOpen);
+            if (coordinateClose <= coordinateOpen) return;
+            string coordinateText = feature.Substring(coordinateOpen + 1, coordinateClose - coordinateOpen - 1);
 
             if (!WorldGeographicProjection.TryProjectUtm(manifest.origin.latitude, manifest.origin.longitude,
                 36, true, out double originE, out double originN)) return;
+
+            List<string> polygons = multi ? TopLevelArrays(coordinateText)
+                : new List<string> { coordinateText };
+            foreach (string polygon in polygons)
+            {
+                List<string> rings = TopLevelArrays(polygon);
+                if (rings.Count == 0) continue;
+                AddBuildingRing(rings[0], feature, buildingTag.Groups[1].Value, originE, originN, terrain, cityOffset,
+                    upper, ground, trim, styles, ref buildingCount);
+            }
+        }
+
+        private static void AddBuildingRing(string ring, string feature, string osmBuildingType,
+            double originE, double originN, Terrain terrain, Vector3 cityOffset,
+            Dictionary<string, BuildingBucket> upper, Dictionary<string, BuildingBucket> ground,
+            Dictionary<string, BuildingBucket> trim, Dictionary<string, BuildingStyle> styles, ref int buildingCount)
+        {
+            MatchCollection points = Regex.Matches(ring,
+                "\\[\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)");
+            if (points.Count < 4) return;
 
             List<Vector3> footprint = new List<Vector3>(points.Count);
             for (int i = 0; i < points.Count; i++)
@@ -501,6 +606,7 @@ namespace HeavyHaulers.Editor
             if (footprint.Count > 3 && (footprint[0] - footprint[footprint.Count - 1]).sqrMagnitude < 0.01f)
                 footprint.RemoveAt(footprint.Count - 1);
             if (footprint.Count < 3) return;
+            if (SignedAreaXZ(footprint) < 0f) footprint.Reverse();
 
             float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
             Vector3 center = Vector3.zero;
@@ -526,35 +632,175 @@ namespace HeavyHaulers.Editor
                     height = Mathf.Clamp(floorCount * 3.2f, 3f, 45f);
             }
             height = Mathf.Clamp(height, 2.5f, 60f);
-            float ground = terrain.SampleHeight(center) + terrain.transform.position.y;
-            string kind = BuildingKind(buildingTag.Groups[1].Value);
-            if (!buckets.TryGetValue(kind, out RoadBucket bucket))
+
+            string kind = BuildingKind(osmBuildingType);
+            int variant = Mathf.Abs(Mathf.FloorToInt(center.x * 0.13f + center.z * 0.17f)) % 3;
+            int chunkX = Mathf.FloorToInt(center.x / BuildingChunkMetres);
+            int chunkZ = Mathf.FloorToInt(center.z / BuildingChunkMetres);
+            string key = kind + "_" + variant + "_C" + chunkX + "_" + chunkZ;
+            bool detailed = (new Vector2(center.x - cityOffset.x, center.z - cityOffset.z)).sqrMagnitude <=
+                            BuildingDetailRadiusMetres * BuildingDetailRadiusMetres;
+
+            RegisterBuildingStyle(upper, key + "_Upper", styles, kind, variant, "Upper");
+            BuildingBucket upperBucket = upper[key + "_Upper"];
+            BuildingBucket groundBucket = null;
+            BuildingBucket trimBucket = null;
+            if (detailed)
             {
-                bucket = new RoadBucket();
-                buckets.Add(kind, bucket);
+                RegisterBuildingStyle(ground, key + "_Ground", styles, kind, variant, "Ground");
+                RegisterBuildingStyle(trim, key + "_Trim", styles, kind, variant, "Trim");
+                groundBucket = ground[key + "_Ground"];
+                trimBucket = trim[key + "_Trim"];
             }
 
-            int count = footprint.Count;
-            int first = bucket.vertices.Count;
-            for (int i = 0; i < count; i++)
-                bucket.vertices.Add(new Vector3(footprint[i].x, ground, footprint[i].z));
-            for (int i = 0; i < count; i++)
-                bucket.vertices.Add(new Vector3(footprint[i].x, ground + height, footprint[i].z));
-            int topCenter = bucket.vertices.Count;
-            bucket.vertices.Add(new Vector3(center.x, ground + height, center.z));
+            float groundY = terrain.SampleHeight(center) + terrain.transform.position.y;
+            float groundBandTop = detailed ? Mathf.Min(height, 3.2f) : height;
+            float perimeter = 0f;
+            const float tileMetres = 3.2f;
+            const float parapetHeight = 0.45f;
+            const float corniceDepth = 0.12f;
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < footprint.Count; i++)
             {
-                int next = (i + 1) % count;
-                int b0 = first + i, b1 = first + next;
-                int t0 = first + count + i, t1 = first + count + next;
-                bucket.triangles.Add(b0); bucket.triangles.Add(t0); bucket.triangles.Add(b1);
-                bucket.triangles.Add(b1); bucket.triangles.Add(t0); bucket.triangles.Add(t1);
-                bucket.triangles.Add(b1); bucket.triangles.Add(t0); bucket.triangles.Add(b0);
-                bucket.triangles.Add(t1); bucket.triangles.Add(t0); bucket.triangles.Add(b1);
-                bucket.triangles.Add(topCenter); bucket.triangles.Add(t0); bucket.triangles.Add(t1);
-                bucket.triangles.Add(topCenter); bucket.triangles.Add(t1); bucket.triangles.Add(t0);
+                Vector3 p0 = footprint[i];
+                Vector3 p1 = footprint[(i + 1) % footprint.Count];
+                Vector3 direction = p1 - p0;
+                direction.y = 0f;
+                float length = direction.magnitude;
+                if (length < 0.05f) continue;
+                float u0 = perimeter / tileMetres;
+                perimeter += length;
+                float u1 = perimeter / tileMetres;
+
+                if (detailed)
+                {
+                    AddQuad(groundBucket,
+                        new Vector3(p0.x, groundY, p0.z), new Vector3(p0.x, groundY + groundBandTop, p0.z),
+                        new Vector3(p1.x, groundY + groundBandTop, p1.z), new Vector3(p1.x, groundY, p1.z),
+                        new Vector2(u0, 0f), new Vector2(u0, 1f), new Vector2(u1, 1f), new Vector2(u1, 0f));
+
+                    if (height > groundBandTop)
+                        AddQuad(upperBucket,
+                            new Vector3(p0.x, groundY + groundBandTop, p0.z),
+                            new Vector3(p0.x, groundY + height, p0.z),
+                            new Vector3(p1.x, groundY + height, p1.z),
+                            new Vector3(p1.x, groundY + groundBandTop, p1.z),
+                            new Vector2(u0, groundBandTop / tileMetres), new Vector2(u0, height / tileMetres),
+                            new Vector2(u1, height / tileMetres), new Vector2(u1, groundBandTop / tileMetres));
+                }
+                else
+                {
+                    AddQuad(upperBucket,
+                        new Vector3(p0.x, groundY, p0.z), new Vector3(p0.x, groundY + height, p0.z),
+                        new Vector3(p1.x, groundY + height, p1.z), new Vector3(p1.x, groundY, p1.z),
+                        new Vector2(u0, 0f), new Vector2(u0, height / tileMetres),
+                        new Vector2(u1, height / tileMetres), new Vector2(u1, 0f));
+                }
+
+                if (!detailed) continue;
+                Vector3 outward = Vector3.Cross(Vector3.up, direction / length);
+                Vector3 c0 = p0 + outward * corniceDepth;
+                Vector3 c1 = p1 + outward * corniceDepth;
+                AddQuad(trimBucket,
+                    new Vector3(c0.x, groundY + height - 0.25f, c0.z),
+                    new Vector3(c0.x, groundY + height + 0.05f, c0.z),
+                    new Vector3(c1.x, groundY + height + 0.05f, c1.z),
+                    new Vector3(c1.x, groundY + height - 0.25f, c1.z),
+                    Vector2.zero, new Vector2(0f, 0.25f), new Vector2(1f, 0.25f), new Vector2(1f, 0f));
+
+                AddQuad(trimBucket,
+                    new Vector3(p0.x, groundY + height, p0.z),
+                    new Vector3(p0.x, groundY + height + parapetHeight, p0.z),
+                    new Vector3(p1.x, groundY + height + parapetHeight, p1.z),
+                    new Vector3(p1.x, groundY + height, p1.z),
+                    Vector2.zero, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
             }
+
+            if (detailed)
+            {
+                Vector3 roofCentre = new Vector3(center.x, groundY + height, center.z);
+                for (int i = 0; i < footprint.Count; i++)
+                {
+                    Vector3 t0 = new Vector3(footprint[i].x, groundY + height, footprint[i].z);
+                    Vector3 t1 = new Vector3(footprint[(i + 1) % footprint.Count].x, groundY + height,
+                        footprint[(i + 1) % footprint.Count].z);
+                    AddTriangle(trimBucket, roofCentre, t1, t0);
+                }
+            }
+            buildingCount++;
+        }
+
+        private static void RegisterBuildingStyle(Dictionary<string, BuildingBucket> buckets, string key,
+            Dictionary<string, BuildingStyle> styles, string kind, int variant, string layer)
+        {
+            if (!buckets.ContainsKey(key)) buckets.Add(key, new BuildingBucket());
+            if (!styles.ContainsKey(key))
+                styles.Add(key, new BuildingStyle { kind = kind, variant = variant, layer = layer });
+        }
+
+        private static void AddQuad(BuildingBucket bucket, Vector3 a, Vector3 b, Vector3 c, Vector3 d,
+            Vector2 uvA, Vector2 uvB, Vector2 uvC, Vector2 uvD)
+        {
+            int v = bucket.vertices.Count;
+            bucket.vertices.Add(a); bucket.vertices.Add(b); bucket.vertices.Add(c); bucket.vertices.Add(d);
+            bucket.uvs.Add(uvA); bucket.uvs.Add(uvB); bucket.uvs.Add(uvC); bucket.uvs.Add(uvD);
+            bucket.triangles.Add(v); bucket.triangles.Add(v + 1); bucket.triangles.Add(v + 2);
+            bucket.triangles.Add(v); bucket.triangles.Add(v + 2); bucket.triangles.Add(v + 3);
+        }
+
+        private static void AddTriangle(BuildingBucket bucket, Vector3 a, Vector3 b, Vector3 c)
+        {
+            int v = bucket.vertices.Count;
+            bucket.vertices.Add(a); bucket.vertices.Add(b); bucket.vertices.Add(c);
+            bucket.uvs.Add(new Vector2(0.5f, 0.5f)); bucket.uvs.Add(new Vector2(1f, 1f)); bucket.uvs.Add(new Vector2(0f, 1f));
+            bucket.triangles.Add(v); bucket.triangles.Add(v + 1); bucket.triangles.Add(v + 2);
+        }
+
+        private static float SignedAreaXZ(List<Vector3> footprint)
+        {
+            float area = 0f;
+            for (int i = 0; i < footprint.Count; i++)
+            {
+                Vector3 a = footprint[i];
+                Vector3 b = footprint[(i + 1) % footprint.Count];
+                area += a.x * b.z - b.x * a.z;
+            }
+            return area;
+        }
+
+        private static List<string> TopLevelArrays(string text)
+        {
+            List<string> arrays = new List<string>();
+            int depth = 0;
+            int start = -1;
+            bool inString = false, escaped = false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char ch = text[i];
+                if (inString)
+                {
+                    if (escaped) escaped = false;
+                    else if (ch == '\\') escaped = true;
+                    else if (ch == '"') inString = false;
+                    continue;
+                }
+                if (ch == '"') { inString = true; continue; }
+                if (ch == '[')
+                {
+                    if (depth == 0) start = i + 1;
+                    depth++;
+                }
+                else if (ch == ']')
+                {
+                    depth--;
+                    if (depth == 0 && start >= 0)
+                    {
+                        arrays.Add(text.Substring(start, i - start));
+                        start = -1;
+                    }
+                }
+            }
+            return arrays;
         }
 
         private static string BuildingKind(string value)
@@ -566,21 +812,177 @@ namespace HeavyHaulers.Editor
             return "General";
         }
 
-        private static Material BuildingMaterial(string kind)
+        private static Material BuildingMaterial(BuildingStyle style)
         {
-            string path = GeneratedRoot + "/Materials/Building_" + kind + ".mat";
+            string path = GeneratedRoot + "/Materials/Building_" + style.kind + "_" + style.variant + "_" + style.layer + ".mat";
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat != null) return mat;
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             if (shader == null) throw new InvalidOperationException("No supported shader is available for building materials.");
-            Color color = kind == "Industrial" ? new Color(0.47f, 0.45f, 0.40f) :
-                kind == "Commercial" ? new Color(0.68f, 0.59f, 0.45f) :
-                kind == "Residential" ? new Color(0.76f, 0.67f, 0.52f) :
-                new Color(0.63f, 0.58f, 0.48f);
-            mat = new Material(shader) { name = "Building_" + kind, color = color };
-            AssetDatabase.CreateAsset(mat, path);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = "Building_" + style.kind + "_" + style.variant + "_" + style.layer };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = shader;
+
+            Color tint = BuildingTint(style.kind, style.variant, style.layer);
+            mat.color = tint;
+            mat.SetColor("_BaseColor", tint);
+            mat.SetFloat("_Smoothness", 0.12f);
+
+            if (style.layer == "Trim")
+            {
+                mat.SetTexture("_BaseMap", null);
+                mat.SetTexture("_MainTex", null);
+            }
+            else
+            {
+                Texture2D texture = style.layer == "Ground"
+                    ? BuildingGroundTexture(style.kind)
+                    : BuildingFacadeTexture(style.kind);
+                mat.mainTexture = texture;
+                mat.SetTexture("_BaseMap", texture);
+                mat.SetTexture("_MainTex", texture);
+            }
+            EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        private static Color BuildingTint(string kind, int variant, string layer)
+        {
+            Color baseColor = kind == "Industrial" ? new Color(0.58f, 0.55f, 0.49f) :
+                kind == "Commercial" ? new Color(0.92f, 0.78f, 0.57f) :
+                kind == "Residential" ? new Color(0.94f, 0.83f, 0.66f) :
+                new Color(0.86f, 0.77f, 0.62f);
+            float shift = (variant - 1) * 0.055f;
+            if (layer == "Trim") shift -= 0.16f;
+            return new Color(Mathf.Clamp01(baseColor.r + shift), Mathf.Clamp01(baseColor.g + shift),
+                Mathf.Clamp01(baseColor.b + shift), 1f);
+        }
+
+        private static Texture2D BuildingFacadeTexture(string kind)
+        {
+            return EnsureBuildingTexture(GeneratedRoot + "/Materials/Facade_" + kind + ".asset",
+                "Facade_" + kind, (pixels, size) =>
+                {
+                    for (int y = 0; y < size; y++)
+                        for (int x = 0; x < size; x++)
+                            pixels[y * size + x] = new Color(0.95f, 0.93f, 0.89f, 1f);
+
+                    if (kind == "Industrial")
+                    {
+                        FillRect(pixels, size, 14, 48, 50, 96, DarkGlass());
+                        FillRect(pixels, size, 78, 48, 114, 96, DarkGlass());
+                    }
+                    else if (kind == "Commercial")
+                    {
+                        FillRect(pixels, size, 10, 36, 52, 104, DarkGlass());
+                        FillRect(pixels, size, 76, 36, 118, 104, DarkGlass());
+                    }
+                    else
+                    {
+                        FillRect(pixels, size, 18, 44, 52, 96, DarkGlass());
+                        FillRect(pixels, size, 76, 44, 110, 96, DarkGlass());
+                    }
+
+                    FillRect(pixels, size, 14, 40, 56, 100, WindowFrame());
+                    FillRect(pixels, size, 72, 40, 114, 100, WindowFrame());
+                    FillRect(pixels, size, 18, 44, 52, 96, DarkGlass());
+                    FillRect(pixels, size, 76, 44, 110, 96, DarkGlass());
+                    FillRect(pixels, size, 14, 36, 56, 40, WindowSill());
+                    FillRect(pixels, size, 72, 36, 114, 40, WindowSill());
+                    FillRect(pixels, size, 33, 44, 37, 96, WindowFrame());
+                    FillRect(pixels, size, 91, 44, 95, 96, WindowFrame());
+                });
+        }
+
+        private static Texture2D BuildingGroundTexture(string kind)
+        {
+            return EnsureBuildingTexture(GeneratedRoot + "/Materials/GroundFloor_" + kind + ".asset",
+                "GroundFloor_" + kind, (pixels, size) =>
+                {
+                    for (int y = 0; y < size; y++)
+                        for (int x = 0; x < size; x++)
+                            pixels[y * size + x] = new Color(0.90f, 0.87f, 0.81f, 1f);
+
+                    if (kind == "Commercial")
+                    {
+                        FillRect(pixels, size, 8, 20, 120, 104, WindowFrame());
+                        FillRect(pixels, size, 12, 24, 116, 100, DarkGlass());
+                        for (int x = 12; x < 116; x += 26)
+                            FillRect(pixels, size, x, 24, x + 4, 100, WindowFrame());
+                        FillRect(pixels, size, 4, 104, 124, 116, AwningStripe());
+                    }
+                    else if (kind == "Industrial")
+                    {
+                        FillRect(pixels, size, 18, 12, 110, 106, WindowFrame());
+                        FillRect(pixels, size, 22, 16, 106, 102, new Color(0.52f, 0.53f, 0.51f, 1f));
+                        for (int y = 24; y < 102; y += 12)
+                            FillRect(pixels, size, 22, y, 106, y + 2, WindowFrame());
+                    }
+                    else
+                    {
+                        FillRect(pixels, size, 52, 0, 78, 82, WindowFrame());
+                        FillRect(pixels, size, 56, 4, 74, 78, new Color(0.30f, 0.22f, 0.15f, 1f));
+                        FillRect(pixels, size, 12, 38, 44, 86, WindowFrame());
+                        FillRect(pixels, size, 16, 42, 40, 82, DarkGlass());
+                        FillRect(pixels, size, 84, 38, 116, 86, WindowFrame());
+                        FillRect(pixels, size, 88, 42, 112, 82, DarkGlass());
+                        FillRect(pixels, size, 48, 82, 82, 86, WindowSill());
+                    }
+                });
+        }
+
+        private static Texture2D EnsureBuildingTexture(string path, string name, Action<Color[], int> paint)
+        {
+            const int size = 128;
+            Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (texture == null)
+            {
+                texture = new Texture2D(size, size, TextureFormat.RGBA32, true, false) { name = name };
+                AssetDatabase.CreateAsset(texture, path);
+            }
+            Color[] pixels = new Color[size * size];
+            paint(pixels, size);
+            texture.SetPixels(pixels);
+            texture.Apply(true, false);
+            texture.wrapMode = TextureWrapMode.Repeat;
+            texture.filterMode = FilterMode.Bilinear;
+            texture.anisoLevel = 2;
+            EditorUtility.SetDirty(texture);
+            return texture;
+        }
+
+        private static void FillRect(Color[] pixels, int size, int x0, int y0, int x1, int y1, Color color)
+        {
+            int left = Mathf.Clamp(x0, 0, size - 1);
+            int right = Mathf.Clamp(x1, 0, size - 1);
+            int bottom = Mathf.Clamp(y0, 0, size - 1);
+            int top = Mathf.Clamp(y1, 0, size - 1);
+            for (int y = bottom; y <= top; y++)
+                for (int x = left; x <= right; x++)
+                    pixels[y * size + x] = color;
+        }
+
+        private static Color DarkGlass()
+        {
+            return new Color(0.13f, 0.19f, 0.22f, 1f);
+        }
+
+        private static Color WindowFrame()
+        {
+            return new Color(0.31f, 0.34f, 0.33f, 1f);
+        }
+
+        private static Color WindowSill()
+        {
+            return new Color(0.74f, 0.69f, 0.60f, 1f);
+        }
+
+        private static Color AwningStripe()
+        {
+            return new Color(0.36f, 0.46f, 0.55f, 1f);
         }
 
         private static float RoadWidth(string kind)
@@ -690,8 +1092,170 @@ namespace HeavyHaulers.Editor
             CompanyLoadingScreenGenerator.Generate();
             CompanyDrivingHudScreenGenerator.Generate();
             SettingsScreenGenerator.Generate();
-            CompanyCareerScreenRouter router = UnityEngine.Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
-            if (router != null) { router.RefreshBindings(); router.ShowMainMenu(); }
+        }
+
+        /// <summary>
+        /// Keeps the runtime garage pointed at the imported MAN TGS 8x4 prefab, not a candidate or placeholder.
+        /// </summary>
+        private static void EnsureRealManPrefabRegistered()
+        {
+            GameObject manPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ManPrefabPath);
+            if (manPrefab == null)
+                throw new InvalidOperationException("The imported MAN TGS 8x4 visual prefab is missing at " + ManPrefabPath + ".");
+
+            TruckGarageSpawnService garage = UnityEngine.Object.FindAnyObjectByType<TruckGarageSpawnService>(
+                FindObjectsInactive.Include);
+            if (garage == null)
+                throw new InvalidOperationException("The generated garage spawn service was not found.");
+
+            SerializedObject garageData = new SerializedObject(garage);
+            TruckPrefabCatalog catalog = garageData.FindProperty("prefabCatalog").objectReferenceValue as TruckPrefabCatalog;
+            if (catalog == null)
+                throw new InvalidOperationException("The garage spawn service has no truck prefab catalog.");
+
+            SerializedObject catalogData = new SerializedObject(catalog);
+            SerializedProperty entries = catalogData.FindProperty("entries");
+            bool found = false;
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                SerializedProperty entry = entries.GetArrayElementAtIndex(i);
+                if (!string.Equals(entry.FindPropertyRelative("truckId").stringValue, ManTruckId,
+                        StringComparison.OrdinalIgnoreCase)) continue;
+                entry.FindPropertyRelative("prefab").objectReferenceValue = manPrefab;
+                found = true;
+                break;
+            }
+
+            if (!found)
+            {
+                entries.InsertArrayElementAtIndex(entries.arraySize);
+                SerializedProperty entry = entries.GetArrayElementAtIndex(entries.arraySize - 1);
+                entry.FindPropertyRelative("truckId").stringValue = ManTruckId;
+                entry.FindPropertyRelative("prefab").objectReferenceValue = manPrefab;
+            }
+
+            catalogData.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(catalog);
+        }
+
+        /// <summary>
+        /// Connects screens that open from world objects or have no generator of their own:
+        /// the physical workshop bay, garage customization and loading screen.
+        /// </summary>
+        private static void WireGeneratedSceneScreens()
+        {
+            CompanyCareerScreenRouter router = UnityEngine.Object.FindAnyObjectByType<CompanyCareerScreenRouter>(
+                FindObjectsInactive.Include);
+            if (router == null)
+                throw new InvalidOperationException("The generated Atbara career screen router was not found.");
+
+            GameObject workshopRoot = FindSceneObject("WorkshopScreen");
+            GameObject loadingRoot = FindSceneObject("CompanyLoadingScreen");
+            GameObject garageRoot = FindSceneObject("CompanyGarageScreen");
+            if (workshopRoot == null)
+                throw new InvalidOperationException("The generated workshop screen is not in the Atbara scene.");
+            if (loadingRoot == null)
+                throw new InvalidOperationException("The generated loading screen is not in the Atbara scene.");
+            if (garageRoot == null)
+                throw new InvalidOperationException("The generated garage screen is not in the Atbara scene.");
+
+            TruckWorkshopZone workshopZone =
+                UnityEngine.Object.FindAnyObjectByType<TruckWorkshopZone>(FindObjectsInactive.Include);
+            if (workshopZone == null)
+                throw new InvalidOperationException("The Atbara workshop yard has no TruckWorkshopZone.");
+
+            SettingsScreenUI settings = UnityEngine.Object.FindAnyObjectByType<SettingsScreenUI>(
+                FindObjectsInactive.Include);
+            if (settings == null)
+                throw new InvalidOperationException("The generated settings screen is not in the Atbara scene.");
+
+            Button settingsBack = null;
+            foreach (Button button in settings.GetComponentsInChildren<Button>(true))
+                if (button.name == "Back") { settingsBack = button; break; }
+
+            bool routerWasEnabled = router.enabled;
+            router.enabled = false;
+            SerializedObject routerData = new SerializedObject(router);
+            SerializedProperty backProperty = routerData.FindProperty("settingsBackButton");
+            if (backProperty != null && settingsBack != null)
+                backProperty.objectReferenceValue = settingsBack;
+            SetRouterPanel(routerData, "workshopPanel", workshopRoot);
+            SetRouterPanel(routerData, "truckCustomizationPanel", garageRoot);
+            SetRouterPanel(routerData, "loadingPanel", loadingRoot);
+            AddManagedPanel(routerData.FindProperty("managedPanels"), workshopRoot);
+            AddManagedPanel(routerData.FindProperty("managedPanels"), loadingRoot);
+            routerData.ApplyModifiedPropertiesWithoutUndo();
+            router.enabled = routerWasEnabled;
+
+            SerializedObject zoneData = new SerializedObject(workshopZone);
+            SerializedProperty workshopScreen = zoneData.FindProperty("workshopScreen");
+            if (workshopScreen == null)
+                throw new InvalidOperationException("TruckWorkshopZone has no workshopScreen field.");
+            workshopScreen.objectReferenceValue = workshopRoot;
+            zoneData.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject settingsData = new SerializedObject(settings);
+            SerializedProperty screenRouter = settingsData.FindProperty("screenRouter");
+            if (screenRouter != null)
+                screenRouter.objectReferenceValue = router;
+            settingsData.ApplyModifiedPropertiesWithoutUndo();
+
+            // The workshop screen is a physical-bay overlay; keep it hidden until the truck parks inside.
+            workshopRoot.SetActive(false);
+            router.RefreshBindings();
+        }
+
+        private static GameObject FindSceneObject(string name)
+        {
+            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                if (root.name == name) return root;
+                foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+                    if (child.name == name) return child.gameObject;
+            }
+            return null;
+        }
+
+        private static void SetRouterPanel(SerializedObject router, string propertyName, GameObject panel)
+        {
+            SerializedProperty property = router.FindProperty(propertyName);
+            if (property == null)
+                throw new InvalidOperationException("The career router has no " + propertyName + " field.");
+            property.objectReferenceValue = panel;
+        }
+
+        private static void AddManagedPanel(SerializedProperty panels, GameObject panel)
+        {
+            if (panels == null || panel == null) return;
+            for (int i = 0; i < panels.arraySize; i++)
+                if (panels.GetArrayElementAtIndex(i).objectReferenceValue == panel) return;
+            panels.InsertArrayElementAtIndex(panels.arraySize);
+            panels.GetArrayElementAtIndex(panels.arraySize - 1).objectReferenceValue = panel;
+        }
+
+        [MenuItem("Heavy Haulers/Release/Build Android Development APK")]
+        public static void BuildAndroidDevelopment()
+        {
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
+                !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new InvalidOperationException("Unity could not switch to the Android build target.");
+
+            string outputFolder = "Builds/Android";
+            Directory.CreateDirectory(outputFolder);
+            PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
+            EditorUserBuildSettings.development = true;
+            BuildPlayerOptions options = new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/HeavyHaulers/Scenes/Atbara_Main.unity" },
+                locationPathName = outputFolder + "/HeavyHaulers.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.Development
+            };
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new InvalidOperationException("Android build failed: " + report.summary.result +
+                    " (" + report.summary.totalErrors + " errors).");
+            Debug.Log("[Heavy Haulers] Android development build: " + options.locationPathName);
         }
 
         private static void RegisterScene()

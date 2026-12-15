@@ -21,7 +21,22 @@ namespace HeavyHaulers.Vehicle
         {
             if (metric == null) return;
             if (metricLabel != null)
-                PlayerTextLocalization.Set(metricLabel, metric.label);
+            {
+                if (beforeAfterLabel == null)
+                {
+                    // Reference layout shows one line per metric: label plus the new value.
+                    string label = PlayerTextLocalization.Resolve(metric.label);
+                    string value = metric.after.ToString("0.##");
+                    metricLabel.text = PlayerTextLocalization.Display(
+                        string.IsNullOrEmpty(metric.unit)
+                            ? label + " " + value
+                            : label + " " + value + " " + metric.unit);
+                }
+                else
+                {
+                    PlayerTextLocalization.Set(metricLabel, metric.label);
+                }
+            }
             if (beforeAfterLabel != null)
                 PlayerTextLocalization.Set(beforeAfterLabel, "workshop.metric.before_after",
                     metric.before.ToString("0.##"), metric.after.ToString("0.##"), metric.unit);

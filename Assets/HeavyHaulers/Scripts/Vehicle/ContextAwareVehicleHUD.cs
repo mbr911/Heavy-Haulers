@@ -100,19 +100,19 @@ namespace HeavyHaulers.Vehicle
                 (dumpBody.IsRaisedOrRaising || dumpBody.RemainingPayloadVolumeCubicMetres > 0.001f);
 
             bool stopped = vehicle.SpeedKph <= Mathf.Max(0f, stationarySpeedKph);
-            bool showRaise = relevant && dumpBody.IsLowered;
-            bool showLower = relevant && !dumpBody.IsLowered;
+            bool showRaise = stopped && relevant && dumpBody.IsLowered;
+            bool showLower = stopped && relevant && !dumpBody.IsLowered;
             string reason = string.Empty;
             string lowerReason = string.Empty;
-            bool canRaise = showRaise && stopped && dumpBody.CanBeginRaise(out reason);
-            bool canLower = showLower && stopped && dumpBody.CanBeginLower(out lowerReason);
+            bool canRaise = showRaise && dumpBody.CanBeginRaise(out reason);
+            bool canLower = showLower && dumpBody.CanBeginLower(out lowerReason);
 
             SetButton(raiseDumpBodyButton, showRaise, canRaise);
             SetButton(lowerDumpBodyButton, showLower, canLower);
             SetButton(dumpBodyToggleButton, showRaise || showLower,
-                stopped && (showRaise ? canRaise : canLower));
+                (showRaise ? canRaise : canLower));
 
-            if (!showRaise && !showLower)
+            if (!relevant)
                 SetText(dumpBodyAvailabilityText, string.Empty);
             else if (!stopped)
                 SetText(dumpBodyAvailabilityText, "Stop the truck before operating the dump body.");

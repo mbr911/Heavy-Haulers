@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0ffee00000000000000000000000031, type: 3}
+  m_Name: WorldChunkCatalog
+  m_EditorClassIdentifier: HeavyHaulers.Runtime::HeavyHaulers.World.WorldChunkCatalog
+  chunkSizeMetres: 256
+  chunks:
+  - coordinate: {x: -2, y: -2}
+    prefab: {fileID: 3017148308225189813, guid: 24400baaa5ecfc140a6ee7d9444d804e, type: 3}
+  - coordinate: {x: -2, y: -1}
+    prefab: {fileID: 6789041984611059031, guid: d5cea9a61bb8853488fd247a0c1bab88, type: 3}
+  - coordinate: {x: -2, y: 0}
+    prefab: {fileID: 4064872262776901528, guid: 497f04a9a43d35e4a8cf9042e56c2bf2, type: 3}
+  - coordinate: {x: -2, y: 1}
+    prefab: {fileID: 8213592342653578139, guid: 8de74c68df61f574499e1bb269fc4b92, type: 3}
+  - coordinate: {x: -2, y: 2}
+    prefab: {fileID: 4981547101810361521, guid: ae7e68bd8aa75814f864f82cdc471c90, type: 3}
+  - coordinate: {x: -1, y: -2}
+    prefab: {fileID: 9163243034231203101, guid: 92a3458aea47b4c428ffc084c8a68725, type: 3}
+  - coordinate: {x: -1, y: -1}
+    prefab: {fileID: 7240767111477839329, guid: e0726a386812e8a4088fe322536efdb5, type: 3}
+  - coordinate: {x: -1, y: 0}
+    prefab: {fileID: 727425214718031757, guid: a44af2687a9008b428be1627638fa9bb, type: 3}
+  - coordinate: {x: -1, y: 1}
+    prefab: {fileID: 5601682821790767540, guid: ee2035dfa111e504bbf00936e6a39400, type: 3}
+  - coordinate: {x: -1, y: 2}
+    prefab: {fileID: 4119675700012681901, guid: 9c24a7fb74157b64297d1c2bf9234cf5, type: 3}
+  - coordinate: {x: 0, y: -2}
+    prefab: {fileID: 2544778569245923018, guid: 75d0704151ab3bf43ba275856d59ee96, type: 3}
+  - coordinate: {x: 0, y: -1}
+    prefab: {fileID: 5217706747953995858, guid: 9c34f2dc75197a54cae59001244d08a9, type: 3}
+  - coordinate: {x: 0, y: 0}
+    prefab: {fileID: 4929644710609080194, guid: 5898eb1aefb11a54cb13b777ae82c846, type: 3}
+  - coordinate: {x: 0, y: 1}
+    prefab: {fileID: 5848403244185297657, guid: 38eef99f5213ad842818b4e9a7135589, type: 3}
+  - coordinate: {x: 0, y: 2}
+    prefab: {fileID: 5838361647063006135, guid: dfe0eecf2a7a6a54aa65d3cf0163793c, type: 3}
+  - coordinate: {x: 1, y: -2}
+    prefab: {fileID: 6999423685229855277, guid: 6dc4cd656523f36439e574991727446c, type: 3}
+  - coordinate: {x: 1, y: -1}
+    prefab: {fileID: 5141459753842968787, guid: 16a54f4022c301d46a08b3fab59d59d0, type: 3}
+  - coordinate: {x: 1, y: 0}
+    prefab: {fileID: 10637021204520373, guid: 82d7684d1fd737f42b2b4f5581f55eff, type: 3}
+  - coordinate: {x: 1, y: 1}
+    prefab: {fileID: 3833113018332594574, guid: a288160967f84ca479e12c74e999089d, type: 3}
+  - coordinate: {x: 1, y: 2}
+    prefab: {fileID: 2206760658127369549, guid: a8f20873edd16ef4da531991c33b2182, type: 3}
+  - coordinate: {x: 2, y: -2}
+    prefab: {fileID: 8037306362101223436, guid: f1ed04d33a8b36e4481f96365e967d5a, type: 3}
+  - coordinate: {x: 2, y: -1}
+    prefab: {fileID: 1396910109264302218, guid: 0a34223bb102f5349b9de7ad480f3ea9, type: 3}
+  - coordinate: {x: 2, y: 0}
+    prefab: {fileID: 2611247103398366351, guid: c57f5d70970f3274999fc8d749ff640e, type: 3}
+  - coordinate: {x: 2, y: 1}
+    prefab: {fileID: 7955571145900955549, guid: cfb1fac17d903c544a8c489ec6e78621, type: 3}
+  - coordinate: {x: 2, y: 2}
+    prefab: {fileID: 6532769303873940994, guid: 9ee4aa30d69f4ce4bb2ff3255ddc7848, type: 3}
