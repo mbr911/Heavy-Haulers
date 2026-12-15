@@ -203,10 +203,7 @@ namespace HeavyHaulers.Editor
 
             // Additional truck buttons would follow same pattern
 
-            // --- Live bindings: CompanyCareerScreenRouter ---
-            // The hub screen connects to the career router for panel navigation
-            // (Implementation depends on CareerScreenRouter API)
-            CompanyCareerScreenRouter router = root.AddComponent<CompanyCareerScreenRouter>();
+            // No router on this root: the scene CompanyCareerScreenRouter is the only router.
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
@@ -214,8 +211,15 @@ namespace HeavyHaulers.Editor
             AssetDatabase.Refresh();
 
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            foreach (Transform existing in Object.FindObjectsByType<Transform>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (existing != null && existing.parent == null && existing.gameObject.name == "HubScreen")
+                    Undo.DestroyObjectImmediate(existing.gameObject);
+            }
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Hub Screen");
+            instance.SetActive(false);
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
             {

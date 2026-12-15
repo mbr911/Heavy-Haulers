@@ -136,11 +136,11 @@ namespace HeavyHaulers.Editor
             CreateKeyedText(rewardRow, "RewardLabel", MutedSize, FontStyle.Normal,
                 TextPrimary, TextAnchor.UpperLeft, "Reward");
             CreateKeyedText(rewardRow, "RewardValue", MutedSize, FontStyle.Normal,
-                TextPrimary, TextAnchor.UpperRight, "- SDG");
+                TextPrimary, TextAnchor.UpperRight, "8,500 SDG");
 
             RectTransform contractNote = RectAt(detailsPanel, "ContractNote", 24f, 198f, 758f, 68f);
             contractNote.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 17);
-            CreateKeyedText(contractNote, "ContractNoteLabel", MutedSize, FontStyle.Normal,
+            CreateShapedParagraph(contractNote, "ContractNoteLabel", MutedSize, FontStyle.Normal,
                 Muted, TextAnchor.MiddleCenter, "contracts.screen.note");
 
             Button acceptButton = ButtonAt(detailsPanel, "AcceptContractButton", 18,
@@ -314,6 +314,53 @@ namespace HeavyHaulers.Editor
             RectTransform rect = RectAt(parent, name, 0f, 0f, parent.rect.width, parent.rect.height);
             Text text = AddText(rect, fontSize, style, color, anchor);
             PlayerTextLocalization.Set(text, key);
+            return text;
+        }
+
+        // Long paragraphs must be shaped one logical line at a time: shaping the whole
+        // paragraph reverses line order when legacy Text wraps it.
+        private static Text CreateShapedParagraph(RectTransform parent, string name, int fontSize,
+            FontStyle style, Color color, TextAnchor anchor, string key)
+        {
+            RectTransform rect = RectAt(parent, name, 0f, 0f, parent.rect.width, parent.rect.height);
+            Text text = AddText(rect, fontSize, style, color, anchor);
+            bool arabic = PlayerTextLocalization.CurrentLanguage == PlayerInterfaceLanguage.Arabic;
+            if (arabic)
+            {
+                Font font = UiFontLibrary.ArabicCapableFont;
+                if (font != null)
+                    text.font = font;
+            }
+
+            int maxChars = arabic ? 42 : 64;
+            string logical = PlayerTextLocalization.Resolve(key);
+            System.Text.StringBuilder builder = new System.Text.StringBuilder();
+            string line = string.Empty;
+            foreach (string word in logical.Split(' '))
+            {
+                if (line.Length == 0)
+                {
+                    line = word;
+                }
+                else if (line.Length + 1 + word.Length <= maxChars)
+                {
+                    line += " " + word;
+                }
+                else
+                {
+                    if (builder.Length > 0)
+                        builder.Append("\n");
+                    builder.Append(PlayerTextLocalization.Display(line));
+                    line = word;
+                }
+            }
+            if (line.Length > 0)
+            {
+                if (builder.Length > 0)
+                    builder.Append("\n");
+                builder.Append(PlayerTextLocalization.Display(line));
+            }
+            text.text = builder.ToString();
             return text;
         }
 

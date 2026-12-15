@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,6 +29,8 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text deliveryBalanceText;
         [SerializeField] private Button nextContractButton;
         [SerializeField] private Button returnToHubButton;
+
+        private readonly List<GameObject> spawnedRows = new List<GameObject>();
 
         public event Action NextContractRequested;
         public event Action DeliveryReceiptShown;
@@ -106,6 +109,7 @@ namespace HeavyHaulers.Vehicle
                         string.Equals(active.ContractId, contractId, StringComparison.OrdinalIgnoreCase);
 
                     Button row = Instantiate(contractButtonPrefab, contractListRoot);
+                    spawnedRows.Add(row.gameObject);
                     row.interactable = canAccept && !completed;
                     Text label = row.GetComponentInChildren<Text>();
                     if (label != null)
@@ -257,8 +261,13 @@ namespace HeavyHaulers.Vehicle
 
         private void ClearContractRows()
         {
-            for (int i = contractListRoot.childCount - 1; i >= 0; i--)
-                Destroy(contractListRoot.GetChild(i).gameObject);
+            // Destroy only rows spawned by Refresh; static title/buttons share this root.
+            for (int i = spawnedRows.Count - 1; i >= 0; i--)
+            {
+                if (spawnedRows[i] != null)
+                    Destroy(spawnedRows[i]);
+            }
+            spawnedRows.Clear();
         }
 
         private static bool ContainsCompleted(CompanySaveSystem save, string contractId)
