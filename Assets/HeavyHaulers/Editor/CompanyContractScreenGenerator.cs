@@ -61,94 +61,116 @@ namespace HeavyHaulers.Editor
 
             RectTransform background = Fullscreen(root.transform, "Background", Bg);
 
-            // --- Right column: available contracts (JSON 0-11) ---
-            RectTransform contractsPanel = PanelAt(background, "ContractsListPanel", 0,
-                886f, 43f, 992f, 995f);
-            RectTransform contractListRoot = RectAt(contractsPanel, "ContractListRoot",
-                0f, 0f, 992f, 995f);
-            Text contractsTitle = TextAt(contractListRoot, "ContractsTitle", 1,
-                24f, 24f, 942f, 48f, "contracts.screen.available", HeadingSize,
-                FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
+            // NEW preview: darkened scene, title top-right, plain rows in the right column.
+            Image bgImage = background.GetComponent<Image>();
+            Sprite gradient = AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/HeavyHaulers/Generated/UI/Sprites/MainMenuGradient.png");
+            bgImage.sprite = gradient;
+            bgImage.color = gradient != null ? Color.white : Bg;
+            RectTransform shade = RectAt(background, "Shade", 0f, 0f, 1920f, 1080f);
+            shade.anchorMin = Vector2.zero;
+            shade.anchorMax = Vector2.one;
+            shade.offsetMin = Vector2.zero;
+            shade.offsetMax = Vector2.zero;
+            Image shadeImage = shade.gameObject.AddComponent<Image>();
+            shadeImage.color = new Color(0.031f, 0.024f, 0.016f, 0.55f);
+            shadeImage.raycastTarget = false;
 
-            // JSON 2: Sand contract button (selected), 3: row, 4: TEST_ONLY tag, 5: note.
+            Text contractsTitle = RectText(background, "ContractsTitle", 1543f, 54f, 300f, 60f, string.Empty,
+                52, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
+            PlayerTextLocalization.Set(contractsTitle, "contracts.screen.available");
+            Text contractsSubtitle = RectText(background, "ContractsSubtitle", 1543f, 120f, 300f, 36f, string.Empty,
+                26, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
+            PlayerTextLocalization.Set(contractsSubtitle, "Pick a job");
+
+            RectTransform contractListRoot = RectAt(background, "ContractListRoot", 1113f, 216f, 730f, 330f);
+
             Button sandButton = ButtonAt(contractListRoot, "SandContractButton", 2,
-                24f, 92f, 942f, 112f, "contracts.screen.sand_volume", BodySize,
-                FontStyle.Normal, ButtonBg, Amber, TextPrimary, TextAnchor.MiddleRight,
-                out _, out _);
-            RectTransform sandRow = RectAt(sandButton.transform, "SandContractRow", 28f, 19f, 887f, 40f);
+                0f, 0f, 730f, 112f, "contracts.screen.sand_volume", 34,
+                FontStyle.Bold, new Color(0f, 0f, 0f, 0f), new Color(0f, 0f, 0f, 0f), TextPrimary, TextAnchor.MiddleRight,
+                out _, out Image sandFill);
+            sandFill.color = new Color(0.941f, 0.659f, 0.180f, 0.18f);
+            RectTransform sandEdge = RectAt(sandButton.transform, "SelectedEdge", 724f, 0f, 6f, 112f);
+            Image sandEdgeImage = sandEdge.gameObject.AddComponent<Image>();
+            sandEdgeImage.color = Amber;
+            sandEdgeImage.raycastTarget = false;
+            RectTransform sandRow = RectAt(sandButton.transform, "SandContractRow", 28f, 19f, 676f, 40f);
             sandRow.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 3);
             RectTransform sandTag = RectAt(sandRow, "SandContractTag", 0f, 0f, 145f, 40f);
             sandTag.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 4);
             CreateKeyedText(sandTag, "SandContractTagLabel", TagSize, FontStyle.Normal,
                 Amber, TextAnchor.MiddleCenter, "contracts.screen.test_only");
-            RectTransform sandNote = RectAt(sandRow, "SandContractNote", 0f, 40f, 887f, 34f);
+            RectTransform sandNote = RectAt(sandRow, "SandContractNote", 0f, 40f, 676f, 34f);
             sandNote.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 5);
             CreateKeyedText(sandNote, "SandContractNoteLabel", MutedSize, FontStyle.Normal,
                 Muted, TextAnchor.MiddleCenter, "Loading station \u2192 Delivery site");
 
-            // JSON 6: Crushed aggregate button, 7: row, 8: TEST_ONLY tag.
             Button crushedButton = ButtonAt(contractListRoot, "CrushedContractButton", 6,
-                24f, 222f, 942f, 78f, "contracts.screen.crushed_volume", BodySize,
-                FontStyle.Normal, ButtonBg, Amber, TextPrimary, TextAnchor.MiddleRight,
+                0f, 130f, 730f, 78f, "contracts.screen.crushed_volume", 34,
+                FontStyle.Bold, new Color(0f, 0f, 0f, 0f), new Color(0f, 0f, 0f, 0f), TextPrimary, TextAnchor.MiddleRight,
                 out _, out _);
-            RectTransform crushedRow = RectAt(crushedButton.transform, "CrushedContractRow", 28f, 19f, 887f, 40f);
+            RectTransform crushedRow = RectAt(crushedButton.transform, "CrushedContractRow", 28f, 19f, 676f, 40f);
             crushedRow.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 7);
             RectTransform crushedTag = RectAt(crushedRow, "CrushedContractTag", 0f, 0f, 145f, 40f);
             crushedTag.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 8);
             CreateKeyedText(crushedTag, "CrushedContractTagLabel", TagSize, FontStyle.Normal,
                 Amber, TextAnchor.MiddleCenter, "contracts.screen.test_only");
 
-            // JSON 9: Concrete button, 10: row, 11: TEST_ONLY tag.
             Button concreteButton = ButtonAt(contractListRoot, "ConcreteContractButton", 9,
-                24f, 318f, 942f, 78f, "contracts.screen.concrete_volume", BodySize,
-                FontStyle.Normal, ButtonBg, Amber, TextPrimary, TextAnchor.MiddleRight,
+                0f, 226f, 730f, 78f, "contracts.screen.concrete_volume", 34,
+                FontStyle.Bold, new Color(0f, 0f, 0f, 0f), new Color(0f, 0f, 0f, 0f), TextPrimary, TextAnchor.MiddleRight,
                 out _, out _);
-            RectTransform concreteRow = RectAt(concreteButton.transform, "ConcreteContractRow", 28f, 19f, 887f, 40f);
+            RectTransform concreteRow = RectAt(concreteButton.transform, "ConcreteContractRow", 28f, 19f, 676f, 40f);
             concreteRow.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 10);
             RectTransform concreteTag = RectAt(concreteRow, "ConcreteContractTag", 0f, 0f, 145f, 40f);
             concreteTag.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 11);
             CreateKeyedText(concreteTag, "ConcreteContractTagLabel", TagSize, FontStyle.Normal,
                 Amber, TextAnchor.MiddleCenter, "contracts.screen.test_only");
 
-            // --- Left column: contract details (JSON 12-19) ---
-            RectTransform detailsPanel = PanelAt(background, "ContractDetailsPanel", 12,
-                43f, 43f, 807f, 995f);
-            Text detailsTitle = TextAt(detailsPanel, "ContractDetailsTitle", 13,
-                24f, 24f, 758f, 48f, "contracts.screen.details", HeadingSize,
-                FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
+            // NEW preview centre detail: required label, huge quantity, material, dotted route, reward.
+            RectTransform detailsPanel = RectAt(background, "ContractDetailsPanel", 96f, 162f, 864f, 760f);
 
-            RectTransform materialRow = RectAt(detailsPanel, "MaterialRow", 24f, 83f, 758f, 34f);
-            materialRow.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 14);
-            CreateKeyedText(materialRow, "MaterialLabel", MutedSize, FontStyle.Normal,
-                TextPrimary, TextAnchor.UpperLeft, "Material");
-            CreateKeyedText(materialRow, "MaterialValue", MutedSize, FontStyle.Normal,
-                TextPrimary, TextAnchor.UpperRight, "Sand");
+            Text requiredLabel = RectText(detailsPanel, "RequiredLabel", 0f, 28f, 864f, 36f, string.Empty,
+                26, FontStyle.Normal, Muted, TextAnchor.MiddleCenter);
+            PlayerTextLocalization.Set(requiredLabel, "Required");
 
-            RectTransform requiredRow = RectAt(detailsPanel, "RequiredRow", 24f, 118f, 758f, 34f);
-            requiredRow.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 15);
-            CreateKeyedText(requiredRow, "RequiredLabel", MutedSize, FontStyle.Normal,
-                TextPrimary, TextAnchor.UpperLeft, "Required");
-            CreateKeyedText(requiredRow, "RequiredValue", MutedSize, FontStyle.Normal,
-                TextPrimary, TextAnchor.UpperRight, "6 m3");
+            Text requiredValue = RectText(detailsPanel, "RequiredValue", 0f, 68f, 864f, 170f, string.Empty,
+                120, FontStyle.Bold, Amber, TextAnchor.MiddleCenter);
+            PlayerTextLocalization.Set(requiredValue, "6 m3");
 
-            RectTransform rewardRow = RectAt(detailsPanel, "RewardRow", 24f, 152f, 758f, 34f);
-            rewardRow.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 16);
-            CreateKeyedText(rewardRow, "RewardLabel", MutedSize, FontStyle.Normal,
-                TextPrimary, TextAnchor.UpperLeft, "Reward");
-            CreateKeyedText(rewardRow, "RewardValue", MutedSize, FontStyle.Normal,
-                TextPrimary, TextAnchor.UpperRight, "8,500 SDG");
+            Text materialValue = RectText(detailsPanel, "MaterialValue", 0f, 248f, 864f, 44f, string.Empty,
+                32, FontStyle.Normal, Muted, TextAnchor.MiddleCenter);
+            PlayerTextLocalization.Set(materialValue, "Sand");
 
-            RectTransform contractNote = RectAt(detailsPanel, "ContractNote", 24f, 198f, 758f, 68f);
-            contractNote.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 17);
-            CreateShapedParagraph(contractNote, "ContractNoteLabel", MutedSize, FontStyle.Normal,
-                Muted, TextAnchor.MiddleCenter, "contracts.screen.note");
+            BuildDottedRoute(detailsPanel);
 
-            Button acceptButton = ButtonAt(detailsPanel, "AcceptContractButton", 18,
-                24f, 796f, 758f, 78f, "Accept contract", BodySize, FontStyle.Bold,
-                Amber, Amber, OnAmber, TextAnchor.MiddleRight, out _, out _);
-            Button cancelButton = ButtonAt(detailsPanel, "CancelActiveContractButton", 19,
-                24f, 883f, 758f, 78f, "Cancel active contract", BodySize, FontStyle.Normal,
-                ButtonBg, Bad, BadText, TextAnchor.MiddleRight, out _, out _);
+            RectTransform rewardDot = RectAt(detailsPanel, "RewardDot", 330f, 346f, 18f, 18f);
+            Image rewardDotImage = rewardDot.gameObject.AddComponent<Image>();
+            rewardDotImage.sprite = UiSpriteFactory.Circle;
+            rewardDotImage.color = Amber;
+            rewardDotImage.raycastTarget = false;
+            Text rewardValue = RectText(detailsPanel, "RewardValue", 0f, 330f, 864f, 60f, string.Empty,
+                46, FontStyle.Bold, TextPrimary, TextAnchor.MiddleCenter);
+            PlayerTextLocalization.Set(rewardValue, "8,500 SDG");
+
+            RectTransform acceptRect = RectAt(background, "AcceptContractButton", 790f, 948f, 340f, 78f);
+            Image acceptImage = AddImage(acceptRect, Amber,
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/HeavyHaulers/Generated/UI/Sprites/Chamfer16.png"),
+                Image.Type.Sliced);
+            Text acceptLabel = RectText(acceptRect, "Label", 16f, 0f, 308f, 78f, string.Empty,
+                43, FontStyle.Bold, OnAmber, TextAnchor.MiddleCenter);
+            PlayerTextLocalization.Set(acceptLabel, "Accept contract");
+            Button acceptButton = acceptRect.gameObject.AddComponent<Button>();
+            acceptButton.targetGraphic = acceptImage;
+
+            RectTransform cancelRect = RectAt(background, "CancelActiveContractButton", 96f, 990f, 300f, 44f);
+            Image cancelImage = cancelRect.gameObject.AddComponent<Image>();
+            cancelImage.color = new Color(0f, 0f, 0f, 0f);
+            Text cancelLabel = RectText(cancelRect, "Label", 8f, 0f, 284f, 44f, string.Empty,
+                28, FontStyle.Normal, BadText, TextAnchor.MiddleLeft);
+            PlayerTextLocalization.Set(cancelLabel, "Cancel active contract");
+            Button cancelButton = cancelRect.gameObject.AddComponent<Button>();
+            cancelButton.targetGraphic = cancelImage;
 
             // --- Live bindings (CompanyContractBoardUI) ---
             // The contract list root is the container of the contract rows.
@@ -163,8 +185,31 @@ namespace HeavyHaulers.Editor
             Text statusText = RectText(root.transform, "StatusText",
                 -3000f, -3000f, 10f, 10f, string.Empty, 20,
                 FontStyle.Normal, Muted, TextAnchor.MiddleCenter);
-            Button returnToHubButton = CreateOffscreenButton(root.transform, "ReturnToHubButton",
-                "Back to hub", ButtonBg, Line, TextPrimary, FontStyle.Normal);
+            RectTransform returnRect = RectAt(background, "ReturnToHubButton", 96f, 54f, 240f, 54f);
+            Image returnImage = returnRect.gameObject.AddComponent<Image>();
+            returnImage.color = new Color(0f, 0f, 0f, 0f);
+            Text returnLabel = RectText(returnRect, "Label", 8f, 0f, 224f, 54f, string.Empty,
+                28, FontStyle.Bold, TextPrimary, TextAnchor.MiddleLeft);
+            PlayerTextLocalization.Set(returnLabel, "Back to hub");
+            Button returnToHubButton = returnRect.gameObject.AddComponent<Button>();
+            returnToHubButton.targetGraphic = returnImage;
+
+            RectTransform contractsCloseRect = RectAt(background, "ContractsCloseButton", 346f, 54f, 54f, 54f);
+            Image contractsCloseImage = contractsCloseRect.gameObject.AddComponent<Image>();
+            contractsCloseImage.color = new Color(0f, 0f, 0f, 0f);
+            Text contractsCloseLabel = RectText(contractsCloseRect, "Label", 0f, 0f, 54f, 54f, "✕",
+                28, FontStyle.Bold, TextPrimary, TextAnchor.MiddleCenter);
+            Button contractsCloseButton = contractsCloseRect.gameObject.AddComponent<Button>();
+            contractsCloseButton.targetGraphic = contractsCloseImage;
+
+            RectTransform contractsHomeRect = RectAt(background, "ContractsHomeButton", 410f, 54f, 200f, 54f);
+            Image contractsHomeImage = contractsHomeRect.gameObject.AddComponent<Image>();
+            contractsHomeImage.color = new Color(0f, 0f, 0f, 0f);
+            Text contractsHomeLabel = RectText(contractsHomeRect, "Label", 8f, 0f, 184f, 54f, string.Empty,
+                28, FontStyle.Bold, TextPrimary, TextAnchor.MiddleLeft);
+            PlayerTextLocalization.Set(contractsHomeLabel, "Your company");
+            Button contractsHomeButton = contractsHomeRect.gameObject.AddComponent<Button>();
+            contractsHomeButton.targetGraphic = contractsHomeImage;
             Button nextContractButton = CreateOffscreenButton(root.transform, "NextContractButton",
                 "Next contract", Amber, Amber, OnAmber, FontStyle.Bold);
             Button retryDeliveryButton = CreateOffscreenButton(root.transform, "RetryDeliveryButton",
@@ -268,6 +313,19 @@ namespace HeavyHaulers.Editor
             }
             routerData.ApplyModifiedProperties();
             router.enabled = true;
+
+            Button instanceCloseButton = FindButtonDeep(instance, "ContractsCloseButton");
+            if (instanceCloseButton != null)
+            {
+                UnityEditor.Events.UnityEventTools.AddPersistentListener(
+                    instanceCloseButton.onClick, new UnityEngine.Events.UnityAction(router.ShowHub));
+            }
+            Button instanceHomeButton = FindButtonDeep(instance, "ContractsHomeButton");
+            if (instanceHomeButton != null)
+            {
+                UnityEditor.Events.UnityEventTools.AddPersistentListener(
+                    instanceHomeButton.onClick, new UnityEngine.Events.UnityAction(router.ShowHub));
+            }
             instance.SetActive(false);
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
@@ -306,6 +364,37 @@ namespace HeavyHaulers.Editor
             LayoutElement layout = row.gameObject.AddComponent<LayoutElement>();
             layout.preferredHeight = 112f;
             return button;
+        }
+
+        private static Button FindButtonDeep(GameObject rootObject, string buttonName)
+        {
+            foreach (Transform child in rootObject.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name == buttonName)
+                    return child.GetComponent<Button>();
+            }
+            return null;
+        }
+
+        private static void BuildDottedRoute(Transform parent)
+        {
+            const int count = 18;
+            for (int i = 0; i < count; i++)
+            {
+                float fraction = i / (float)(count - 1);
+                float x = 154f + fraction * 556f;
+                float y = 308f + Mathf.Sin(fraction * Mathf.PI * 2f) * -10f;
+                RectTransform dot = RectAt(parent, "RouteDot_" + i, x, y, 10f, 10f);
+                Image dotImage = dot.gameObject.AddComponent<Image>();
+                dotImage.sprite = UiSpriteFactory.Circle;
+                if (i == 0)
+                    dotImage.color = Color.white;
+                else if (i == count - 1)
+                    dotImage.color = Amber;
+                else
+                    dotImage.color = new Color(1f, 1f, 1f, 0.6f);
+                dotImage.raycastTarget = false;
+            }
         }
 
         private static Text CreateKeyedText(RectTransform parent, string name, int fontSize,

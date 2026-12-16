@@ -42,15 +42,50 @@ namespace HeavyHaulers.Editor
             RectTransform backdrop = Rect("Backdrop", root.transform, Vector2.zero, Vector2.one,
                 Vector2.zero, Vector2.zero);
             Image backdropImage = backdrop.gameObject.AddComponent<Image>();
-            backdropImage.color = Background;
+            Sprite gradient = AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/HeavyHaulers/Generated/UI/Sprites/MainMenuGradient.png");
+            backdropImage.sprite = gradient;
+            backdropImage.color = gradient != null ? Color.white : Background;
+
+            RectTransform shade = Rect("Shade", backdrop, Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero);
+            Image shadeImage = shade.gameObject.AddComponent<Image>();
+            shadeImage.color = new Color(0.031f, 0.024f, 0.016f, 0.55f);
+            shadeImage.raycastTarget = false;
 
             RectTransform panel = Rect("SettingsPanel", backdrop, new Vector2(0.08f, 0.06f),
                 new Vector2(0.92f, 0.94f), Vector2.zero, Vector2.zero);
-            panel.gameObject.AddComponent<Image>().color = Panel;
 
-            Text title = Label(panel, "SettingsTitle", "Settings / الإعدادات", 42,
-                new Vector2(0.08f, 0.88f), new Vector2(0.92f, 0.98f), TextAnchor.MiddleCenter);
+            Text title = Label(panel, "SettingsTitle", "Settings / الإعدادات", 52,
+                new Vector2(0.62f, 0.90f), new Vector2(0.96f, 0.97f), TextAnchor.MiddleRight);
             title.fontStyle = FontStyle.Bold;
+
+            string[] tabLabels = { "عام", "الرسوم", "الصوت", "التحكم" };
+            float[] tabX = { 77f, 210f, 360f, 510f };
+            for (int i = 0; i < tabLabels.Length; i++)
+            {
+                Text tab = Label(backdrop, "SettingsTab_" + i, tabLabels[i], 30,
+                    new Vector2(0f, 0f), new Vector2(0f, 0f), TextAnchor.MiddleCenter);
+                RectTransform tabRect = tab.rectTransform;
+                tabRect.anchorMin = new Vector2(0f, 1f);
+                tabRect.anchorMax = new Vector2(0f, 1f);
+                tabRect.pivot = new Vector2(0.5f, 1f);
+                tabRect.anchoredPosition = new Vector2(tabX[i] + 55f, -54f);
+                tabRect.sizeDelta = new Vector2(110f, 44f);
+                tab.fontStyle = i == 0 ? FontStyle.Bold : FontStyle.Normal;
+                tab.color = i == 0 ? TextColor : new Color(0.76f, 0.72f, 0.65f, 1f);
+                if (i == 0)
+                {
+                    RectTransform underline = Rect("TabUnderline", tabRect, new Vector2(0f, 0f),
+                        new Vector2(1f, 0f), new Vector2(10f, 0f), new Vector2(-10f, 4f));
+                    underline.gameObject.AddComponent<Image>().color = Accent;
+                }
+            }
+
+            MakeButton(backdrop, "SettingsCloseButton", "✕",
+                new Vector2(0.04f, 0.845f), new Vector2(0.075f, 0.885f), Color.gray);
+            MakeButton(backdrop, "SettingsHomeButton", "Home / المركز",
+                new Vector2(0.08f, 0.845f), new Vector2(0.18f, 0.885f), Color.gray);
 
             Text languageTitle = Label(panel, "LanguageTitle", "Language / اللغة", 26,
                 new Vector2(0.08f, 0.74f), new Vector2(0.92f, 0.84f), TextAnchor.MiddleCenter);
@@ -139,6 +174,7 @@ namespace HeavyHaulers.Editor
             Set(settingsData, "editLayoutButton", editLayout);
             Set(settingsData, "resetLayoutButton", resetLayout);
             Set(settingsData, "feedbackLabel", feedback);
+            Set(settingsData, "screenRouter", router);
 
             HudLayoutCustomizer customizer = Object.FindAnyObjectByType<HudLayoutCustomizer>();
             if (customizer != null)
@@ -156,6 +192,12 @@ namespace HeavyHaulers.Editor
             Object.DestroyImmediate(root);
 
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            foreach (Transform existing in Object.FindObjectsByType<Transform>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (existing != null && existing.parent == null && existing.gameObject.name == "SettingsScreen")
+                    Undo.DestroyObjectImmediate(existing.gameObject);
+            }
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Settings Screen");
 
@@ -169,6 +211,45 @@ namespace HeavyHaulers.Editor
             }
 
             instance.SetActive(false);
+
+            SettingsScreenUI instanceSettings = instance.GetComponent<SettingsScreenUI>();
+            if (instanceSettings != null)
+            {
+                Button instanceBack = null;
+                foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child.name == "Back")
+                    {
+                        instanceBack = child.GetComponent<Button>();
+                        break;
+                    }
+                }
+                if (instanceBack != null)
+                {
+                    UnityEditor.Events.UnityEventTools.AddPersistentListener(
+                        instanceBack.onClick, new UnityEngine.Events.UnityAction(instanceSettings.ReturnToPreviousScreen));
+                }
+                if (router != null)
+                {
+                    foreach (string navName in new[] { "SettingsCloseButton", "SettingsHomeButton" })
+                    {
+                        Button navButton = null;
+                        foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                        {
+                            if (child.name == navName)
+                            {
+                                navButton = child.GetComponent<Button>();
+                                break;
+                            }
+                        }
+                        if (navButton != null)
+                        {
+                            UnityEditor.Events.UnityEventTools.AddPersistentListener(
+                                navButton.onClick, new UnityEngine.Events.UnityAction(router.ShowHub));
+                        }
+                    }
+                }
+            }
 
             if (router != null)
             {
@@ -313,10 +394,15 @@ namespace HeavyHaulers.Editor
         {
             RectTransform rect = Rect(name, parent, min, max, Vector2.zero, Vector2.zero);
             Image image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
+            image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/HeavyHaulers/Generated/UI/Sprites/Chamfer16.png");
+            image.type = Image.Type.Sliced;
+            image.color = color == Accent
+                ? new Color(0.941f, 0.659f, 0.18f, 1f)
+                : new Color(1f, 1f, 1f, 0.14f);
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            Text label = Label(rect, "Label", value, 20, Vector2.zero, Vector2.one,
+            Text label = Label(rect, "Label", value, 26, Vector2.zero, Vector2.one,
                 TextAnchor.MiddleCenter);
             label.color = Color.white;
             return button;

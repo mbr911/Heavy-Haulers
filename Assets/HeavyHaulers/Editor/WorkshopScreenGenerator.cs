@@ -60,13 +60,25 @@ namespace HeavyHaulers.Editor
             canvasRect.offsetMax = Vector2.zero;
 
             RectTransform background = Fullscreen(root.transform, "Background", Bg);
+            Image bgImage = background.GetComponent<Image>();
+            Sprite gradient = AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/HeavyHaulers/Generated/UI/Sprites/MainMenuGradient.png");
+            bgImage.sprite = gradient;
+            bgImage.color = gradient != null ? Color.white : Bg;
+            RectTransform shade = RectAt(background, "Shade", 0f, 0f, 1920f, 1080f);
+            shade.anchorMin = Vector2.zero;
+            shade.anchorMax = Vector2.one;
+            shade.offsetMin = Vector2.zero;
+            shade.offsetMax = Vector2.zero;
+            Image shadeImage = shade.gameObject.AddComponent<Image>();
+            shadeImage.color = new Color(0.031f, 0.024f, 0.016f, 0.55f);
+            shadeImage.raycastTarget = false;
 
-            // --- Right column: component groups (JSON 0-6) ---
-            RectTransform categories = PanelAt(background, "CategoriesPanel", 0,
-                1510f, 43f, 367f, 995f);
-            Text title = TextAt(categories, "WorkshopTitle", 1, 25f, 24f, 317f, 48f,
-                "workshop.screen.title", HeadingSize, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
+            Text title = RectText(background, "WorkshopTitle", 1500f, 10f, 343f, 36f, string.Empty,
+                28, FontStyle.Bold, Muted, TextAnchor.MiddleRight);
+            PlayerTextLocalization.Set(title, "workshop.screen.title");
 
+            // --- NEW preview tabs row (top-right, text tabs with amber underline) ---
             string[] categoryKeys =
             {
                 "workshop.screen.category.engine",
@@ -74,41 +86,78 @@ namespace HeavyHaulers.Editor
                 "workshop.screen.category.axle",
                 "workshop.screen.category.final_drive"
             };
-            float[] categoryY = { 92f, 188f, 284f, 379f };
+            float[] tabX = { 1660f, 1407f, 1204f, 931f };
+            float[] tabW = { 183f, 190f, 140f, 210f };
             Button[] categoryButtons = new Button[4];
             for (int i = 0; i < categoryButtons.Length; i++)
             {
-                categoryButtons[i] = ButtonAt(categories, "Category_" + i, 2 + i,
-                    25f, categoryY[i], 317f, 78f, categoryKeys[i], BodySize, FontStyle.Normal,
-                    ButtonBg, Line, TextPrimary, TextAnchor.MiddleRight, out Image border, out Image fill);
-                WorkshopCategoryButtonStyle style = categoryButtons[i].gameObject
-                    .AddComponent<WorkshopCategoryButtonStyle>();
+                RectTransform tab = RectAt(background, "Category_" + i, tabX[i], 54f, tabW[i], 54f);
+                RectTransform fillRect = RectAt(tab, "Fill", 0f, 0f, tabW[i], 54f);
+                fillRect.anchorMin = new Vector2(0f, 0f);
+                fillRect.anchorMax = new Vector2(1f, 1f);
+                fillRect.offsetMin = Vector2.zero;
+                fillRect.offsetMax = Vector2.zero;
+                Image fill = AddImage(fillRect, new Color(0f, 0f, 0f, 0f), UiSpriteFactory.Button, Image.Type.Sliced);
+                RectTransform underline = RectAt(tab, "Underline", 0f, 50f, tabW[i], 4f);
+                Image border = AddImage(underline, Line);
+                Text label = RectText(tab, "Label", 8f, 0f, tabW[i] - 16f, 50f, string.Empty,
+                    32, FontStyle.Bold, TextPrimary, TextAnchor.MiddleCenter);
+                PlayerTextLocalization.Set(label, categoryKeys[i]);
+                Button button = tab.gameObject.AddComponent<Button>();
+                button.targetGraphic = fill;
+                categoryButtons[i] = button;
+                WorkshopCategoryButtonStyle style = tab.gameObject.AddComponent<WorkshopCategoryButtonStyle>();
                 SetObject(style, "borderImage", border);
                 SetObject(style, "fillImage", fill);
-                SetObject(style, "label", categoryButtons[i].GetComponentInChildren<Text>());
+                SetObject(style, "label", label);
+                SetColor(style, "borderColor", new Color(0f, 0f, 0f, 0f));
+                SetColor(style, "selectedBorderColor", Amber);
+                SetColor(style, "textColor", TextPrimary);
+                SetColor(style, "selectedTextColor", TextPrimary);
             }
 
-            Button closeButton = ButtonAt(categories, "CloseButton", 6,
-                25f, 883f, 317f, 78f, "workshop.screen.close", BodySize, FontStyle.Normal,
-                ButtonBg, Line, TextPrimary, TextAnchor.MiddleRight, out _, out _);
-            CanvasGroup closeGroup = closeButton.gameObject.AddComponent<CanvasGroup>();
-            closeGroup.alpha = 0.4f; // .x class in the reference
+            RectTransform backRect = RectAt(background, "BackButton", 77f, 120f, 170f, 44f);
+            Image backImage = backRect.gameObject.AddComponent<Image>();
+            backImage.color = new Color(0f, 0f, 0f, 0f);
+            Button backButton = backRect.gameObject.AddComponent<Button>();
+            backButton.targetGraphic = backImage;
+            Text backLabel = RectText(backRect, "Label", 8f, 0f, 154f, 44f, string.Empty,
+                24, FontStyle.Normal, TextPrimary, TextAnchor.MiddleLeft);
+            PlayerTextLocalization.Set(backLabel, "Back to hub");
 
-            // --- Centre column: truck preview (JSON 7-12) ---
-            RectTransform preview = PanelAt(background, "PreviewPanel", 7,
-                647f, 43f, 828f, 212f);
+            RectTransform closeRect = RectAt(background, "CloseButton", 257f, 120f, 150f, 44f);
+            Image closeImage = closeRect.gameObject.AddComponent<Image>();
+            closeImage.color = new Color(0f, 0f, 0f, 0f);
+            Button closeButton = closeRect.gameObject.AddComponent<Button>();
+            closeButton.targetGraphic = closeImage;
+            Text closeLabel = RectText(closeRect, "Label", 8f, 0f, 134f, 44f, string.Empty,
+                24, FontStyle.Normal, Muted, TextAnchor.MiddleLeft);
+            PlayerTextLocalization.Set(closeLabel, "workshop.screen.close");
+
+            RectTransform homeRect = RectAt(background, "HomeButton", 417f, 120f, 170f, 44f);
+            Image homeImage = homeRect.gameObject.AddComponent<Image>();
+            homeImage.color = new Color(0f, 0f, 0f, 0f);
+            Button homeButton = homeRect.gameObject.AddComponent<Button>();
+            homeButton.targetGraphic = homeImage;
+            Text homeLabel = RectText(homeRect, "Label", 8f, 0f, 154f, 44f, string.Empty,
+                24, FontStyle.Normal, TextPrimary, TextAnchor.MiddleLeft);
+            PlayerTextLocalization.Set(homeLabel, "Your company");
+            CanvasGroup closeGroup = closeRect.gameObject.AddComponent<CanvasGroup>();
+            closeGroup.alpha = 0.4f;
+
+            // --- Centre truck preview (NEW preview centre) ---
+            RectTransform preview = RectAt(background, "PreviewPanel", 653f, 238f, 614f, 225f);
             BuildTruckSketch(preview);
 
-            // --- Centre column: option list (JSON 13-19) ---
-            RectTransform listPanel = PanelAt(background, "PartsListPanel", 13,
-                647f, 278f, 828f, 759f);
-            Text listTitle = TextAt(listPanel, "PartsListTitle", 14, 25f, 25f, 778f, 48f,
-                "workshop.screen.category.engine", HeadingSize, FontStyle.Bold, TextPrimary,
-                TextAnchor.MiddleRight);
+            // --- Right option list (NEW preview right column, no panel) ---
+            RectTransform listPanel = RectAt(background, "PartsListPanel", 1267f, 255f, 576f, 640f);
+            Text listTitle = RectText(listPanel, "PartsListTitle", 0f, 0f, 576f, 40f, string.Empty,
+                28, FontStyle.Bold, Muted, TextAnchor.MiddleRight);
+            PlayerTextLocalization.Set(listTitle, "workshop.screen.category.engine");
 
-            RectTransform viewport = RectAt(listPanel, "PartsViewport", 25f, 84f, 778f, 650f);
+            RectTransform viewport = RectAt(listPanel, "PartsViewport", 0f, 50f, 576f, 590f);
             viewport.gameObject.AddComponent<RectMask2D>();
-            RectTransform content = RectAt(viewport, "PartsContent", 0f, 0f, 778f, 0f);
+            RectTransform content = RectAt(viewport, "PartsContent", 0f, 0f, 576f, 0f);
             content.anchorMin = new Vector2(0f, 1f);
             content.anchorMax = new Vector2(1f, 1f);
             content.pivot = new Vector2(0.5f, 1f);
@@ -129,15 +178,13 @@ namespace HeavyHaulers.Editor
             scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
 
-            // --- Left column: comparison (JSON 20-32) ---
-            RectTransform comparison = PanelAt(background, "ComparisonPanel", 20,
-                43f, 43f, 569f, 995f);
-            Text comparisonTitle = TextAt(comparison, "ComparisonTitle", 21, 24f, 24f, 519f, 48f,
-                "workshop.screen.comparison", HeadingSize, FontStyle.Bold, TextPrimary,
-                TextAnchor.MiddleRight);
+            // --- Left comparison column (NEW preview, no panel) ---
+            RectTransform comparison = RectAt(background, "ComparisonPanel", 77f, 205f, 499f, 640f);
+            Text comparisonTitle = RectText(comparison, "ComparisonTitle", 24f, 0f, 451f, 40f, string.Empty,
+                30, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
+            PlayerTextLocalization.Set(comparisonTitle, "workshop.screen.comparison");
 
-            // JSON 22-29: four label/bar pairs, 73 px pitch (126, 199, 272, 345) inside 67..403.
-            RectTransform metrics = RectAt(comparison, "MetricsRoot", 24f, 83f, 519f, 277f);
+            RectTransform metrics = RectAt(comparison, "MetricsRoot", 24f, 60f, 451f, 320f);
             metrics.gameObject.AddComponent<RectMask2D>();
             VerticalLayoutGroup metricsLayout = metrics.gameObject.AddComponent<VerticalLayoutGroup>();
             metricsLayout.spacing = 0f;
@@ -146,20 +193,18 @@ namespace HeavyHaulers.Editor
             metricsLayout.childForceExpandWidth = false;
             metricsLayout.childForceExpandHeight = false;
             metricsLayout.childAlignment = TextAnchor.UpperLeft;
-            Text partDetails = TextAt(comparison, "PartDetails", 30, 24f, 375f, 519f, 28f,
-                "workshop.screen.select_part_hint", MutedSize, FontStyle.Normal, Muted,
-                TextAnchor.UpperRight);
+            Text partDetails = RectText(comparison, "PartDetails", 24f, 392f, 451f, 28f, string.Empty,
+                MutedSize, FontStyle.Normal, Muted, TextAnchor.UpperRight);
+            PlayerTextLocalization.Set(partDetails, "workshop.screen.select_part_hint");
             partDetails.verticalOverflow = VerticalWrapMode.Overflow;
 
-            Text status = RectText(comparison, "StatusText", 24f, 700f, 519f, 60f, string.Empty,
+            Text status = RectText(comparison, "StatusText", 24f, 430f, 451f, 60f, string.Empty,
                 TagSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
 
-            Button applyButton = ButtonAt(comparison, "ApplyButton", 31,
-                24f, 796f, 519f, 78f, "workshop.screen.apply", BodySize, FontStyle.Bold,
-                Amber, Amber, OnAmber, TextAnchor.MiddleRight, out _, out _);
-            Button restoreButton = ButtonAt(comparison, "RestoreDefaultButton", 32,
-                24f, 883f, 519f, 78f, "workshop.screen.restore_default", BodySize, FontStyle.Normal,
-                ButtonBg, Line, TextPrimary, TextAnchor.MiddleRight, out _, out _);
+            Button applyButton = MakeBottomButton(background, "ApplyButton", 790f, 948f, 250f,
+                "workshop.screen.apply", Amber, OnAmber);
+            Button restoreButton = MakeBottomButton(background, "RestoreDefaultButton", 1060f, 948f, 280f,
+                "workshop.screen.restore_default", new Color(1f, 1f, 1f, 0.14f), TextPrimary);
 
             // --- Dynamic prefabs (kept outside the canvas) ---
             RectTransform templates = RectAt(root.transform, "Templates", -6000f, -6000f, 10f, 10f);
@@ -244,6 +289,37 @@ namespace HeavyHaulers.Editor
                     "TruckWorkshopZone. Add a physical workshop trigger before testing.", instance);
             }
 
+            CompanyCareerScreenRouter workshopRouter = Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
+            if (workshopRouter != null)
+            {
+                Button workshopCloseButton = null;
+                foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child.name == "CloseButton")
+                    {
+                        workshopCloseButton = child.GetComponent<Button>();
+                        break;
+                    }
+                }
+                if (workshopCloseButton != null)
+                {
+                    UnityEditor.Events.UnityEventTools.AddPersistentListener(
+                        workshopCloseButton.onClick, new UnityEngine.Events.UnityAction(workshopRouter.ShowHub));
+                }
+                Button workshopBackButton = FindButtonDeep(instance, "BackButton");
+                if (workshopBackButton != null)
+                {
+                    UnityEditor.Events.UnityEventTools.AddPersistentListener(
+                        workshopBackButton.onClick, new UnityEngine.Events.UnityAction(workshopRouter.ReturnToPreviousPanel));
+                }
+                Button workshopHomeButton = FindButtonDeep(instance, "HomeButton");
+                if (workshopHomeButton != null)
+                {
+                    UnityEditor.Events.UnityEventTools.AddPersistentListener(
+                        workshopHomeButton.onClick, new UnityEngine.Events.UnityAction(workshopRouter.ShowHub));
+                }
+            }
+
             if (Object.FindAnyObjectByType<EventSystem>() == null)
             {
                 GameObject eventSystem = new GameObject("EventSystem",
@@ -258,16 +334,41 @@ namespace HeavyHaulers.Editor
 
         // ---------- reference geometry ----------
 
+        private static Button FindButtonDeep(GameObject rootObject, string buttonName)
+        {
+            foreach (Transform child in rootObject.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name == buttonName)
+                    return child.GetComponent<Button>();
+            }
+            return null;
+        }
+
+        private static Button MakeBottomButton(Transform parent, string name, float x, float y, float w,
+            string key, Color fillColor, Color textColor)
+        {
+            RectTransform rect = RectAt(parent, name, x, y, w, 78f);
+            Image image = AddImage(rect, fillColor,
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/HeavyHaulers/Generated/UI/Sprites/Chamfer16.png"),
+                Image.Type.Sliced);
+            Text label = RectText(rect, "Label", 16f, 0f, w - 32f, 78f, string.Empty,
+                BodySize, FontStyle.Bold, textColor, TextAnchor.MiddleCenter);
+            PlayerTextLocalization.Set(label, key);
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            return button;
+        }
+
         private static void BuildTruckSketch(RectTransform preview)
         {
-            RectTransform sketch = RectAt(preview, "TruckSketch", 43f, 30f, 742f, 150f);
+            RectTransform sketch = RectAt(preview, "TruckSketch", 0f, 0f, 614f, 225f);
             sketch.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, 8);
             sketch.gameObject.AddComponent<RectMask2D>();
-            sketch.GetComponent<RectTransform>().sizeDelta = new Vector2(742f, 150f);
+            sketch.GetComponent<RectTransform>().sizeDelta = new Vector2(614f, 225f);
 
-            // SVG symbol 300x110 rendered into the 742x150 box (preserveAspectRatio meet on width).
-            const float scale = 742f / 300f;
-            const float offsetY = (150f - 110f * scale) * 0.5f;
+            // SVG symbol 300x110 rendered into the 614x225 box.
+            const float scale = 614f / 300f;
+            const float offsetY = (225f - 110f * scale) * 0.5f;
             CreateShape(sketch, "Cab", 8f, 20f, 72f, 50f, scale, offsetY);
             CreateShape(sketch, "Body", 86f, 26f, 186f, 38f, scale, offsetY);
             CreateShape(sketch, "Chassis", 8f, 64f, 266f, 8f, scale, offsetY);
@@ -275,10 +376,10 @@ namespace HeavyHaulers.Editor
             CreateWheel(sketch, "RearWheelA", 214f, 86f, 20f, scale, offsetY);
             CreateWheel(sketch, "RearWheelB", 240f, 86f, 20f, scale, offsetY);
 
-            CreatePin(preview, "EnginePin", 9, 141f, 116f, "1");
-            CreatePin(preview, "GearboxPin", 10, 290f, 151f, "2");
-            CreatePin(preview, "AxlePin", 11, 653f, 164f, "3");
-            CreatePin(preview, "FinalDrivePin", 12, 546f, 126f, "4");
+            CreatePin(preview, "EnginePin", 9, 80f, 135f, "1");
+            CreatePin(preview, "GearboxPin", 10, 209f, 176f, "2");
+            CreatePin(preview, "AxlePin", 11, 491f, 189f, "3");
+            CreatePin(preview, "FinalDrivePin", 12, 405f, 140f, "4");
         }
 
         private static void CreateShape(Transform parent, string name, float x, float y,
@@ -351,13 +452,13 @@ namespace HeavyHaulers.Editor
         private static TruckWorkshopMetricRowUI BuildMetricRowPrefab(Transform templates)
         {
             // JSON pitch: label at 0..34, bar at 40..58, next row 73 px lower.
-            RectTransform row = RectAt(templates, "MetricRowTemplate", 0f, 0f, 519f, 73f);
-            Text label = RectText(row, "MetricLabel", 0f, 0f, 519f, 34f, string.Empty,
+            RectTransform row = RectAt(templates, "MetricRowTemplate", 0f, 0f, 451f, 73f);
+            Text label = RectText(row, "MetricLabel", 0f, 0f, 451f, 34f, string.Empty,
                 MutedSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            RectTransform bar = RectAt(row, "MetricBar", 0f, 40f, 519f, 18f);
+            RectTransform bar = RectAt(row, "MetricBar", 0f, 40f, 451f, 18f);
             AddImage(bar, BarBg, UiSpriteFactory.Bar, Image.Type.Sliced);
-            RectTransform fillRect = RectAt(bar, "Fill", 0f, 0f, 519f, 18f);
+            RectTransform fillRect = RectAt(bar, "Fill", 0f, 0f, 451f, 18f);
             Image fill = AddImage(fillRect, Amber, UiSpriteFactory.Bar, Image.Type.Filled);
             fill.fillMethod = Image.FillMethod.Horizontal;
             fill.fillOrigin = (int)Image.OriginHorizontal.Right; // RTL bar grows from the right

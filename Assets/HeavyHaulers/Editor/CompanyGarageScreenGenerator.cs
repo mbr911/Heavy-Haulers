@@ -79,6 +79,10 @@ namespace HeavyHaulers.Editor
 
             Button back = CreateButton(panel, "ReturnToHubButton", "Back to hub",
                 new Vector2(0.34f, 0.06f), new Vector2(0.66f, 0.15f));
+            CreateButton(panel, "GarageCloseButton", "✕",
+                new Vector2(0.06f, 0.90f), new Vector2(0.12f, 0.96f));
+            CreateButton(panel, "GarageHomeButton", "Home",
+                new Vector2(0.13f, 0.90f), new Vector2(0.24f, 0.96f));
 
             TruckGarageUI garage = root.AddComponent<TruckGarageUI>();
             SerializedObject garageData = new SerializedObject(garage);
@@ -94,6 +98,12 @@ namespace HeavyHaulers.Editor
             AssetDatabase.Refresh();
 
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            foreach (Transform existing in Object.FindObjectsByType<Transform>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (existing != null && existing.parent == null && existing.gameObject.name == "CompanyGarageScreen")
+                    Undo.DestroyObjectImmediate(existing.gameObject);
+            }
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(instance, "Generate Heavy Haulers Garage Screen");
 
@@ -143,6 +153,24 @@ namespace HeavyHaulers.Editor
             SetArray(routerData, "backToHubButtons", backButtons);
             routerData.ApplyModifiedProperties();
             router.enabled = true;
+
+            foreach (string navName in new[] { "GarageCloseButton", "GarageHomeButton" })
+            {
+                Button navButton = null;
+                foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child.name == navName)
+                    {
+                        navButton = child.GetComponent<Button>();
+                        break;
+                    }
+                }
+                if (navButton != null)
+                {
+                    UnityEditor.Events.UnityEventTools.AddPersistentListener(
+                        navButton.onClick, new UnityEngine.Events.UnityAction(router.ShowHub));
+                }
+            }
             instance.SetActive(false);
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)

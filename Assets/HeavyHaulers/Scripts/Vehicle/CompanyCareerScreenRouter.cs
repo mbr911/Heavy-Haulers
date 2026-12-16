@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -29,6 +30,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private GameObject deliveryPanel;
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private GameObject drivingHudPanel;
+        [SerializeField] private GameObject worldLoadingPanel;
+        [SerializeField] private Image worldLoadingBar;
+        [SerializeField] private Text worldLoadingPercentText;
         [SerializeField] private GameObject[] managedPanels;
 
         [Header("Navigation")]
@@ -117,7 +121,11 @@ namespace HeavyHaulers.Vehicle
         public void ShowWorkshop()
         {
             if (workshopPanel != null)
+            {
+                if (FindActivePanel() != workshopPanel)
+                    previousPanel = FindActivePanel();
                 ShowPanel(workshopPanel);
+            }
             else
                 SetText(feedbackText, "Park the truck in the marked Atbara workshop bay to open parts and upgrades.");
         }
@@ -125,7 +133,11 @@ namespace HeavyHaulers.Vehicle
         public void ShowTruckCustomization()
         {
             if (truckCustomizationPanel != null)
+            {
+                if (FindActivePanel() != truckCustomizationPanel)
+                    previousPanel = FindActivePanel();
                 ShowPanel(truckCustomizationPanel);
+            }
             else
                 SetText(feedbackText, "Detailed truck customization is deferred. Available part upgrades are in the physical workshop.");
         }
@@ -139,6 +151,8 @@ namespace HeavyHaulers.Vehicle
 
         public void ShowGarage()
         {
+            if (garagePanel != null && FindActivePanel() != garagePanel)
+                previousPanel = FindActivePanel();
             ShowPanel(garagePanel);
         }
 
@@ -169,21 +183,46 @@ namespace HeavyHaulers.Vehicle
 
         public void StartDriving()
         {
-            // The first release keeps the Atbara world and career UI in one scene.
+            // The first release keeps the Atbara world and career UI in one scene,
+            // so entering driving is instant UI navigation with no loading screen.
             if (drivingHudPanel != null)
             {
                 ShowPanel(drivingHudPanel);
                 return;
             }
 
+            // A real scene load happens only on this future path; show loading there.
+            if (worldLoadingPanel != null)
+                ShowPanel(worldLoadingPanel);
+            StartCoroutine(LoadDrivingSceneRoutine());
+        }
+
+        private IEnumerator LoadDrivingSceneRoutine()
+        {
+            yield return null;
             if (string.IsNullOrWhiteSpace(drivingSceneName) ||
                 !Application.CanStreamedLevelBeLoaded(drivingSceneName))
             {
                 SetText(feedbackText, "Driving scene is not in Build Settings.");
-                return;
+                ShowPanel(initialPanel != null ? initialPanel : mainMenuPanel);
+                yield break;
             }
 
-            SceneManager.LoadScene(drivingSceneName);
+            AsyncOperation operation = SceneManager.LoadSceneAsync(drivingSceneName);
+            while (!operation.isDone)
+            {
+                float progress = Mathf.Clamp01(operation.progress / 0.9f);
+                if (worldLoadingBar != null)
+                    worldLoadingBar.fillAmount = progress;
+                if (worldLoadingPercentText != null)
+                    PlayerTextLocalization.SetDirect(worldLoadingPercentText,
+                        Mathf.RoundToInt(progress * 100f) + "%");
+                yield return null;
+            }
+            if (worldLoadingBar != null)
+                worldLoadingBar.fillAmount = 1f;
+            if (worldLoadingPercentText != null)
+                PlayerTextLocalization.SetDirect(worldLoadingPercentText, "100%");
         }
 
         public void ConfigureDrivingHud(GameObject hudPanel)

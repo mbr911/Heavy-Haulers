@@ -88,6 +88,12 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
+            if (!HasExistingSave())
+            {
+                CreateNewCareer();
+                return;
+            }
+
             if (!companySave.Load(out string error))
             {
                 SetText(feedbackText, "Could not load career: {0}", error);

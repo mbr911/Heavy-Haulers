@@ -571,6 +571,7 @@ Key,Arabic,English
 "contracts.screen.required_row","الكمية المطلوبة    6 م³","Required    6 m³"
 "contracts.screen.reward_row","المكافأة    8,500 SDG","Reward    8,500 SDG"
 "contracts.screen.note","أي شاحنة قلاب من جراجك تصلح. يمكنك تبديل الشاحنة أثناء العقد، والتقدم محفوظ للشركة.","Any dump truck from your garage works. You can swap trucks mid-contract; progress belongs to the company."
+"world.loading.title","جاري تحميل العالم","Loading the world"
 "Loading station","محطة التحميل","Loading station"
 "Aggregate","ركام","Aggregate"
 "Mud mortar","طين/ملاط","Mud mortar"

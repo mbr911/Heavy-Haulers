@@ -17,6 +17,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Button layoutButton;
         [SerializeField] private Button contractDetailsButton;
         [SerializeField] private Button mainMenuButton;
+        [SerializeField] private Button hubButton;
         [SerializeField] private Button exitButton;
         [SerializeField] private Text saveStatusText;
         [SerializeField] private CompanyCareerScreenRouter screenRouter;
@@ -48,6 +49,7 @@ namespace HeavyHaulers.Vehicle
             Bind(settingsButton, OpenSettings);
             Bind(layoutButton, OpenLayoutEditor);
             Bind(contractDetailsButton, OpenContractDetails);
+            Bind(hubButton, ReturnToHub);
             Bind(mainMenuButton, ReturnToMainMenu);
             Bind(exitButton, ExitGame);
         }
@@ -59,6 +61,7 @@ namespace HeavyHaulers.Vehicle
             Unbind(settingsButton, OpenSettings);
             Unbind(layoutButton, OpenLayoutEditor);
             Unbind(contractDetailsButton, OpenContractDetails);
+            Unbind(hubButton, ReturnToHub);
             Unbind(mainMenuButton, ReturnToMainMenu);
             Unbind(exitButton, ExitGame);
             Time.timeScale = 1f;
@@ -92,6 +95,7 @@ namespace HeavyHaulers.Vehicle
             SetButtonLabel(settingsButton, "Settings");
             SetButtonLabel(layoutButton, "Button Layout");
             SetButtonLabel(contractDetailsButton, "Contract Details");
+            SetButtonLabel(hubButton, "Back to hub");
             SetButtonLabel(mainMenuButton, "Main Menu · Save");
             SetButtonLabel(exitButton, "Quit");
         }
@@ -152,6 +156,17 @@ namespace HeavyHaulers.Vehicle
                     pausePanel.SetActive(false);
                 screenRouter.ShowContracts();
             }
+        }
+
+        private void ReturnToHub()
+        {
+            if (!SaveCareer())
+                return;
+            if (pausePanel != null)
+                pausePanel.SetActive(false);
+            Time.timeScale = 1f;
+            if (screenRouter != null)
+                screenRouter.ShowHub();
         }
 
         private void ReturnToMainMenu()

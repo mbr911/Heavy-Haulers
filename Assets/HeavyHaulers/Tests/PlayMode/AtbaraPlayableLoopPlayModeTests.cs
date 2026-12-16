@@ -93,6 +93,62 @@ namespace HeavyHaulers.PlayModeTests
 #endif
         }
 
+        [UnityTest]
+        public IEnumerator MainMenuButtonsLandOnHubAndContractsAreNeverEmpty()
+        {
+            AsyncOperation load = SceneManager.LoadSceneAsync("Atbara_Main", LoadSceneMode.Single);
+            Assert.That(load, Is.Not.Null, "Atbara_Main is missing from Build Settings.");
+            while (!load.isDone)
+                yield return null;
+            float settle = Time.realtimeSinceStartup + 8f;
+            while (Time.realtimeSinceStartup < settle)
+                yield return null;
+
+            CompanyCareerScreenRouter router =
+                Object.FindAnyObjectByType<CompanyCareerScreenRouter>(FindObjectsInactive.Include);
+            Assert.That(router, Is.Not.Null, "No career screen router is running in the Atbara scene.");
+            CompanyMainMenuController menu =
+                Object.FindAnyObjectByType<CompanyMainMenuController>(FindObjectsInactive.Include);
+            Assert.That(menu, Is.Not.Null, "No main menu controller in the Atbara scene.");
+            CompanyContractBoard board =
+                Object.FindAnyObjectByType<CompanyContractBoard>(FindObjectsInactive.Include);
+            Assert.That(board, Is.Not.Null, "No contract board in the Atbara scene.");
+            Assert.That(board.AvailableContracts.Count, Is.GreaterThanOrEqualTo(3),
+                "Contracts must never be empty: sand, gravel and cement are required.");
+
+#if UNITY_EDITOR
+            SerializedObject routerData = new SerializedObject(router);
+            GameObject hubPanel = Panel(routerData, "hubPanel");
+            GameObject contractsPanel = Panel(routerData, "contractsPanel");
+            GameObject mainMenuPanel = Panel(routerData, "mainMenuPanel");
+            Assert.That(hubPanel, Is.Not.Null, "Hub panel is not assigned.");
+            Assert.That(contractsPanel, Is.Not.Null, "Contracts panel is not assigned.");
+
+            menu.ContinueCareer();
+            yield return null;
+            yield return null;
+            Assert.That(hubPanel.activeSelf, Is.True, "Continue did not land on the Hub.");
+            Assert.That(contractsPanel.activeSelf, Is.False, "Continue wrongly landed on Contracts.");
+            Assert.That(mainMenuPanel.activeSelf, Is.False, "Main menu stayed visible behind the Hub.");
+
+            router.ShowMainMenu();
+            yield return null;
+            menu.RequestNewCareer();
+            yield return null;
+            SerializedObject menuData = new SerializedObject(menu);
+            SerializedProperty confirmationProperty = menuData.FindProperty("confirmationPanel");
+            GameObject confirmation = confirmationProperty != null
+                ? confirmationProperty.objectReferenceValue as GameObject
+                : null;
+            if (confirmation != null && confirmation.activeSelf)
+                menu.ConfirmNewCareer();
+            yield return null;
+            yield return null;
+            Assert.That(hubPanel.activeSelf, Is.True, "New Journey did not land on the Hub.");
+            Assert.That(contractsPanel.activeSelf, Is.False, "New Journey wrongly landed on Contracts.");
+#endif
+        }
+
 #if UNITY_EDITOR
         private static GameObject Panel(SerializedObject data, string field)
         {
