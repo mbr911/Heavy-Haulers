@@ -200,18 +200,19 @@ namespace HeavyHaulers.Vehicle
 
         private void LoadCompanyHub()
         {
-            if (!string.IsNullOrWhiteSpace(hubSceneName) &&
-                Application.CanStreamedLevelBeLoaded(hubSceneName))
-            {
-                SceneManager.LoadScene(hubSceneName);
-                return;
-            }
-
+            // Decision: both career entry buttons open the selection screen before hub or contracts.
             if (screenRouter == null)
                 screenRouter = FindAnyObjectByType<CompanyCareerScreenRouter>();
             if (screenRouter != null)
             {
-                screenRouter.ShowHub();
+                screenRouter.ShowCareerSelection();
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(hubSceneName) &&
+                Application.CanStreamedLevelBeLoaded(hubSceneName))
+            {
+                SceneManager.LoadScene(hubSceneName);
                 return;
             }
 

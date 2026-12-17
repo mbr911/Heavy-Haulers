@@ -17,6 +17,7 @@ namespace HeavyHaulers.Editor
         private static readonly Color Panel = new Color(0.035f, 0.045f, 0.055f, 0.72f);
         private static readonly Color Accent = new Color(0.941f, 0.659f, 0.180f, 1f);
         private static readonly Color TextColor = new Color(0.96f, 0.96f, 0.93f, 1f);
+        private static Sprite hudSprite;
 
         [MenuItem("Heavy Haulers/UI/Generate Driving HUD")]
         public static void Generate()
@@ -34,11 +35,11 @@ namespace HeavyHaulers.Editor
             scaler.matchWidthOrHeight = 0.5f;
 
             Button cameraButton = CreateRoundButton(root.transform, "CameraToggleButton", "◉",
-                new Vector2(0.77f, 0.94f));
+                new Vector2(0.660f, 0.925f));
             Button interfaceButton = CreateRoundButton(root.transform, "InterfaceToggleButton", "◫",
-                new Vector2(0.77f, 0.84f));
+                new Vector2(0.710f, 0.925f));
             Button pauseButton = CreateRoundButton(root.transform, "PauseButton", "Ⅱ",
-                new Vector2(0.77f, 0.74f));
+                new Vector2(0.759f, 0.925f));
 
             RectTransform pausePanel = CreateRect("PausePanel", root.transform,
                 new Vector2(0.25f, 0.12f), new Vector2(0.75f, 0.88f),
@@ -49,19 +50,19 @@ namespace HeavyHaulers.Editor
                 TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.92f), new Vector2(560f, 64f));
             PlayerTextLocalization.Set(pauseTitle, "PAUSED");
             Button resumeButton = CreateButton(pausePanel, "ResumeButton", "RESUME",
-                new Vector2(0.5f, 0.80f), new Vector2(500f, 66f));
+                new Vector2(0.5f, 0.80f), new Vector2(534f, 78f));
             Button settingsButton = CreateButton(pausePanel, "PauseSettingsButton", "SETTINGS",
-                new Vector2(0.5f, 0.68f), new Vector2(500f, 66f));
+                new Vector2(0.5f, 0.68f), new Vector2(534f, 78f));
             Button layoutButton = CreateButton(pausePanel, "PauseLayoutButton", "BUTTON LAYOUT",
-                new Vector2(0.5f, 0.56f), new Vector2(500f, 66f));
+                new Vector2(0.5f, 0.56f), new Vector2(534f, 78f));
             Button contractDetailsButton = CreateButton(pausePanel, "PauseContractDetailsButton", "CONTRACT DETAILS",
-                new Vector2(0.5f, 0.44f), new Vector2(500f, 66f));
+                new Vector2(0.5f, 0.44f), new Vector2(534f, 78f));
             Button hubButton = CreateButton(pausePanel, "PauseHubButton", "BACK TO HUB",
-                new Vector2(0.5f, 0.32f), new Vector2(500f, 66f));
+                new Vector2(0.5f, 0.32f), new Vector2(534f, 78f));
             Button mainMenuButton = CreateButton(pausePanel, "PauseMainMenuButton", "MAIN MENU · SAVE",
-                new Vector2(0.5f, 0.20f), new Vector2(500f, 66f));
+                new Vector2(0.5f, 0.20f), new Vector2(534f, 78f));
             Button exitButton = CreateButton(pausePanel, "PauseExitButton", "QUIT",
-                new Vector2(0.5f, 0.08f), new Vector2(500f, 66f));
+                new Vector2(0.5f, 0.08f), new Vector2(534f, 78f));
             SetButtonLabel(resumeButton, "Resume");
             SetButtonLabel(settingsButton, "Settings");
             SetButtonLabel(layoutButton, "Button Layout");
@@ -90,24 +91,24 @@ namespace HeavyHaulers.Editor
                 Object.FindAnyObjectByType<SettingsScreenUI>(FindObjectsInactive.Include));
 
             RectTransform dialRoot = CreateRect("SpeedDial", root.transform,
-                new Vector2(0.5f, 0.08f), new Vector2(0.5f, 0.08f),
-                new Vector2(-170f, 0f), new Vector2(170f, 270f));
+                new Vector2(0.5f, 0.305f), new Vector2(0.5f, 0.305f),
+                new Vector2(-312f, -312f), new Vector2(312f, 312f));
             CreateArcGraphic(dialRoot, "SpeedArcBackground",
-                new Color(1f, 1f, 1f, 0.35f), 14f, 0f, 1f);
+                new Color(1f, 1f, 1f, 0.35f), 14f, 62f, 1f);
             CreateArcGraphic(dialRoot, "RpmArcBackground",
-                new Color(0.941f, 0.659f, 0.18f, 0.35f), 11f, 22f, 1f);
+                new Color(0.941f, 0.659f, 0.18f, 0.35f), 11f, 100f, 1f);
             DrivingHudArcGraphic speedArc = CreateArcGraphic(dialRoot, "SpeedArc",
-                new Color(1f, 1f, 1f, 0.96f), 14f, 0f, 0f);
+                new Color(1f, 1f, 1f, 0.96f), 14f, 62f, 0f);
             DrivingHudArcGraphic rpmArc = CreateArcGraphic(dialRoot, "RpmArc",
-                new Color(0.941f, 0.659f, 0.18f, 0.98f), 11f, 22f, 0f);
+                new Color(0.941f, 0.659f, 0.18f, 0.98f), 11f, 100f, 0f);
             Text speed = CreateText(dialRoot, "Speed", "—", 84,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.48f), new Vector2(310f, 96f));
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.57f), new Vector2(310f, 96f));
             speed.fontStyle = FontStyle.Bold;
             Text rpm = CreateText(dialRoot, "RPM", "— rpm", 30,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.73f), new Vector2(250f, 42f));
             rpm.fontStyle = FontStyle.Bold;
             Text speedUnit = CreateText(dialRoot, "SpeedUnit", "km/h", 22,
-                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.28f), new Vector2(140f, 30f));
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.45f), new Vector2(140f, 30f));
             Text missionText = CreateText(root.transform, "MissionTitle", "—", 32,
                 TextAnchor.MiddleCenter, TextColor, new Vector2(0.5f, 0.955f), new Vector2(560f, 44f));
             missionText.fontStyle = FontStyle.Bold;
@@ -123,20 +124,20 @@ namespace HeavyHaulers.Editor
             SetObject(missionHUD, "progressFill", missionProgressFill);
             SetObject(missionHUD, "contractBoard", Object.FindAnyObjectByType<CompanyContractBoard>());
             SetObject(missionHUD, "saveSystem", Object.FindAnyObjectByType<CompanySaveSystem>());
-            Text fuel = CreateText(root.transform, "Fuel", "HUD fuel unavailable", 26,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.72f), new Vector2(340f, 44f));
-            Image fuelFill = CreateImage(root.transform, "FuelLevelFill", new Vector2(0.08f, 0.685f),
-                new Vector2(220f, 12f), Accent);
+            Text fuel = CreateText(root.transform, "Fuel", "HUD fuel unavailable", 20,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.409f, 0.166f), new Vector2(200f, 36f));
+            Image fuelFill = CreateImage(root.transform, "FuelLevelFill", new Vector2(0.409f, 0.135f),
+                new Vector2(150f, 10f), Accent);
             fuelFill.type = Image.Type.Filled;
             fuelFill.fillMethod = Image.FillMethod.Horizontal;
             Text payload = CreateText(root.transform, "Payload", "HUD payload unavailable", 24,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.65f), new Vector2(380f, 40f));
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.10f, 0.87f), new Vector2(380f, 40f));
             Text engineTemp = CreateText(root.transform, "EngineTemperature", "", 22,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.615f), new Vector2(320f, 36f));
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.10f, 0.835f), new Vector2(320f, 36f));
             Text clutchTemp = CreateText(root.transform, "ClutchTemperature", "", 22,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.58f), new Vector2(320f, 36f));
-            Text air = CreateText(root.transform, "AirPressure", "", 22,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.08f, 0.545f), new Vector2(320f, 36f));
+                TextAnchor.MiddleLeft, TextColor, new Vector2(0.10f, 0.80f), new Vector2(320f, 36f));
+            Text air = CreateText(root.transform, "AirPressure", "", 20,
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.591f, 0.166f), new Vector2(200f, 36f));
             Text warnings = CreateText(root.transform, "Warnings", "", 26,
                 TextAnchor.MiddleCenter, new Color(1f, 0.35f, 0.24f, 1f),
                 new Vector2(0.5f, 0.69f), new Vector2(760f, 46f));
@@ -155,8 +156,8 @@ namespace HeavyHaulers.Editor
             SetObject(telemetry, "warningsText", warnings);
 
             RectTransform steeringArea = CreateRect("SteeringWheelTouchArea", root.transform,
-                new Vector2(0.28f, 0.20f), new Vector2(0.28f, 0.20f),
-                new Vector2(-132f, -132f), new Vector2(132f, 132f));
+                new Vector2(0.098f, 0.168f), new Vector2(0.098f, 0.168f),
+                new Vector2(-140f, -140f), new Vector2(140f, 140f));
             Image steeringAreaImage = steeringArea.gameObject.AddComponent<Image>();
             steeringAreaImage.color = new Color(0.04f, 0.05f, 0.06f, 0.55f);
             steeringAreaImage.raycastTarget = true;
@@ -164,7 +165,7 @@ namespace HeavyHaulers.Editor
             RectTransform wheelVisual = CreateRect("WheelVisual", steeringArea,
                 Vector2.zero, Vector2.one, new Vector2(12f, 12f), new Vector2(-12f, -12f));
             Image wheelImage = wheelVisual.gameObject.AddComponent<Image>();
-            wheelImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            wheelImage.sprite = GetHudSprite();
             wheelImage.color = new Color(0.13f, 0.15f, 0.16f, 0.92f);
             wheelImage.raycastTarget = false;
 
@@ -180,8 +181,8 @@ namespace HeavyHaulers.Editor
                 .AddComponent<TruckSteeringWheelTouchInput>();
             steeringWheel.Configure(null, steeringArea, wheelVisual);
             RectTransform gateRoot = CreateRect("GearGate", root.transform,
-                new Vector2(0.62f, 0.43f), new Vector2(0.62f, 0.43f),
-                new Vector2(-190f, -145f), new Vector2(190f, 145f));
+                new Vector2(0.230f, 0.442f), new Vector2(0.230f, 0.442f),
+                new Vector2(-178f, -178f), new Vector2(178f, 178f));
             RectTransform selectorPositionsRoot = CreateRect("SelectorPositions", gateRoot,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             RectTransform gateTracksRect = CreateRect("GateTracks", selectorPositionsRoot,
@@ -203,41 +204,54 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(-11f, -11f), new Vector2(11f, 11f));
             Image selectorDotImage = selectorDot.gameObject.AddComponent<Image>();
-            selectorDotImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            selectorDotImage.sprite = GetHudSprite();
             selectorDotImage.color = Accent;
             selectorDotImage.raycastTarget = false;
             Button rangeButton = CreateSelectorButton(gateRoot, "RangeSwitch", "H/L",
-                new Vector2(0.34f, 0.98f), new Vector2(74f, 34f));
+                new Vector2(0.5f, -0.095f), new Vector2(93f, 40f));
             Button splitterButton = CreateSelectorButton(gateRoot, "SplitterSwitch", "SPLIT",
-                new Vector2(0.66f, 0.98f), new Vector2(74f, 34f));
+                new Vector2(0.78f, -0.095f), new Vector2(86f, 40f));
             Button tipMaticUpshift = CreateSelectorButton(gateRoot, "TipMaticUpshift", "+",
                 new Vector2(0.5f, 0.68f), new Vector2(62f, 46f));
             Button tipMaticDownshift = CreateSelectorButton(gateRoot, "TipMaticDownshift", "−",
                 new Vector2(0.5f, 0.32f), new Vector2(62f, 46f));
             Text rangeLabel = CreateText(gateRoot, "RangeLabel", "", 13,
-                TextAnchor.MiddleCenter, Accent, new Vector2(0.34f, 0.89f), new Vector2(120f, 24f));
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, -0.17f), new Vector2(160f, 24f));
             Text splitterLabel = CreateText(gateRoot, "SplitterLabel", "", 13,
-                TextAnchor.MiddleCenter, Accent, new Vector2(0.66f, 0.89f), new Vector2(120f, 24f));
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.78f, -0.17f), new Vector2(120f, 24f));
             Button realisticButton = CreateSelectorButton(gateRoot, "RealisticMode", "REAL",
-                new Vector2(0.38f, 0.04f), new Vector2(86f, 38f));
+                new Vector2(0.42f, 0.04f), new Vector2(91f, 44f));
             Button economyButton = CreateSelectorButton(gateRoot, "EconomyMode", "ECO",
-                new Vector2(0.62f, 0.04f), new Vector2(86f, 38f));
-            Button horn = CreateButton(root.transform, "HornButton", "HORN",
-                new Vector2(0.47f, 0.23f), new Vector2(104f, 64f));
+                new Vector2(0.60f, 0.04f), new Vector2(81f, 44f));
             RectTransform gearKnob = CreateRect("GearKnob", root.transform,
-                new Vector2(0.62f, 0.22f), new Vector2(0.62f, 0.22f),
-                new Vector2(-36f, -36f), new Vector2(36f, 36f));
-            Image gearKnobImage = gearKnob.gameObject.AddComponent<Image>();
-            gearKnobImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
-            gearKnobImage.color = new Color(0.08f, 0.09f, 0.1f, 0.9f);
-            gearKnobImage.raycastTarget = true;
+                new Vector2(0.230f, 0.133f), new Vector2(0.230f, 0.133f),
+                new Vector2(-83f, -83f), new Vector2(83f, 83f));
+            RectTransform stickShaft = CreateRect("GearStickShaft", gearKnob,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(-9f, -54f), new Vector2(9f, 8f));
+            Image shaftImage = stickShaft.gameObject.AddComponent<Image>();
+            shaftImage.color = new Color(0.22f, 0.23f, 0.24f, 1f);
+            shaftImage.raycastTarget = false;
+            DrivingHudArcGraphic knobFace = gearKnob.gameObject.AddComponent<DrivingHudArcGraphic>();
+            knobFace.color = new Color(0.10f, 0.11f, 0.12f, 0.94f);
+            knobFace.raycastTarget = true;
+            SerializedObject knobFaceData = new SerializedObject(knobFace);
+            knobFaceData.FindProperty("thickness").floatValue = 83f;
+            knobFaceData.FindProperty("radiusInset").floatValue = 0f;
+            knobFaceData.FindProperty("fillAmount").floatValue = 1f;
+            knobFaceData.FindProperty("startAngleDegrees").floatValue = 0f;
+            knobFaceData.FindProperty("sweepAngleDegrees").floatValue = 360f;
+            knobFaceData.FindProperty("segments").intValue = 72;
+            knobFaceData.ApplyModifiedPropertiesWithoutUndo();
             Button gearKnobButton = gearKnob.gameObject.AddComponent<Button>();
-            gearKnobButton.targetGraphic = gearKnobImage;
-            Text gearStatus = CreateText(gearKnob, "GearStatus", "N", 22,
-                TextAnchor.MiddleCenter, Accent, Vector2.one * 0.5f, new Vector2(72f, 72f));
+            gearKnobButton.targetGraphic = knobFace;
+            Text gearStatus = CreateText(gearKnob, "GearStatus", "N", 44,
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.5f, 0.55f), new Vector2(160f, 90f));
+            CreateText(gearKnob, "GearCaption", "GEAR", 18,
+                TextAnchor.MiddleCenter, new Color(0.75f, 0.72f, 0.66f, 1f),
+                new Vector2(0.5f, 0.22f), new Vector2(160f, 30f));
 
             TruckTouchDrivingInput touch = root.AddComponent<TruckTouchDrivingInput>();
-            SetObject(touch, "hornButton", horn);
             SetObject(touch, "gearStatusText", gearStatus);
             DrivingHudGearGate gearGate = root.AddComponent<DrivingHudGearGate>();
             SetObject(gearGate, "touchInput", touch);
@@ -264,12 +278,12 @@ namespace HeavyHaulers.Editor
                 gearArray.GetArrayElementAtIndex(i).objectReferenceValue = gearButtons[i];
             gateData.ApplyModifiedPropertiesWithoutUndo();
 
-            Slider throttle = CreateSlider(root.transform, "Throttle", new Vector2(0.95f, 0.52f),
-                new Vector2(72f, 250f), Slider.Direction.BottomToTop);
-            Slider brake = CreateSlider(root.transform, "ServiceBrake", new Vector2(0.87f, 0.52f),
-                new Vector2(72f, 250f), Slider.Direction.BottomToTop);
-            Slider clutch = CreateSlider(root.transform, "Clutch", new Vector2(0.79f, 0.52f),
-                new Vector2(72f, 250f), Slider.Direction.BottomToTop);
+            Slider throttle = CreateSlider(root.transform, "Throttle", new Vector2(0.938f, 0.243f),
+                new Vector2(167f, 253f), Slider.Direction.BottomToTop);
+            Slider brake = CreateSlider(root.transform, "ServiceBrake", new Vector2(0.833f, 0.119f),
+                new Vector2(185f, 173f), Slider.Direction.BottomToTop);
+            Slider clutch = CreateSlider(root.transform, "Clutch", new Vector2(0.938f, 0.076f),
+                new Vector2(167f, 77f), Slider.Direction.BottomToTop);
 
             TruckPedalInput pedals = root.AddComponent<TruckPedalInput>();
             SerializedObject pedalData = new SerializedObject(pedals);
@@ -280,14 +294,14 @@ namespace HeavyHaulers.Editor
             SetPedal(pedalArray.GetArrayElementAtIndex(2), TruckPedalKind.Clutch, clutch);
             pedalData.ApplyModifiedPropertiesWithoutUndo();
 
-            Button dumpToggle = CreateDumpIconButton(root.transform, new Vector2(0.12f, 0.18f));
-            Button parking = CreateButton(root.transform, "ParkingBrake", "PARK", new Vector2(0.12f, 0.07f), new Vector2(150f, 54f));
+            Button dumpToggle = CreateDumpIconButton(root.transform, new Vector2(0.833f, 0.256f));
+            Button parking = CreateButton(root.transform, "ParkingBrake", "Handbrake", new Vector2(0.469f, 0.032f), new Vector2(127f, 38f));
             Text dumpState = CreateText(root.transform, "DumpBodyAvailability", "", 15,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.12f, 0.27f), new Vector2(300f, 34f));
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.833f, 0.325f), new Vector2(300f, 34f));
             Text parkAvailability = CreateText(root.transform, "ParkingBrakeAvailability", "", 14,
-                TextAnchor.MiddleLeft, TextColor, new Vector2(0.12f, 0.035f), new Vector2(300f, 30f));
+                TextAnchor.MiddleCenter, TextColor, new Vector2(0.469f, 0.095f), new Vector2(300f, 30f));
             Text parkState = CreateText(root.transform, "ParkingBrakeState", "", 14,
-                TextAnchor.MiddleLeft, Accent, new Vector2(0.12f, 0.105f), new Vector2(300f, 30f));
+                TextAnchor.MiddleCenter, Accent, new Vector2(0.469f, 0.068f), new Vector2(300f, 30f));
             ContextAwareVehicleHUD contextual = root.AddComponent<ContextAwareVehicleHUD>();
             SetObject(contextual, "dumpBodyToggleButton", dumpToggle);
             SetObject(contextual, "parkingBrakeButton", parking);
@@ -296,8 +310,12 @@ namespace HeavyHaulers.Editor
             SetObject(contextual, "parkingBrakeStateText", parkState);
 
             RectTransform mapAnchor = CreateRect("NavigationMinimap", root.transform,
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-300f, -300f), new Vector2(-24f, -24f));
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-394f, -394f), new Vector2(-37f, -37f));
             NavigationMinimapHUD minimap = mapAnchor.gameObject.AddComponent<NavigationMinimapHUD>();
+            SerializedObject minimapData = new SerializedObject(minimap);
+            minimapData.FindProperty("mapSize").vector2Value = new Vector2(357f, 357f);
+            minimapData.FindProperty("screenOffset").vector2Value = new Vector2(1526f, 686f);
+            minimapData.ApplyModifiedPropertiesWithoutUndo();
 
             TruckGameplayHUDBinder binder = root.AddComponent<TruckGameplayHUDBinder>();
             SetObject(binder, "telemetryHUD", telemetry);
@@ -324,15 +342,15 @@ namespace HeavyHaulers.Editor
             RectTransform throttleRect = throttle.GetComponent<RectTransform>();
             RectTransform brakeRect = brake.GetComponent<RectTransform>();
             RectTransform clutchRect = clutch.GetComponent<RectTransform>();
-            layoutControls.arraySize = 13;
+            layoutControls.arraySize = 12;
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(0), "steering_wheel",
                 steeringArea, steeringAreaImage, new Vector2(180f, 180f), new Vector2(420f, 420f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(1), "throttle",
                 throttleRect, throttle.GetComponent<Image>(), new Vector2(48f, 100f), new Vector2(180f, 420f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(2), "service_brake",
-                brakeRect, brake.GetComponent<Image>(), new Vector2(48f, 100f), new Vector2(180f, 420f));
+                brakeRect, brake.GetComponent<Image>(), new Vector2(48f, 60f), new Vector2(220f, 420f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(3), "clutch",
-                clutchRect, clutch.GetComponent<Image>(), new Vector2(48f, 100f), new Vector2(180f, 420f));
+                clutchRect, clutch.GetComponent<Image>(), new Vector2(48f, 60f), new Vector2(220f, 420f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(4), "gear_gate",
                 gateRoot, null, new Vector2(240f, 180f), new Vector2(520f, 360f));
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(5), "dump_toggle",
@@ -345,12 +363,10 @@ namespace HeavyHaulers.Editor
                 pauseButton.GetComponent<RectTransform>(), pauseButton.GetComponent<Image>());
             SetLayoutControl(layoutControls.GetArrayElementAtIndex(9), "navigation_minimap",
                 mapAnchor, null, new Vector2(120f, 120f), new Vector2(500f, 500f));
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(10), "horn",
-                horn.GetComponent<RectTransform>(), horn.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(11), "interface_toggle",
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(10), "interface_toggle",
                 interfaceButton.GetComponent<RectTransform>(), interfaceButton.GetComponent<Image>());
-            SetLayoutControl(layoutControls.GetArrayElementAtIndex(12), "speed_dial",
-                dialRoot, speedArc, new Vector2(180f, 120f), new Vector2(420f, 320f));
+            SetLayoutControl(layoutControls.GetArrayElementAtIndex(11), "speed_dial",
+                dialRoot, speedArc, new Vector2(180f, 120f), new Vector2(700f, 700f));
             layoutData.ApplyModifiedPropertiesWithoutUndo();
 
             if (Object.FindAnyObjectByType<EventSystem>() == null)
@@ -505,12 +521,28 @@ namespace HeavyHaulers.Editor
             return arc;
         }
 
+        private static Sprite GetHudSprite()
+        {
+            if (hudSprite != null)
+            {
+                return hudSprite;
+            }
+
+            hudSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            if (hudSprite == null)
+            {
+                hudSprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
+            }
+
+            return hudSprite;
+        }
+
         private static Button CreateRoundButton(Transform parent, string name, string glyph, Vector2 anchor)
         {
             RectTransform rect = CreateRect(name, parent, anchor, anchor,
-                new Vector2(-34f, -34f), new Vector2(34f, 34f));
+                new Vector2(-38.5f, -38.5f), new Vector2(38.5f, 38.5f));
             Image image = rect.gameObject.AddComponent<Image>();
-            image.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            image.sprite = GetHudSprite();
             image.color = new Color(0.08f, 0.09f, 0.1f, 0.85f);
             image.raycastTarget = true;
             Button button = rect.gameObject.AddComponent<Button>();
@@ -540,9 +572,9 @@ namespace HeavyHaulers.Editor
         private static Button CreateDumpIconButton(Transform parent, Vector2 anchor)
         {
             RectTransform rect = CreateRect("DumpBodyToggle", parent, anchor, anchor,
-                new Vector2(-38f, -38f), new Vector2(38f, 38f));
+                new Vector2(-92f, -32f), new Vector2(92f, 32f));
             Image background = rect.gameObject.AddComponent<Image>();
-            background.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            background.sprite = GetHudSprite();
             background.color = new Color(0.08f, 0.09f, 0.1f, 0.58f);
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
@@ -565,7 +597,7 @@ namespace HeavyHaulers.Editor
                     new Vector2(i == 0 ? 0.28f : 0.72f, 0.08f),
                     new Vector2(-7f, -7f), new Vector2(7f, 7f));
                 Image wheelImage = wheel.gameObject.AddComponent<Image>();
-                wheelImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+                wheelImage.sprite = GetHudSprite();
                 wheelImage.color = Accent;
                 wheelImage.raycastTarget = false;
             }

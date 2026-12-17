@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -6,6 +6,10 @@ namespace HeavyHaulers.Vehicle
 {
     /// <summary>
     /// External follow and model-anchored cab camera for the first playable mobile build.
+    /// Manual orbit is frozen while the truck is stopped; when the truck starts moving the
+    /// camera holds its current position for 2 seconds and then gradually returns to the
+    /// default position behind the truck (slow smooth lerp). If the truck stops again the
+    /// camera stays in its new position (no auto-return).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TruckFollowCamera : MonoBehaviour
@@ -13,6 +17,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private TruckGarageSpawnService garage;
         [SerializeField] private Vector3 followOffset = new Vector3(0f, 3.2f, -8f);
         [SerializeField, Min(0.01f)] private float positionSharpness = 5f;
+        [SerializeField, Min(0.01f)] private float returnSmoothness = 0.5f;
         [SerializeField, Min(0.01f)] private float rotationSharpness = 7f;
         [SerializeField] private Vector3 lookAtOffset = new Vector3(0f, 1.5f, 1.5f);
         [SerializeField] private Vector3 cabViewOffset = new Vector3(0f, 1.25f, 2.35f);
@@ -20,20 +25,24 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Vector3 cabEyeOffsetFromSteeringWheel = new Vector3(0f, 0.48f, -0.35f);
         [SerializeField, Min(0.45f)] private float minimumZoom = 0.45f;
         [SerializeField] private float maximumZoom = 2.2f;
-        [SerializeField, Min(0f)] private float orbitReturnSharpness = 0.8f;
-        [SerializeField, Min(0f)] private float reverseCameraSharpness = 1.5f;
         private bool cabView;
         private bool cameraButtonBound;
         private Transform cachedTruckTarget;
         private Transform steeringWheelAnchor;
         private Rigidbody cachedBody;
         private float orbitYawDegrees;
+        private float orbitPitchDegrees;
         private float zoomDistance = 1f;
-        private float previousTruckYaw;
-        private bool hasPreviousYaw;
+        private bool manualOrbit;
         private Vector2 lastTouchPosition;
         private float lastPinchDistance;
         private Vector3 lastMousePosition;
+        private bool mouseDownOverUi;
+
+        // Hold / smooth return state.
+        private float holdUntilTime = -1f;
+        private Vector3 heldPosition;
+        private bool hasCompletedMovePhase;
 
         private void LateUpdate()
         {
@@ -46,7 +55,9 @@ namespace HeavyHaulers.Vehicle
 
             RefreshCabAnchor(target);
             HandleCameraInput();
+
             Vector3 desiredPosition;
+            bool useReturnSmoothness = false;
             if (cabView)
             {
                 desiredPosition = ResolveCabViewPosition(target);
@@ -54,45 +65,78 @@ namespace HeavyHaulers.Vehicle
             else
             {
                 float forwardSpeedKph = ResolveForwardSpeedKph(target);
-                bool reversing = forwardSpeedKph < -0.5f;
-                float targetOrbit = reversing ? 180f : 0f;
-                float reverseBlend = 1f - Mathf.Exp(-reverseCameraSharpness * Time.unscaledDeltaTime);
-                orbitYawDegrees = Mathf.MoveTowardsAngle(orbitYawDegrees, targetOrbit,
-                    180f * reverseBlend);
-
-                float truckYaw = target.eulerAngles.y;
-                float yawDelta = hasPreviousYaw
-                    ? Mathf.DeltaAngle(previousTruckYaw, truckYaw) : 0f;
-                previousTruckYaw = truckYaw;
-                hasPreviousYaw = true;
                 bool truckMoving = Mathf.Abs(forwardSpeedKph) > 0.5f;
-                if (truckMoving && !reversing)
+                if (truckMoving && holdUntilTime < 0f)
                 {
-                    float returnBlend = 1f - Mathf.Exp(-orbitReturnSharpness * Time.unscaledDeltaTime);
-                    float turnFactor = 0.25f + Mathf.Min(1f, Mathf.Abs(yawDelta) * 4f + 0.25f);
-                    orbitYawDegrees = Mathf.MoveTowardsAngle(orbitYawDegrees, 0f,
-                        180f * returnBlend * turnFactor);
+                    holdUntilTime = Time.time + 2f;
+                    heldPosition = transform.position;
+                    hasCompletedMovePhase = true;
                 }
-
-                Quaternion orbitRotation = Quaternion.Euler(0f, truckYaw + orbitYawDegrees, 0f);
-                Vector3 orbitOffset = new Vector3(
-                    followOffset.x,
-                    followOffset.y * Mathf.Sqrt(zoomDistance),
-                    followOffset.z * zoomDistance);
-                desiredPosition = target.position + orbitRotation * orbitOffset;
+                bool inHoldPhase = truckMoving && Time.time < holdUntilTime && !manualOrbit;
+                if (inHoldPhase)
+                {
+                    desiredPosition = heldPosition;
+                }
+                else if (truckMoving && !manualOrbit)
+                {
+                    // After the 2 second hold, gradually return to the default position
+                    // behind the truck (slow smooth lerp, not an instant snap).
+                    orbitYawDegrees = 0f;
+                    desiredPosition = DefaultFollowPosition(target);
+                    useReturnSmoothness = true;
+                }
+                else if (truckMoving)
+                {
+                    // Truck moving but the player is manually orbiting: keep the orbit.
+                    desiredPosition = DefaultFollowPosition(target);
+                }
+                else
+                {
+                    // Truck stopped: keep orbit relative to truck (no auto-return).
+                    desiredPosition = DefaultFollowPosition(target);
+                }
             }
-            float positionBlend = 1f - Mathf.Exp(-positionSharpness * Time.unscaledDeltaTime);
-            transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
 
-            Vector3 lookDirection = cabView
-                ? target.forward
-                : target.TransformPoint(lookAtOffset) - transform.position;
+            if (useReturnSmoothness)
+            {
+                float positionBlend = 1f - Mathf.Exp(-returnSmoothness * Time.unscaledDeltaTime);
+                transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
+            }
+            else
+            {
+                float positionBlend = 1f - Mathf.Exp(-positionSharpness * Time.unscaledDeltaTime);
+                transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
+            }
+
+            Vector3 lookDirection;
+            if (cabView)
+            {
+                // In cab view the mouse orbit (OrbitBy) rotates the look direction,
+                // so dragging looks around inside the cabin (yaw + pitch).
+                Quaternion orbitRotation = Quaternion.Euler(orbitPitchDegrees, orbitYawDegrees, 0f);
+                lookDirection = orbitRotation * target.forward;
+            }
+            else
+            {
+                lookDirection = target.TransformPoint(lookAtOffset) - transform.position;
+            }
             if (lookDirection.sqrMagnitude > 0.001f)
             {
                 Quaternion desiredRotation = Quaternion.LookRotation(lookDirection.normalized, Vector3.up);
                 float rotationBlend = 1f - Mathf.Exp(-rotationSharpness * Time.unscaledDeltaTime);
                 transform.rotation = Quaternion.Slerp(transform.rotation, desiredRotation, rotationBlend);
             }
+        }
+
+        private Vector3 DefaultFollowPosition(Transform target)
+        {
+            float truckYaw = target.eulerAngles.y;
+            Quaternion orbitRotation = Quaternion.Euler(0f, truckYaw + orbitYawDegrees, 0f);
+            Vector3 orbitOffset = new Vector3(
+                followOffset.x,
+                followOffset.y * Mathf.Sqrt(zoomDistance),
+                followOffset.z * zoomDistance);
+            return target.position + orbitRotation * orbitOffset;
         }
 
         private float ResolveForwardSpeedKph(Transform target)
@@ -104,13 +148,6 @@ namespace HeavyHaulers.Vehicle
 
         private void HandleCameraInput()
         {
-            if (cabView)
-            {
-                lastMousePosition = Input.mousePosition;
-                lastPinchDistance = 0f;
-                return;
-            }
-
             if (Input.touchCount == 2)
             {
                 Touch first = Input.GetTouch(0);
@@ -137,9 +174,22 @@ namespace HeavyHaulers.Vehicle
                 }
                 else if (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary)
                 {
-                    OrbitBy((touch.position.x - lastTouchPosition.x) * 0.25f);
+                    Vector2 delta = touch.position - lastTouchPosition;
+                    OrbitBy(delta.x * 0.25f, delta.y * 0.25f);
                     lastTouchPosition = touch.position;
                 }
+                return;
+            }
+
+            bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            if (Input.GetMouseButtonDown(0))
+                mouseDownOverUi = pointerOverUi;
+            if (Input.GetMouseButtonUp(0))
+                mouseDownOverUi = false;
+
+            if (pointerOverUi || mouseDownOverUi)
+            {
+                lastMousePosition = Input.mousePosition;
                 return;
             }
 
@@ -147,33 +197,42 @@ namespace HeavyHaulers.Vehicle
             if (Mathf.Abs(wheel) > 0.01f)
                 ZoomBy(1f - wheel * 0.1f);
 
-            if (Input.GetMouseButton(0) &&
-                (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
+            if (Input.GetMouseButton(0))
             {
                 Vector3 delta = Input.mousePosition - lastMousePosition;
-                OrbitBy(delta.x * 0.25f);
+                OrbitBy(delta.x * 0.25f, delta.y * 0.25f);
             }
             lastMousePosition = Input.mousePosition;
         }
 
-        public void OrbitBy(float yawDegrees)
+        public void OrbitBy(float yawDegrees, float pitchDegrees = 0f)
         {
-            if (cabView)
-                return;
             orbitYawDegrees = Mathf.Repeat(orbitYawDegrees + yawDegrees + 180f, 360f) - 180f;
+            if (cabView)
+                orbitPitchDegrees = Mathf.Clamp(orbitPitchDegrees - pitchDegrees, -45f, 60f);
+            manualOrbit = true;
         }
 
         public void ZoomBy(float factor)
         {
-            if (cabView || factor <= 0f)
+            if (factor <= 0f)
                 return;
+            if (cabView)
+            {
+                Camera cam = GetComponent<Camera>();
+                if (cam != null)
+                    cam.fieldOfView = Mathf.Clamp(cam.fieldOfView * factor, 30f, 80f);
+                return;
+            }
             zoomDistance = Mathf.Clamp(zoomDistance * factor, minimumZoom, maximumZoom);
         }
 
         public void ResetOrbit()
         {
             orbitYawDegrees = 0f;
+            orbitPitchDegrees = 0f;
             zoomDistance = 1f;
+            manualOrbit = false;
         }
 
         private void RefreshCabAnchor(Transform target)
@@ -213,11 +272,17 @@ namespace HeavyHaulers.Vehicle
         public void Configure(TruckGarageSpawnService service, Button toggleButton)
         {
             garage = service;
-            UnbindCameraButton();
-            cameraToggleButton = toggleButton;
-            if (cameraToggleButton != null)
-                cameraToggleButton.interactable = true;
-            BindCameraButton();
+            // Only rebind when a new toggle button is supplied; a null must not
+            // strip an existing binding (the scene may pass null after the HUD
+            // generator ran, which previously removed the toggle listener).
+            if (toggleButton != null)
+            {
+                UnbindCameraButton();
+                cameraToggleButton = toggleButton;
+                if (cameraToggleButton != null)
+                    cameraToggleButton.interactable = true;
+                BindCameraButton();
+            }
             RefreshCameraLabel();
         }
 
@@ -251,6 +316,16 @@ namespace HeavyHaulers.Vehicle
         public void ToggleView()
         {
             cabView = !cabView;
+            orbitYawDegrees = 0f;
+            orbitPitchDegrees = 0f;
+            manualOrbit = false;
+            // Reset cab FOV when leaving cab view.
+            if (!cabView)
+            {
+                Camera cam = GetComponent<Camera>();
+                if (cam != null)
+                    cam.fieldOfView = 60f;
+            }
             RefreshCameraLabel();
         }
 
@@ -259,7 +334,21 @@ namespace HeavyHaulers.Vehicle
             Text label = cameraToggleButton == null
                 ? null : cameraToggleButton.GetComponentInChildren<Text>();
             if (label != null)
-                label.text = cabView ? "▣" : "◉";
+                label.text = cabView ? "â–£" : "â—‰";
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
