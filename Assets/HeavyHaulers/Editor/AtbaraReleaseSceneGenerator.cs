@@ -241,7 +241,9 @@ namespace HeavyHaulers.Editor
                     {
                         float broad = Mathf.PerlinNoise(x * 0.018f, y * 0.018f);
                         float fine = Mathf.PerlinNoise(x * 0.075f + 17.3f, y * 0.075f + 8.1f);
-                        float shade = Mathf.Clamp(0.88f + (broad - 0.5f) * 0.13f + (fine - 0.5f) * 0.045f, 0.78f, 0.98f);
+                        float mid = Mathf.PerlinNoise(x * 0.031f + 5.2f, y * 0.031f + 1.7f);
+                        float shade = Mathf.Clamp(0.84f + (broad - 0.5f) * 0.16f +
+                            (fine - 0.5f) * 0.06f + (mid - 0.5f) * 0.08f, 0.78f, 0.97f);
                         pixels[y * resolution + x] = new Color(0.72f * shade, 0.61f * shade, 0.43f * shade, 1f);
                     }
                 }
@@ -467,48 +469,23 @@ namespace HeavyHaulers.Editor
             for (int i = 0; i < points.Count; i++)
             {
                 Vector3 direction;
-                float miterScale = 1f;
-                if (points.Count == 2 || i == 0)
+                if (i < points.Count - 1)
                 {
-                    direction = points[1] - points[0];
+                    direction = points[i + 1] - points[i];
                 }
-                else if (i == points.Count - 1)
+                else if (i > 0)
                 {
                     direction = points[i] - points[i - 1];
                 }
                 else
                 {
-                    Vector3 before = points[i] - points[i - 1];
-                    Vector3 after = points[i + 1] - points[i];
-                    before.y = 0f;
-                    after.y = 0f;
-                    if (before.sqrMagnitude < 0.0001f || after.sqrMagnitude < 0.0001f)
-                    {
-                        direction = after;
-                    }
-                    else
-                    {
-                        Vector3 beforeDir = before.normalized;
-                        Vector3 afterDir = after.normalized;
-                        direction = beforeDir + afterDir;
-                        if (direction.sqrMagnitude < 0.0001f)
-                        {
-                            direction = after;
-                        }
-                        else
-                        {
-                            direction.Normalize();
-                            float cosHalf = Mathf.Max(0.4f, Vector3.Dot(direction, afterDir));
-                            miterScale = Mathf.Clamp(1f / cosHalf, 1f, 2.5f);
-                        }
-                    }
+                    direction = Vector3.forward;
                 }
-
                 direction.y = 0f;
                 if (direction.sqrMagnitude < 0.0001f)
                     direction = Vector3.forward;
                 Vector3 side = Vector3.Cross(Vector3.up, direction.normalized) *
-                    (width * 0.5f * miterScale);
+                    (width * 0.5f);
                 Vector3 point = points[i];
                 bucket.vertices.Add(new Vector3(
                     point.x - side.x, point.y + yOffset, point.z - side.z));
@@ -1144,7 +1121,7 @@ namespace HeavyHaulers.Editor
 
         private static bool IsDirtRoadKind(string kind)
         {
-            return kind.EndsWith("_shoulder") || kind == "track" || kind == "construction";
+            return kind.EndsWith("_shoulder") || kind == "unclassified" || kind == "track" || kind == "construction";
         }
 
         private static Texture2D LoadRoadTexture(string relativePath)
@@ -1152,10 +1129,23 @@ namespace HeavyHaulers.Editor
             Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(relativePath);
             if (texture == null)
             {
+                AssetDatabase.Refresh();
+                texture = AssetDatabase.LoadAssetAtPath<Texture2D>(relativePath);
+            }
+            if (texture == null)
+            {
                 AssetDatabase.ImportAsset(relativePath);
+                AssetDatabase.Refresh();
                 texture = AssetDatabase.LoadAssetAtPath<Texture2D>(relativePath);
             }
             return texture;
+        }
+
+        private static void SetRoadTextureTiling(Material mat)
+        {
+            if (!mat.HasProperty("_MainTex_ST")) return;
+            // Tiling (2, 1) so the asphalt/dirt texture repeats horizontally on the road ribbon.
+            mat.SetVector("_MainTex_ST", new Vector4(2f, 1f, 0f, 0f));
         }
 
         private static Material RoadMaterial(string kind)
@@ -1163,42 +1153,40 @@ namespace HeavyHaulers.Editor
             string name = "Road_" + kind;
             string path = GeneratedRoot + "/Materials/" + name + ".mat";
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat != null) return mat;
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             if (shader == null) throw new InvalidOperationException("No supported shader is available for road materials.");
-            Color color;
-            if (IsDirtRoadKind(kind))
+            bool isDirt = IsDirtRoadKind(kind);
+            string texturePath = isDirt
+                ? "Assets/HeavyHaulers/World/Atbara/Textures/Dirt_CC0_Diffuse_2k.jpg"
+                : "Assets/HeavyHaulers/World/Atbara/Textures/Asphalt03_CC0_Diffuse_2k.jpg";
+            Texture2D texture = LoadRoadTexture(texturePath);
+            if (mat == null)
             {
-                color = kind == "track" || kind == "construction" ? new Color(0.36f, 0.28f, 0.19f) : new Color(0.30f, 0.29f, 0.26f);
+                Color color;
+                if (isDirt)
+                {
+                    color = kind == "track" || kind == "construction" ? new Color(0.36f, 0.28f, 0.19f) : new Color(0.30f, 0.29f, 0.26f);
+                }
+                else
+                {
+                    color = Color.white;
+                }
+                mat = new Material(shader) { name = name, color = color };
+                if (texture != null)
+                {
+                    mat.mainTexture = texture;
+                    mat.SetTexture("_MainTex", texture);
+                }
+                AssetDatabase.CreateAsset(mat, path);
             }
-            else
+            else if (texture != null)
             {
-                color = Color.white;
+                mat.mainTexture = texture;
+                mat.SetTexture("_MainTex", texture);
             }
-            mat = new Material(shader) { name = name, color = color };
-            AssetDatabase.CreateAsset(mat, path);
             mat.shader = shader;
-            if (IsDirtRoadKind(kind))
-            {
-                Texture2D dirt = LoadRoadTexture("Assets/HeavyHaulers/World/Atbara/Textures/Dirt_CC0_Diffuse_2k.jpg");
-                if (dirt != null)
-                {
-                    mat.mainTexture = dirt;
-                    mat.SetTexture("_BaseMap", dirt);
-                    mat.SetTexture("_MainTex", dirt);
-                }
-            }
-            else
-            {
-                Texture2D asphalt = LoadRoadTexture("Assets/HeavyHaulers/World/Atbara/Textures/Asphalt03_CC0_Diffuse_2k.jpg");
-                if (asphalt != null)
-                {
-                    mat.mainTexture = asphalt;
-                    mat.SetTexture("_BaseMap", asphalt);
-                    mat.SetTexture("_MainTex", asphalt);
-                }
-            }
+            SetRoadTextureTiling(mat);
             EditorUtility.SetDirty(mat);
             return mat;
         }

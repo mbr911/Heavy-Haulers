@@ -62,8 +62,9 @@ External asset prepared (downloaded, converted, not yet placed):
 
 ## 3. Roads — implemented in generator (ribbon, junctions, shoulders, real textures)
 
-Implemented: continuous ribbon with averaged-direction (miter) joins, junction fans at
-sharp interior bends, and dirt shoulder ribbons for trunk/primary/secondary classes
+Implemented: continuous ribbon (one vertex pair per polyline point, side from the
+next/previous segment direction), junction fans at sharp interior bends, and dirt
+shoulder ribbons for trunk/primary/secondary classes
 (`AddRoadRibbon`/`AddJunctionFan` in `Editor/AtbaraReleaseSceneGenerator.cs`).
 Road meshes now get per-vertex UVs (`uPerPoint` along the polyline, v across the width;
 junction fan vertices get (0.5, k/segments)) and `mesh.SetUVs(0, uvs)` in the road mesh
@@ -72,17 +73,11 @@ loop. Surface materials come from real CC0 textures in
 (road classes other than shoulder/track/construction) and `Dirt_CC0_Diffuse_2k.jpg`
 (shoulder/track/construction kinds), assigned in `RoadMaterial` via
 `IsDirtRoadKind`/`LoadRoadTexture`. Widths, buckets, colliders unchanged.
+Not yet added: center line, edge lines, potholes, cracks, worn patches and curbs.
 Verification still required: run Heavy Haulers/Release/Generate Complete Atbara Game
 Scene in Unity, then drive the city and check curves/junctions and the asphalt/dirt
 surface. Not yet tested in Unity.
 
-Order that cannot break navigation/colliders (same buckets, same materials, same class list):
-1. Continuous ribbon: one vertex pair per polyline point using averaged (miter) direction
-   at interior points — removes joint gaps on curves. Keep `RoadWidth` table unchanged.
-2. Junction fans: flat triangle fan at each interior point radius width/2 where direction
-   changes sharply, filled into the same class bucket (no new materials/colliders).
-3. Shoulders: second ribbon width+1.2m at y-0.06 with the existing dirt material color
-   family, only for primary/secondary/trunk classes.
 Material colors already differ by class (dirt for track/construction at line 1008+);
 no surface tag exists in the payload (0 `surface` tags), so class is the only source.
 
