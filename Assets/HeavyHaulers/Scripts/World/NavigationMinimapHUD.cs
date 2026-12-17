@@ -20,7 +20,7 @@ namespace HeavyHaulers.World
         [SerializeField] private int mapResolution = 512;
         [SerializeField] private LayerMask mapCullingMask = -1;
         [SerializeField] private Vector2 mapSize = new Vector2(357f, 357f);
-        [SerializeField] private Vector2 screenOffset = new Vector2(1526f, 686f);
+        [SerializeField] private Vector2 screenOffset = new Vector2(37f, 37f);
         [SerializeField] private Color routeColor = new Color(0.08f, 0.62f, 1f, 0.96f);
         [SerializeField] private Color destinationColor = new Color(1f, 0.78f, 0.12f, 1f);
 
@@ -122,10 +122,12 @@ namespace HeavyHaulers.World
             if (root == null)
                 return;
 
-            root.anchorMin = Vector2.zero;
-            root.anchorMax = Vector2.zero;
-            root.pivot = Vector2.zero;
-            root.anchoredPosition = screenOffset;
+            root.anchorMin = Vector2.one;
+            root.anchorMax = Vector2.one;
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.anchoredPosition = new Vector2(
+                -(screenOffset.x + mapSize.x * 0.5f),
+                -(screenOffset.y + mapSize.y * 0.5f));
             root.sizeDelta = mapSize;
 
             GameObject mapObject = new GameObject("FadedWorldMap", typeof(RectTransform), typeof(RawImage));

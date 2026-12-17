@@ -104,7 +104,8 @@ namespace HeavyHaulers.Vehicle
                 gateTracksGraphic.SetTracks(showSelector && pattern != null ? pattern.gateTracks : null);
             }
             if (selectorPositionsRoot != null)
-                selectorPositionsRoot.SetActive(showSelector && isShifting);
+                selectorPositionsRoot.SetActive((showSelector ||
+                    (vehicle != null && vehicle.IsEasyMode)) && isShifting);
 
             if (rangeButton != null)
             {
@@ -195,7 +196,39 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (selectorDot != null)
-                selectorDot.gameObject.SetActive(showSelector && isShifting);
+                selectorDot.gameObject.SetActive((showSelector ||
+                    (vehicle != null && vehicle.IsEasyMode)) && isShifting);
+
+            if (vehicle != null && vehicle.IsEasyMode)
+            {
+                if (reverseButton != null)
+                {
+                    reverseButton.gameObject.SetActive(isShifting);
+                    reverseButton.interactable = isShifting;
+                    PlaceEasyButton(reverseButton, new Vector2(0.5f, 0.82f));
+                    SetSelectorLabelColor(reverseButton, vehicle.CurrentGear == -1);
+                }
+                if (neutralButton != null)
+                {
+                    neutralButton.gameObject.SetActive(isShifting);
+                    neutralButton.interactable = isShifting;
+                    PlaceEasyButton(neutralButton, new Vector2(0.5f, 0.5f));
+                    SetSelectorLabelColor(neutralButton, vehicle.CurrentGear == 0);
+                }
+                if (gearButtons != null && gearButtons.Length > 0 && gearButtons[0] != null)
+                {
+                    Button driveButton = gearButtons[0];
+                    driveButton.gameObject.SetActive(isShifting);
+                    driveButton.interactable = isShifting;
+                    PlaceEasyButton(driveButton, new Vector2(0.5f, 0.18f));
+                    Text driveLabel = driveButton.GetComponentInChildren<Text>();
+                    if (driveLabel != null)
+                    {
+                        driveLabel.text = "D";
+                        driveLabel.color = vehicle.CurrentGear > 0 ? AccentColor : Color.white;
+                    }
+                }
+            }
 
             if (realisticButton != null)
                 realisticButton.interactable = vehicle != null && vehicle.IsEasyMode && vehicle.SpeedKph <= 1f;
@@ -208,12 +241,23 @@ namespace HeavyHaulers.Vehicle
         public void BeginShift()
         {
             TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
-            if (vehicle == null || vehicle.IsEasyMode || !vehicle.HasVerifiedManualOverride)
+            if (vehicle == null || (!vehicle.IsEasyMode && !vehicle.HasVerifiedManualOverride))
                 return;
+
+            if (isShifting)
+            {
+                isShifting = false;
+                Refresh();
+                return;
+            }
 
             isShifting = true;
             Refresh();
-            Button current = FindButtonForGear(vehicle.CurrentGear);
+            Button current = vehicle.IsEasyMode
+                ? (vehicle.CurrentGear < 0 ? reverseButton
+                    : vehicle.CurrentGear == 0 ? neutralButton
+                    : gearButtons != null && gearButtons.Length > 0 ? gearButtons[0] : null)
+                : FindButtonForGear(vehicle.CurrentGear);
             if (selectorDot != null && current != null)
                 selectorDot.rectTransform.anchoredPosition =
                     GetButtonLocalPosition(current);
@@ -237,16 +281,48 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             DragShift(screenPosition, eventCamera);
-            Button nearest = FindNearestPosition(out int gear, out float distance);
-            if (nearest != null && distance <= maximumSelectionDistance)
+
+            TruckVehicleController vehicle = touchInput == null ? null : touchInput.Vehicle;
+            if (vehicle != null && vehicle.IsEasyMode)
             {
-                if (gear > 0)
-                    touchInput.SelectGear(gear);
-                else if (gear == -1)
+                Button nearestEasy = FindNearestPosition(out int easyGear, out float easyDistance);
+                if (nearestEasy == null || easyDistance > maximumSelectionDistance)
+                    return;
+
+                bool alreadySelected =
+                    nearestEasy == reverseButton && vehicle.CurrentGear == -1 ||
+                    nearestEasy == neutralButton && vehicle.CurrentGear == 0 ||
+                    gearButtons != null && gearButtons.Length > 0 &&
+                    nearestEasy == gearButtons[0] && vehicle.CurrentGear > 0;
+                if (alreadySelected)
+                    return;
+
+                if (nearestEasy == reverseButton)
                     touchInput.SelectReverse();
-                else if (gear == 0)
+                else if (nearestEasy == neutralButton)
                     touchInput.SelectNeutral();
+                else if (gearButtons != null && gearButtons.Length > 0 &&
+                         nearestEasy == gearButtons[0])
+                    touchInput.SelectForward();
+
+                isShifting = false;
+                Refresh();
+                return;
             }
+
+            Button nearest = FindNearestPosition(out int gear, out float distance);
+            if (nearest == null || distance > maximumSelectionDistance)
+                return;
+
+            if (vehicle != null && gear == vehicle.CurrentGear)
+                return;
+
+            if (gear > 0)
+                touchInput.SelectGear(gear);
+            else if (gear == -1)
+                touchInput.SelectReverse();
+            else if (gear == 0)
+                touchInput.SelectNeutral();
 
             isShifting = false;
             Refresh();
@@ -324,6 +400,16 @@ namespace HeavyHaulers.Vehicle
                     return position;
             }
             return null;
+        }
+
+        private static void PlaceEasyButton(Button button, Vector2 normalizedPosition)
+        {
+            RectTransform rect = button == null ? null : button.GetComponent<RectTransform>();
+            if (rect == null)
+                return;
+            rect.anchorMin = rect.anchorMax = normalizedPosition;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
         }
 
         private static void PlaceAtDefinition(Button button, TruckGearboxShiftPosition position)

@@ -48,6 +48,7 @@ namespace HeavyHaulers.Editor
         {
             public readonly List<Vector3> vertices = new List<Vector3>();
             public readonly List<int> triangles = new List<int>();
+            public readonly List<Vector2> uvs = new List<Vector2>();
         }
 
         private sealed class BuildingBucket
@@ -319,6 +320,7 @@ namespace HeavyHaulers.Editor
                 mesh.Clear();
                 mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(pair.Value.vertices);
+                mesh.SetUVs(0, pair.Value.uvs);
                 mesh.SetTriangles(pair.Value.triangles, 0, true);
                 mesh.RecalculateBounds();
                 mesh.RecalculateNormals();
@@ -412,19 +414,162 @@ namespace HeavyHaulers.Editor
             }
 
             float width = RoadWidth(kind);
-            for (int i = 0; i < projected.Count - 1; i++)
+            AddRoadRibbon(bucket, projected, width, 0f, terrain, true);
+
+            if (kind == "trunk" || kind == "trunk_link" || kind == "primary" ||
+                kind == "primary_link" || kind == "secondary" || kind == "secondary_link")
             {
-                Vector3 direction = projected[i + 1] - projected[i];
+                string shoulderKey = kind + "_shoulder";
+                if (!buckets.TryGetValue(shoulderKey, out RoadBucket shoulderBucket))
+                {
+                    shoulderBucket = new RoadBucket();
+                    buckets.Add(shoulderKey, shoulderBucket);
+                }
+                AddRoadRibbon(shoulderBucket, projected, width + 1.6f, -0.06f, terrain, false);
+            }
+        }
+
+        private static void AddRoadRibbon(RoadBucket bucket, List<Vector3> points, float width,
+            float yOffset, Terrain terrain, bool junctionFans)
+        {
+            int startVertex = bucket.vertices.Count;
+
+            float totalLength = 0f;
+            for (int i = 1; i < points.Count; i++)
+            {
+                float dx = points[i].x - points[i - 1].x;
+                float dz = points[i].z - points[i - 1].z;
+                totalLength += Mathf.Sqrt(dx * dx + dz * dz);
+            }
+            float[] uPerPoint = new float[points.Count];
+            if (totalLength > 0.0001f)
+            {
+                float cumulative = 0f;
+                for (int i = 0; i < points.Count; i++)
+                {
+                    uPerPoint[i] = cumulative / totalLength;
+                    if (i < points.Count - 1)
+                    {
+                        float dx = points[i + 1].x - points[i].x;
+                        float dz = points[i + 1].z - points[i].z;
+                        cumulative += Mathf.Sqrt(dx * dx + dz * dz);
+                    }
+                }
+            }
+            else
+            {
+                for (int i = 0; i < points.Count; i++)
+                {
+                    uPerPoint[i] = 0f;
+                }
+            }
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                Vector3 direction;
+                float miterScale = 1f;
+                if (points.Count == 2 || i == 0)
+                {
+                    direction = points[1] - points[0];
+                }
+                else if (i == points.Count - 1)
+                {
+                    direction = points[i] - points[i - 1];
+                }
+                else
+                {
+                    Vector3 before = points[i] - points[i - 1];
+                    Vector3 after = points[i + 1] - points[i];
+                    before.y = 0f;
+                    after.y = 0f;
+                    if (before.sqrMagnitude < 0.0001f || after.sqrMagnitude < 0.0001f)
+                    {
+                        direction = after;
+                    }
+                    else
+                    {
+                        Vector3 beforeDir = before.normalized;
+                        Vector3 afterDir = after.normalized;
+                        direction = beforeDir + afterDir;
+                        if (direction.sqrMagnitude < 0.0001f)
+                        {
+                            direction = after;
+                        }
+                        else
+                        {
+                            direction.Normalize();
+                            float cosHalf = Mathf.Max(0.4f, Vector3.Dot(direction, afterDir));
+                            miterScale = Mathf.Clamp(1f / cosHalf, 1f, 2.5f);
+                        }
+                    }
+                }
+
                 direction.y = 0f;
-                if (direction.sqrMagnitude < 0.01f) continue;
-                Vector3 side = Vector3.Cross(Vector3.up, direction.normalized) * (width * 0.5f);
-                int v = bucket.vertices.Count;
-                bucket.vertices.Add(projected[i] - side);
-                bucket.vertices.Add(projected[i] + side);
-                bucket.vertices.Add(projected[i + 1] - side);
-                bucket.vertices.Add(projected[i + 1] + side);
-                bucket.triangles.Add(v); bucket.triangles.Add(v + 2); bucket.triangles.Add(v + 1);
-                bucket.triangles.Add(v + 1); bucket.triangles.Add(v + 2); bucket.triangles.Add(v + 3);
+                if (direction.sqrMagnitude < 0.0001f)
+                    direction = Vector3.forward;
+                Vector3 side = Vector3.Cross(Vector3.up, direction.normalized) *
+                    (width * 0.5f * miterScale);
+                Vector3 point = points[i];
+                bucket.vertices.Add(new Vector3(
+                    point.x - side.x, point.y + yOffset, point.z - side.z));
+                bucket.vertices.Add(new Vector3(
+                    point.x + side.x, point.y + yOffset, point.z + side.z));
+                bucket.uvs.Add(new Vector2(uPerPoint[i], 0f));
+                bucket.uvs.Add(new Vector2(uPerPoint[i], 1f));
+
+                if (i > 0)
+                {
+                    int v = startVertex + (i - 1) * 2;
+                    bucket.triangles.Add(v);
+                    bucket.triangles.Add(v + 2);
+                    bucket.triangles.Add(v + 1);
+                    bucket.triangles.Add(v + 1);
+                    bucket.triangles.Add(v + 2);
+                    bucket.triangles.Add(v + 3);
+                }
+            }
+
+            if (!junctionFans || points.Count < 3)
+                return;
+
+            for (int i = 1; i < points.Count - 1; i++)
+            {
+                Vector3 before = points[i] - points[i - 1];
+                Vector3 after = points[i + 1] - points[i];
+                before.y = 0f;
+                after.y = 0f;
+                if (before.sqrMagnitude < 0.0001f || after.sqrMagnitude < 0.0001f)
+                    continue;
+                if (Vector3.Dot(before.normalized, after.normalized) > 0.9f)
+                    continue;
+
+                AddJunctionFan(bucket, points[i], width * 0.5f, terrain);
+            }
+        }
+
+        private static void AddJunctionFan(RoadBucket bucket, Vector3 center, float radius, Terrain terrain)
+        {
+            int centerIndex = bucket.vertices.Count;
+            bucket.vertices.Add(new Vector3(center.x, center.y + 0.02f, center.z));
+            bucket.uvs.Add(new Vector2(0.5f, 0.5f));
+            const int segments = 8;
+            int ringStart = bucket.vertices.Count;
+            for (int k = 0; k < segments; k++)
+            {
+                float angle = k * Mathf.PI * 2f / segments;
+                Vector3 ring = new Vector3(
+                    center.x + Mathf.Cos(angle) * radius, 0f,
+                    center.z + Mathf.Sin(angle) * radius);
+                ring.y = terrain.SampleHeight(ring) + terrain.transform.position.y + 0.20f;
+                bucket.vertices.Add(ring);
+                bucket.uvs.Add(new Vector2(0.5f, (k + 0.5f) / segments));
+            }
+
+            for (int k = 0; k < segments; k++)
+            {
+                bucket.triangles.Add(centerIndex);
+                bucket.triangles.Add(ringStart + (k + 1) % segments);
+                bucket.triangles.Add(ringStart + k);
             }
         }
 
@@ -997,6 +1142,22 @@ namespace HeavyHaulers.Editor
             return 3.5f;
         }
 
+        private static bool IsDirtRoadKind(string kind)
+        {
+            return kind.EndsWith("_shoulder") || kind == "track" || kind == "construction";
+        }
+
+        private static Texture2D LoadRoadTexture(string relativePath)
+        {
+            Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(relativePath);
+            if (texture == null)
+            {
+                AssetDatabase.ImportAsset(relativePath);
+                texture = AssetDatabase.LoadAssetAtPath<Texture2D>(relativePath);
+            }
+            return texture;
+        }
+
         private static Material RoadMaterial(string kind)
         {
             string name = "Road_" + kind;
@@ -1006,11 +1167,39 @@ namespace HeavyHaulers.Editor
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             if (shader == null) throw new InvalidOperationException("No supported shader is available for road materials.");
-            Color color = kind == "track" || kind == "construction" ? new Color(0.36f, 0.28f, 0.19f) :
-                kind == "residential" || kind == "service" ? new Color(0.30f, 0.29f, 0.26f) :
-                new Color(0.20f, 0.21f, 0.20f);
+            Color color;
+            if (IsDirtRoadKind(kind))
+            {
+                color = kind == "track" || kind == "construction" ? new Color(0.36f, 0.28f, 0.19f) : new Color(0.30f, 0.29f, 0.26f);
+            }
+            else
+            {
+                color = Color.white;
+            }
             mat = new Material(shader) { name = name, color = color };
             AssetDatabase.CreateAsset(mat, path);
+            mat.shader = shader;
+            if (IsDirtRoadKind(kind))
+            {
+                Texture2D dirt = LoadRoadTexture("Assets/HeavyHaulers/World/Atbara/Textures/Dirt_CC0_Diffuse_2k.jpg");
+                if (dirt != null)
+                {
+                    mat.mainTexture = dirt;
+                    mat.SetTexture("_BaseMap", dirt);
+                    mat.SetTexture("_MainTex", dirt);
+                }
+            }
+            else
+            {
+                Texture2D asphalt = LoadRoadTexture("Assets/HeavyHaulers/World/Atbara/Textures/Asphalt03_CC0_Diffuse_2k.jpg");
+                if (asphalt != null)
+                {
+                    mat.mainTexture = asphalt;
+                    mat.SetTexture("_BaseMap", asphalt);
+                    mat.SetTexture("_MainTex", asphalt);
+                }
+            }
+            EditorUtility.SetDirty(mat);
             return mat;
         }
 

@@ -159,23 +159,27 @@ namespace HeavyHaulers.Editor
                 new Vector2(0.098f, 0.168f), new Vector2(0.098f, 0.168f),
                 new Vector2(-140f, -140f), new Vector2(140f, 140f));
             Image steeringAreaImage = steeringArea.gameObject.AddComponent<Image>();
-            steeringAreaImage.color = new Color(0.04f, 0.05f, 0.06f, 0.55f);
+            steeringAreaImage.color = new Color(0.04f, 0.05f, 0.06f, 0f);
             steeringAreaImage.raycastTarget = true;
 
             RectTransform wheelVisual = CreateRect("WheelVisual", steeringArea,
                 Vector2.zero, Vector2.one, new Vector2(12f, 12f), new Vector2(-12f, -12f));
-            Image wheelImage = wheelVisual.gameObject.AddComponent<Image>();
-            wheelImage.sprite = GetHudSprite();
-            wheelImage.color = new Color(0.13f, 0.15f, 0.16f, 0.92f);
-            wheelImage.raycastTarget = false;
+            AddArcDisc(wheelVisual.gameObject, new Color(1f, 1f, 1f, 0.55f), 16f, false);
+            RectTransform spokeHorizontal = CreateRect("SpokeHorizontal", wheelVisual,
+                new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(20f, -7f), new Vector2(-20f, 7f));
+            Image spokeHorizontalImage = spokeHorizontal.gameObject.AddComponent<Image>();
+            spokeHorizontalImage.color = new Color(1f, 1f, 1f, 0.5f);
+            spokeHorizontalImage.raycastTarget = false;
+            RectTransform spokeVertical = CreateRect("SpokeVertical", wheelVisual,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(-7f, 20f), new Vector2(7f, -20f));
+            Image spokeVerticalImage = spokeVertical.gameObject.AddComponent<Image>();
+            spokeVerticalImage.color = new Color(1f, 1f, 1f, 0.5f);
+            spokeVerticalImage.raycastTarget = false;
 
             RectTransform wheelHub = CreateRect("WheelHub", wheelVisual,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(-25f, -25f), new Vector2(25f, 25f));
-            Image wheelHubImage = wheelHub.gameObject.AddComponent<Image>();
-            wheelHubImage.sprite = wheelImage.sprite;
-            wheelHubImage.color = Accent;
-            wheelHubImage.raycastTarget = false;
+            AddArcDisc(wheelHub.gameObject, Accent, 25f, false);
 
             TruckSteeringWheelTouchInput steeringWheel = steeringArea.gameObject
                 .AddComponent<TruckSteeringWheelTouchInput>();
@@ -279,11 +283,23 @@ namespace HeavyHaulers.Editor
             gateData.ApplyModifiedPropertiesWithoutUndo();
 
             Slider throttle = CreateSlider(root.transform, "Throttle", new Vector2(0.938f, 0.243f),
-                new Vector2(167f, 253f), Slider.Direction.BottomToTop);
+                new Vector2(167f, 253f), Slider.Direction.BottomToTop,
+                new Color(0.941f, 0.659f, 0.18f, 0.85f));
             Slider brake = CreateSlider(root.transform, "ServiceBrake", new Vector2(0.833f, 0.119f),
-                new Vector2(185f, 173f), Slider.Direction.BottomToTop);
+                new Vector2(185f, 173f), Slider.Direction.BottomToTop,
+                new Color(0.85f, 0.34f, 0.24f, 0.85f));
             Slider clutch = CreateSlider(root.transform, "Clutch", new Vector2(0.938f, 0.076f),
-                new Vector2(167f, 77f), Slider.Direction.BottomToTop);
+                new Vector2(167f, 77f), Slider.Direction.BottomToTop,
+                new Color(0.47f, 0.67f, 1f, 0.75f));
+            CreateText(throttle.GetComponent<RectTransform>(), "ThrottleLabel", "Throttle", 20,
+                TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.9f),
+                new Vector2(0.5f, 0.5f), new Vector2(160f, 36f));
+            CreateText(clutch.GetComponent<RectTransform>(), "ClutchLabel", "Clutch", 18,
+                TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.9f),
+                new Vector2(0.5f, 0.5f), new Vector2(160f, 32f));
+            CreateText(brake.GetComponent<RectTransform>(), "BrakeLabel", "Brake", 20,
+                TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.9f),
+                new Vector2(0.5f, 0.5f), new Vector2(160f, 36f));
 
             TruckPedalInput pedals = root.AddComponent<TruckPedalInput>();
             SerializedObject pedalData = new SerializedObject(pedals);
@@ -314,7 +330,7 @@ namespace HeavyHaulers.Editor
             NavigationMinimapHUD minimap = mapAnchor.gameObject.AddComponent<NavigationMinimapHUD>();
             SerializedObject minimapData = new SerializedObject(minimap);
             minimapData.FindProperty("mapSize").vector2Value = new Vector2(357f, 357f);
-            minimapData.FindProperty("screenOffset").vector2Value = new Vector2(1526f, 686f);
+            minimapData.FindProperty("screenOffset").vector2Value = new Vector2(37f, 37f);
             minimapData.ApplyModifiedPropertiesWithoutUndo();
 
             TruckGameplayHUDBinder binder = root.AddComponent<TruckGameplayHUDBinder>();
@@ -470,22 +486,23 @@ namespace HeavyHaulers.Editor
         }
 
         private static Slider CreateSlider(Transform parent, string name, Vector2 anchor,
-            Vector2 size, Slider.Direction direction)
+            Vector2 size, Slider.Direction direction, Color fillColor)
         {
             RectTransform rect = CreateRect(name, parent, anchor, anchor, Vector2.zero, Vector2.zero);
             rect.sizeDelta = size;
             Image background = rect.gameObject.AddComponent<Image>();
-            background.color = new Color(0.08f, 0.09f, 0.1f, 0.9f);
+            background.sprite = GetHudSprite();
+            background.color = new Color(0.85f, 0.88f, 0.92f, 0.20f);
             RectTransform fillRect = CreateRect("Fill", rect, Vector2.zero, Vector2.one,
-                new Vector2(8f, 8f), new Vector2(-8f, -8f));
+                new Vector2(3f, 3f), new Vector2(-3f, -3f));
             Image fill = fillRect.gameObject.AddComponent<Image>();
-            fill.color = Accent;
+            fill.color = fillColor;
             RectTransform handleRect = CreateRect("Handle", rect,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             handleRect.sizeDelta = direction == Slider.Direction.BottomToTop
                 ? new Vector2(size.x - 8f, 34f) : new Vector2(34f, size.y - 8f);
             Image handle = handleRect.gameObject.AddComponent<Image>();
-            handle.color = Accent;
+            handle.color = new Color(1f, 1f, 1f, 0f);
             Slider slider = rect.gameObject.AddComponent<Slider>();
             slider.direction = direction;
             slider.minValue = direction == Slider.Direction.LeftToRight ? -1f : 0f;
@@ -521,6 +538,23 @@ namespace HeavyHaulers.Editor
             return arc;
         }
 
+        private static DrivingHudArcGraphic AddArcDisc(GameObject target, Color color,
+            float thickness, bool raycastTarget)
+        {
+            DrivingHudArcGraphic arc = target.AddComponent<DrivingHudArcGraphic>();
+            arc.color = color;
+            arc.raycastTarget = raycastTarget;
+            SerializedObject data = new SerializedObject(arc);
+            data.FindProperty("thickness").floatValue = thickness;
+            data.FindProperty("radiusInset").floatValue = 0f;
+            data.FindProperty("fillAmount").floatValue = 1f;
+            data.FindProperty("startAngleDegrees").floatValue = 0f;
+            data.FindProperty("sweepAngleDegrees").floatValue = 360f;
+            data.FindProperty("segments").intValue = 72;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            return arc;
+        }
+
         private static Sprite GetHudSprite()
         {
             if (hudSprite != null)
@@ -541,13 +575,11 @@ namespace HeavyHaulers.Editor
         {
             RectTransform rect = CreateRect(name, parent, anchor, anchor,
                 new Vector2(-38.5f, -38.5f), new Vector2(38.5f, 38.5f));
-            Image image = rect.gameObject.AddComponent<Image>();
-            image.sprite = GetHudSprite();
-            image.color = new Color(0.08f, 0.09f, 0.1f, 0.85f);
-            image.raycastTarget = true;
+            DrivingHudArcGraphic image = AddArcDisc(rect.gameObject,
+                new Color(0.9f, 0.92f, 0.95f, 0.30f), 38.5f, true);
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            Text iconText = CreateText(rect, "Icon", glyph, 32, TextAnchor.MiddleCenter, Accent,
+            Text iconText = CreateText(rect, "Icon", glyph, 36, TextAnchor.MiddleCenter, Accent,
                 Vector2.one * 0.5f, new Vector2(64f, 64f));
             iconText.fontStyle = FontStyle.Bold;
             return button;
