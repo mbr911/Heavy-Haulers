@@ -96,6 +96,9 @@ namespace HeavyHaulers.Vehicle
             bool hasActiveContract = contractBoard.HasActiveContract;
             bool canAccept = careerReady && !hasActiveContract;
 
+            if (hasActiveContract)
+                SetText(statusText, "Finish current contract first before accepting another.");
+
             if (contractBoard.AvailableContracts != null)
             {
                 foreach (DeliveryContractDefinition definition in contractBoard.AvailableContracts)

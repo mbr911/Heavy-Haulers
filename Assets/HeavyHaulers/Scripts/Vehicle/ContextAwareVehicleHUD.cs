@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,6 +29,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField, Min(0.02f)] private float refreshIntervalSeconds = 0.1f;
 
         private float nextRefreshTime;
+        private CompanyContractBoard contractBoard;
 
         private void Awake()
         {
@@ -96,12 +98,15 @@ namespace HeavyHaulers.Vehicle
         private void RefreshDumpBodyControls()
         {
             bool configured = dumpBody != null && dumpBody.HasConfiguredPivot;
-            bool relevant = configured &&
-                (dumpBody.IsRaisedOrRaising || dumpBody.RemainingPayloadVolumeCubicMetres > 0.001f);
+            bool hasPayloadToUnload = configured && dumpBody.RemainingPayloadVolumeCubicMetres > 0.001f;
+            bool bodyRaised = configured && !dumpBody.IsLowered;
+            bool siteAllowed = ActiveContractAllowsDump(out _);
 
             bool stopped = vehicle.SpeedKph <= Mathf.Max(0f, stationarySpeedKph);
-            bool showRaise = stopped && relevant && dumpBody.IsLowered;
-            bool showLower = stopped && relevant && !dumpBody.IsLowered;
+            // DUMP is available only for the active contract's delivery site. Other sites
+            // never show this control, and an empty truck never shows an unload control.
+            bool showRaise = configured && stopped && hasPayloadToUnload && dumpBody.IsLowered && siteAllowed;
+            bool showLower = configured && stopped && bodyRaised && siteAllowed;
             string reason = string.Empty;
             string lowerReason = string.Empty;
             bool canRaise = showRaise && dumpBody.CanBeginRaise(out reason);
@@ -112,7 +117,9 @@ namespace HeavyHaulers.Vehicle
             SetButton(dumpBodyToggleButton, showRaise || showLower,
                 (showRaise ? canRaise : canLower));
 
-            if (!relevant)
+            if (!siteAllowed)
+                SetText(dumpBodyAvailabilityText, string.Empty);
+            else if (!configured || (!hasPayloadToUnload && !bodyRaised))
                 SetText(dumpBodyAvailabilityText, string.Empty);
             else if (!stopped)
                 SetText(dumpBodyAvailabilityText, "Stop the truck before operating the dump body.");
@@ -122,6 +129,37 @@ namespace HeavyHaulers.Vehicle
                 SetText(dumpBodyAvailabilityText, lowerReason);
             else
                 SetText(dumpBodyAvailabilityText, string.Empty);
+        }
+
+        private bool ActiveContractAllowsDump(out string reason)
+        {
+            reason = string.Empty;
+            if (contractBoard == null)
+                contractBoard = FindAnyObjectByType<CompanyContractBoard>(FindObjectsInactive.Include);
+            DeliveryContractDefinition active = contractBoard == null ? null : contractBoard.ActiveContract;
+            if (active == null)
+                return true;
+
+            if (!contractBoard.IsTruckCarryingActiveContractMaterial(vehicle))
+            {
+                reason = "Finish current contract first: load its material at its loading site.";
+                return false;
+            }
+
+            foreach (ContractDeliveryZone zone in
+                     FindObjectsByType<ContractDeliveryZone>(FindObjectsInactive.Exclude))
+            {
+                if (!string.Equals(zone.DeliverySiteId, active.DeliverySiteId,
+                        StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                Collider zoneCollider = zone.GetComponent<Collider>();
+                if (zoneCollider != null && zoneCollider.bounds.Contains(vehicle.transform.position))
+                    return true;
+            }
+
+            reason = "Only the active contract delivery site can unload.";
+            return false;
         }
 
         private void RefreshParkingBrakeControl()
@@ -139,14 +177,14 @@ namespace HeavyHaulers.Vehicle
 
         private void RaiseDumpBody()
         {
-            if (dumpBody != null && dumpBody.CanBeginRaise(out _))
+            if (dumpBody != null && ActiveContractAllowsDump(out _) && dumpBody.CanBeginRaise(out _))
                 dumpBody.SetRaiseCommand(true);
             RefreshControls();
         }
 
         private void LowerDumpBody()
         {
-            if (dumpBody != null && dumpBody.CanBeginLower(out _))
+            if (dumpBody != null && ActiveContractAllowsDump(out _) && dumpBody.CanBeginLower(out _))
                 dumpBody.SetRaiseCommand(false);
             RefreshControls();
         }
@@ -155,6 +193,8 @@ namespace HeavyHaulers.Vehicle
         {
             if (dumpBody == null || vehicle == null ||
                 vehicle.SpeedKph > Mathf.Max(0f, stationarySpeedKph))
+                return;
+            if (!ActiveContractAllowsDump(out _))
                 return;
 
             if (dumpBody.IsLowered)

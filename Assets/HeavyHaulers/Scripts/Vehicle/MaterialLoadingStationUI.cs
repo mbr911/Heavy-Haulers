@@ -38,6 +38,7 @@ namespace HeavyHaulers.Vehicle
         private bool isLoading;
         private Coroutine loadingRoutine;
         private bool hasSwitchedToDelivery;
+        private CompanyContractBoard contractBoard;
 
         private void Awake()
         {
@@ -130,6 +131,11 @@ namespace HeavyHaulers.Vehicle
                 return;
             }
 
+            if (contractBoard == null)
+                contractBoard = FindAnyObjectByType<CompanyContractBoard>(FindObjectsInactive.Include);
+            bool activeContractAllows = contractBoard == null ||
+                contractBoard.IsLoadingStationForActiveContract(loadingStation, activeTruck, out string lockReason);
+
             PayloadMaterialDefinition material = loadingStation.Material;
             PayloadMassModel current = activeTruck.CurrentPayload;
             float currentVolume = current == null ? 0f : current.volumeCubicMetres;
@@ -155,13 +161,15 @@ namespace HeavyHaulers.Vehicle
             if (!PayloadMassModel.IsFinite(maximumLoadableVolume))
                 maximumLoadableVolume = 0f;
 
-            interactionReady = requestedVolumeSlider != null &&
+            interactionReady = requestedVolumeSlider != null && activeContractAllows &&
                 loadingStation.IsTruckInsideZone(activeTruck) &&
                 activeTruck.SpeedKph <= loadingStation.MaximumLoadingSpeedKph &&
                 dumpBody.IsLowered && maximumLoadableVolume > 0.0001f;
 
             string reason = string.Empty;
-            if (!payloadCompatible)
+            if (!activeContractAllows)
+                reason = lockReason;
+            else if (!payloadCompatible)
                 reason = "Unload the different/invalid material before loading this material.";
             else if (!loadingStation.IsTruckInsideZone(activeTruck))
                 reason = "Move the truck into the loading area.";
@@ -280,7 +288,12 @@ namespace HeavyHaulers.Vehicle
 
         private bool CanContinueLoading()
         {
-            return loadingStation != null && activeTruck != null && dumpBody != null &&
+            if (contractBoard == null)
+                contractBoard = FindAnyObjectByType<CompanyContractBoard>(FindObjectsInactive.Include);
+            bool activeContractAllows = contractBoard == null ||
+                contractBoard.IsLoadingStationForActiveContract(loadingStation, activeTruck, out _);
+
+            return loadingStation != null && activeTruck != null && dumpBody != null && activeContractAllows &&
                 loadingStation.IsTruckInsideZone(activeTruck) &&
                 activeTruck.SpeedKph <= loadingStation.MaximumLoadingSpeedKph &&
                 dumpBody.IsLowered;
@@ -291,10 +304,12 @@ namespace HeavyHaulers.Vehicle
             if (hasSwitchedToDelivery || activeTruck == null || deliveryNavigationCatalog == null)
                 return;
 
-            CompanyContractBoard board = FindAnyObjectByType<CompanyContractBoard>();
-            DeliveryContractDefinition contract = board != null ? board.ActiveContract : null;
+            if (contractBoard == null)
+                contractBoard = FindAnyObjectByType<CompanyContractBoard>(FindObjectsInactive.Include);
+            DeliveryContractDefinition contract = contractBoard != null ? contractBoard.ActiveContract : null;
             PayloadMassModel payload = activeTruck.CurrentPayload;
-            if (contract == null || payload == null || !payload.hasMaterialType ||
+            if (contract == null || !contractBoard.IsLoadingStationForActiveContractMaterial(loadingStation) ||
+                payload == null || !payload.hasMaterialType ||
                 payload.materialType != contract.RequiredMaterial ||
                 payload.volumeCubicMetres + 0.0001f < contract.RequiredVolumeCubicMetres)
                 return;

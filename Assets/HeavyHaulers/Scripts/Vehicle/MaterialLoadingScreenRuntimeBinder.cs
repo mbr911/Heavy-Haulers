@@ -15,6 +15,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private GameObject loadingPanel;
         [SerializeField] private Button closeButton;
         [SerializeField] private CompanyCareerScreenRouter screenRouter;
+        [SerializeField] private CompanyContractBoard contractBoard;
 
         private TruckVehicleController activeTruck;
         private bool wasInsideZone;
@@ -28,6 +29,8 @@ namespace HeavyHaulers.Vehicle
                 garageSpawnService = FindAnyObjectByType<TruckGarageSpawnService>();
             if (screenRouter == null)
                 screenRouter = FindAnyObjectByType<CompanyCareerScreenRouter>();
+            if (contractBoard == null)
+                contractBoard = FindAnyObjectByType<CompanyContractBoard>(FindObjectsInactive.Include);
             if (station == null)
                 station = FindAnyObjectByType<MaterialLoadingStation>();
 
@@ -70,8 +73,10 @@ namespace HeavyHaulers.Vehicle
         {
             bool drivingActive = screenRouter == null ||
                 (screenRouter.IsDrivingHudVisible && Time.timeScale > 0f);
-            bool insideZone = drivingActive && station != null && activeTruck != null &&
-                station.IsTruckInsideZone(activeTruck);
+            bool activeContractAllows = contractBoard == null ||
+                contractBoard.IsLoadingStationForActiveContract(station, activeTruck, out _);
+            bool insideZone = drivingActive && activeContractAllows && station != null &&
+                activeTruck != null && station.IsTruckInsideZone(activeTruck);
 
             if (insideZone != wasInsideZone)
             {

@@ -97,15 +97,20 @@ namespace HeavyHaulers.Vehicle
                 }
             }
 
-            if (useReturnSmoothness)
+            if (cabView)
+            {
+                // Cab view must stay locked to the cab anchor; lerp causes visible drift.
+                transform.position = desiredPosition;
+            }
+            else if (useReturnSmoothness)
             {
                 float positionBlend = 1f - Mathf.Exp(-returnSmoothness * Time.unscaledDeltaTime);
                 transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
             }
             else
             {
-                float positionBlend = 1f - Mathf.Exp(-positionSharpness * Time.unscaledDeltaTime);
-                transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
+                // Follow the moving truck without steady-state lag.
+                transform.position = desiredPosition;
             }
 
             Vector3 lookDirection;
