@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using HeavyHaulers.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -21,6 +22,7 @@ namespace HeavyHaulers.Vehicle
         [Header("Panels")]
         [SerializeField] private GameObject initialPanel;
         [SerializeField] private GameObject mainMenuPanel;
+        [SerializeField] private GameObject careerSelectionPanel;
         [SerializeField] private GameObject hubPanel;
         [SerializeField] private GameObject workshopPanel;
         [SerializeField] private GameObject truckCustomizationPanel;
@@ -44,6 +46,8 @@ namespace HeavyHaulers.Vehicle
         private GameObject previousPanel;
 
         public bool IsDrivingHudVisible => drivingHudPanel != null && drivingHudPanel.activeSelf;
+
+        public GameObject CareerSelectionPanel => careerSelectionPanel;
 
         private void OnEnable()
         {
@@ -110,6 +114,18 @@ namespace HeavyHaulers.Vehicle
         public void ShowMainMenu()
         {
             ShowPanel(mainMenuPanel);
+        }
+
+        public void ShowCareerSelection()
+        {
+            GameObject active = FindActivePanel();
+            EnsureCareerSelectionPanel();
+            if (careerSelectionPanel == null)
+                return;
+
+            if (active != careerSelectionPanel && active != null)
+                previousPanel = active;
+            ShowPanel(careerSelectionPanel);
         }
 
         public void ShowHub()
@@ -185,6 +201,10 @@ namespace HeavyHaulers.Vehicle
         {
             // The first release keeps the Atbara world and career UI in one scene,
             // so entering driving is instant UI navigation with no loading screen.
+            GameObject active = FindActivePanel();
+            if (active != drivingHudPanel)
+                previousPanel = active;
+
             if (drivingHudPanel != null)
             {
                 ShowPanel(drivingHudPanel);
@@ -225,20 +245,116 @@ namespace HeavyHaulers.Vehicle
                 PlayerTextLocalization.SetDirect(worldLoadingPercentText, "100%");
         }
 
-        public void ConfigureDrivingHud(GameObject hudPanel)
+        private void EnsureCareerSelectionPanel()
         {
-            drivingHudPanel = hudPanel;
-            if (hudPanel == null || managedPanels == null)
+            if (careerSelectionPanel != null)
+            {
+                RegisterManagedPanel(careerSelectionPanel);
+                return;
+            }
+
+            // Standalone Canvas root (like the other screen prefabs): parenting under
+            // mainMenuPanel would hide the selection when ShowPanel deactivates the menu.
+            GameObject panel = new GameObject("CareerSelectionScreen",
+                typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler),
+                typeof(GraphicRaycaster), typeof(CanvasRenderer), typeof(Image));
+            Canvas canvas = panel.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 90;
+            CanvasScaler scaler = panel.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            RectTransform rect = panel.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            Image backdrop = panel.GetComponent<Image>();
+            backdrop.color = new Color(0.035f, 0.045f, 0.055f, 0.96f);
+            backdrop.raycastTarget = true;
+
+            Text title = CreateSelectionText(rect, "CareerSelectionTitle", "Drive or manage your company",
+                new Vector2(0f, 240f), new Vector2(1000f, 72f), 40);
+            title.fontStyle = FontStyle.Bold;
+
+            CreateSelectionButton(rect, "DriveNowButton", "Drive Now",
+                new Vector2(0f, 110f), StartDriving);
+            CreateSelectionButton(rect, "CompanyButton", "Company",
+                new Vector2(0f, 0f), ShowHub);
+            CreateSelectionButton(rect, "SelectionContractsButton", "Contracts",
+                new Vector2(0f, -110f), ShowContracts);
+            CreateSelectionButton(rect, "SelectionBackButton", "Back",
+                new Vector2(0f, -220f), ReturnToPreviousPanel);
+
+            careerSelectionPanel = panel;
+            RegisterManagedPanel(panel);
+        }
+
+        private void CreateSelectionButton(Transform parent, string name, string key,
+            Vector2 anchoredPosition, UnityEngine.Events.UnityAction onClick)
+        {
+            GameObject buttonObject = new GameObject(name, typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            RectTransform rect = buttonObject.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = new Vector2(520f, 78f);
+
+            Image image = buttonObject.GetComponent<Image>();
+            image.color = new Color(0.22f, 0.20f, 0.17f, 0.96f);
+            image.raycastTarget = true;
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(onClick);
+
+            CreateSelectionText(rect, "Label", key, Vector2.zero, new Vector2(500f, 64f), 30);
+        }
+
+        private static Text CreateSelectionText(Transform parent, string name, string key,
+            Vector2 anchoredPosition, Vector2 size, int fontSize)
+        {
+            GameObject textObject = new GameObject(name, typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(Text));
+            textObject.transform.SetParent(parent, false);
+            RectTransform rect = textObject.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = size;
+
+            Text text = textObject.GetComponent<Text>();
+            text.font = UiFontLibrary.ArabicCapableFont;
+            if (text.font == null)
+                text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = new Color(0.96f, 0.96f, 0.93f, 1f);
+            text.raycastTarget = false;
+            PlayerTextLocalization.Set(text, key);
+            return text;
+        }
+
+        private void RegisterManagedPanel(GameObject panel)
+        {
+            if (panel == null || managedPanels == null)
                 return;
 
             for (int i = 0; i < managedPanels.Length; i++)
-                if (managedPanels[i] == hudPanel)
+                if (managedPanels[i] == panel)
                     return;
 
             var updated = new GameObject[managedPanels.Length + 1];
-            System.Array.Copy(managedPanels, updated, managedPanels.Length);
-            updated[updated.Length - 1] = hudPanel;
+            Array.Copy(managedPanels, updated, managedPanels.Length);
+            updated[updated.Length - 1] = panel;
             managedPanels = updated;
+        }
+
+        public void ConfigureDrivingHud(GameObject hudPanel)
+        {
+            drivingHudPanel = hudPanel;
+            RegisterManagedPanel(hudPanel);
         }
 
         private void ShowPanel(GameObject target)

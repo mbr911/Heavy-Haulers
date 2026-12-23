@@ -90,7 +90,7 @@ namespace HeavyHaulers.Vehicle
             handleRect.sizeDelta = new Vector2(42f, 42f);
 
             Image handleImage = handleObject.GetComponent<Image>();
-            handleImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/Knob.psd");
+            handleImage.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
             handleImage.color = Color.white;
             handleImage.raycastTarget = true;
 

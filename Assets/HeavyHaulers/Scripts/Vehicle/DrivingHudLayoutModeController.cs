@@ -15,10 +15,10 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text speedText;
         [SerializeField] private Text rpmText;
         [SerializeField] private Text speedUnitText;
-        [SerializeField] private Vector2 fullSize = new Vector2(340f, 250f);
-        [SerializeField] private Vector2 compactSize = new Vector2(220f, 110f);
-        [SerializeField] private Vector2 fullAnchor = new Vector2(0.5f, 0.04f);
-        [SerializeField] private Vector2 compactAnchor = new Vector2(0.08f, 0.88f);
+        [SerializeField] private Vector2 fullSize = new Vector2(625f, 625f);
+        [SerializeField] private Vector2 compactSize = new Vector2(683f, 75f);
+        [SerializeField] private Vector2 fullAnchor = new Vector2(0.5f, 0.016f);
+        [SerializeField] private Vector2 compactAnchor = new Vector2(0.195f, 0.975f);
 
         private bool compact;
 
@@ -52,18 +52,18 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (speedText != null)
-                speedText.fontSize = compact ? 19 : 38;
+                speedText.fontSize = compact ? 34 : 84;
             if (rpmText != null)
             {
-                rpmText.fontSize = compact ? 12 : 22;
+                rpmText.fontSize = compact ? 18 : 30;
                 rpmText.rectTransform.sizeDelta = compact ? new Vector2(170f, 24f) : new Vector2(250f, 42f);
             }
             if (speedText != null)
-                speedText.rectTransform.sizeDelta = compact ? new Vector2(200f, 42f) : new Vector2(310f, 72f);
+                speedText.rectTransform.sizeDelta = compact ? new Vector2(140f, 50f) : new Vector2(310f, 96f);
             if (speedUnitText != null)
             {
-                speedUnitText.fontSize = compact ? 9 : 13;
-                speedUnitText.rectTransform.sizeDelta = compact ? new Vector2(90f, 18f) : new Vector2(120f, 22f);
+                speedUnitText.fontSize = compact ? 12 : 22;
+                speedUnitText.rectTransform.sizeDelta = compact ? new Vector2(90f, 18f) : new Vector2(140f, 30f);
             }
 
             Text label = toggleButton == null ? null : toggleButton.GetComponentInChildren<Text>();

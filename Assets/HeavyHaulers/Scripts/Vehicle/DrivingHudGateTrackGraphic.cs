@@ -6,7 +6,7 @@ namespace HeavyHaulers.Vehicle
     /// <summary>
     /// Renders the verified gearbox gate rails without adding a panel or frame.
     /// </summary>
-    [RequireComponent(typeof(RectTransform))]
+    [RequireComponent(typeof(RectTransform), typeof(CanvasRenderer))]
     public sealed class DrivingHudGateTrackGraphic : MaskableGraphic
     {
         private TruckGearboxGateTrack[] tracks;

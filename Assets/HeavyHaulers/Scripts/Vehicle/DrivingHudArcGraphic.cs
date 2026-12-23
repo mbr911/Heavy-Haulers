@@ -6,7 +6,7 @@ namespace HeavyHaulers.Vehicle
     /// <summary>
     /// Draws a lightweight, resolution-independent ring arc for the driving dial.
     /// </summary>
-    [RequireComponent(typeof(RectTransform))]
+    [RequireComponent(typeof(RectTransform), typeof(CanvasRenderer))]
     public sealed class DrivingHudArcGraphic : MaskableGraphic
     {
         [SerializeField, Range(0f, 1f)] private float fillAmount = 1f;

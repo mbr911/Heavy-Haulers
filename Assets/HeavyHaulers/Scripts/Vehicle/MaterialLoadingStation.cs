@@ -257,6 +257,13 @@ namespace HeavyHaulers.Vehicle
                 return false;
             }
 
+            CompanyContractBoard board = FindAnyObjectByType<CompanyContractBoard>(FindObjectsInactive.Include);
+            if (board != null && !board.IsLoadingStationForActiveContract(this, truck, out string activeContractError))
+            {
+                error = activeContractError;
+                return false;
+            }
+
             if (material == null || truck == null || dumpBody == null ||
                 dumpBody.GetComponentInParent<TruckVehicleController>() != truck)
             {

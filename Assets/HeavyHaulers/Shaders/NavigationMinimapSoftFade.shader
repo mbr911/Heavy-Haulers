@@ -87,9 +87,9 @@ Shader "HeavyHaulers/Navigation/Soft Fade Map"
             fixed4 frag(v2f i) : SV_Target
             {
                 fixed4 color = tex2D(_MainTex, i.uv) * i.color;
-                float2 centered = abs(i.uv * 2.0 - 1.0);
-                float edge = max(centered.x, centered.y);
-                float fade = 1.0 - smoothstep(_FadeStart, 1.0, edge);
+                float2 centered = i.uv * 2.0 - 1.0;
+                float edge = length(centered);
+                float fade = 1.0 - smoothstep(_FadeStart + 0.36, 1.02, edge);
                 color.a *= pow(saturate(fade), _FadePower);
                 #ifdef UNITY_UI_CLIP_RECT
                 color.a *= UnityGet2DClipping(i.worldPosition.xy, _ClipRect);

@@ -1,0 +1,6 @@
+Low Poly Construction Site — Mint (https://mint.gg/free-3d-models/low-poly-construction-site)
+File: LowPolyConstructionSite_CC0.glb (1,746,232 bytes, glTF binary, textures embedded)
+License: CC0 1.0 Universal — personal/commercial use, modification and redistribution allowed, no attribution required.
+Deed: https://creativecommons.org/publicdomain/zero/1.0/
+Status: raw preparation asset only. Not imported, not referenced by any scene.
+Unity import requires the glTFast package (not currently in Packages/manifest.json).

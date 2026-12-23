@@ -94,7 +94,7 @@ namespace HeavyHaulers.PlayModeTests
         }
 
         [UnityTest]
-        public IEnumerator MainMenuButtonsLandOnHubAndContractsAreNeverEmpty()
+        public IEnumerator MainMenuButtonsLandOnCareerSelectionAndContractsAreNeverEmpty()
         {
             AsyncOperation load = SceneManager.LoadSceneAsync("Atbara_Main", LoadSceneMode.Single);
             Assert.That(load, Is.Not.Null, "Atbara_Main is missing from Build Settings.");
@@ -127,9 +127,13 @@ namespace HeavyHaulers.PlayModeTests
             menu.ContinueCareer();
             yield return null;
             yield return null;
-            Assert.That(hubPanel.activeSelf, Is.True, "Continue did not land on the Hub.");
+            GameObject selectionPanel = router.CareerSelectionPanel;
+            Assert.That(selectionPanel, Is.Not.Null, "Continue did not create the career selection screen.");
+            Assert.That(selectionPanel.activeSelf, Is.True, "Continue did not land on career selection.");
+            Assert.That(selectionPanel.activeInHierarchy, Is.True, "Career selection is inactive in hierarchy (parented under a deactivated panel).");
             Assert.That(contractsPanel.activeSelf, Is.False, "Continue wrongly landed on Contracts.");
-            Assert.That(mainMenuPanel.activeSelf, Is.False, "Main menu stayed visible behind the Hub.");
+            Assert.That(mainMenuPanel.activeSelf, Is.False, "Main menu stayed visible behind career selection.");
+            Assert.That(hubPanel.activeSelf, Is.False, "Continue skipped straight to the Hub.");
 
             router.ShowMainMenu();
             yield return null;
@@ -144,8 +148,11 @@ namespace HeavyHaulers.PlayModeTests
                 menu.ConfirmNewCareer();
             yield return null;
             yield return null;
-            Assert.That(hubPanel.activeSelf, Is.True, "New Journey did not land on the Hub.");
+            Assert.That(router.CareerSelectionPanel, Is.Not.Null, "New Journey did not create the career selection screen.");
+            Assert.That(router.CareerSelectionPanel.activeSelf, Is.True, "New Journey did not land on career selection.");
+            Assert.That(router.CareerSelectionPanel.activeInHierarchy, Is.True, "Career selection is inactive in hierarchy after New Journey.");
             Assert.That(contractsPanel.activeSelf, Is.False, "New Journey wrongly landed on Contracts.");
+            Assert.That(hubPanel.activeSelf, Is.False, "New Journey skipped straight to the Hub.");
 #endif
         }
 

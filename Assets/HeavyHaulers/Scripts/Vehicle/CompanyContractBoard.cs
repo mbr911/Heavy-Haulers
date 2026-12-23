@@ -7,6 +7,10 @@ namespace HeavyHaulers.Vehicle
     [DisallowMultipleComponent]
     public sealed class CompanyContractBoard : MonoBehaviour
     {
+        private const string SandLoadingSiteId = "atbara-quarry-west-01";
+        private const string SandLoadingStationName = "Atbara Sand Supplier";
+        private const float LoadedCargoEpsilon = 0.001f;
+
         private sealed class DeliverySession
         {
             public string SiteId;
@@ -48,6 +52,71 @@ namespace HeavyHaulers.Vehicle
 
         public IReadOnlyList<DeliveryContractDefinition> AvailableContracts => availableContracts;
         public CompanySaveSystem CareerSave => companySave;
+
+        // Active-contract exclusivity helpers. They only filter which site may show/use an
+        // interaction; the contract and delivery rules below remain unchanged.
+        public bool IsTruckCarryingActiveContractMaterial(TruckVehicleController truck)
+        {
+            DeliveryContractDefinition contract = ActiveContract;
+            if (contract == null || truck == null)
+                return false;
+
+            PayloadMassModel payload = truck.CurrentPayload;
+            return payload != null && payload.hasMaterialType &&
+                   payload.materialType == contract.RequiredMaterial &&
+                   payload.volumeCubicMetres > LoadedCargoEpsilon;
+        }
+
+        public bool IsDeliverySiteForActiveContract(string deliverySiteId)
+        {
+            DeliveryContractDefinition contract = ActiveContract;
+            return contract != null && !string.IsNullOrWhiteSpace(deliverySiteId) &&
+                   string.Equals(contract.DeliverySiteId, deliverySiteId.Trim(),
+                       StringComparison.OrdinalIgnoreCase);
+        }
+
+        public bool IsLoadingStationForActiveContractMaterial(MaterialLoadingStation station)
+        {
+            DeliveryContractDefinition contract = ActiveContract;
+            if (contract == null)
+                return true;
+            if (station == null || station.Material == null ||
+                station.Material.MaterialType != contract.RequiredMaterial)
+                return false;
+
+            // Contracts do not carry a supplier-site field. Sand has one authoritative quarry;
+            // other materials keep the existing any-compatible-supplier behaviour.
+            if (contract.RequiredMaterial != PayloadMaterialType.Sand)
+                return true;
+
+            var identity = station.WorkSiteIdentity;
+            return (identity != null && string.Equals(identity.SiteId, SandLoadingSiteId,
+                       StringComparison.OrdinalIgnoreCase)) ||
+                   string.Equals(station.name, SandLoadingStationName,
+                       StringComparison.OrdinalIgnoreCase);
+        }
+
+        public bool IsLoadingStationForActiveContract(
+            MaterialLoadingStation station, TruckVehicleController truck, out string reason)
+        {
+            reason = string.Empty;
+            if (ActiveContract == null)
+                return true;
+
+            if (!IsLoadingStationForActiveContractMaterial(station))
+            {
+                reason = "This site is not part of the active contract.";
+                return false;
+            }
+
+            if (IsTruckCarryingActiveContractMaterial(truck))
+            {
+                reason = "Finish current contract first at its delivery site.";
+                return false;
+            }
+
+            return true;
+        }
 
         public void ResetForNewCareer()
         {
@@ -227,7 +296,7 @@ namespace HeavyHaulers.Vehicle
 
             if (activeContract != null)
             {
-                error = "Complete or cancel the active contract before accepting another.";
+                error = "Finish current contract first (complete or cancel the active contract).";
                 return false;
             }
 

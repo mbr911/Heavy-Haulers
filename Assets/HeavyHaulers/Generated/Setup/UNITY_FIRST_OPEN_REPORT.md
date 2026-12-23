@@ -1,6 +1,6 @@
 # Heavy Haulers — First Unity Open Readiness
 
-- Generated: 2026-12-16 05:39:32 UTC
+- Generated: 2026-12-22 05:27:55 UTC
 - Unity editor: 6000.6.0f1
 - Target baseline: Unity 6000.6.0f1
 
@@ -112,6 +112,7 @@
 - Assets/HeavyHaulers/Vehicles/ExternalCandidates/Vinish/Models/tipper-truck.fbx
 - Assets/HeavyHaulers/Vehicles/ExternalCandidates/Vinish/Models/tipper-truck_LOD1.fbx
 - Assets/HeavyHaulers/Vehicles/ExternalCandidates/Vinish/Models/tipper-truck_LOD2.fbx
+- Assets/HeavyHaulers/World/Atbara/LowPolyConstructionSite_CC0.fbx
 
 ## Generated world and integration assets
 - [x] World chunk catalog: 25 entries, 256 m chunks.
