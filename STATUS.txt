@@ -1,0 +1,27 @@
+STATUS — Heavy Haulers / Atbara_Main (my own verified work only)
+
+Recently done
+- Added active-contract exclusivity helpers in `CompanyContractBoard.cs` and applied them to the waypoint, LOAD UI/button, physical loading, DUMP control, and second-contract blocking.
+- Rewrote `SandWaypointHUD.cs` so only the active contract shows one beacon/compass/distance; other sites do not create a waypoint.
+- Reverted the earlier payload-clearing change in `GameplayLoop1Controller.cs`.
+- Fixed CS0165 (`lockReason` unassigned) in `MaterialLoadingStationUI.cs`.
+- Added navigation binding: contract accept calls `SetDestination("atbara-loading-target")`; loading completion calls `SetDestination(deliveryRouteId)`.
+- Synced edited scripts to `D:\HeavyHaulers-Work\Heavy-Haulers`.
+- Attempted Unity batchmode twice; it failed with return code 198 and `com.unity.editor.headless was not found`. I did not install the Headless Module or Linux Dedicated Server Build Support.
+- Unity 6000.6.0f1 GUI-mode compile passed: script compilation 123s, return code 0, no `error CS`; CS0618 warnings remain from my `FindFirstObjectByType` calls.
+- Checked Accept/Load/Restore statically only; no Play Mode run was performed.
+- Did not change physics, gearbox, brakes, truck identity, sites, contract data, or scenes. `SandWaypointHUD` and `LoadingPointMarker` were not deleted.
+- Could not run `Tools/validate_unity_metadata.py` because `python`/`py` are unavailable; brace/paren and `.meta` newline checks passed.
+
+Remaining
+- Verify Accept in Play Mode: route becomes `atbara-loading-target`.
+- Verify Load in Play Mode: route becomes `atbara-delivery-target`.
+- Verify Restore with cargo: saved active contract + payload keeps the delivery target.
+- Fix CS0618 warnings at `CompanyContractBoardUI.cs:171` and `MaterialLoadingStationUI.cs:330-331` by using `FindAnyObjectByType`.
+- Run the full Play Mode test and log real runtime FAILs with Unity evidence.
+
+Plan
+- Step 1: Run `Atbara_Main` in Play Mode and exercise accept → load → save/reload.
+- Step 2: Record any runtime FAIL with Unity log evidence.
+- Step 3: Fix only confirmed failures and the CS0618 warnings.
+- Step 4: Re-run compile plus all four checks and report PASS/FAIL with evidence.

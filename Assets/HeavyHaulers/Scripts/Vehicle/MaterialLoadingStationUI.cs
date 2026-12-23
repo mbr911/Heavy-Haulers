@@ -133,8 +133,9 @@ namespace HeavyHaulers.Vehicle
 
             if (contractBoard == null)
                 contractBoard = FindAnyObjectByType<CompanyContractBoard>(FindObjectsInactive.Include);
+            string lockReason = string.Empty;
             bool activeContractAllows = contractBoard == null ||
-                contractBoard.IsLoadingStationForActiveContract(loadingStation, activeTruck, out string lockReason);
+                contractBoard.IsLoadingStationForActiveContract(loadingStation, activeTruck, out lockReason);
 
             PayloadMaterialDefinition material = loadingStation.Material;
             PayloadMassModel current = activeTruck.CurrentPayload;
@@ -323,6 +324,14 @@ namespace HeavyHaulers.Vehicle
             NavigationMinimapHUD minimap = FindAnyObjectByType<NavigationMinimapHUD>();
             if (minimap != null)
                 minimap.Configure(navigationTracker, deliveryNavigationCatalog, activeTruck.transform);
+
+            // Once loaded, route the truck to the delivery site.
+            // SetDestination takes a route id, not a world position.
+            RoadNavigationTracker tracker = FindFirstObjectByType<RoadNavigationTracker>();
+            ContractDeliveryZone delivery = FindFirstObjectByType<ContractDeliveryZone>();
+            if (tracker != null && delivery != null)
+                tracker.SetDestination(deliveryRouteId);
+
             hasSwitchedToDelivery = true;
         }
 

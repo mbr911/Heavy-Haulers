@@ -17,17 +17,19 @@ namespace HeavyHaulers.Editor
         private const string OutputFolder = "Assets/HeavyHaulers/Generated/UI/Hub";
         private const string PrefabPath = OutputFolder + "/HubScreen.prefab";
 
-        // Palette: Docs/UI_Reference/README_UI_REFERENCE.md (exact).
-        private static readonly Color Bg = Hex("1f1c19");
-        private static readonly Color Panel = new Color(40f / 255f, 35f / 255f, 30f / 255f, 0.88f);
-        private static readonly Color Line = Hex("5b5144");
-        private static readonly Color TextPrimary = Hex("f2ebdc");
-        private static readonly Color Muted = Hex("aa9e88");
-        private static readonly Color Amber = Hex("f0a82e");
-        private static readonly Color ButtonBg = Hex("38332c");
-        private static readonly Color BarBg = Hex("3a352e");
-        private static readonly Color OnAmber = Hex("2b1c04");
-        private static readonly Color TruckDark = new Color(0.082f, 0.059f, 0.039f, 1f);
+        // Palette: HeavyHaulersTheme (owner-specified exact hex values).
+        private static readonly Color Bg = HeavyHaulersTheme.Background;
+        private static readonly Color Panel = HeavyHaulersTheme.Panel;
+        private static readonly Color PanelAlt = HeavyHaulersTheme.PanelAlt;
+        private static readonly Color Line = HeavyHaulersTheme.Line;
+        private static readonly Color TextPrimary = HeavyHaulersTheme.Text;
+        private static readonly Color Muted = HeavyHaulersTheme.Muted;
+        private static readonly Color Accent = HeavyHaulersTheme.Accent;
+        private static readonly Color Accent2 = HeavyHaulersTheme.Accent2;
+        private static readonly Color ButtonBg = HeavyHaulersTheme.PanelAlt;
+        private static readonly Color BarBg = HeavyHaulersTheme.Line;
+        private static readonly Color OnAccent = HeavyHaulersTheme.OnAccent;
+        private static readonly Color TruckDark = HeavyHaulersTheme.PanelAlt;
 
         private const int HeadingSize = 36;
         private const int BodySize = 30;
@@ -58,8 +60,8 @@ namespace HeavyHaulers.Editor
 
             RectTransform background = Fullscreen(root.transform, "Background", Bg);
             Image bgImage = background.GetComponent<Image>();
-            bgImage.sprite = MakeGradientSprite();
-            bgImage.color = Color.white;
+            bgImage.sprite = null;
+            bgImage.color = Bg;
 
             RectTransform vignette = RectPx(background, "Vignette", 0f, 0f, 1920f, 1080f);
             Image vignetteImage = vignette.gameObject.AddComponent<Image>();
@@ -69,52 +71,58 @@ namespace HeavyHaulers.Editor
 
             BuildTruckSilhouette(background);
 
-            // --- Company block (preview top-right) ---
+            // --- Company name (preview top-right) ---
             KeyedText(background, "CompanyName", 1373f, 54f, 470f, 44f, "Your company",
                 46, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
-            Text activeTruckText = KeyedText(background, "ActiveTruckText", 1373f, 104f, 470f, 34f,
-                "No active truck", 24, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
-            Text fuelText = KeyedText(background, "FuelText", 1373f, 142f, 470f, 30f,
-                "Fuel system unavailable", 22, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
-            Text wearText = KeyedText(background, "WearText", 1373f, 174f, 470f, 30f,
-                "Powertrain condition unavailable", 22, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
 
-            // --- Funds (preview top-left) ---
-            Text companyFundsText = RectPxText(background, "CompanyFundsText", 77f, 54f, 470f, 52f,
-                44, FontStyle.Bold, TextPrimary, TextAnchor.MiddleLeft);
+            // --- Stat panel (top-left): funds, active truck, fuel, wear ---
+            RectTransform statPanel = PanelAt(background, "StatPanel", 0, 60f, 36f, 560f, 176f);
+            Text companyFundsText = RectPxText(statPanel, "CompanyFundsText", 24f, 14f, 512f, 44f,
+                40, FontStyle.Bold, TextPrimary, TextAnchor.MiddleLeft);
+            Text activeTruckText = KeyedText(statPanel, "ActiveTruckText", 24f, 66f, 512f, 34f,
+                "No active truck", 24, FontStyle.Normal, Muted, TextAnchor.MiddleLeft);
+            Text fuelText = KeyedText(statPanel, "FuelText", 24f, 104f, 512f, 30f,
+                "Fuel system unavailable", 22, FontStyle.Normal, Muted, TextAnchor.MiddleLeft);
+            Text wearText = KeyedText(statPanel, "WearText", 24f, 136f, 512f, 30f,
+                "Powertrain condition unavailable", 22, FontStyle.Normal, Muted, TextAnchor.MiddleLeft);
 
-            MakeTabButton(background, "NavBackButton", "Back", 77f, 120f, 170f, 44f, 24);
-            MakeTabButton(background, "NavCloseButton", "✕", 257f, 120f, 54f, 44f, 24);
-            MakeTabButton(background, "NavHomeButton", "Your company", 321f, 120f, 170f, 44f, 24);
+            MakeTabButton(background, "NavBackButton", "Back", 60f, 220f, 170f, 44f, 24);
+            MakeTabButton(background, "NavHomeButton", "Your company", 244f, 220f, 190f, 44f, 24);
 
             // --- Active contract block (preview right, below the company block) ---
             KeyedText(background, "ActiveContractLabel", 1344f, 324f, 499f, 34f, "Active contract",
                 24, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
             Text activeContractText = KeyedText(background, "ActiveContractText", 1344f, 362f, 499f, 110f,
-                "No active contract", 32, FontStyle.Bold, Amber, TextAnchor.UpperRight);
+                "No active contract", 32, FontStyle.Bold, Accent, TextAnchor.UpperRight);
             KeyedText(background, "ContractRouteText", 1344f, 478f, 499f, 34f,
                 "Loading station \u2192 Delivery site", 24, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
 
-            // --- Bottom navigation (preview): tabs, big start button, tabs ---
-            Button workshopButton = MakeTabButton(background, "WorkshopButton", "workshop.screen.title",
-                1180f, 958f, 190f, 54f, 32);
-            Button contractsButton = MakeTabButton(background, "ContractsButton", "Contracts",
-                1390f, 958f, 190f, 54f, 32);
-            Button garageButton = MakeTabButton(background, "GarageButton", "Garage",
-                340f, 958f, 190f, 54f, 32);
-            MakeTabButton(background, "SettingsButton", "Settings", 130f, 958f, 190f, 54f, 32);
+            // --- 2x2 tile grid (bottom-right): Workshop / Contracts / Garage / Settings ---
+            Button workshopButton = ButtonAt(background, "WorkshopButton", 1, 1120f, 620f, 340f, 130f,
+                "workshop.screen.title", 32, FontStyle.Bold, ButtonBg, Line, TextPrimary,
+                TextAnchor.MiddleCenter, out _, out _);
+            Button contractsButton = ButtonAt(background, "ContractsButton", 2, 1490f, 620f, 340f, 130f,
+                "Contracts", 32, FontStyle.Bold, ButtonBg, Line, TextPrimary,
+                TextAnchor.MiddleCenter, out _, out _);
+            Button garageButton = ButtonAt(background, "GarageButton", 3, 1120f, 780f, 340f, 130f,
+                "Garage", 32, FontStyle.Bold, ButtonBg, Line, TextPrimary,
+                TextAnchor.MiddleCenter, out _, out _);
+            ButtonAt(background, "SettingsButton", 4, 1490f, 780f, 340f, 130f,
+                "Settings", 32, FontStyle.Bold, ButtonBg, Line, TextPrimary,
+                TextAnchor.MiddleCenter, out _, out _);
 
-            RectTransform startRect = RectPx(background, "StartDrivingButton", 760f, 930f, 400f, 110f);
+            // --- Primary Start Driving button (bottom-left, Accent fill) ---
+            RectTransform startRect = RectPx(background, "StartDrivingButton", 60f, 900f, 400f, 120f);
             Image startImage = startRect.gameObject.AddComponent<Image>();
             startImage.sprite = MakeChamferSprite();
             startImage.type = Image.Type.Sliced;
-            startImage.color = Amber;
+            startImage.color = Accent;
             Button startDrivingButton = startRect.gameObject.AddComponent<Button>();
             startDrivingButton.targetGraphic = startImage;
-            KeyedText(startRect, "Label", 8f, 0f, 384f, 110f, "Start driving",
-                44, FontStyle.Bold, OnAmber, TextAnchor.MiddleCenter);
+            KeyedText(startRect, "Label", 8f, 0f, 384f, 120f, "Start driving",
+                44, FontStyle.Bold, OnAccent, TextAnchor.MiddleCenter);
 
-            Text feedbackText = RectPxText(background, "FeedbackText", 77f, 900f, 700f, 34f,
+            Text feedbackText = RectPxText(background, "FeedbackText", 60f, 856f, 700f, 34f,
                 20, FontStyle.Normal, Muted, TextAnchor.MiddleLeft);
 
             // --- Live bindings: CompanyHubDashboardUI (same fields as the old hub) ---
@@ -213,7 +221,7 @@ namespace HeavyHaulers.Editor
                     Button navButton = child.GetComponent<Button>();
                     if (navButton == null)
                         continue;
-                    if (child.name == "NavBackButton" || child.name == "NavCloseButton")
+                    if (child.name == "NavBackButton")
                     {
                         UnityEditor.Events.UnityEventTools.AddPersistentListener(
                             navButton.onClick, new UnityEngine.Events.UnityAction(router.ShowMainMenu));
@@ -273,7 +281,9 @@ namespace HeavyHaulers.Editor
         {
             RectTransform rect = RectPx(parent, name, x, y, w, h);
             Image image = rect.gameObject.AddComponent<Image>();
-            image.color = new Color(0f, 0f, 0f, 0f);
+            image.sprite = UiSpriteFactory.Button;
+            image.type = Image.Type.Sliced;
+            image.color = ButtonBg;
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             KeyedText(rect, "Label", 8f, 0f, w - 16f, h, key, fontSize, FontStyle.Bold,

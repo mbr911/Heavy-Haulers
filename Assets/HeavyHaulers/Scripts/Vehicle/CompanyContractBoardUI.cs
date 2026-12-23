@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HeavyHaulers.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,6 +30,9 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private Text deliveryBalanceText;
         [SerializeField] private Button nextContractButton;
         [SerializeField] private Button returnToHubButton;
+        [Header("Navigation")]
+        [SerializeField] private RoadNavigationTracker navigationTracker;
+        [SerializeField] private string loadingRouteId = "atbara-loading-target";
 
         private readonly List<GameObject> spawnedRows = new List<GameObject>();
 
@@ -160,7 +164,14 @@ namespace HeavyHaulers.Vehicle
                 return;
 
             if (contractBoard.TryAccept(contractId, out string error))
+            {
                 SetText(statusText, "Contract accepted.");
+                // SetDestination takes a route id, not a world position.
+                if (navigationTracker == null)
+                    navigationTracker = FindFirstObjectByType<RoadNavigationTracker>();
+                if (navigationTracker != null)
+                    navigationTracker.SetDestination(loadingRouteId);
+            }
             else
                 SetText(statusText, error);
 

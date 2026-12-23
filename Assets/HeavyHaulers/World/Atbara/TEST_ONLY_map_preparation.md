@@ -12,8 +12,9 @@ time; do not hand-invent coordinates or prices.
   Polygon features: 111,823 `building` tags (mostly `yes`; also school 54, warehouse 7,
   train_station 3, stadium 3, mosque 3).
 - Roads are built from the real polylines in
-  `Editor/AtbaraReleaseSceneGenerator.cs`: continuous ribbon with miter joins,
-  junction fans at sharp bends, and dirt shoulder ribbons for trunk/primary/secondary
+  `Editor/AtbaraReleaseSceneGenerator.cs`: continuous ribbon (one vertex pair per
+  polyline point), junction fans at sharp bends, and dirt shoulder ribbons for
+  trunk/primary/secondary
   (`AddRoadRibbon`/`AddJunctionFan`, shoulder ribbons at width+1.6m, y-0.06).
   Surface materials are real CC0 textures (PolyHaven asphalt/dirt diffuse JPGs under
   `World/Atbara/Textures/`, applied through per-vertex UVs); widths, buckets,

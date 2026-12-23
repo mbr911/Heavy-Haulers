@@ -1,0 +1,49 @@
+PROJECT AUDIT — What is missing for a complete, playable, exportable game
+
+Scope: Static scan of Assets/HeavyHaulers, ProjectSettings, Packages, Tests, and the Unity 6000.6.0f1 compile log. No runtime Play Mode, device, or build was executed.
+
+DONE
+- Main menu and navigation: Continue career, New career, Settings, Quit; screens for Main Menu, Hub, Workshop, Garage, Contracts, Loading, Settings, Driving HUD, and a driving Pause panel exist (CompanyMainMenuController.cs:54-153; CompanyCareerScreenRouter.cs:114-200; Generated/UI prefabs).
+- Career save/load: CompanySaveSystem supports create/load, funds, material stockpiles, trucks, contracts, and delivery progress (CompanySaveSystem.cs:561,571,682; CompanySaveSystem.cs:1624,1662,1694,1743).
+- Gameplay loop: contract accept, load at supplier, unload at delivery, reward credit, save, repeat; active-contract exclusivity is enforced (GameplayLoop1Controller.cs:16-24; CompanyContractBoard.cs:291,336,376,471,550,701).
+- Vehicle systems: fuel, powertrain wear, foundation/pneumatic brakes, payload mass, dump body, gearbox, input, HUD (TruckFuelSystem.cs, TruckPowertrainConditionSystem.cs, TruckAirBrakeSystem.cs, PayloadMassModel.cs, TruckDumpBodyController.cs, TruckVehicleController.cs).
+- World/navigation: road network catalog, route planner, navigation tracker, minimap, off-road planner, surface damage, work sites (RoadNetworkCatalog.cs, RoadRoutePlanner.cs, RoadNavigationTracker.cs, NavigationMinimapHUD.cs, OffRoadTerrainRoutePlanner.cs, RoadSurfaceSection.cs).
+- Tests: Editor and PlayMode tests exist for scene/bootstrap, business/save/contracts, market/materials, road/world/navigation, vehicle systems, workshop/garage, UI reference (Assets/HeavyHaulers/Tests).
+- Compile: Unity 6000.6.0f1 GUI-mode compile succeeded (return code 0, no error CS); only CS0618/CS0414 warnings.
+- Static integrity: no duplicate GUIDs, no missing GUID references, no duplicate class names.
+
+MISSING
+- No game-over or restart screen; no dedicated post-delivery reward result screen.
+- Driver XP is session-only; no persistent driver XP (GameplayLoop1Controller.cs:20-21).
+- Business calendar day progress is not persisted across restart; no day/night lighting (Docs/COMPANY_ACCOUNTING_AND_INVENTORY.md:45).
+- Full staff automation is not implemented: purchase orders are manual dashboard actions; payroll requires day advance; no staff scheduling/automatic execution (Docs/COMPANY_ACCOUNTING_AND_INVENTORY.md:16-22).
+- Contract expiry, reputation, penalties, and customer scheduling are not implemented (Docs/COMPANY_CONTRACTS.md:24).
+- Physical loader vehicles/animations and destination stock capacity are not implemented (Docs/COMPANY_CONTRACTS.md:24).
+- Full truck fleet production prefabs/models are not integrated; only the MAN TGS 8×4 starter spawn is present in Atbara_Main.unity:3508.
+- Audio is only partially wired: some world ambience layers exist in Atbara_Main.unity:10843, but no AudioSource components for truck engine/material effects; runtime playback is unverified.
+- Production GIS extract, real terrain chunks, production roads, and a production world bootstrap scene are missing (Docs/WORLD_REGIONS_AND_SCALE.md:81).
+- Road network is procedural authoring, not surveyed; per-surface rolling resistance and sink behavior are unimplemented (Docs/ROAD_SURFACE_AUTHORING.md:25; Docs/TECHNICAL_BASELINE.md:18).
+- Arabic localization is incomplete: many PlayerText.csv Arabic entries are placeholder text (e.g., PlayerText.csv:28).
+- Build/export: EditorBuildSettings.asset:8-13 lists DAF first then Atbara; extra scenes (MAN_TGS_8x4_TestDrive.unity, VehiclePhysicsTest.unity) are not in Build Settings; no explicit Android application identifier or signing configuration was found.
+- Missing .meta for: Assets/HeavyHaulers/Scripts/World/FaceCamera.cs, Assets/HeavyHaulers/Scripts/World/LoadingPointMarker.cs, Assets/HeavyHaulers/Scripts/World/SandWaypointHUD.cs, Assets/HeavyHaulers/World/Atbara/LowPolyConstructionSite_CC0.fbx, Assets/HeavyHaulers/World/Atbara/LowPolyConstructionSite_CC0.glb, Assets/HeavyHaulers/World/Atbara/LowPolyConstructionSite_CC0_ATTRIBUTION.txt, Assets/HeavyHaulers/World/Atbara/TEST_ONLY_map_preparation.md.
+- Asset bloat: Assets/HeavyHaulers totals ~683 MB; top offenders include Atbara_Buildings_General.asset (~118 MB), several BuildingMeshes assets (~26-53 MB each), GISData geojson/heightmap, and two 2K textures.
+- Tools/validate_unity_metadata.py cannot run because python/py is unavailable in this environment.
+
+BROKEN
+- Missing .meta files (see MISSING).
+- Compile warnings: CS0618 for deprecated FindFirstObjectByType/FindObjectsSortMode and IsAutomaticTransmission/SetTransmissionMode; CS0414 for unused TruckFollowCamera fields. Examples: CompanyContractBoardUI.cs:171, DrivingPauseMenuController.cs:43,45,82,131,144, TruckPedalInput.cs:153,182, TruckTelemetryHUD.cs:77, TruckFollowCamera.cs:19,45.
+- Build scene order wrong (DAF before Atbara) and extra non-build scenes present.
+- Texture .meta files are 5-line stubs (e.g., Asphalt03_CC0_Diffuse_2k.jpg.meta:1-5).
+- PlayerText.csv Arabic columns are placeholders for many keys.
+- Mirror sync incomplete for SandWaypointHUD/LoadingPointMarker (worktree has files without .meta; mirror lacks them).
+- No runtime PlayMode, device, or build evidence.
+
+NEEDED
+- Generate missing .meta files for missing assets/scripts.
+- Replace deprecated API usages.
+- Fix Build Settings scene order and remove or properly gate extra scenes.
+- Author real truck prefabs/models for the full fleet, or explicitly limit the shipped game to the MAN TGS 8×4.
+- Wire audio assets into scene and validate playback.
+- Implement missing systems: game over/restart, persistent driver XP, calendar persistence/day-night, full staff automation, contract expiry/reputation/penalties/customer scheduling, physical loader animations, destination stock capacity.
+- Reduce asset bloat/optimize performance (streaming, LOD, compression).
+- Run Unity metadata validation, EditMode tests, PlayMode tests, Android build, and device tests.
