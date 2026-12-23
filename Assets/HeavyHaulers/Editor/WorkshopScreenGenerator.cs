@@ -18,17 +18,17 @@ namespace HeavyHaulers.Editor
         private const string OutputFolder = "Assets/HeavyHaulers/Generated/UI/Workshop";
         private const string PrefabPath = OutputFolder + "/WorkshopScreen.prefab";
 
-        // Palette: Docs/UI_Reference/README_UI_REFERENCE.md (exact).
-        private static readonly Color Bg = Hex("1f1c19");
-        private static readonly Color Panel = new Color(40f / 255f, 35f / 255f, 30f / 255f, 0.88f);
-        private static readonly Color Line = Hex("5b5144");
-        private static readonly Color TextPrimary = Hex("f2ebdc");
-        private static readonly Color Muted = Hex("aa9e88");
-        private static readonly Color Amber = Hex("f0a82e");
-        private static readonly Color ButtonBg = Hex("38332c");
-        private static readonly Color BarBg = Hex("3a352e");
-        private static readonly Color OnAmber = Hex("2b1c04");
-        private static readonly Color Truck = new Color(217f / 255f, 201f / 255f, 166f / 255f, 0.55f);
+        // Palette: HeavyHaulersTheme (approved flat palette, no gold or gradients).
+        private static readonly Color Bg = HeavyHaulersTheme.Background;
+        private static readonly Color Panel = HeavyHaulersTheme.Panel;
+        private static readonly Color Line = HeavyHaulersTheme.Line;
+        private static readonly Color TextPrimary = HeavyHaulersTheme.Text;
+        private static readonly Color Muted = HeavyHaulersTheme.Muted;
+        private static readonly Color Accent = HeavyHaulersTheme.Accent;
+        private static readonly Color ButtonBg = HeavyHaulersTheme.PanelAlt;
+        private static readonly Color BarBg = HeavyHaulersTheme.PanelAlt;
+        private static readonly Color OnAccent = HeavyHaulersTheme.OnAccent;
+        private static readonly Color Truck = new Color(232f / 255f, 241f / 255f, 245f / 255f, 0.35f);
 
         private const int HeadingSize = 36;
         private const int BodySize = 30;
@@ -61,24 +61,22 @@ namespace HeavyHaulers.Editor
 
             RectTransform background = Fullscreen(root.transform, "Background", Bg);
             Image bgImage = background.GetComponent<Image>();
-            Sprite gradient = AssetDatabase.LoadAssetAtPath<Sprite>(
-                "Assets/HeavyHaulers/Generated/UI/Sprites/MainMenuGradient.png");
-            bgImage.sprite = gradient;
-            bgImage.color = gradient != null ? Color.white : Bg;
+            bgImage.sprite = null;
+            bgImage.color = Bg;
             RectTransform shade = RectAt(background, "Shade", 0f, 0f, 1920f, 1080f);
             shade.anchorMin = Vector2.zero;
             shade.anchorMax = Vector2.one;
             shade.offsetMin = Vector2.zero;
             shade.offsetMax = Vector2.zero;
             Image shadeImage = shade.gameObject.AddComponent<Image>();
-            shadeImage.color = new Color(0.031f, 0.024f, 0.016f, 0.55f);
+            shadeImage.color = new Color(0f, 0f, 0f, 0f);
             shadeImage.raycastTarget = false;
 
             Text title = RectText(background, "WorkshopTitle", 1500f, 10f, 343f, 36f, string.Empty,
                 28, FontStyle.Bold, Muted, TextAnchor.MiddleRight);
             PlayerTextLocalization.Set(title, "workshop.screen.title");
 
-            // --- NEW preview tabs row (top-right, text tabs with amber underline) ---
+            // --- NEW preview tabs row (top-right, text tabs with teal underline) ---
             string[] categoryKeys =
             {
                 "workshop.screen.category.engine",
@@ -111,7 +109,7 @@ namespace HeavyHaulers.Editor
                 SetObject(style, "fillImage", fill);
                 SetObject(style, "label", label);
                 SetColor(style, "borderColor", new Color(0f, 0f, 0f, 0f));
-                SetColor(style, "selectedBorderColor", Amber);
+                SetColor(style, "selectedBorderColor", Accent);
                 SetColor(style, "textColor", TextPrimary);
                 SetColor(style, "selectedTextColor", TextPrimary);
             }
@@ -125,16 +123,7 @@ namespace HeavyHaulers.Editor
                 24, FontStyle.Normal, TextPrimary, TextAnchor.MiddleLeft);
             PlayerTextLocalization.Set(backLabel, "Back to hub");
 
-            RectTransform closeRect = RectAt(background, "CloseButton", 257f, 120f, 150f, 44f);
-            Image closeImage = closeRect.gameObject.AddComponent<Image>();
-            closeImage.color = new Color(0f, 0f, 0f, 0f);
-            Button closeButton = closeRect.gameObject.AddComponent<Button>();
-            closeButton.targetGraphic = closeImage;
-            Text closeLabel = RectText(closeRect, "Label", 8f, 0f, 134f, 44f, string.Empty,
-                24, FontStyle.Normal, Muted, TextAnchor.MiddleLeft);
-            PlayerTextLocalization.Set(closeLabel, "workshop.screen.close");
-
-            RectTransform homeRect = RectAt(background, "HomeButton", 417f, 120f, 170f, 44f);
+            RectTransform homeRect = RectAt(background, "HomeButton", 257f, 120f, 170f, 44f);
             Image homeImage = homeRect.gameObject.AddComponent<Image>();
             homeImage.color = new Color(0f, 0f, 0f, 0f);
             Button homeButton = homeRect.gameObject.AddComponent<Button>();
@@ -142,9 +131,6 @@ namespace HeavyHaulers.Editor
             Text homeLabel = RectText(homeRect, "Label", 8f, 0f, 154f, 44f, string.Empty,
                 24, FontStyle.Normal, TextPrimary, TextAnchor.MiddleLeft);
             PlayerTextLocalization.Set(homeLabel, "Your company");
-            CanvasGroup closeGroup = closeRect.gameObject.AddComponent<CanvasGroup>();
-            closeGroup.alpha = 0.4f;
-
             // --- Centre truck preview (NEW preview centre) ---
             RectTransform preview = RectAt(background, "PreviewPanel", 653f, 238f, 614f, 225f);
             BuildTruckSketch(preview);
@@ -202,7 +188,7 @@ namespace HeavyHaulers.Editor
                 TagSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
 
             Button applyButton = MakeBottomButton(background, "ApplyButton", 790f, 948f, 250f,
-                "workshop.screen.apply", Amber, OnAmber);
+                "workshop.screen.apply", Accent, OnAccent);
             Button restoreButton = MakeBottomButton(background, "RestoreDefaultButton", 1060f, 948f, 280f,
                 "workshop.screen.restore_default", new Color(1f, 1f, 1f, 0.14f), TextPrimary);
 
@@ -226,7 +212,7 @@ namespace HeavyHaulers.Editor
 
             SetObject(controller, "partList", partList);
             SetObject(controller, "comparisonPanel", comparisonPanel);
-            SetObject(controller, "closeButton", closeButton);
+            SetObject(controller, "closeButton", null);
             SetObject(controller, "restoreDefaultButton", restoreButton);
             SetObject(controller, "partRowsRoot", content);
             SetObject(controller, "partButtonPrefab", partRowPrefab);
@@ -235,7 +221,7 @@ namespace HeavyHaulers.Editor
             SetArray(controller, "categoryButtons", categoryButtons);
             SetArray(controller, "localizedTexts", new[]
             {
-                title, closeButton.GetComponentInChildren<Text>(),
+                title,
                 categoryButtons[0].GetComponentInChildren<Text>(),
                 categoryButtons[1].GetComponentInChildren<Text>(),
                 categoryButtons[2].GetComponentInChildren<Text>(),
@@ -245,7 +231,7 @@ namespace HeavyHaulers.Editor
             });
             SetStringArray(controller, "localizationKeys", new[]
             {
-                "workshop.screen.title", "workshop.screen.close",
+                "workshop.screen.title",
                 categoryKeys[0], categoryKeys[1], categoryKeys[2], categoryKeys[3],
                 "workshop.screen.comparison", "workshop.screen.apply",
                 "workshop.screen.restore_default"
@@ -292,25 +278,11 @@ namespace HeavyHaulers.Editor
             CompanyCareerScreenRouter workshopRouter = Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
             if (workshopRouter != null)
             {
-                Button workshopCloseButton = null;
-                foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
-                {
-                    if (child.name == "CloseButton")
-                    {
-                        workshopCloseButton = child.GetComponent<Button>();
-                        break;
-                    }
-                }
-                if (workshopCloseButton != null)
-                {
-                    UnityEditor.Events.UnityEventTools.AddPersistentListener(
-                        workshopCloseButton.onClick, new UnityEngine.Events.UnityAction(workshopRouter.ShowHub));
-                }
                 Button workshopBackButton = FindButtonDeep(instance, "BackButton");
                 if (workshopBackButton != null)
                 {
                     UnityEditor.Events.UnityEventTools.AddPersistentListener(
-                        workshopBackButton.onClick, new UnityEngine.Events.UnityAction(workshopRouter.ReturnToPreviousPanel));
+                        workshopBackButton.onClick, new UnityEngine.Events.UnityAction(workshopRouter.ShowHub));
                 }
                 Button workshopHomeButton = FindButtonDeep(instance, "HomeButton");
                 if (workshopHomeButton != null)
@@ -401,9 +373,9 @@ namespace HeavyHaulers.Editor
         {
             RectTransform pin = RectAt(parent, name, x, y, 43f, 43f);
             pin.gameObject.AddComponent<UiReferenceLayoutMarker>().Configure(ScreenId, index);
-            AddImage(pin, Amber, UiSpriteFactory.Circle, Image.Type.Simple);
+            AddImage(pin, Accent, UiSpriteFactory.Circle, Image.Type.Simple);
             Text text = RectText(pin, "PinLabel", 0f, 0f, 43f, 43f, label, PinSize,
-                FontStyle.Bold, OnAmber, TextAnchor.MiddleCenter);
+                FontStyle.Bold, OnAccent, TextAnchor.MiddleCenter);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
@@ -426,14 +398,14 @@ namespace HeavyHaulers.Editor
             detailText.verticalOverflow = VerticalWrapMode.Truncate;
 
             RectTransform tag = RectAt(row, "InstalledTag", 575f, 26f, 77f, 32f);
-            Image tagBorder = AddImage(tag, Amber, UiSpriteFactory.Bar, Image.Type.Sliced);
+            Image tagBorder = AddImage(tag, Accent, UiSpriteFactory.Bar, Image.Type.Sliced);
             tagBorder.raycastTarget = false;
             RectTransform tagFill = Fullscreen(tag, "Fill", new Color(0f, 0f, 0f, 0f));
             tagFill.offsetMin = new Vector2(1f, 1f);
             tagFill.offsetMax = new Vector2(-1f, -1f);
             tagFill.GetComponent<Image>().raycastTarget = false;
             Text tagText = RectText(tag, "Label", 0f, 0f, 77f, 32f, string.Empty,
-                TagSize, FontStyle.Normal, Amber, TextAnchor.MiddleCenter);
+                TagSize, FontStyle.Normal, Accent, TextAnchor.MiddleCenter);
             PlayerTextLocalization.Set(tagText, "workshop.screen.installed");
             tag.gameObject.SetActive(false);
 
@@ -459,7 +431,7 @@ namespace HeavyHaulers.Editor
             RectTransform bar = RectAt(row, "MetricBar", 0f, 40f, 451f, 18f);
             AddImage(bar, BarBg, UiSpriteFactory.Bar, Image.Type.Sliced);
             RectTransform fillRect = RectAt(bar, "Fill", 0f, 0f, 451f, 18f);
-            Image fill = AddImage(fillRect, Amber, UiSpriteFactory.Bar, Image.Type.Filled);
+            Image fill = AddImage(fillRect, Accent, UiSpriteFactory.Bar, Image.Type.Filled);
             fill.fillMethod = Image.FillMethod.Horizontal;
             fill.fillOrigin = (int)Image.OriginHorizontal.Right; // RTL bar grows from the right
             fill.fillAmount = 0f;
@@ -470,7 +442,7 @@ namespace HeavyHaulers.Editor
             // Exact reference palette instead of the older prototype colours.
             SetColor(metric, "beneficialColor", Hex("8ab870"));
             SetColor(metric, "adverseColor", Hex("d9573f"));
-            SetColor(metric, "neutralColor", Amber);
+            SetColor(metric, "neutralColor", Accent);
             return metric;
         }
 
