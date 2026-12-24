@@ -1,0 +1,213 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5d2c7a4e6f4b1c9d3a7f2e5b0c6d12, type: 3}
+  m_Name: TruckWorkshopCatalogue
+  m_EditorClassIdentifier: HeavyHaulers.Runtime::HeavyHaulers.Vehicle.TruckWorkshopCatalogue
+  entries:
+  - id: engine-d26-324
+    shelf: 0
+    tier: "0 (stock)"
+    displayNamePlayerTextKey: "catalog.engine.d26.stock"
+    value: "324 kW"
+    sourceStatus: 0
+  - id: engine-d26-353
+    shelf: 0
+    tier: "1"
+    displayNamePlayerTextKey: "catalog.engine.d26.tier1"
+    value: "353 kW"
+    sourceStatus: 0
+  - id: engine-d26-382
+    shelf: 0
+    tier: "2"
+    displayNamePlayerTextKey: "catalog.engine.d26.tier2"
+    value: "382 kW"
+    sourceStatus: 0
+  - id: engine-d26-397
+    shelf: 0
+    tier: "3"
+    displayNamePlayerTextKey: "catalog.engine.d26.tier3"
+    value: "397 kW"
+    sourceStatus: 0
+  - id: engine-d2676-440
+    shelf: 0
+    tier: "Alt line"
+    displayNamePlayerTextKey: "D2676 12.4 L, 440 hp"
+    value: "324 kW, 2,250 N·m"
+    sourceStatus: 0
+  - id: engine-d2676-480
+    shelf: 0
+    tier: "Alt line"
+    displayNamePlayerTextKey: "D2676 12.4 L, 480 hp"
+    value: "353 kW, 2,450 N·m"
+    sourceStatus: 0
+  - id: engine-d15-330
+    shelf: 0
+    tier: "Alt line"
+    displayNamePlayerTextKey: "D15 9.0 L, 330 hp"
+    value: "243 kW, 1,600 N·m"
+    sourceStatus: 0
+  - id: engine-d15-360
+    shelf: 0
+    tier: "Alt line"
+    displayNamePlayerTextKey: "D15 9.0 L, 360 hp"
+    value: "265 kW, 1,700 N·m"
+    sourceStatus: 0
+  - id: engine-d15-400
+    shelf: 0
+    tier: "Alt line"
+    displayNamePlayerTextKey: "D15 9.0 L, 400 hp"
+    value: "294 kW, 1,800 N·m"
+    sourceStatus: 0
+  - id: engine-brake
+    shelf: 0
+    tier: "Add-on"
+    displayNamePlayerTextKey: "Engine brake"
+    value: "Available on D26"
+    sourceStatus: 0
+  - id: gearbox-manual-12-od
+    shelf: 1
+    tier: "0 (stock)"
+    displayNamePlayerTextKey: "Manual 12-speed OD"
+    value: "12 speeds"
+    sourceStatus: 0
+  - id: gearbox-tipmatic-12-od
+    shelf: 1
+    tier: "1"
+    displayNamePlayerTextKey: "TipMatic 12-speed OD"
+    value: "Semi-automatic"
+    sourceStatus: 0
+  - id: final-drive-336
+    shelf: 1
+    tier: "Ratio, stock"
+    displayNamePlayerTextKey: "3.36"
+    value: ""
+    sourceStatus: 0
+  - id: final-drive-308
+    shelf: 1
+    tier: "Ratio, option"
+    displayNamePlayerTextKey: "3.08"
+    value: "Higher top speed"
+    sourceStatus: 0
+  - id: final-drive-370
+    shelf: 1
+    tier: "Ratio, option"
+    displayNamePlayerTextKey: "3.70"
+    value: "Stronger pull"
+    sourceStatus: 0
+  - id: differential-lock
+    shelf: 1
+    tier: "Add-on"
+    displayNamePlayerTextKey: "Differential lock, driven rear axles"
+    value: ""
+    sourceStatus: 1
+  - id: gearbox-manual-16
+    shelf: 1
+    tier: "Reference only"
+    displayNamePlayerTextKey: "Manual 16-speed"
+    value: "Not used: conflicts with MAN 12-speed data"
+    sourceStatus: 1
+  - id: rear-axle-hypoid
+    shelf: 2
+    tier: "Stock"
+    displayNamePlayerTextKey: "Rear axle: Hypoid, 13,000 kg"
+    value: ""
+    sourceStatus: 0
+  - id: rear-axle-planetary
+    shelf: 2
+    tier: "Upgrade"
+    displayNamePlayerTextKey: "Rear axle: Planetary"
+    value: ""
+    sourceStatus: 0
+  - id: tyres-315-80r225
+    shelf: 2
+    tier: "Stock"
+    displayNamePlayerTextKey: "Tyres 315/80R22.5"
+    value: ""
+    sourceStatus: 1
+  - id: tyres-315-70r225
+    shelf: 2
+    tier: "Option"
+    displayNamePlayerTextKey: "Tyres 315/70R22.5"
+    value: ""
+    sourceStatus: 1
+  - id: tyres-front-385-65r225
+    shelf: 2
+    tier: "Option"
+    displayNamePlayerTextKey: "Front tyres 385/65R22.5"
+    value: ""
+    sourceStatus: 1
+  - id: suspension-leaf
+    shelf: 3
+    tier: "Stock"
+    displayNamePlayerTextKey: "Leaf / leaf (parabolic multi-leaf with stabilizer bar)"
+    value: ""
+    sourceStatus: 0
+  - id: suspension-rear-air-ecas
+    shelf: 3
+    tier: "Upgrade"
+    displayNamePlayerTextKey: "Rear air suspension, ECAS (electronically controlled)"
+    value: ""
+    sourceStatus: 0
+  - id: brakes-drum-abs-ebs
+    shelf: 4
+    tier: "Stock"
+    displayNamePlayerTextKey: "Drum brakes, ABS, EBS"
+    value: ""
+    sourceStatus: 1
+  - id: brakes-booster
+    shelf: 4
+    tier: "Add-on"
+    displayNamePlayerTextKey: "Brake booster"
+    value: ""
+    sourceStatus: 1
+  - id: brakes-disc
+    shelf: 4
+    tier: "Upgrade"
+    displayNamePlayerTextKey: "Disc brakes"
+    value: ""
+    sourceStatus: 0
+  - id: brakes-engine-brake-d26
+    shelf: 4
+    tier: "Add-on"
+    displayNamePlayerTextKey: "Engine brake (D26)"
+    value: ""
+    sourceStatus: 0
+  - id: fuel-one-400l
+    shelf: 5
+    tier: "Stock"
+    displayNamePlayerTextKey: "Fuel, one tank"
+    value: "400 L"
+    sourceStatus: 1
+  - id: fuel-two-400l
+    shelf: 5
+    tier: "Upgrade"
+    displayNamePlayerTextKey: "Fuel, two tanks"
+    value: "2 × 400 L"
+    sourceStatus: 1
+  - id: body-hardox-20
+    shelf: 6
+    tier: "Stock"
+    displayNamePlayerTextKey: "Body, Hardox tipper"
+    value: "20 m³"
+    sourceStatus: 1
+  - id: body-mining-23
+    shelf: 6
+    tier: "Upgrade"
+    displayNamePlayerTextKey: "Body, mining tipper"
+    value: "23 m³"
+    sourceStatus: 1
+  - id: body-mixer-10-12
+    shelf: 6
+    tier: "Reference"
+    displayNamePlayerTextKey: "Mixer-style body"
+    value: "10 m³ and 12 m³"
+    sourceStatus: 1

@@ -14,7 +14,7 @@ namespace HeavyHaulers.Vehicle
     {
         [SerializeField] private TruckWorkshopPartListUI partList;
         [SerializeField] private TruckWorkshopComparisonPanel comparisonPanel;
-        [SerializeField] private Button[] categoryButtons = new Button[4];
+        [SerializeField] private Button[] categoryButtons = new Button[8];
         [SerializeField] private Button closeButton;
         [SerializeField] private Button restoreDefaultButton;
         [SerializeField] private Transform partRowsRoot;
@@ -32,7 +32,11 @@ namespace HeavyHaulers.Vehicle
             "engine-assembly",
             "gearbox-assembly",
             "rear-axle-assembly",
-            "final-drive-ratio"
+            "final-drive-ratio",
+            "suspension-springs",
+            "service-brakes",
+            "fuel-tank",
+            "dump-body"
         };
 
         private static readonly string[] CategoryTitleKeys =
@@ -40,7 +44,11 @@ namespace HeavyHaulers.Vehicle
             "workshop.screen.category.engine",
             "workshop.screen.category.gearbox",
             "workshop.screen.category.axle",
-            "workshop.screen.category.final_drive"
+            "workshop.screen.category.final_drive",
+            "workshop.screen.category.suspension",
+            "workshop.screen.category.brakes",
+            "workshop.screen.category.fuel",
+            "workshop.screen.category.body"
         };
 
         private TruckWorkshopSystem workshop;
@@ -94,14 +102,12 @@ namespace HeavyHaulers.Vehicle
             workshop = null;
             for (int i = 0; i < systems.Length; i++)
             {
-                if (systems[i] != null && systems[i].WorkshopSessionOpen)
+                if (systems[i] != null)
                 {
                     workshop = systems[i];
                     break;
                 }
             }
-            // Do not bind to a truck outside a physical workshop session.
-            // The workshop trigger opens the session before activating this screen.
             if (workshop == null)
             {
                 PlayerTextLocalization.Set(statusText, "workshop.screen.not_in_workshop");

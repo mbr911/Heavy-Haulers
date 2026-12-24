@@ -241,6 +241,7 @@ namespace HeavyHaulers.Vehicle
         [SerializeField] private List<TruckWorkshopPart> catalogue = new List<TruckWorkshopPart>();
         [SerializeField] private List<string> installedPartIds = new List<string>();
         [SerializeField] private bool useStarterPrototypeCatalogue = true;
+        [SerializeField] private TruckWorkshopCatalogue authoredCatalogue;
         [SerializeField] private MarketPriceFeedClient marketPriceFeed;
         [SerializeField] private Transform installedVisualsRoot;
         [SerializeField] private string selectedDumpBodyConfigurationId;
@@ -267,6 +268,17 @@ namespace HeavyHaulers.Vehicle
             if (vehicle == null) vehicle = GetComponent<TruckVehicleController>();
             if (catalogue == null) catalogue = new List<TruckWorkshopPart>();
             if (installedPartIds == null) installedPartIds = new List<string>();
+            if (authoredCatalogue != null)
+            {
+                if (authoredCatalogue.Validate(out string catalogError))
+                {
+                    AddAuthoredCatalogue(authoredCatalogue);
+                }
+                else
+                {
+                    Debug.LogError("[Workshop] " + name + " has an invalid authored catalogue: " + catalogError, this);
+                }
+            }
             if (vehicle != null && vehicle.Profile != null &&
                 string.Equals(vehicle.Profile.truckId, "daf-1600-f218", StringComparison.OrdinalIgnoreCase))
             {
@@ -279,7 +291,7 @@ namespace HeavyHaulers.Vehicle
                 string.Equals(vehicle.Profile.truckId, "man-tgs-8x4-medium-height-tipper", StringComparison.OrdinalIgnoreCase))
             {
                 foreach (TruckWorkshopPart manPart in CreateManGearboxOptions())
-                    if (!TryGetPart(manPart.partId, out _))
+                    if (!TryGetPart(manPart.partId, out _) && authoredCatalogue == null)
                         catalogue.Add(manPart);
             }
             if (useStarterPrototypeCatalogue)
@@ -291,6 +303,84 @@ namespace HeavyHaulers.Vehicle
             }
             RemoveDuplicateInstalledIds();
             EnsureDefaultDumpBodyConfiguration();
+        }
+
+        private void AddAuthoredCatalogue(TruckWorkshopCatalogue catalog)
+        {
+            foreach (TruckWorkshopCatalogueEntry entry in catalog.Entries)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.id))
+                    continue;
+
+                if (TryGetPart(entry.id, out _))
+                    continue;
+
+                string slotId;
+                TruckPartCategory category;
+                switch (entry.shelf)
+                {
+                    case TruckWorkshopCatalogueShelf.Engine:
+                        slotId = "engine-assembly";
+                        category = TruckPartCategory.Engine;
+                        break;
+                    case TruckWorkshopCatalogueShelf.Gearbox:
+                        slotId = "gearbox-assembly";
+                        category = TruckPartCategory.Gearbox;
+                        break;
+                    case TruckWorkshopCatalogueShelf.Axle:
+                        slotId = "rear-axle-assembly";
+                        category = TruckPartCategory.Differential;
+                        break;
+                    case TruckWorkshopCatalogueShelf.Suspension:
+                        slotId = "suspension-springs";
+                        category = TruckPartCategory.Suspension;
+                        break;
+                    case TruckWorkshopCatalogueShelf.Brakes:
+                        slotId = "service-brakes";
+                        category = TruckPartCategory.ServiceBrakes;
+                        break;
+                    case TruckWorkshopCatalogueShelf.Fuel:
+                        slotId = "fuel-tank";
+                        category = TruckPartCategory.FuelTank;
+                        break;
+                    case TruckWorkshopCatalogueShelf.Body:
+                        slotId = "dump-body";
+                        category = TruckPartCategory.DumpBody;
+                        break;
+                    default:
+                        continue;
+                }
+
+                if (vehicle != null && vehicle.Profile != null &&
+                    string.Equals(vehicle.Profile.truckId, "man-tgs-8x4-medium-height-tipper", StringComparison.OrdinalIgnoreCase) &&
+                    entry.id.StartsWith("daf-", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                catalogue.Add(new TruckWorkshopPart
+                {
+                    partId = entry.id,
+                    displayName = entry.displayNamePlayerTextKey,
+                    description = entry.value,
+                    fitmentNote = entry.tier + " | " + entry.sourceStatus,
+                    slotId = slotId,
+                    category = category,
+                    prototypeGameplayPart = true,
+                    configurationOnly = true,
+                    priceRequiresQuote = entry.sourceStatus == TruckWorkshopCatalogueSourceStatus.LISTING,
+                    enginePowerMultiplier = 1f,
+                    engineTorqueMultiplier = 1f,
+                    engineCoolingMultiplier = 1f,
+                    chargeAirCoolingMultiplier = 1f,
+                    clutchCapacityMultiplier = 1f,
+                    tyreGripMultiplier = 1f,
+                    suspensionSpringMultiplier = 1f,
+                    suspensionDampingMultiplier = 1f,
+                    serviceBrakeTorqueMultiplier = 1f,
+                    finalDriveMultiplier = 1f,
+                    engineBrakeMultiplier = 1f,
+                    rollingResistanceMultiplier = 1f
+                });
+            }
         }
 
         private void Start()

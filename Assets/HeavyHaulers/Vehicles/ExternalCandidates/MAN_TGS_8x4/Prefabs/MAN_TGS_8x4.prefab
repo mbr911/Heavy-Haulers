@@ -2048,6 +2048,7 @@ MonoBehaviour:
   catalogue: []
   installedPartIds: []
   useStarterPrototypeCatalogue: 0
+  authoredCatalogue: {fileID: 11400000, guid: 6f4c1b8d2a7e4c3b9d5a1f8e7c2b0a13, type: 2}
   marketPriceFeed: {fileID: 0}
   installedVisualsRoot: {fileID: 0}
   selectedDumpBodyConfigurationId: 

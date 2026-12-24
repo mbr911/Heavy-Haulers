@@ -46,7 +46,7 @@ namespace HeavyHaulers.Vehicle
 
         public bool ShowInstallPreview(string partId)
         {
-            if (workshop == null) return ShowError("Workshop system is not assigned.");
+            if (workshop == null) return ShowError("workshop.screen.no_vehicle");
             TruckWorkshopPreview preview = workshop.GetInstallPreview(partId);
             if (!preview.IsValid) return ShowError(preview.Error);
             pendingPartId = partId;
@@ -70,7 +70,7 @@ namespace HeavyHaulers.Vehicle
 
         public bool ShowRemovalPreview(string partId)
         {
-            if (workshop == null) return ShowError("Workshop system is not assigned.");
+            if (workshop == null) return ShowError("workshop.screen.no_vehicle");
             TruckWorkshopPreview preview = workshop.GetRemovalPreview(partId);
             if (!preview.IsValid) return ShowError(preview.Error);
             pendingPartId = partId;
@@ -97,25 +97,30 @@ namespace HeavyHaulers.Vehicle
 
             if (partDetails != null)
             {
-                string prototypeLabel = preview.IsPrototypePart
-                    ? "PROTOTYPE FITMENT - verify exact truck compatibility"
+                string prototypeKey = preview.IsPrototypePart
+                    ? "workshop.detail.prototype"
                     : preview.IsConfigurationOnly
-                        ? "Factory-family configuration - exact chassis fitment may remain unconfirmed"
-                        : "Verified fitment";
-                string priceLabel = pendingRemoval
-                    ? "Removal selected. No replacement purchase is charged."
+                        ? "workshop.detail.factory"
+                        : "workshop.detail.verified";
+                string priceKey = pendingRemoval
+                    ? "workshop.detail.removal"
                     : preview.IsConfigurationOnly
-                        ? "Configuration selection. No physical part purchase is charged."
+                        ? "workshop.detail.configuration"
                         : preview.PriceRequiresQuote
-                            ? "Price on request (supplier quote required)"
-                            : $"Verified market price: {preview.PurchasePriceFundUnits:N0} SDG";
-                string effectLabel = preview.IsConfigurationOnly
-                    ? (string.IsNullOrWhiteSpace(preview.ConfigurationEffectSummary)
-                        ? "Configuration selection is saved; no unlisted physical effects are assumed."
-                        : preview.ConfigurationEffectSummary)
-                    : "Vehicle physics modifiers are applied by the workshop system.";
+                            ? "workshop.detail.quote"
+                            : "workshop.detail.market";
+                string effectKey = preview.IsConfigurationOnly
+                    ? "workshop.detail.effect_config"
+                    : "workshop.detail.effect_physics";
+                string prototypeLabel = PlayerTextLocalization.Resolve(prototypeKey);
+                string priceLabel = priceKey == "workshop.detail.market"
+                    ? PlayerTextLocalization.Resolve("workshop.detail.market", preview.PurchasePriceFundUnits)
+                    : PlayerTextLocalization.Resolve(priceKey);
+                string effectLabel = string.IsNullOrWhiteSpace(preview.ConfigurationEffectSummary)
+                    ? PlayerTextLocalization.Resolve(effectKey)
+                    : preview.ConfigurationEffectSummary;
                 PlayerTextLocalization.Set(partDetails, "workshop.details",
-                    preview.Description, prototypeLabel, preview.FitmentNote, priceLabel, effectLabel);
+                    preview.Description, prototypeLabel, "", priceLabel, effectLabel);
             }
 
             if (rowsRoot != null)
@@ -143,7 +148,7 @@ namespace HeavyHaulers.Vehicle
             }
 
             if (statusText != null)
-                PlayerTextLocalization.Set(statusText, "Green = improvement   Red = downside   Grey = balanced trade-off or unchanged");
+                PlayerTextLocalization.Set(statusText, "workshop.label.improvement_legend");
         }
 
         private static string BuildDafMetricSummary(TruckWorkshopPreview preview)
@@ -180,13 +185,17 @@ namespace HeavyHaulers.Vehicle
                 : workshop.TryInstallPart(pendingPartId, out error);
 
             if (statusText != null)
-                PlayerTextLocalization.Set(statusText, success
-                    ? (pendingConfigurationOnly
-                        ? (pendingRemoval
-                            ? "Configuration removed. " + (pendingConfigurationEffectSummary ?? string.Empty)
-                            : "Configuration saved. " + (pendingConfigurationEffectSummary ?? string.Empty))
-                        : (pendingRemoval ? "Part removed. Truck physics updated." : "Part installed. Truck physics updated."))
-                    : error);
+                if (success)
+                {
+                    string successKey = pendingConfigurationOnly
+                        ? (pendingRemoval ? "workshop.status.configuration_removed" : "workshop.status.configuration_saved")
+                        : (pendingRemoval ? "workshop.status.removed" : "workshop.status.installed");
+                    PlayerTextLocalization.Set(statusText, successKey);
+                }
+                else
+                {
+                    PlayerTextLocalization.Set(statusText, error);
+                }
 
             if (success)
             {

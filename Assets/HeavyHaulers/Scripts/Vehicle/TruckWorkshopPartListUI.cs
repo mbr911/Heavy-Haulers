@@ -86,7 +86,9 @@ namespace HeavyHaulers.Vehicle
                 WorkshopPartRowStyle rowStyle = button.GetComponent<WorkshopPartRowStyle>();
                 if (rowStyle != null)
                 {
-                    rowStyle.Bind(part.displayName, part.description, installed || selectedConfiguration);
+                    string displayName = PlayerTextLocalization.Resolve(part.displayName);
+                    string displayValue = string.IsNullOrWhiteSpace(part.description) ? "—" : part.description;
+                    rowStyle.Bind(displayName, displayValue, installed || selectedConfiguration);
                 }
                 else
                 {
@@ -98,12 +100,14 @@ namespace HeavyHaulers.Vehicle
                             : installed ? "INSTALLED - inspect removal" : "Available";
                         string availability = preview.IsValid ? string.Empty : " - unavailable";
                         string price = part.configurationOnly
-                            ? "Configuration option"
-                            : preview.IsValid
+                            ? PlayerTextLocalization.Resolve("workshop.label.configuration_option")
+                            : preview.IsValid && preview.PurchasePriceFundUnits > 0
                                 ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
-                                : "Price / fitment unavailable";
+                                : "—";
+                        string displayName = PlayerTextLocalization.Resolve(part.displayName);
+                        string displayValue = string.IsNullOrWhiteSpace(part.description) ? "—" : part.description;
                         PlayerTextLocalization.Set(label, "workshop.part.row",
-                            part.displayName, part.category.ToString(), price, state, availability);
+                            displayName, displayValue, price, state, availability);
                     }
                 }
 

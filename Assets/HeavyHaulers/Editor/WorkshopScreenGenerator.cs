@@ -82,11 +82,15 @@ namespace HeavyHaulers.Editor
                 "workshop.screen.category.engine",
                 "workshop.screen.category.gearbox",
                 "workshop.screen.category.axle",
-                "workshop.screen.category.final_drive"
+                "workshop.screen.category.final_drive",
+                "workshop.screen.category.suspension",
+                "workshop.screen.category.brakes",
+                "workshop.screen.category.fuel",
+                "workshop.screen.category.body"
             };
-            float[] tabX = { 1660f, 1407f, 1204f, 931f };
-            float[] tabW = { 183f, 190f, 140f, 210f };
-            Button[] categoryButtons = new Button[4];
+            float[] tabX = { 1660f, 1510f, 1360f, 1210f, 1060f, 910f, 760f, 610f };
+            float[] tabW = { 183f, 140f, 140f, 140f, 140f, 140f, 140f, 140f };
+            Button[] categoryButtons = new Button[8];
             for (int i = 0; i < categoryButtons.Length; i++)
             {
                 RectTransform tab = RectAt(background, "Category_" + i, tabX[i], 54f, tabW[i], 54f);
@@ -179,13 +183,16 @@ namespace HeavyHaulers.Editor
             metricsLayout.childForceExpandWidth = false;
             metricsLayout.childForceExpandHeight = false;
             metricsLayout.childAlignment = TextAnchor.UpperLeft;
-            Text partDetails = RectText(comparison, "PartDetails", 24f, 392f, 451f, 28f, string.Empty,
-                MutedSize, FontStyle.Normal, Muted, TextAnchor.UpperRight);
+            Text partDetails = RectText(comparison, "PartDetails", 24f, 350f, 451f, 85f, string.Empty,
+                18, FontStyle.Normal, Muted, TextAnchor.UpperRight);
             PlayerTextLocalization.Set(partDetails, "workshop.screen.select_part_hint");
-            partDetails.verticalOverflow = VerticalWrapMode.Overflow;
+            partDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
+            partDetails.verticalOverflow = VerticalWrapMode.Truncate;
 
-            Text status = RectText(comparison, "StatusText", 24f, 430f, 451f, 60f, string.Empty,
+            Text status = RectText(comparison, "StatusText", 24f, 450f, 451f, 40f, string.Empty,
                 TagSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
+            status.horizontalOverflow = HorizontalWrapMode.Wrap;
+            status.verticalOverflow = VerticalWrapMode.Truncate;
 
             Button applyButton = MakeBottomButton(background, "ApplyButton", 790f, 948f, 250f,
                 "workshop.screen.apply", Accent, OnAccent);
@@ -226,6 +233,10 @@ namespace HeavyHaulers.Editor
                 categoryButtons[1].GetComponentInChildren<Text>(),
                 categoryButtons[2].GetComponentInChildren<Text>(),
                 categoryButtons[3].GetComponentInChildren<Text>(),
+                categoryButtons[4].GetComponentInChildren<Text>(),
+                categoryButtons[5].GetComponentInChildren<Text>(),
+                categoryButtons[6].GetComponentInChildren<Text>(),
+                categoryButtons[7].GetComponentInChildren<Text>(),
                 comparisonTitle, applyButton.GetComponentInChildren<Text>(),
                 restoreButton.GetComponentInChildren<Text>()
             });
@@ -233,6 +244,7 @@ namespace HeavyHaulers.Editor
             {
                 "workshop.screen.title",
                 categoryKeys[0], categoryKeys[1], categoryKeys[2], categoryKeys[3],
+                categoryKeys[4], categoryKeys[5], categoryKeys[6], categoryKeys[7],
                 "workshop.screen.comparison", "workshop.screen.apply",
                 "workshop.screen.restore_default"
             });
@@ -278,6 +290,31 @@ namespace HeavyHaulers.Editor
             CompanyCareerScreenRouter workshopRouter = Object.FindAnyObjectByType<CompanyCareerScreenRouter>();
             if (workshopRouter != null)
             {
+                workshopRouter.enabled = false;
+                SerializedObject routerData = new SerializedObject(workshopRouter);
+                SerializedProperty workshopPanelProperty = routerData.FindProperty("workshopPanel");
+                if (workshopPanelProperty != null)
+                    workshopPanelProperty.objectReferenceValue = instance;
+
+                SerializedProperty managedPanels = routerData.FindProperty("managedPanels");
+                if (managedPanels != null)
+                {
+                    bool found = false;
+                    for (int i = 0; i < managedPanels.arraySize; i++)
+                    {
+                        if (managedPanels.GetArrayElementAtIndex(i).objectReferenceValue == instance)
+                            found = true;
+                    }
+                    if (!found)
+                    {
+                        int index = managedPanels.arraySize;
+                        managedPanels.InsertArrayElementAtIndex(index);
+                        managedPanels.GetArrayElementAtIndex(index).objectReferenceValue = instance;
+                    }
+                }
+                routerData.ApplyModifiedProperties();
+                workshopRouter.enabled = true;
+
                 Button workshopBackButton = FindButtonDeep(instance, "BackButton");
                 if (workshopBackButton != null)
                 {
@@ -390,12 +427,15 @@ namespace HeavyHaulers.Editor
             fillRect.offsetMin = new Vector2(1f, 1f);
             fillRect.offsetMax = new Vector2(-1f, -1f);
 
-            Text nameText = RectText(row, "Name", 26f, 18f, 540f, 40f, string.Empty,
-                BodySize, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
-            Text detailText = RectText(row, "Detail", 28f, 59f, 722f, 34f, string.Empty,
-                MutedSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
+            Text nameText = RectText(row, "Name", 26f, 12f, 540f, 46f, string.Empty,
+                25, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
+            nameText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            nameText.verticalOverflow = VerticalWrapMode.Truncate;
+            Text detailText = RectText(row, "Detail", 28f, 62f, 722f, 42f, string.Empty,
+                18, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
             detailText.horizontalOverflow = HorizontalWrapMode.Wrap;
             detailText.verticalOverflow = VerticalWrapMode.Truncate;
+            detailText.resizeTextForBestFit = false;
 
             RectTransform tag = RectAt(row, "InstalledTag", 575f, 26f, 77f, 32f);
             Image tagBorder = AddImage(tag, Accent, UiSpriteFactory.Bar, Image.Type.Sliced);
