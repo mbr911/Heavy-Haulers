@@ -1443,8 +1443,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 24, y: -392}
-  m_SizeDelta: {x: 451, y: 28}
+  m_AnchoredPosition: {x: 24, y: -330}
+  m_SizeDelta: {x: 451, y: 105}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &2306522122156697772
 CanvasRenderer:
@@ -1476,7 +1476,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: ddb38021e8559b1499dd3e86d078d778, type: 3}
-    m_FontSize: 25
+    m_FontSize: 16
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -1485,7 +1485,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 0
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 1
+    m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: ".\uFE90\uFEF4\uFEDB\uFEAE\uFE98\uFEDF\uFE8D \uFEDE\uFE92\uFED7 \uFE95\uFE8E\uFED7\uFEED\uFEAE\uFED4\uFEDF\uFE8D \uFEBD\uFEAE\uFECC\uFEDF \uFE95\uFE8D\uFEAD\uFE8E\uFEF4\uFEA8\uFEDF\uFE8D \uFEAA\uFEA3\uFE83 \uFEAE\uFE98\uFEA7\uFE8D"
 --- !u!1 &2565776806357705481
@@ -2293,7 +2293,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 24, y: -430}
+  m_AnchoredPosition: {x: 24, y: -445}
   m_SizeDelta: {x: 451, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &418999978750707860

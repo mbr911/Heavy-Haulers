@@ -17,55 +17,55 @@ MonoBehaviour:
     shelf: 0
     tier: "0 (stock)"
     displayNamePlayerTextKey: "catalog.engine.d26.stock"
-    value: "324 kW"
+    value: "324 kW | — | 12.4 L"
     sourceStatus: 0
   - id: engine-d26-353
     shelf: 0
     tier: "1"
     displayNamePlayerTextKey: "catalog.engine.d26.tier1"
-    value: "353 kW"
+    value: "353 kW | — | 12.4 L"
     sourceStatus: 0
   - id: engine-d26-382
     shelf: 0
     tier: "2"
     displayNamePlayerTextKey: "catalog.engine.d26.tier2"
-    value: "382 kW"
+    value: "— | — | 12.4 L"
     sourceStatus: 0
   - id: engine-d26-397
     shelf: 0
     tier: "3"
     displayNamePlayerTextKey: "catalog.engine.d26.tier3"
-    value: "397 kW"
+    value: "397 kW | — | 12.4 L"
     sourceStatus: 0
   - id: engine-d2676-440
     shelf: 0
     tier: "Alt line"
     displayNamePlayerTextKey: "D2676 12.4 L, 440 hp"
-    value: "324 kW, 2,250 N·m"
+    value: "324 kW | — | 12.4 L"
     sourceStatus: 0
   - id: engine-d2676-480
     shelf: 0
     tier: "Alt line"
     displayNamePlayerTextKey: "D2676 12.4 L, 480 hp"
-    value: "353 kW, 2,450 N·m"
+    value: "353 kW | — | 12.4 L"
     sourceStatus: 0
   - id: engine-d15-330
     shelf: 0
     tier: "Alt line"
     displayNamePlayerTextKey: "D15 9.0 L, 330 hp"
-    value: "243 kW, 1,600 N·m"
+    value: "243 kW | — | 9.0 L"
     sourceStatus: 0
   - id: engine-d15-360
     shelf: 0
     tier: "Alt line"
     displayNamePlayerTextKey: "D15 9.0 L, 360 hp"
-    value: "265 kW, 1,700 N·m"
+    value: "265 kW | — | 9.0 L"
     sourceStatus: 0
   - id: engine-d15-400
     shelf: 0
     tier: "Alt line"
     displayNamePlayerTextKey: "D15 9.0 L, 400 hp"
-    value: "294 kW, 1,800 N·m"
+    value: "294 kW | 1,800 N·m | 9.0 L"
     sourceStatus: 0
   - id: engine-brake
     shelf: 0

@@ -2421,7 +2421,7 @@ namespace HeavyHaulers.Vehicle
                 slotId = slot,
                 category = category,
                 description = description,
-                fitmentNote = "Prototype gameplay part. Verify physical fitment, manufacturer ratings and calibration for this exact truck before production use.",
+                fitmentNote = "workshop.production.note",
                 enginePowerMultiplier = power,
                 engineTorqueMultiplier = torque,
                 engineBrakeMultiplier = engineBrake,

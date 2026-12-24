@@ -99,6 +99,7 @@ namespace HeavyHaulers.Vehicle
                     Text label = button.GetComponentInChildren<Text>();
                     if (label != null)
                     {
+                        string unknownValue = PlayerTextLocalization.Resolve("workshop.label.unknown");
                         string stateKey = selectedConfiguration
                             ? "SELECTED - current configuration"
                             : installed ? "workshop.row.installed_inspect" : "workshop.row.available";
@@ -106,9 +107,8 @@ namespace HeavyHaulers.Vehicle
                             ? string.Empty
                             : " " + PlayerTextLocalization.Resolve("workshop.row.unavailable");
                         string price = preview.IsValid && preview.PurchasePriceFundUnits > 0
-                            ? PlayerTextLocalization.Resolve("workshop.detail.market", preview.PurchasePriceFundUnits)
-                            : PlayerTextLocalization.Resolve("workshop.label.unknown");
-                        string unknownValue = PlayerTextLocalization.Resolve("workshop.label.unknown");
+                            ? PlayerTextLocalization.Resolve("workshop.label.price_sdg", preview.PurchasePriceFundUnits)
+                            : unknownValue;
                         string displayName = PlayerTextLocalization.Resolve(part.displayName);
                         string displayValue = string.IsNullOrWhiteSpace(part.description)
                             ? unknownValue

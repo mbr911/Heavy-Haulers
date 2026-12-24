@@ -116,6 +116,8 @@ namespace HeavyHaulers.Vehicle
                     priceLabel = PlayerTextLocalization.Resolve("workshop.detail.removal");
                 else if (!preview.IsValid || preview.PurchasePriceFundUnits <= 0L)
                     priceLabel = unknownValue;
+                else if (preview.IsConfigurationOnly)
+                    priceLabel = PlayerTextLocalization.Resolve("workshop.detail.configuration");
                 else if (preview.PriceRequiresQuote)
                     priceLabel = PlayerTextLocalization.Resolve("workshop.detail.quote");
                 else

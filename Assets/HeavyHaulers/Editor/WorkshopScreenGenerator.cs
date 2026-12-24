@@ -189,7 +189,7 @@ namespace HeavyHaulers.Editor
             partDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
             partDetails.verticalOverflow = VerticalWrapMode.Truncate;
 
-            Text status = RectText(comparison, "StatusText", 24f, 450f, 451f, 40f, string.Empty,
+            Text status = RectText(comparison, "StatusText", 24f, 445f, 451f, 60f, string.Empty,
                 TagSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
             status.horizontalOverflow = HorizontalWrapMode.Wrap;
             status.verticalOverflow = VerticalWrapMode.Truncate;
