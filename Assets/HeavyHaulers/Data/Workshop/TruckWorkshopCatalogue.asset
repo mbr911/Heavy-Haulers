@@ -88,19 +88,19 @@ MonoBehaviour:
   - id: final-drive-336
     shelf: 1
     tier: "Ratio, stock"
-    displayNamePlayerTextKey: "3.36"
+    displayNamePlayerTextKey: "catalog.ratio.336"
     value: ""
     sourceStatus: 0
   - id: final-drive-308
     shelf: 1
     tier: "Ratio, option"
-    displayNamePlayerTextKey: "3.08"
+    displayNamePlayerTextKey: "catalog.ratio.308"
     value: "Higher top speed"
     sourceStatus: 0
   - id: final-drive-370
     shelf: 1
     tier: "Ratio, option"
-    displayNamePlayerTextKey: "3.70"
+    displayNamePlayerTextKey: "catalog.ratio.370"
     value: "Stronger pull"
     sourceStatus: 0
   - id: differential-lock

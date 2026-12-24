@@ -183,8 +183,8 @@ namespace HeavyHaulers.Editor
             metricsLayout.childForceExpandWidth = false;
             metricsLayout.childForceExpandHeight = false;
             metricsLayout.childAlignment = TextAnchor.UpperLeft;
-            Text partDetails = RectText(comparison, "PartDetails", 24f, 350f, 451f, 85f, string.Empty,
-                18, FontStyle.Normal, Muted, TextAnchor.UpperRight);
+            Text partDetails = RectText(comparison, "PartDetails", 24f, 330f, 451f, 105f, string.Empty,
+                16, FontStyle.Normal, Muted, TextAnchor.UpperRight);
             PlayerTextLocalization.Set(partDetails, "workshop.screen.select_part_hint");
             partDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
             partDetails.verticalOverflow = VerticalWrapMode.Truncate;
@@ -428,11 +428,11 @@ namespace HeavyHaulers.Editor
             fillRect.offsetMax = new Vector2(-1f, -1f);
 
             Text nameText = RectText(row, "Name", 26f, 12f, 540f, 46f, string.Empty,
-                25, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
+                22, FontStyle.Bold, TextPrimary, TextAnchor.MiddleRight);
             nameText.horizontalOverflow = HorizontalWrapMode.Wrap;
             nameText.verticalOverflow = VerticalWrapMode.Truncate;
             Text detailText = RectText(row, "Detail", 28f, 62f, 722f, 42f, string.Empty,
-                18, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
+                17, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
             detailText.horizontalOverflow = HorizontalWrapMode.Wrap;
             detailText.verticalOverflow = VerticalWrapMode.Truncate;
             detailText.resizeTextForBestFit = false;

@@ -119,8 +119,12 @@ namespace HeavyHaulers.Vehicle
                 string effectLabel = string.IsNullOrWhiteSpace(preview.ConfigurationEffectSummary)
                     ? PlayerTextLocalization.Resolve(effectKey)
                     : preview.ConfigurationEffectSummary;
+                string descriptionValue = string.IsNullOrWhiteSpace(preview.Description)
+                    ? "—"
+                    : PlayerTextLocalization.Resolve(preview.Description);
+                string localizedPartName = PlayerTextLocalization.Resolve(preview.PartName);
                 PlayerTextLocalization.Set(partDetails, "workshop.details",
-                    preview.Description, prototypeLabel, "", priceLabel, effectLabel);
+                    localizedPartName, prototypeLabel, descriptionValue, priceLabel, effectLabel);
             }
 
             if (rowsRoot != null)

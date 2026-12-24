@@ -87,7 +87,9 @@ namespace HeavyHaulers.Vehicle
                 if (rowStyle != null)
                 {
                     string displayName = PlayerTextLocalization.Resolve(part.displayName);
-                    string displayValue = string.IsNullOrWhiteSpace(part.description) ? "—" : part.description;
+                    string displayValue = string.IsNullOrWhiteSpace(part.description)
+                        ? "—"
+                        : PlayerTextLocalization.Resolve(part.description);
                     rowStyle.Bind(displayName, displayValue, installed || selectedConfiguration);
                 }
                 else
@@ -105,7 +107,9 @@ namespace HeavyHaulers.Vehicle
                                 ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
                                 : "—";
                         string displayName = PlayerTextLocalization.Resolve(part.displayName);
-                        string displayValue = string.IsNullOrWhiteSpace(part.description) ? "—" : part.description;
+                        string displayValue = string.IsNullOrWhiteSpace(part.description)
+                        ? "—"
+                        : PlayerTextLocalization.Resolve(part.description);
                         PlayerTextLocalization.Set(label, "workshop.part.row",
                             displayName, displayValue, price, state, availability);
                     }
