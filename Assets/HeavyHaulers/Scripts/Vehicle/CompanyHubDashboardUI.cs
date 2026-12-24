@@ -88,8 +88,7 @@ namespace HeavyHaulers.Vehicle
 
         public void OpenWorkshop()
         {
-            if (IsTruckReady())
-                WorkshopRequested?.Invoke();
+            WorkshopRequested?.Invoke();
         }
 
         public void CustomizeTruck()
@@ -277,7 +276,7 @@ namespace HeavyHaulers.Vehicle
 
         private void SetNavigationAvailability(bool careerReady, bool truckReady)
         {
-            if (workshopButton != null) workshopButton.interactable = careerReady && truckReady;
+            if (workshopButton != null) workshopButton.interactable = careerReady;
             if (truckCustomizationButton != null) truckCustomizationButton.interactable = careerReady && truckReady;
             if (contractsButton != null) contractsButton.interactable = careerReady && contractBoard != null;
             if (garageButton != null) garageButton.interactable = careerReady && garageSpawnService != null;

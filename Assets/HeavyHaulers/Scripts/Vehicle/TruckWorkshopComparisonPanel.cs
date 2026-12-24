@@ -105,34 +105,32 @@ namespace HeavyHaulers.Vehicle
 
             if (partDetails != null)
             {
+                string unknownValue = PlayerTextLocalization.Resolve("workshop.label.unknown");
                 string prototypeKey = preview.IsPrototypePart
                     ? "workshop.detail.prototype"
                     : preview.IsConfigurationOnly
                         ? "workshop.detail.factory"
                         : "workshop.detail.verified";
-                string priceKey = pendingRemoval
-                    ? "workshop.detail.removal"
-                    : preview.IsConfigurationOnly
-                        ? "workshop.detail.configuration"
-                        : preview.PriceRequiresQuote
-                            ? "workshop.detail.quote"
-                            : "workshop.detail.market";
-                string effectKey = preview.IsConfigurationOnly
-                    ? "workshop.detail.effect_config"
-                    : "workshop.detail.effect_physics";
-                string prototypeLabel = PlayerTextLocalization.Resolve(prototypeKey);
-                string priceLabel = priceKey == "workshop.detail.market"
-                    ? PlayerTextLocalization.Resolve("workshop.detail.market", preview.PurchasePriceFundUnits)
-                    : PlayerTextLocalization.Resolve(priceKey);
-                string effectLabel = string.IsNullOrWhiteSpace(preview.ConfigurationEffectSummary)
-                    ? PlayerTextLocalization.Resolve(effectKey)
-                    : preview.ConfigurationEffectSummary;
+                string priceLabel;
+                if (pendingRemoval)
+                    priceLabel = PlayerTextLocalization.Resolve("workshop.detail.removal");
+                else if (!preview.IsValid || preview.PurchasePriceFundUnits <= 0L)
+                    priceLabel = unknownValue;
+                else if (preview.PriceRequiresQuote)
+                    priceLabel = PlayerTextLocalization.Resolve("workshop.detail.quote");
+                else
+                    priceLabel = PlayerTextLocalization.Resolve("workshop.detail.market", preview.PurchasePriceFundUnits);
+                string prototypeLabel = preview.IsValid
+                    ? PlayerTextLocalization.Resolve(prototypeKey)
+                    : unknownValue;
                 string descriptionValue = string.IsNullOrWhiteSpace(preview.Description)
-                    ? "—"
+                    ? unknownValue
                     : PlayerTextLocalization.Resolve(preview.Description);
-                string localizedPartName = PlayerTextLocalization.Resolve(preview.PartName);
+                string localizedPartName = string.IsNullOrWhiteSpace(preview.PartName)
+                    ? unknownValue
+                    : PlayerTextLocalization.Resolve(preview.PartName);
                 PlayerTextLocalization.Set(partDetails, "workshop.details",
-                    localizedPartName, prototypeLabel, descriptionValue, priceLabel, effectLabel);
+                    localizedPartName, prototypeLabel, descriptionValue, priceLabel);
             }
 
             if (rowsRoot != null)

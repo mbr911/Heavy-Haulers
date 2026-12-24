@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heavy Haulers - Screens v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d141b;
+    --panel: #18232e;
+    --panel-2: #1f2c39;
+    --line: #2b3b4a;
+    --accent: #34d1b0;
+    --accent-2: #ff8a3d;
+    --text: #e8f1f5;
+    --muted: #7f93a3;
+    --danger: #ff5d54;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; font-family: 'Cairo', system-ui, sans-serif; }
+  html, body { height: 100%; background: #040608; color: var(--text); overflow: hidden; }
+  svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .phone {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 873px; height: 393px; overflow: hidden;
+    background: linear-gradient(180deg, var(--bg) 0%, #0a1118 100%);
+  }
+  @media (max-width: 900px) { .phone { transform: translate(-50%, -50%) scale(calc(100vw / 873px)); } }
+
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.active { display: block; }
+
+  .box { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .label { font-size: 9px; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+  .title { font-size: 16px; font-weight: 800; color: var(--accent); }
+
+  /* Shared top bar for sub-screens */
+  .topbar { left: 0; top: 0; width: 873px; height: 44px; background: var(--panel); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; display: flex; align-items: center; padding: 0 14px; gap: 10px; }
+  .topbar .title { flex: 1; }
+  .navbtn { width: 32px; height: 32px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; cursor: pointer; }
+  .navbtn:active { background: var(--accent); color: #0b1218; }
+
+  .btn {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font-weight: 600; font-size: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { background: var(--panel-2); }
+  .btn.primary { background: var(--accent); color: #0b1218; border-color: var(--accent); font-weight: 800; }
+  .btn.primary:active { opacity: .85; }
+  .btn.ghost { background: transparent; }
+  .btn.danger { border-color: var(--danger); color: #ffb3aa; }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .toast {
+    position: absolute; left: 50%; top: 170px; transform: translateX(-50%);
+    padding: 6px 12px; font-size: 11px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--accent);
+    border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ===== Main Menu ===== */
+  #screen-mainmenu .menuwrap { position: absolute; left: 60px; top: 70px; width: 300px; display: flex; flex-direction: column; gap: 12px; }
+  #screen-mainmenu .logo { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: .04em; margin-bottom: 10px; }
+  #screen-mainmenu .btn { height: 44px; justify-content: flex-start; padding: 0 16px; font-size: 14px; }
+
+  .confirm-overlay {
+    position: absolute; inset: 0; background: rgba(4,6,8,.75); display: none; align-items: center; justify-content: center;
+  }
+  .confirm-overlay.show { display: flex; }
+  .confirm-box { width: 300px; padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+  .confirm-box .btnrow { display: flex; gap: 10px; width: 100%; margin-top: 6px; }
+  .confirm-box .btn { flex: 1; height: 38px; }
+
+  /* ===== Career Selection ===== */
+  #screen-career .wrap { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); width: 360px; display: flex; flex-direction: column; gap: 12px; }
+  #screen-career .btn { height: 48px; font-size: 14px; }
+
+  /* ===== Hub ===== */
+  #screen-hub .statrow { left: 14px; top: 56px; width: 220px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  #screen-hub .statrow .r { display: flex; justify-content: space-between; font-size: 11px; }
+  #screen-hub .statrow .r b { color: var(--accent); }
+  #screen-hub .tiles { left: 250px; top: 56px; width: 609px; height: 300px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 10px; }
+  .tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .tile .ico { width: 30px; height: 30px; color: var(--accent); }
+  .tile .t { font-size: 13px; font-weight: 800; }
+  .tile .d { font-size: 10px; color: var(--muted); }
+  .tile:active { background: var(--panel-2); }
+  #screen-hub .startdrive { left: 14px; top: 310px; width: 220px; height: 46px; }
+
+  /* ===== Contracts ===== */
+  #screen-contracts .list { left: 14px; top: 56px; width: 420px; height: 323px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+  .contract-row { flex-shrink: 0; height: 56px; display: flex; align-items: center; padding: 0 12px; gap: 10px; cursor: pointer; }
+  .contract-row .info { flex: 1; }
+  .contract-row .t { font-size: 12px; font-weight: 800; }
+  .contract-row .d { font-size: 10px; color: var(--muted); }
+  .contract-row .pay { font-size: 13px; font-weight: 800; color: var(--accent); }
+  .contract-row.active { border-color: var(--accent); }
+  #screen-contracts .detail { left: 448px; top: 56px; width: 411px; height: 323px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  #screen-contracts .detail .big { font-size: 18px; font-weight: 800; color: var(--accent); }
+  #screen-contracts .detail .row { display: flex; justify-content: space-between; font-size: 12px; }
+  #screen-contracts .detail .spacer { flex: 1; }
+  #screen-contracts .detail .btn { height: 42px; }
+
+  /* ===== Garage ===== */
+  #screen-garage .grid { left: 14px; top: 56px; width: 845px; height: 300px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; overflow: hidden; }
+  .truck-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .truck-card .ico { width: 44px; height: 30px; color: var(--muted); }
+  .truck-card.owned .ico { color: var(--accent); }
+  .truck-card .t { font-size: 11px; font-weight: 800; }
+  .truck-card .p { font-size: 10px; color: var(--muted); }
+  .truck-card.owned { border-color: var(--accent); }
+
+  /* ===== Workshop ===== */
+  #screen-workshop .parts { left: 14px; top: 56px; width: 420px; height: 323px; overflow: hidden auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .part-row { flex-shrink: 0; height: 44px; display: flex; align-items: center; padding: 0 10px; gap: 8px; cursor: pointer; }
+  .part-row .t { flex: 1; font-size: 11px; font-weight: 600; }
+  .part-row .lvl { font-size: 10px; color: var(--accent); }
+  .part-row.sel { border-color: var(--accent); }
+  #screen-workshop .detail { left: 448px; top: 56px; width: 411px; height: 323px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  #screen-workshop .detail .spacer { flex: 1; }
+  #screen-workshop .detail .btnrow { display: flex; gap: 10px; }
+  #screen-workshop .detail .btn { flex: 1; height: 42px; }
+
+  /* ===== Loading ===== */
+  #screen-loading .center { left: 50%; top: 56px; transform: translateX(-50%); width: 420px; height: 300px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; justify-content: center; }
+  #screen-loading .qty { font-size: 42px; font-weight: 800; color: var(--accent); }
+  #screen-loading .bar { width: 100%; height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+  #screen-loading .bar i { display: block; height: 100%; width: 60%; background: var(--accent); }
+  #screen-loading .btn { width: 220px; height: 44px; }
+
+  /* ===== Settings ===== */
+  #screen-settings .col { left: 14px; top: 56px; width: 420px; height: 323px; padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  #screen-settings .col2 { left: 448px; top: 56px; width: 411px; height: 323px; padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .setting-group .label { margin-bottom: 6px; }
+  .segment { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .segment .opt { flex: 1; padding: 8px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .segment .opt.on { background: var(--accent); color: #0b1218; }
+  .dropdown { position: relative; }
+  .dropdown-head { height: 36px; border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .dropdown-list { position: absolute; left: 0; right: 0; top: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); display: none; z-index: 20; overflow: hidden; }
+  .dropdown-list.open { display: block; }
+  .dropdown-list .item { padding: 8px 12px; font-size: 12px; cursor: pointer; }
+  .dropdown-list .item:hover, .dropdown-list .item.sel { background: var(--panel-2); color: var(--accent); }
+  .hud-layout-section { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .hud-layout-section .btnrow { display: flex; gap: 8px; }
+  .hud-layout-section .btn { flex: 1; height: 36px; font-size: 11px; }
+
+  /* ===== Driving HUD (reuse v2 layout) ===== */
+  #screen-driving .scene {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #6f8796 0%, #a9b8c2 45%, #c8c0ac 62%, #8c7a58 100%);
+  }
+  .status { left: 9px; top: 13px; width: 158px; height: 20px; display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: 10px; }
+  .status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .mission-btn { left: 9px; top: 45px; width: 158px; height: 20px; display: grid; place-items: center; font-size: 10px; font-weight: 800; letter-spacing: .05em; cursor: pointer; }
+  .lowbed { left: 9px; top: 72px; width: 170px; font-size: 9px; color: var(--muted); line-height: 1.5; }
+  .lowbed b { color: var(--text); font-weight: 600; }
+  .sysrow { position: absolute; left: 725px; top: 14px; width: 130px; height: 26px; display: flex; gap: 6px; }
+  .round { width: 26px; height: 26px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); display: grid; place-items: center; padding: 6px; cursor: pointer; }
+  .round:active { background: var(--panel-2); }
+  .round.active { background: var(--accent-2); border-color: var(--accent-2); color: #111; }
+  .wallet { left: 723px; top: 52px; width: 98px; height: 25px; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; }
+  .wallet .amt { font-size: 11px; font-weight: 800; }
+  .exit { left: 723px; top: 83px; width: 133px; height: 25px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 10px; font-weight: 800; cursor: pointer; }
+  .iconrow { position: absolute; display: flex; gap: 4px; }
+  .ico { width: 34px; height: 28px; display: grid; place-items: center; padding: 6px; cursor: pointer; }
+  .ico:active { background: var(--panel-2); }
+  .ico.on { background: var(--accent); border-color: var(--accent); color: #0b1218; }
+  .row1 { left: 723px; top: 113px; }
+  .row2 { left: 723px; top: 159px; }
+  .minimap { left: 766px; top: 87px; width: 133px; height: 107px; border-radius: 50%; overflow: hidden; border: 2px solid var(--line);
+    background: repeating-linear-gradient(0deg, transparent 0 13px, rgba(255,255,255,.06) 13px 14px), repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,255,255,.06) 13px 14px), #1a1f24; }
+  .minimap .route { position: absolute; left: 50%; top: 55%; width: 3px; height: 50px; background: var(--accent); transform-origin: 50% 0; transform: rotate(-35deg); border-radius: 3px; }
+  .minimap .me { position: absolute; left: 50%; top: 55%; width: 10px; height: 10px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); }
+  .gears { left: 784px; top: 203px; width: 71px; height: 78px; display: flex; flex-direction: column; overflow: hidden; }
+  .gear { flex: 1; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--muted); cursor: pointer; }
+  .gear + .gear { border-top: 1px solid var(--line); }
+  .gear.on { background: var(--accent); color: #0b1218; }
+  .pedal { position: absolute; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 9px; font-weight: 600; color: var(--muted); cursor: pointer; overflow: hidden; touch-action: none; }
+  .pedal .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: var(--accent); opacity: .35; }
+  .pedal-throttle { left: 784px; top: 289px; width: 71px; height: 97px; }
+  .pedal-brake { left: 700px; top: 322px; width: 70px; height: 64px; }
+  .steer { position: absolute; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .steer-left { left: 3px; top: 307px; width: 83px; height: 44px; }
+  .steer-right { left: 152px; top: 307px; width: 83px; height: 44px; }
+  .horn { left: 93px; top: 305px; width: 52px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); cursor: pointer; }
+  .arrow-l { left: 9px; top: 276px; width: 43px; height: 27px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .warn { left: 102px; top: 246px; width: 36px; height: 26px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--danger); cursor: pointer; }
+  .lamp { width: 38px; height: 30px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .lamp-a { left: 248px; top: 334px; } .lamp-b { left: 296px; top: 334px; } .lamp-c { left: 564px; top: 335px; width: 44px; height: 28px; } .lamp-d { left: 620px; top: 370px; width: 36px; height: 23px; }
+  .hint { left: 190px; top: 368px; width: 423px; height: 23px; display: grid; place-items: center; font-size: 10px; color: var(--muted); border-radius: 6px; }
+  .speed { position: absolute; left: 420px; top: 40px; width: 90px; height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .speed .n { font-size: 20px; font-weight: 800; line-height: 1; }
+  .speed .u { font-size: 8px; color: var(--muted); }
+
+  /* ===== Driving Pause ===== */
+  #screen-pause .overlay { position: absolute; inset: 0; background: rgba(4,6,8,.75); }
+  #screen-pause .menu { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  #screen-pause .btn { height: 40px; justify-content: flex-start; padding: 0 14px; }
+
+  /* ===== Delivery result ===== */
+  #screen-result .card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 360px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #screen-result .big { font-size: 20px; font-weight: 800; color: var(--accent); }
+  #screen-result .pay { font-size: 34px; font-weight: 800; }
+  #screen-result .btn { width: 220px; height: 44px; }
+
+  /* nav tabs for the demo (not part of the game, helper only) */
+  .devtabs { position: fixed; left: 8px; top: 8px; z-index: 999; display: flex; flex-wrap: wrap; gap: 4px; max-width: 220px; }
+  .devtabs button { font-size: 9px; padding: 4px 6px; background: #111; color: #9bd; border: 1px solid #334; border-radius: 4px; cursor: pointer; }
+  .devtabs button.on { background: var(--accent); color: #111; }
+</style>
+</head>
+<body>
+
+<div class="devtabs" id="devtabs"></div>
+
+<div class="phone" id="phone">
+
+  <!-- ============ MAIN MENU ============ -->
+  <div class="screen active" id="screen-mainmenu">
+    <div class="menuwrap">
+      <div class="logo">HEAVY HAULERS</div>
+      <div class="btn primary" onclick="go('career')">متابعة المسيرة</div>
+      <div class="btn" onclick="showConfirm()">مسيرة جديدة</div>
+      <div class="btn" onclick="go('settings')">الإعدادات</div>
+      <div class="btn ghost" onclick="toast('خروج من اللعبة')">خروج</div>
+    </div>
+    <div class="confirm-overlay" id="confirmOverlay">
+      <div class="box confirm-box">
+        <div class="title" style="font-size:13px">بدء مسيرة جديدة سيحذف التقدم الحالي. متأكد؟</div>
+        <div class="btnrow">
+          <div class="btn primary" onclick="hideConfirm(); go('career')">تأكيد</div>
+          <div class="btn ghost" onclick="hideConfirm()">إلغاء</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CAREER SELECTION ============ -->
+  <div class="screen" id="screen-career">
+    <div class="box topbar">
+      <div class="navbtn" onclick="go('mainmenu')">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </div>
+      <div class="title">اختيار المسيرة</div>
+    </div>
+    <div class="wrap">
+      <div class="btn primary" onclick="go('driving')">ابدأ القيادة الآن</div>
+      <div class="btn" onclick="go('hub')">الشركة</div>
+      <div class="btn" onclick="go('contracts')">العقود</div>
+    </div>
+  </div>
+
+  <!-- ============ HUB ============ -->
+  <div class="screen" id="screen-hub">
+    <div class="box topbar">
+      <div class="navbtn" onclick="go('mainmenu')" title="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </div>
+      <div class="title">مركز الشركة</div>
+      <div class="navbtn" onclick="go('hub')" title="الرئيسية">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+      </div>
+    </div>
+    <div class="box statrow">
+      <div class="r"><span>الرصيد</span><b>8,500 ج.س</b></div>
+      <div class="r"><span>العقود النشطة</span><b>0</b></div>
+      <div class="r"><span>الشاحنات</span><b>1</b></div>
+      <div class="r"><span>اليوم</span><b>3</b></div>
+    </div>
+    <div class="tiles">
+      <div class="box tile" onclick="go('workshop')">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 005.4-5.4L15 12l-3-3z"/></svg>
+        <div class="t">الورشة</div>
+        <div class="d">الصيانة والترقيات</div>
+      </div>
+      <div class="box tile" onclick="go('contracts')">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10v18l-5-3-5 3z"/></svg>
+        <div class="t">العقود</div>
+        <div class="d">اقبل مهام التوصيل</div>
+      </div>
+      <div class="box tile" onclick="go('garage')">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="2"/><path d="M5 10l2-5h10l2 5"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/></svg>
+        <div class="t">الجراج</div>
+        <div class="d">الشاحنات المملوكة</div>
+      </div>
+      <div class="box tile" onclick="go('settings')">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+        <div class="t">الإعدادات</div>
+        <div class="d">اللغة والتحكم</div>
+      </div>
+    </div>
+    <div class="box btn primary startdrive" onclick="go('driving')">ابدأ القيادة</div>
+  </div>
+
+  <!-- ============ CONTRACTS ============ -->
+  <div class="screen" id="screen-contracts">
+    <div class="box topbar">
+      <div class="navbtn" onclick="go('hub')" title="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </div>
+      <div class="title">لوحة العقود</div>
+      <div class="navbtn" onclick="go('hub')" title="الرئيسية">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+      </div>
+    </div>
+    <div class="box list" id="contractList">
+      <div class="box contract-row active" onclick="selectContract(this,'رمل','East Atbara','6 م³','8,500')">
+        <div class="info"><div class="t">توصيل رمل</div><div class="d">East Atbara site</div></div>
+        <div class="pay">8,500</div>
+      </div>
+      <div class="box contract-row" onclick="selectContract(this,'ركام مجروش','Atbara North','12 م³','14,200')">
+        <div class="info"><div class="t">ركام مجروش</div><div class="d">Atbara North</div></div>
+        <div class="pay">14,200</div>
+      </div>
+      <div class="box contract-row" onclick="selectContract(this,'خرسانة','Atbara Central','18 م³','21,000')">
+        <div class="info"><div class="t">خرسانة</div><div class="d">Atbara Central</div></div>
+        <div class="pay">21,000</div>
+      </div>
+    </div>
+    <div class="box detail">
+      <div class="big" id="cDetailTitle">توصيل رمل</div>
+      <div class="row"><span>الوجهة</span><b id="cDetailDest">East Atbara site</b></div>
+      <div class="row"><span>الكمية</span><b id="cDetailQty">6 م³</b></div>
+      <div class="row"><span>المكافأة</span><b id="cDetailPay" style="color:var(--accent)">8,500 ج.س</b></div>
+      <div class="spacer"></div>
+      <div class="btn primary" onclick="toast('تم قبول العقد'); go('loading')">قبول العقد</div>
+    </div>
+  </div>
+
+  <!-- ============ GARAGE ============ -->
+  <div class="screen" id="screen-garage">
+    <div class="box topbar">
+      <div class="navbtn" onclick="go('hub')" title="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </div>
+      <div class="title">الجراج</div>
+      <div class="navbtn" onclick="go('hub')" title="الرئيسية">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="box truck-card owned" onclick="toast('MAN TGS 8×4 مختارة')">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="14" height="8" rx="1"/><path d="M16 11h4l2 3v2h-6z"/><circle cx="6" cy="18" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg>
+        <div class="t">MAN TGS 8×4</div>
+        <div class="p">مملوكة</div>
+      </div>
+      <div class="box truck-card" onclick="toast('قفل — يحتاج شراء')">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="14" height="8" rx="1"/><path d="M16 11h4l2 3v2h-6z"/><circle cx="6" cy="18" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg>
+        <div class="t">DAF XF</div>
+        <div class="p">120,000 ج.س</div>
+      </div>
+      <div class="box truck-card" onclick="toast('قفل — يحتاج شراء')">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="14" height="8" rx="1"/><path d="M16 11h4l2 3v2h-6z"/><circle cx="6" cy="18" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg>
+        <div class="t">Scania R</div>
+        <div class="p">145,000 ج.س</div>
+      </div>
+      <div class="box truck-card" onclick="toast('قفل — يحتاج شراء')">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="14" height="8" rx="1"/><path d="M16 11h4l2 3v2h-6z"/><circle cx="6" cy="18" r="1.5"/><circle cx="19" cy="18" r="1.5"/></svg>
+        <div class="t">Volvo FH</div>
+        <div class="p">160,000 ج.س</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ WORKSHOP ============ -->
+  <div class="screen" id="screen-workshop">
+    <div class="box topbar">
+      <div class="navbtn" onclick="go('hub')" title="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </div>
+      <div class="title">الورشة</div>
+      <div class="navbtn" onclick="go('hub')" title="الرئيسية">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg>
+      </div>
+    </div>
+    <div class="box parts">
+      <div class="box part-row sel" onclick="selectPart(this,'المحرك','المستوى 2')">
+        <div class="t">المحرك</div><div class="lvl">المستوى 2</div>
+      </div>
+      <div class="box part-row" onclick="selectPart(this,'ناقل الحركة (جيربوكس)','المستوى 1 — 6 سرعات')">
+        <div class="t">ناقل الحركة</div><div class="lvl">6 سرعات</div>
+      </div>
+      <div class="box part-row" onclick="selectPart(this,'الفرامل الهوائية','المستوى 1')">
+        <div class="t">الفرامل</div><div class="lvl">المستوى 1</div>
+      </div>
+      <div class="box part-row" onclick="selectPart(this,'الإطارات','المستوى 2')">
+        <div class="t">الإطارات</div><div class="lvl">المستوى 2</div>
+      </div>
+    </div>
+    <div class="box detail">
+      <div class="big" id="wDetailTitle" style="font-size:15px">المحرك</div>
+      <div class="row"><span>المستوى الحالي</span><b id="wDetailLevel">المستوى 2</b></div>
+      <div class="row"><span>تكلفة الترقية</span><b style="color:var(--accent)">4,200 ج.س</b></div>
+      <div class="spacer"></div>
+      <div class="btnrow">
+        <div class="btn primary" onclick="toast('تم تطبيق الترقية')">تطبيق</div>
+        <div class="btn ghost" onclick="toast('تمت إعادة الضبط')">إعادة الافتراضي</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LOADING ============ -->
+  <div class="screen" id="screen-loading">
+    <div class="box topbar">
+      <div class="navbtn" onclick="go('driving')" title="إغلاق">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </div>
+      <div class="title">محطة التحميل</div>
+      <div style="width:32px"></div>
+    </div>
+    <div class="box center">
+      <div class="label">الكمية المطلوبة</div>
+      <div class="qty">6 م³</div>
+      <div class="bar"><i></i></div>
+      <div class="btn primary" onclick="toast('جارِ التحميل...'); setTimeout(()=>go('driving'),500)">تحميل الحمولة</div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="screen" id="screen-settings">
+    <div class="box topbar">
+      <div class="navbtn" onclick="go('hub')" title="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </div>
+      <div class="title">الإعدادات</div>
+      <div style="width:32px"></div>
+    </div>
+    <div class="box col">
+      <div class="setting-group">
+        <div class="label">اللغة</div>
+        <div class="segment">
+          <div class="opt on" onclick="segSel(this)">العربية</div>
+          <div class="opt" onclick="segSel(this)">English</div>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="label">جودة الرسوميات</div>
+        <div class="segment">
+          <div class="opt" onclick="segSel(this)">منخفضة</div>
+          <div class="opt on" onclick="segSel(this)">متوسطة</div>
+          <div class="opt" onclick="segSel(this)">عالية</div>
+          <div class="opt" onclick="segSel(this)">Ultra</div>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="label">معدل الإطارات (FPS)</div>
+        <div class="dropdown">
+          <div class="dropdown-head" onclick="toggleDropdown(this)">
+            <span id="fpsVal">60</span>
+            <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="dropdown-list" id="fpsList">
+            <div class="item" onclick="selectFps(this,30)">30</div>
+            <div class="item" onclick="selectFps(this,45)">45</div>
+            <div class="item sel" onclick="selectFps(this,60)">60</div>
+            <div class="item" onclick="selectFps(this,90)">90</div>
+            <div class="item" onclick="selectFps(this,120)">120</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="box col2">
+      <div class="setting-group">
+        <div class="label">وضع القيادة</div>
+        <div class="segment">
+          <div class="opt on" onclick="segSel(this)">سهل (D/N/R)</div>
+          <div class="opt" onclick="segSel(this)">واقعي (عصا)</div>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="label">طريقة التوجيه</div>
+        <div class="segment">
+          <div class="opt on" onclick="segSel(this)">مقود</div>
+          <div class="opt" onclick="segSel(this)">أسهم</div>
+          <div class="opt" onclick="segSel(this)">شريط سحب</div>
+        </div>
+      </div>
+      <div class="hud-layout-section">
+        <div class="label">تخطيط الواجهة (HUD Layout)</div>
+        <div class="btnrow">
+          <div class="btn" onclick="toast('فتح محرر التخطيط')">تعديل الأزرار</div>
+          <div class="btn ghost" onclick="toast('تمت إعادة الضبط')">إعادة الافتراضي</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DRIVING HUD ============ -->
+  <div class="screen" id="screen-driving">
+    <div class="scene"></div>
+    <div class="box status"><span class="dot"></span><b>12:47</b><span>-6°C</span><span class="label">صافٍ</span></div>
+    <div class="box mission-btn" onclick="toast('قائمة المهام')">توصيل رمل · East Atbara</div>
+    <div class="lowbed">المسافة المتبقية: 2.4 كم<br><b>الحمولة: 6/6 م³</b></div>
+    <div class="speed"><div class="n" id="speedNum">0</div><div class="u">كم/س</div></div>
+    <div class="sysrow">
+      <div class="round" title="الكاميرا" onclick="toast('تغيير الكاميرا')"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+      <div class="round" title="إيقاف" onclick="go('pause')"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div>
+      <div class="round" title="الإعدادات" onclick="go('settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div>
+    </div>
+    <div class="box wallet"><div class="label">المحفظة</div><div class="amt">8,500 ج.س</div></div>
+    <div class="box exit" onclick="toast('سيؤدي للتوقف ثم القائمة')">الخروج من الشاحنة</div>
+    <div class="iconrow row1">
+      <div class="box ico on" onclick="toggleCls(this)" title="الأضواء"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><circle cx="12" cy="11" r="4"/></svg></div>
+      <div class="box ico" onclick="toast('الاتصال')" title="هاتف"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 006 6L16 14l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></div>
+      <div class="box ico" onclick="toggleCls(this)" title="مثلث التحذير"><svg viewBox="0 0 24 24"><path d="M9 4h6l3 16H6z"/></svg></div>
+    </div>
+    <div class="iconrow row2">
+      <div class="box ico" onclick="toast('توقف')" title="توقف"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><rect x="9" y="9" width="6" height="6"/></svg></div>
+      <div class="box ico" onclick="toast('رفع الصندوق')" title="رفع"><svg viewBox="0 0 24 24"><path d="M4 18h16M7 14l5-6 5 6"/></svg></div>
+      <div class="box ico" onclick="toast('خفض الصندوق')" title="خفض"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10l5 6 5-6"/></svg></div>
+      <div class="box ico" onclick="toggleCls(this)" title="الممسحات"><svg viewBox="0 0 24 24"><path d="M3 18c3-4 6-4 9 0s6 4 9 0"/></svg></div>
+    </div>
+    <div class="box minimap"><div class="route"></div><div class="me"></div></div>
+    <div class="box gears">
+      <div class="gear" data-g="D" onclick="setGear(this)">D</div>
+      <div class="gear on" data-g="N" onclick="setGear(this)">N</div>
+      <div class="gear" data-g="R" onclick="setGear(this)">R</div>
+    </div>
+    <div class="box pedal pedal-throttle" id="throttle"><div class="fill"></div><span>بنزين</span></div>
+    <div class="box pedal pedal-brake" id="brake"><div class="fill"></div><span>فرامل</span></div>
+    <div class="steer steer-left"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M15 6l-6 6 6 6"/></svg></div>
+    <div class="steer steer-right"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M9 6l6 6-6 6"/></svg></div>
+    <div class="horn" onclick="toast('منبّه')"><svg viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M3 10h4l6-4v12l-6-4H3z"/></svg></div>
+    <div class="arrow-l" onclick="toast('سهم يسار')"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
+    <div class="warn" onclick="toggleCls(this)"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3L2 20h20z"/></svg></div>
+    <div class="box lamp lamp-a" onclick="toggleCls(this)"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M10 6L4 12l6 6"/></svg></div>
+    <div class="box lamp lamp-b" onclick="toggleCls(this)"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M14 6l6 6-6 6"/></svg></div>
+    <div class="box lamp lamp-c" onclick="toggleCls(this)"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 9h6M3 13h6M3 17h6M12 6h9M12 12h9M12 18h9"/></svg></div>
+    <div class="box lamp lamp-d" onclick="toggleCls(this)"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="12" cy="12" r="8"/></svg></div>
+    <div class="box hint" onclick="toast('وصلت موقع التحميل'); go('loading')">اضغط هنا للمحاكاة: الوصول لموقع التحميل</div>
+  </div>
+
+  <!-- ============ DRIVING PAUSE ============ -->
+  <div class="screen" id="screen-pause">
+    <div class="overlay"></div>
+    <div class="box menu">
+      <div class="title" style="text-align:center;margin-bottom:6px">إيقاف مؤقت</div>
+      <div class="btn primary" onclick="go('driving')">استمرار</div>
+      <div class="btn" onclick="go('settings')">الإعدادات</div>
+      <div class="btn" onclick="toast('فتح محرر التخطيط')">تخطيط الأزرار</div>
+      <div class="btn" onclick="toast('تفاصيل العقد')">تفاصيل العقد</div>
+      <div class="btn" onclick="go('hub')">العودة للمركز</div>
+      <div class="btn" onclick="toast('تم الحفظ'); go('mainmenu')">حفظ والقائمة الرئيسية</div>
+      <div class="btn danger" onclick="toast('خروج')">خروج</div>
+    </div>
+  </div>
+
+  <!-- ============ DELIVERY RESULT ============ -->
+  <div class="screen" id="screen-result">
+    <div class="box card">
+      <div class="big">تم التسليم بنجاح</div>
+      <div class="pay">+8,500 ج.س</div>
+      <div class="btn primary" onclick="go('contracts')">عقد جديد</div>
+      <div class="btn ghost" onclick="go('hub')">العودة للمركز</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const screens = ['mainmenu','career','hub','contracts','garage','workshop','loading','settings','driving','pause','result'];
+  const labels = {mainmenu:'القائمة',career:'المسيرة',hub:'المركز',contracts:'العقود',garage:'الجراج',workshop:'الورشة',loading:'التحميل',settings:'الإعدادات',driving:'القيادة',pause:'إيقاف',result:'النتيجة'};
+
+  function go(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.querySelectorAll('.devtabs button').forEach(b => b.classList.toggle('on', b.dataset.s === name));
+  }
+
+  // dev tabs for quick jumping during review (not part of the actual game)
+  const devtabs = document.getElementById('devtabs');
+  screens.forEach(s => {
+    const b = document.createElement('button');
+    b.textContent = labels[s]; b.dataset.s = s;
+    b.onclick = () => go(s);
+    if (s === 'mainmenu') b.classList.add('on');
+    devtabs.appendChild(b);
+  });
+
+  const toastEl = document.getElementById('toast');
+  let tt;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(tt);
+    tt = setTimeout(() => toastEl.classList.remove('show'), 1100);
+  }
+
+  function showConfirm() { document.getElementById('confirmOverlay').classList.add('show'); }
+  function hideConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); }
+
+  function selectContract(el, title, dest, qty, pay) {
+    document.querySelectorAll('.contract-row').forEach(r => r.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('cDetailTitle').textContent = title;
+    document.getElementById('cDetailDest').textContent = dest;
+    document.getElementById('cDetailQty').textContent = qty;
+    document.getElementById('cDetailPay').textContent = pay + ' ج.س';
+  }
+
+  function selectPart(el, title, level) {
+    document.querySelectorAll('.part-row').forEach(r => r.classList.remove('sel'));
+    el.classList.add('sel');
+    document.getElementById('wDetailTitle').textContent = title;
+    document.getElementById('wDetailLevel').textContent = level;
+  }
+
+  function segSel(el) {
+    el.parentElement.querySelectorAll('.opt').forEach(o => o.classList.remove('on'));
+    el.classList.add('on');
+  }
+
+  function toggleDropdown(el) {
+    document.getElementById('fpsList').classList.toggle('open');
+  }
+  function selectFps(el, val) {
+    document.getElementById('fpsVal').textContent = val;
+    document.querySelectorAll('#fpsList .item').forEach(i => i.classList.remove('sel'));
+    el.classList.add('sel');
+    document.getElementById('fpsList').classList.remove('open');
+  }
+
+  function toggleCls(el) { el.classList.toggle('on'); }
+
+  function setGear(el) {
+    document.querySelectorAll('.gear').forEach(g => g.classList.remove('on'));
+    el.classList.add('on');
+  }
+
+  // pedals mock
+  let speed = 0, thr = 0, brk = 0;
+  function bindPedal(id, set) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const fill = el.querySelector('.fill');
+    let on = false, v = 0, raf;
+    const step = () => {
+      v = on ? Math.min(1, v + 0.05) : Math.max(0, v - 0.07);
+      fill.style.height = (v * 100) + '%';
+      set(v);
+      if (on || v > 0) raf = requestAnimationFrame(step);
+    };
+    const start = e => { e.preventDefault(); on = true; cancelAnimationFrame(raf); step(); };
+    const stop = () => { on = false; cancelAnimationFrame(raf); step(); };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointerleave', stop);
+  }
+  bindPedal('throttle', v => thr = v);
+  bindPedal('brake', v => brk = v);
+  setInterval(() => {
+    speed = Math.max(0, Math.min(90, speed + thr * 0.6 - brk * 1.2 - 0.05));
+    const n = document.getElementById('speedNum');
+    if (n) n.textContent = Math.round(speed);
+  }, 100);
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Heavy Haulers — First Unity Open Readiness
 
-- Generated: 2026-12-22 05:27:55 UTC
+- Generated: 2026-12-23 23:49:21 UTC
 - Unity editor: 6000.6.0f1
 - Target baseline: Unity 6000.6.0f1
 
@@ -130,12 +130,12 @@
 - [ ] Inspected 0 Heavy Haulers prefabs.
 - [x] Delivery zones missing shared work-site identity: 0.
 - [x] Material loading stations missing shared supplier identity: 0.
-- [ ] Work-site identities in the currently open scene: 0.
+- [x] Work-site identities in the currently open scene: 2.
 - [ ] Delivery contract definitions found: 0.
-- [ ] Company contract boards inspected: 0.
-- Linked delivery destination zones: 0.
-- Linked supplier material categories: 0.
-- Unique supplier stockpile IDs inspected: 0 (prefab templates and placed scene instances are audited separately).
+- [x] Company contract boards inspected: 1.
+- Linked delivery destination zones: 1.
+- Linked supplier material categories: 1.
+- Unique supplier stockpile IDs inspected: 1 (prefab templates and placed scene instances are audited separately).
 - [!] World region catalog is missing.
 - [!] Road network catalog is missing.
 - Prefab inspection does not prove scene placement, trigger behaviour, route traversal or runtime persistence; those require Unity integration tests.

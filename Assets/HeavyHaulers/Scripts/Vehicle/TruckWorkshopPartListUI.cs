@@ -87,9 +87,10 @@ namespace HeavyHaulers.Vehicle
                 WorkshopPartRowStyle rowStyle = button.GetComponent<WorkshopPartRowStyle>();
                 if (rowStyle != null)
                 {
+                    string unknownValue = PlayerTextLocalization.Resolve("workshop.label.unknown");
                     string displayName = PlayerTextLocalization.Resolve(part.displayName);
                     string displayValue = string.IsNullOrWhiteSpace(part.description)
-                        ? "—"
+                        ? unknownValue
                         : PlayerTextLocalization.Resolve(part.description);
                     rowStyle.Bind(displayName, displayValue, installed || selectedConfiguration);
                 }
@@ -98,21 +99,23 @@ namespace HeavyHaulers.Vehicle
                     Text label = button.GetComponentInChildren<Text>();
                     if (label != null)
                     {
-                        string state = selectedConfiguration
+                        string stateKey = selectedConfiguration
                             ? "SELECTED - current configuration"
-                            : installed ? "INSTALLED - inspect removal" : "Available";
-                        string availability = preview.IsValid ? string.Empty : " - unavailable";
-                        string price = part.configurationOnly
-                            ? PlayerTextLocalization.Resolve("workshop.label.configuration_option")
-                            : preview.IsValid && preview.PurchasePriceFundUnits > 0
-                                ? preview.PurchasePriceFundUnits.ToString("N0") + " SDG"
-                                : "—";
+                            : installed ? "workshop.row.installed_inspect" : "workshop.row.available";
+                        string availability = preview.IsValid
+                            ? string.Empty
+                            : " " + PlayerTextLocalization.Resolve("workshop.row.unavailable");
+                        string price = preview.IsValid && preview.PurchasePriceFundUnits > 0
+                            ? PlayerTextLocalization.Resolve("workshop.detail.market", preview.PurchasePriceFundUnits)
+                            : PlayerTextLocalization.Resolve("workshop.label.unknown");
+                        string unknownValue = PlayerTextLocalization.Resolve("workshop.label.unknown");
                         string displayName = PlayerTextLocalization.Resolve(part.displayName);
                         string displayValue = string.IsNullOrWhiteSpace(part.description)
-                        ? "—"
-                        : PlayerTextLocalization.Resolve(part.description);
+                            ? unknownValue
+                            : PlayerTextLocalization.Resolve(part.description);
                         PlayerTextLocalization.Set(label, "workshop.part.row",
-                            displayName, displayValue, price, state, availability);
+                            displayName, displayValue, price,
+                            PlayerTextLocalization.Resolve(stateKey), availability);
                     }
                 }
 
