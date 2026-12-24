@@ -48,7 +48,11 @@ namespace HeavyHaulers.Vehicle
         {
             if (workshop == null) return ShowError("workshop.screen.no_vehicle");
             TruckWorkshopPreview preview = workshop.GetInstallPreview(partId);
-            if (!preview.IsValid) return ShowError(preview.Error);
+            if (!preview.IsValid)
+            {
+                Render(preview);
+                return ShowError(preview.Error);
+            }
             pendingPartId = partId;
             pendingRemoval = false;
             pendingConfigurationOnly = preview.IsConfigurationOnly;
@@ -72,7 +76,11 @@ namespace HeavyHaulers.Vehicle
         {
             if (workshop == null) return ShowError("workshop.screen.no_vehicle");
             TruckWorkshopPreview preview = workshop.GetRemovalPreview(partId);
-            if (!preview.IsValid) return ShowError(preview.Error);
+            if (!preview.IsValid)
+            {
+                Render(preview);
+                return ShowError(preview.Error);
+            }
             pendingPartId = partId;
             pendingRemoval = true;
             pendingConfigurationOnly = preview.IsConfigurationOnly;

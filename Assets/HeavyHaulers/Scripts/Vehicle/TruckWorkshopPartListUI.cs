@@ -82,7 +82,8 @@ namespace HeavyHaulers.Vehicle
                     : workshop.GetInstallPreview(partId, false);
 
                 Button button = Instantiate(partButtonPrefab, contentRoot);
-                button.interactable = preview.IsValid && !selectedConfiguration;
+                // Keep rows selectable so the comparison panel can show preview/errors; install remains gated by preview validity.
+                button.interactable = !selectedConfiguration;
                 WorkshopPartRowStyle rowStyle = button.GetComponent<WorkshopPartRowStyle>();
                 if (rowStyle != null)
                 {
