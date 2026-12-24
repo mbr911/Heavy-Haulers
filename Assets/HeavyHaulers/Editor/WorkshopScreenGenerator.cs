@@ -185,6 +185,7 @@ namespace HeavyHaulers.Editor
             metricsLayout.childAlignment = TextAnchor.UpperLeft;
             Text partDetails = RectText(comparison, "PartDetails", 24f, 330f, 451f, 105f, string.Empty,
                 16, FontStyle.Normal, Muted, TextAnchor.UpperRight);
+            partDetails.lineSpacing = 1.08f;
             PlayerTextLocalization.Set(partDetails, "workshop.screen.select_part_hint");
             partDetails.horizontalOverflow = HorizontalWrapMode.Wrap;
             partDetails.verticalOverflow = VerticalWrapMode.Truncate;
@@ -192,7 +193,8 @@ namespace HeavyHaulers.Editor
             Text status = RectText(comparison, "StatusText", 24f, 445f, 451f, 60f, string.Empty,
                 TagSize, FontStyle.Normal, Muted, TextAnchor.MiddleRight);
             status.horizontalOverflow = HorizontalWrapMode.Wrap;
-            status.verticalOverflow = VerticalWrapMode.Truncate;
+            status.verticalOverflow = VerticalWrapMode.Overflow;
+            status.lineSpacing = 1.08f;
 
             Button applyButton = MakeBottomButton(background, "ApplyButton", 790f, 948f, 250f,
                 "workshop.screen.apply", Accent, OnAccent);

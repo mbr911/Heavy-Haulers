@@ -132,7 +132,7 @@ namespace HeavyHaulers.Vehicle
                     ? unknownValue
                     : PlayerTextLocalization.Resolve(preview.PartName);
                 PlayerTextLocalization.Set(partDetails, "workshop.details",
-                    localizedPartName, prototypeLabel, descriptionValue, priceLabel);
+                    localizedPartName, descriptionValue, prototypeLabel, priceLabel);
             }
 
             if (rowsRoot != null)

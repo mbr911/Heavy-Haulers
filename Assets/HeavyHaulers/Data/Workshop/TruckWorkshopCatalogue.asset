@@ -65,7 +65,7 @@ MonoBehaviour:
     shelf: 0
     tier: "Alt line"
     displayNamePlayerTextKey: "D15 9.0 L, 400 hp"
-    value: "294 kW | 1,800 N·m | 9.0 L"
+    value: "294 kW | — | 9.0 L"
     sourceStatus: 0
   - id: engine-brake
     shelf: 0
