@@ -167,7 +167,7 @@ namespace HeavyHaulers.Vehicle
         private static string FormatEngineSpecs(string value, string unknownValue)
         {
             if (string.IsNullOrWhiteSpace(value))
-                return unknownValue;
+                return PlayerTextLocalization.Resolve("workshop.production.note");
 
             string[] parts = value.Split('|');
             if (parts.Length != 3)
@@ -179,7 +179,17 @@ namespace HeavyHaulers.Vehicle
             if (string.IsNullOrEmpty(power)) power = unknownValue;
             if (string.IsNullOrEmpty(torque)) torque = unknownValue;
             if (string.IsNullOrEmpty(displacement)) displacement = unknownValue;
+
+            bool hasAnySpec = !IsUnknown(power, unknownValue) || !IsUnknown(torque, unknownValue) || !IsUnknown(displacement, unknownValue);
+            if (!hasAnySpec)
+                return PlayerTextLocalization.Resolve("workshop.production.note");
+
             return PlayerTextLocalization.Resolve("workshop.spec.engine_summary", displacement, power, torque);
+        }
+
+        private static bool IsUnknown(string value, string unknownValue)
+        {
+            return string.IsNullOrWhiteSpace(value) || string.Equals(value.Trim(), unknownValue, System.StringComparison.Ordinal);
         }
 
         private static string BuildDafMetricSummary(TruckWorkshopPreview preview)
