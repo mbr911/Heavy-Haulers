@@ -25,6 +25,8 @@ namespace HeavyHaulers.Vehicle
         private bool pendingConfigurationOnly;
         private string pendingConfigurationEffectSummary;
 
+        public string SelectedPartId => pendingPartId;
+
         public void Configure(TruckWorkshopSystem system, TruckWorkshopPartListUI list)
         {
             workshop = system;
@@ -65,6 +67,7 @@ namespace HeavyHaulers.Vehicle
         public void ClearPreview()
         {
             pendingPartId = null;
+            if (partList != null) partList.Refresh();
             if (partTitle != null)
                 PlayerTextLocalization.Set(partTitle, "workshop.screen.select_part");
             if (partDetails != null)
@@ -87,6 +90,7 @@ namespace HeavyHaulers.Vehicle
             pendingConfigurationEffectSummary = preview.ConfigurationEffectSummary;
             Render(preview);
             SetButtons(false, true);
+            if (partList != null) partList.Refresh();
             return true;
         }
 
@@ -125,10 +129,8 @@ namespace HeavyHaulers.Vehicle
                 string prototypeLabel = preview.IsValid
                     ? PlayerTextLocalization.Resolve(prototypeKey)
                     : unknownValue;
-                string descriptionValue = string.IsNullOrWhiteSpace(preview.Description)
-                    ? unknownValue
-                    : PlayerTextLocalization.Resolve(preview.Description);
-                descriptionValue = FormatEngineSpecs(descriptionValue, unknownValue);
+                TruckWorkshopPart selectedPart = FindCataloguePart(preview.PartId);
+                string descriptionValue = BuildSelectedEntrySpecs(selectedPart, preview, unknownValue, priceLabel);
                 string localizedPartName = string.IsNullOrWhiteSpace(preview.PartName)
                     ? unknownValue
                     : PlayerTextLocalization.Resolve(preview.PartName);
@@ -164,6 +166,88 @@ namespace HeavyHaulers.Vehicle
                 PlayerTextLocalization.Set(statusText, "workshop.label.improvement_legend");
         }
 
+        private string BuildSelectedEntrySpecs(TruckWorkshopPart part, TruckWorkshopPreview preview, string unknownValue, string priceLabel)
+        {
+            string displacement = unknownValue;
+            string power = unknownValue;
+            string torque = unknownValue;
+            string ratio = unknownValue;
+            bool hasSpecField = false;
+
+            string rawValue = part == null ? string.Empty : (part.description ?? string.Empty);
+            if (!string.IsNullOrWhiteSpace(rawValue))
+            {
+                string[] segments = rawValue.Split('|');
+                if (segments.Length == 3)
+                {
+                    power = NormalizeSpecValue(segments[0], unknownValue);
+                    torque = NormalizeSpecValue(segments[1], unknownValue);
+                    displacement = NormalizeSpecValue(segments[2], unknownValue);
+                    hasSpecField = hasSpecField || !IsUnknown(power, unknownValue) || !IsUnknown(torque, unknownValue) || !IsUnknown(displacement, unknownValue);
+                }
+                else
+                {
+                    string resolved = PlayerTextLocalization.Resolve(rawValue).Trim();
+                    if (!string.IsNullOrWhiteSpace(resolved) && !IsUnknown(resolved, unknownValue))
+                    {
+                        ratio = resolved;
+                        hasSpecField = true;
+                    }
+                }
+            }
+
+            string derivedRatio = DeriveRatio(part, preview);
+            if (!string.IsNullOrWhiteSpace(derivedRatio))
+            {
+                ratio = derivedRatio;
+                hasSpecField = true;
+            }
+
+            if (!hasSpecField)
+                return PlayerTextLocalization.Resolve("workshop.production.note");
+
+            return PlayerTextLocalization.Resolve("workshop.spec.entry_summary", displacement, power, torque, ratio, priceLabel);
+        }
+
+        private TruckWorkshopPart FindCataloguePart(string partId)
+        {
+            if (workshop == null || string.IsNullOrWhiteSpace(partId))
+                return null;
+            foreach (TruckWorkshopPart part in workshop.Catalogue)
+            {
+                if (part != null && string.Equals(part.partId, partId, System.StringComparison.OrdinalIgnoreCase))
+                    return part;
+            }
+            return null;
+        }
+
+        private static string NormalizeSpecValue(string value, string unknownValue)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return unknownValue;
+            string trimmed = value.Trim();
+            return trimmed == "-" ? unknownValue : trimmed;
+        }
+
+        private static string DeriveRatio(TruckWorkshopPart part, TruckWorkshopPreview preview)
+        {
+            if (part != null && part.configuredFinalDriveRatio > 0f)
+                return part.configuredFinalDriveRatio.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            if (preview == null || preview.PartId == null)
+                return string.Empty;
+            if (preview.PartId.IndexOf("ratio", System.StringComparison.OrdinalIgnoreCase) < 0 &&
+                preview.PartId.IndexOf("final-drive", System.StringComparison.OrdinalIgnoreCase) < 0)
+                return string.Empty;
+            foreach (TruckWorkshopMetricDelta metric in preview.Metrics ?? System.Array.Empty<TruckWorkshopMetricDelta>())
+            {
+                if (metric == null || !string.Equals(metric.metricId, "final_drive", System.StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (Mathf.Abs(metric.after) > 0.001f)
+                    return metric.after.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            }
+            return string.Empty;
+        }
+
         private static string FormatEngineSpecs(string value, string unknownValue)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -186,12 +270,6 @@ namespace HeavyHaulers.Vehicle
 
             return PlayerTextLocalization.Resolve("workshop.spec.engine_summary", displacement, power, torque);
         }
-
-        private static bool IsUnknown(string value, string unknownValue)
-        {
-            return string.IsNullOrWhiteSpace(value) || string.Equals(value.Trim(), unknownValue, System.StringComparison.Ordinal);
-        }
-
         private static string BuildDafMetricSummary(TruckWorkshopPreview preview)
         {
             if (preview == null || preview.Metrics == null) return string.Empty;

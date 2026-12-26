@@ -84,6 +84,7 @@ namespace HeavyHaulers.Vehicle
                 Button button = Instantiate(partButtonPrefab, contentRoot);
                 // Keep rows selectable so the comparison panel can show preview/errors; install remains gated by preview validity.
                 button.interactable = !selectedConfiguration;
+                bool selectedRow = comparisonPanel != null && string.Equals(comparisonPanel.SelectedPartId, partId, System.StringComparison.OrdinalIgnoreCase);
                 WorkshopPartRowStyle rowStyle = button.GetComponent<WorkshopPartRowStyle>();
                 if (rowStyle != null)
                 {
@@ -92,7 +93,7 @@ namespace HeavyHaulers.Vehicle
                     string displayValue = string.IsNullOrWhiteSpace(part.description)
                         ? unknownValue
                         : PlayerTextLocalization.Resolve(part.description);
-                    rowStyle.Bind(displayName, displayValue, installed || selectedConfiguration);
+                    rowStyle.Bind(displayName, displayValue, installed || selectedConfiguration, selectedRow);
                 }
                 else
                 {

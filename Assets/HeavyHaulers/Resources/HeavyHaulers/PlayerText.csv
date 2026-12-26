@@ -734,3 +734,4 @@ Key,Arabic,English
 "workshop.row.available","متاح","Available"
 "workshop.row.unavailable","غير متاح","unavailable"
 "workshop.production.note","ملاحظة الإنتاج: قطعة لعب أولية. تحقق من التوافق الفعلي وتصنيفات المصنع والمعايرة لهذه الشاحنة بالتحديد قبل الاستخدام الإنتاجي.","Production note: Prototype gameplay part. Verify physical fitment, manufacturer ratings and calibration for this exact truck before production use."
+"workshop.spec.entry_summary","الحجم: {0}  |  القدرة: {1}  |  العزم: {2}  |  النسبة: {3}  |  السعر: {4}","Displacement: {0}  |  Power: {1}  |  Torque: {2}  |  Ratio: {3}  |  Price: {4}"
