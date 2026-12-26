@@ -248,6 +248,11 @@ namespace HeavyHaulers.Vehicle
             return string.Empty;
         }
 
+        private static bool IsUnknown(string value, string unknownValue)
+        {
+            return string.IsNullOrWhiteSpace(value) || string.Equals(value.Trim(), unknownValue, System.StringComparison.Ordinal);
+        }
+
         private static string FormatEngineSpecs(string value, string unknownValue)
         {
             if (string.IsNullOrWhiteSpace(value))
