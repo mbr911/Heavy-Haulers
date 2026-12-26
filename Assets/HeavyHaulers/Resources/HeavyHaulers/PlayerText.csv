@@ -728,6 +728,7 @@ Key,Arabic,English
 "Drive Now","قيادة الآن","Drive Now"
 "Company","الشركة","Company"
 "workshop.label.unknown","—","—"
+"workshop.spec.engine_summary","الحجم {0}، القدرة {1}، العزم {2}","Displacement {0}, Power {1}, Torque {2}"
 "workshop.label.price_sdg","{0} SDG","{0} SDG"
 "workshop.row.installed_inspect","مثبّت - عرض الإزالة","INSTALLED - inspect removal"
 "workshop.row.available","متاح","Available"

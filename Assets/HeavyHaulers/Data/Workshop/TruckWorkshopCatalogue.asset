@@ -41,7 +41,7 @@ MonoBehaviour:
     shelf: 0
     tier: "Alt line"
     displayNamePlayerTextKey: "D2676 12.4 L, 440 hp"
-    value: "324 kW | — | 12.4 L"
+    value: "324 kW | 2,250 N·m | 12.4 L"
     sourceStatus: 0
   - id: engine-d2676-480
     shelf: 0
