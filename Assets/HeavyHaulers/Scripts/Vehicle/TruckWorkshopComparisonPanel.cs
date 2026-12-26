@@ -203,10 +203,16 @@ namespace HeavyHaulers.Vehicle
                 hasSpecField = true;
             }
 
-            if (!hasSpecField)
+            bool hasPrice = !IsUnknown(priceLabel, unknownValue);
+            if (!hasSpecField && !hasPrice)
                 return PlayerTextLocalization.Resolve("workshop.production.note");
 
-            return PlayerTextLocalization.Resolve("workshop.spec.entry_summary", displacement, power, torque, ratio, priceLabel);
+            return PlayerTextLocalization.Resolve("workshop.spec.entry_summary",
+                IsolateNumeric(displacement),
+                IsolateNumeric(power),
+                IsolateNumeric(torque),
+                IsolateNumeric(ratio),
+                IsolateNumeric(priceLabel));
         }
 
         private TruckWorkshopPart FindCataloguePart(string partId)
@@ -250,7 +256,18 @@ namespace HeavyHaulers.Vehicle
 
         private static bool IsUnknown(string value, string unknownValue)
         {
-            return string.IsNullOrWhiteSpace(value) || string.Equals(value.Trim(), unknownValue, System.StringComparison.Ordinal);
+            return string.IsNullOrWhiteSpace(value) || string.Equals(value.Trim(), unknownValue, System.StringComparison.Ordinal) || value.Trim() == "-";
+        }
+
+        private static string IsolateNumeric(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+            string trimmed = value.Trim();
+            if (trimmed == "-")
+                return trimmed;
+            // Wrap Latin/numeric/unit tokens in LRI..PDI to keep order stable in RTL labels.
+            return System.Text.RegularExpressions.Regex.Replace(trimmed, @"[A-Za-z0-9][A-Za-z0-9\.,/\u00B7\u00D7%\- ]*[A-Za-z0-9%]|[0-9]+", m => "\u2066" + m.Value + "\u2069");
         }
 
         private static string FormatEngineSpecs(string value, string unknownValue)
