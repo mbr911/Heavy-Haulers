@@ -23,7 +23,7 @@ MonoBehaviour:
     shelf: 0
     tier: "1"
     displayNamePlayerTextKey: "catalog.engine.d26.tier1"
-    value: "353 kW | — | 12.4 L"
+    value: "353 kW | 2,450 N·m | 12.4 L"
     sourceStatus: 0
   - id: engine-d26-382
     shelf: 0
@@ -47,7 +47,7 @@ MonoBehaviour:
     shelf: 0
     tier: "Alt line"
     displayNamePlayerTextKey: "D2676 12.4 L, 480 hp"
-    value: "353 kW | — | 12.4 L"
+    value: "353 kW | 2,450 N·m | 12.4 L"
     sourceStatus: 0
   - id: engine-d15-330
     shelf: 0
