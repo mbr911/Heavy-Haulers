@@ -421,10 +421,11 @@ namespace HeavyHaulers.Editor
         private static Button BuildPartRowPrefab(Transform templates)
         {
             RectTransform row = RectAt(templates, "PartRowTemplate", 0f, 0f, 778f, 112f);
-            Image border = AddImage(row, Line, UiSpriteFactory.Button, Image.Type.Sliced);
+            // Flat row: theme panel fill + 1px line border (no decorative textured overlay).
+            Image border = AddImage(row, Line, null, Image.Type.Simple);
             border.raycastTarget = false;
 
-            RectTransform fillRect = Fullscreen(row, "Fill", ButtonBg, UiSpriteFactory.Button);
+            RectTransform fillRect = Fullscreen(row, "Fill", Panel);
             Image fill = fillRect.GetComponent<Image>();
             fillRect.offsetMin = new Vector2(1f, 1f);
             fillRect.offsetMax = new Vector2(-1f, -1f);
